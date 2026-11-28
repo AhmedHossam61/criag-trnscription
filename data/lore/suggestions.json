@@ -63,6 +63,38 @@
    "decided": "2026-11-28 21:01",
    "reply": "",
    "seen": false
+  },
+  {
+   "id": "s-fb2f7d73",
+   "kind": "character",
+   "target": "kael",
+   "target_name": "Kael",
+   "fields": {
+    "summary": "Kael Veyron is a 25-year-old High Elf Wizard from House Veyron, a respected but modest noble family. He is a Bladesinger who combines the discipline and combat instincts of an experienced swordsman with the power and knowledge of arcane magic.\n\nHowever, Kael carries a secret: he remembers an entire previous life. Before becoming Kael, he was Shraid Anton, a human soldier who eventually became the King of Elkrana.",
+    "appearance": "Kael is approximately 190 cm tall, with the appearance of a young High Elf.\n\nIn his normal state, he has dark hair and brown eyes, with a composed and thoughtful expression.\n\nWhen he activates his Bladesong, his appearance changes dramatically:\n\nHis dark hair turns pure white.\n\nHis brown eyes become brilliant cyan-blue.\n\nAncient magical markings appear across his body, glowing with arcane energy.\n\nHis movements become exceptionally fluid, precise, and synchronized with his magic.\n\nHe currently fights using a simple shortsword in one hand and a Shadow Blade summoned from darkness in the other.",
+    "personality": "Kael is calm, observant, analytical, and quietly confident. He prefers to understand a situation before acting and rarely allows emotions to interfere with his judgment.\n\nHe is naturally curious, especially about magic, ancient knowledge, and the mysteries of the world. He values independence and dislikes being controlled.\n\nDespite his reserved nature, he is warm and genuinely caring toward people he trusts. He is fiercely protective of those he considers family.\n\nHe strongly opposes tyranny, oppression, and anyone who uses power to exploit the weak. He does not seek authority for its own sake.",
+    "backstory": "Before his current life, Kael was Shraid Anton, a human soldier in a world where magic existed but was inaccessible to most people.\n\nUnable to use magic, Shraid dedicated himself to mastering weapons, particularly the sword. Through discipline, intelligence, and relentless training, he developed an exceptional understanding of combat. He eventually discovered Ki, a life force that allowed him to sense living beings, read hostile intentions, and anticipate enemy movements.\n\nHe became a legendary warrior and strategist, eventually rising to become the War Master and King of Elkrana.\n\nBut his pursuit of strength came at a terrible cost. He lost his father, sister, and closest friend. His ambition gradually consumed his life, leaving him with power but nobody to share it with.\n\nWhen a revolution rose against him, he chose not to defend his throne. He accepted his death, realizing that he had become powerful too late to protect the people who mattered.\n\nHe was then reborn as Kael Veyron, a High Elf born into a loving family. For the first time, he experienced a life built around love rather than war.\n\nAt the age of eleven, while traveling with his family to Vaelthorne, Kael was separated from them after a bandit attack and a fall from a cliff. He eventually discovered a cave containing an ancient, wounded White Dragon.\n\nThe dragon recognized the unusual nature of his soul and taught him magic, mana control, and the foundations of Bladesinging over six months.\n\nWhen a Black Dragon attacked, the White Dragon sacrificed herself to save him. Before dying, she transferred her remaining soul and power into an egg, asking Kael to raise it and remember his promise.\n\nThe egg eventually hatched into a small White Dragon whom Kael named Sylvie. She had lost her memories of their previous connection, but they grew together and became family.\n\nKael spent eight years with Sylvie in Vaelthorne. However, she eventually disappeared, and their unique bond vanished completely. Unable to determine what happened to her, Kael spent another six years training and researching dragons before leaving Vaelthorne at the age of twenty-five.\n\nBefore beginning his journey, Kael revealed the truth about his previous life to his family. Although they struggled to understand it, he made it clear that he would always consider them his family.\n\nHe departed using his own savings, determined to discover the truth about Sylvie and forge his own future.",
+    "goals": "Primary Goals:\n\nFind Sylvie and discover what happened to her.\n\nBecome powerful enough to protect the people he loves.\n\nUncover the truth about the Black Dragon and the forces connected to the White Dragon's death.\n\nMaster magic and uncover its deepest secrets.\n\nLong-Term Goals:\n\nDiscover a legendary blade worthy of his abilities.\n\nMaster the art of Bladesinging and develop his own unique fighting style.\n\nBuild a legacy that brings honor and admiration to the name Veyron.\n\nGain knowledge and create magical items that can help others.\n\nKael does not seek power for fame, wealth, or domination. He wants to ensure that he never experiences the helplessness of his first life again.",
+    "bonds": "House Veyron: His family represents everything he failed to protect in his previous life. Despite the unusual truth about his soul, he genuinely loves them and considers them his family.\n\nSylvie: The White Dragon who became his closest companion and family. Their bond is one of the most important relationships in his life. Finding her is one of his strongest motivations.\n\nThe White Dragon: The ancient dragon who taught him magic and gave her life to save him. Her final words, \"Protect them this time,\" remain deeply embedded in his mind.\n\nHis Previous Life: Shraid Anton's memories continue to shape Kael's decisions. His past mistakes are a constant reminder of what he must never become again.",
+    "notes": "Kael's greatest strength is not simply his intelligence, magical ability, or swordsmanship. It is his experience across two different lives.\n\nHe approaches magic as a discipline to be studied and perfected, not merely a gift. His previous experience with Ki gives him an unusual understanding of combat, allowing him to combine physical awareness, strategy, and arcane power.\n\nHe currently uses a simple shortsword alongside Shadow Blade, but believes that a true blade worthy of him awaits somewhere in the world.\n\nHis most important philosophy is:\n\n\"In my first life, I became powerful too late. In this life, I will become powerful before I lose those who matter to me.\"\n\nAnd the lesson that shaped his previous life:\n\n\"A man who holds all the power in the world but has nobody to share it with has already lost.\""
+   },
+   "before": {
+    "summary": "",
+    "appearance": "",
+    "personality": "",
+    "backstory": "",
+    "goals": "",
+    "bonds": "",
+    "notes": ""
+   },
+   "source": "Kael Veyron's established character backstory, personal history, and current character details.",
+   "by": "Ahmed",
+   "created": "2026-11-29 00:41",
+   "status": "accepted",
+   "decided_by": "Ahmed",
+   "decided": "2026-11-29 00:41",
+   "reply": "",
+   "seen": true
   }
  ]
 }

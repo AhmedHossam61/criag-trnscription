@@ -30,7 +30,10 @@ are refused.
     POST   /api/lore/suggestions  {"kind", "target", "fields", "source"}: waits for review (an admin's or DM's goes in)
     GET    /api/lore/suggestions  the queue (admins and DMs), or your own;  POST .../seen marks your answers read
     PUT    /api/lore/suggestions/{id}  {"fields", "source"}: change yours while it waits
-    POST   /api/lore/suggestions/{id}/accept  {"fields"?, "reply"};  .../decline {"reply"};  DELETE takes yours back
+    POST   /api/lore/suggestions/{id}/accept  {"fields"?: reworded, or only some parts, "reply", "merge"?: another id};
+                                   .../decline {"reply"};  DELETE takes yours back. Waiting ones come with "now",
+                                   "effects" (what accepting changes), "stale" and, for reviewers, "clashes"
+    POST   /api/lore/suggestions/{id}/merge  {"other"}: the language model's merged text, to check (nothing saved)
     DELETE /api/lore/notes/{id}   an admin removes a note
     GET    /api/npcs              every NPC, with your stars and the important ones;  GET /api/npcs/{id} one
     PUT    /api/npcs/{id}/star    {"on"}: your own star;  .../important: for everyone (admins and DMs)
@@ -68,7 +71,8 @@ from pydantic import BaseModel, Field
 from ..rag import prompts
 from ..rag.documents import DOCUMENT_TYPES
 from ..rag.engine import SCOPES, RagEngine
-from ..rag.lore import CHARACTER_FIELDS, FIELDS, TOPICS, find_npcs, plan_npc_search
+from ..llm.base import LLMUnavailable
+from ..rag.lore import CHARACTER_FIELDS, FIELDS, TOPICS, draft_merge, find_npcs, plan_npc_search
 from ..rag.party import VIDEO_TYPES, image_version, pick_picture, pick_voice
 from ..rag.rules import extract_sessions, plan_extraction
 from ..sessions import parse_number, session_number, session_title, set_session_number
@@ -134,8 +138,13 @@ class ReviseRequest(BaseModel):
 
 
 class DecisionRequest(BaseModel):
-    fields: dict[str, str] | None = None   # the admin's own wording, when they changed it
+    fields: dict[str, str] | None = None   # the admin's own wording, or only the parts they take
     reply: str = ""
+    merge: str = ""                        # another suggestion `fields` is merged with: both are accepted
+
+
+class DraftMergeRequest(BaseModel):
+    other: str = ""                        # the suggestion to merge with; "" for the change made since it was sent
 
 
 class OnRequest(BaseModel):
@@ -377,7 +386,7 @@ def create_app(engine: RagEngine, *, warm_up: bool = True) -> FastAPI:
                     "voice": art.get("voice")} | shown
         if c is None:
             return None
-        card = engine.party.card(c)
+        card = with_lore(engine.party.card(c))       # with the title the players wrote
         if not (card["picture"] or card["voice"]):
             return None
         return {"player": user.name} | {k: card[k] for k in
@@ -851,15 +860,20 @@ def create_app(engine: RagEngine, *, warm_up: bool = True) -> FastAPI:
     @app.get("/api/lore/suggestions")
     def lore_suggestions(request: Request):
         """An admin sees everyone's; anyone else, their own. Newest first."""
-        items = lore.suggestions()
-        if not reviewer(request):
-            items = [s for s in items if s["by"].lower() == who(request).lower()]
+        everyone = lore.suggestions()
+        items = everyone if reviewer(request) else [s for s in everyone if s["by"].lower() == who(request).lower()]
         for s in items:
-            if s["status"] == "pending":       # what it would change now, for editing it
+            if s["status"] == "pending":       # what it would change now, and where that shows
                 try:
                     s["now"] = lore.current(s["kind"], s["target"])
                 except KeyError:
                     s["now"] = {}
+                s["effects"] = lore.effects(s, everyone if reviewer(request) else None)
+                s["stale"] = [k for k in s["fields"] if s["target"] and s["before"].get(k, "") != s["now"].get(k, "")]
+                if reviewer(request):          # the ones it can be merged with
+                    s["clashes"] = [{"id": o["id"], "by": o["by"], "created": o["created"],
+                                     "fields": [k for k in o["fields"] if k in s["fields"]]}
+                                    for o in lore.overlaps(s, everyone)]
         return {"suggestions": items[::-1], "can_review": reviewer(request), "fields": FIELDS}
 
     @app.put("/api/lore/suggestions/{suggestion_id}")
@@ -883,12 +897,25 @@ def create_app(engine: RagEngine, *, warm_up: bool = True) -> FastAPI:
         require_reviewer(request)
         req = req or DecisionRequest()
         try:
-            item = lore.accept(suggestion_id, who(request), req.fields, req.reply)
+            item = lore.accept(suggestion_id, who(request), req.fields, req.reply, req.merge)
         except KeyError as exc:
             raise HTTPException(404, "no such suggestion, or what it changes is gone") from exc
         except ValueError as exc:
             raise HTTPException(422, str(exc)) from exc
         return _after_change({"suggestion": item})
+
+    @app.post("/api/lore/suggestions/{suggestion_id}/merge")
+    def lore_merge(request: Request, suggestion_id: str, req: DraftMergeRequest | None = None):
+        """The language model's merge, for the reviewer to check and accept: nothing is saved."""
+        require_reviewer(request)
+        try:
+            return draft_merge(engine, suggestion_id, (req or DraftMergeRequest()).other)
+        except KeyError as exc:
+            raise HTTPException(404, "no such suggestion waiting, or what it changes is gone") from exc
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+        except LLMUnavailable as exc:
+            raise HTTPException(503, f"No language model could merge them ({exc}). Merge them by hand instead.") from exc
 
     @app.post("/api/lore/suggestions/{suggestion_id}/decline")
     def lore_decline(request: Request, suggestion_id: str, req: DecisionRequest | None = None):

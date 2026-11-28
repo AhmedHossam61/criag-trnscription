@@ -90,6 +90,15 @@ def _today() -> str:
     return time.strftime("%Y-%m-%d")
 
 
+def _listed(items: list[str]) -> str:
+    """a, b and c"""
+    return items[0] if len(items) == 1 else f"{', '.join(items[:-1])} and {items[-1]}"
+
+
+def _quoted(items: list[str]) -> str:
+    return _listed([f"“{x}”" for x in items])
+
+
 def lore_sections(data: dict) -> list[tuple[str, str]]:
     """(heading, text) for one data/lore file, as the chats read it."""
     if "npc" in data:
@@ -403,24 +412,71 @@ class Lore:
             raise KeyError(suggestion_id)
         return items, found
 
-    def accept(self, suggestion_id: str, by: str, fields: dict | None = None, reply: str = "") -> dict:
-        """Put a suggestion in, as written or as the admin edited it."""
+    def accept(self, suggestion_id: str, by: str, fields: dict | None = None, reply: str = "",
+               merge: str = "") -> dict:
+        """
+        Put a suggestion in: as written, as the admin edited it, or only some of
+        its parts. With `merge` (another waiting suggestion that changes the same
+        thing), `fields` is one text made of both, and both are accepted.
+        """
         with self._lock:
             items, s = self._locate(suggestion_id)
             if s["status"] != "pending":
                 raise ValueError(f"already {s['status']}")
+            other = None
+            if merge:
+                other = next((o for o in self.overlaps(s, items) if o["id"] == merge), None)
+                if other is None:
+                    raise ValueError("that suggestion can't be merged with this one: it's decided, gone, "
+                                     "or changes something else")
+                if fields is None:
+                    raise ValueError("send the merged text")
+            allowed = set(s["fields"]) | set(other["fields"] if other else ())
             final = s["fields"] if fields is None else clean_fields(s["kind"], {k: v for k, v in fields.items()
-                                                                               if k in s["fields"]})
-            s["target"] = self._apply(s, final, by)
+                                                                               if k in allowed})
+            if not final:
+                raise ValueError("keep at least one part, or decline it")
+            if not s["target"] and not set(s["fields"]) <= set(final):
+                raise ValueError("something new goes in whole: change its wording instead of leaving parts out")
+            now = self.current(s["kind"], s["target"])
+            s["target"] = self._apply(s, final, by, other)
+            decided = {"status": "accepted", "decided_by": by, "decided": time.strftime("%Y-%m-%d %H:%M"),
+                       "reply": " ".join(reply.split())[:500]}
+            before = {k: now.get(k, "") for k in final}          # what accepting replaced
             if final != s["fields"]:
                 s["accepted_fields"] = final
-            s.update(status="accepted", decided_by=by, decided=time.strftime("%Y-%m-%d %H:%M"),
-                     reply=" ".join(reply.split())[:500], seen=s["by"].lower() == by.lower())
+            s.update(decided, before=before, seen=s["by"].lower() == by.lower())
+            if other:
+                s["merged_with"] = {"id": other["id"], "by": other["by"]}
+                other.update(decided, target=s["target"], before=before, accepted_fields=final,
+                             merged_with={"id": s["id"], "by": s["by"]}, seen=other["by"].lower() == by.lower())
             self._save_suggestions(items)
             return s
 
-    def _apply(self, s: dict, fields: dict, by: str) -> str:
+    def overlaps(self, s: dict, items: list[dict]) -> list[dict]:
+        """The other waiting suggestions that change the same parts of the same thing, or add the same new one."""
+        found = []
+        for o in items:
+            if o["id"] == s["id"] or o["status"] != "pending" or o["kind"] != s["kind"]:
+                continue
+            if s["target"]:
+                if o["target"] == s["target"] and set(o["fields"]) & set(s["fields"]):
+                    found.append(o)
+            elif not o["target"] and _norm(o.get("target_name", "")) == _norm(s.get("target_name", "")):
+                found.append(o)
+        return found
+
+    def _apply(self, s: dict, fields: dict, by: str, other: dict | None = None) -> str:
         kind, target, author = s["kind"], s["target"], s["by"]
+        if other and other["by"].lower() != author.lower():
+            author = f"{author} and {other['by']}" if author and other["by"] else author or other["by"]
+
+        def wrote(key: str) -> str:
+            """Who a part comes from, when two suggestions were merged."""
+            if other and key not in s["fields"]:
+                return other["by"]
+            return author if other and key in other["fields"] else s["by"]
+
         if kind == "character":
             c = self.party.get(target)
             if c is None:
@@ -429,7 +485,7 @@ class Lore:
             data = _read_json(path) or {"character": target, "fields": {}, "by": {}}
             for key, value in fields.items():
                 data["fields"][key] = value
-                data["by"][key] = author
+                data["by"][key] = wrote(key)
             data["fields"] = {k: v for k, v in data["fields"].items() if v}
             data |= {"name": c.name, "title": f"{c.name}, as the players tell it", "updated": _today()}
             _write_json(path, data)
@@ -458,6 +514,100 @@ class Lore:
         npc |= {"edited_by": author, "edited": _today()}
         self._save_npc(npc)
         return target
+
+    def effects(self, s: dict, others: list[dict] | None = None) -> list[dict]:
+        """
+        What accepting a waiting suggestion would change, in words: where it shows,
+        and what to look out for ({"text", "warn"}). `others`: every suggestion,
+        to point out the ones changing the same thing (only reviewers see those).
+        """
+        kind, target, fields, by = s["kind"], s["target"], s["fields"], s["by"] or "Someone"
+        labels = FIELDS[kind]
+        out: list[dict] = []
+
+        def say(text: str, warn: bool = False) -> None:
+            out.append({"text": text, "warn": warn})
+
+        try:
+            now = self.current(kind, target)
+        except KeyError:
+            return [{"text": "What it changes isn't on the site any more, so it can only be declined.", "warn": True}]
+        name = s["target_name"] or fields.get("name") or fields.get("title") or ""
+        parts = lambda keys: _listed([labels[k].lower() for k in keys])   # noqa: E731
+
+        if kind == "character":
+            if "title" in fields:
+                say(f"The line under {name}'s name: on the character page, in the party on Home, "
+                    "and in the greeting their player sees")
+            if "summary" in fields:
+                say(f"Who they are, at the top of {name}'s page")
+            details = [k for k in fields if k not in ("title", "summary")]
+            if details:
+                say(f"{_listed([labels[k] for k in details])} under “From the players” on {name}'s page")
+            wrote = self.character(target)["by"]
+            for k in fields:
+                if now.get(k) and wrote.get(k) and wrote[k].lower() != (s["by"] or "").lower():
+                    say(f"Replaces the {labels[k].lower()} {wrote[k]} wrote", warn=True)
+        elif kind == "npc":
+            if not target:
+                say(f"A new page on the NPC list: {fields.get('name', name)}")
+            else:
+                npc = self.npc(target)
+                sessions = len({x.get("session") for x in npc.get("seen", [])})
+                stars = sum(target in ids for who, ids in self._marks().items() if who != IMPORTANT)
+                facts = [f"met in {sessions} session{'s' * (sessions != 1)}"] if sessions else []
+                if stars:
+                    facts.append(f"starred by {stars} {'person' if stars == 1 else 'people'}")
+                if target in self.important():
+                    facts.append("marked important, so on everyone's Home")
+                say(f"{name}'s page" + (f" ({', '.join(facts)})" if facts else ""))
+                if "name" in fields and _norm(fields["name"]) != _norm(npc["name"]):
+                    say(f"Renames {npc['name']} to {fields['name']} everywhere on the site. "
+                        f"“{npc['name']}” stays as another spelling, so the chats and the transcripts still find them")
+            if "aliases" in fields:
+                before, after = split_aliases(now.get("aliases", "")), split_aliases(fields["aliases"])
+                added = [a for a in after if _norm(a) not in {_norm(x) for x in before}]
+                dropped = [a for a in before if _norm(a) not in {_norm(x) for x in after}]
+                if added:
+                    say(f"The chats and the search also find them as {_quoted(added)}")
+                if dropped:
+                    say(f"They stop finding them as {_quoted(dropped)}, and reading the sessions again "
+                        "won't link those spellings to this page", warn=True)
+        else:
+            if not target:
+                say(f"A new note in Lore notes, under {fields.get('topic') or 'Other'}")
+            else:
+                say(f"The note “{now.get('title', name)}” in Lore notes")
+                if "topic" in fields:
+                    say(f"Moves it from {now.get('topic') or 'Other'} to {fields['topic'] or 'Other'}")
+
+        for k in fields:
+            if not fields[k] and now.get(k):
+                say(f"Removes the {labels[k].lower()} from the page", warn=True)
+        say(f"What both chats answer about {name}: they read the new text as soon as it's accepted")
+
+        stale = [k for k in fields if s["before"].get(k, "") != now.get(k, "")]
+        if stale and target:
+            say(f"The {parts(stale)} changed after this was sent. “Before” shows the text as it is now, "
+                "so check this doesn't undo that change", warn=True)
+
+        if others is None:
+            return out
+        clashing = self.overlaps(s, others)
+        for o in clashing:
+            when = o["created"][:10]
+            if target:
+                say(f"{o['by'] or 'Someone'} also suggests a change to the {parts([k for k in o['fields'] if k in fields])} "
+                    f"({when}). Accepting one makes the other's “Before” out of date: merge them instead", warn=True)
+            else:
+                say(f"{o['by'] or 'Someone'} also suggests adding {name} ({when}): merge them, or accept one "
+                    "and decline the other", warn=True)
+        for o in others:
+            if (target and o["target"] == target and o["status"] == "pending" and o["kind"] == kind
+                    and o["id"] != s["id"] and o not in clashing):
+                say(f"{o['by'] or 'Someone'} has another suggestion waiting about {name} ({o['created'][:10]}), "
+                    "about other parts")
+        return out
 
     def decline(self, suggestion_id: str, by: str, reply: str = "") -> dict:
         with self._lock:
@@ -583,6 +733,47 @@ def plan_npc_search(lore: Lore, session_ids: list[str] | None = None, redo: bool
             start = s["done"] if same and not redo else 0
             plan.append({"session": full[s["id"]], "sha": sha, "batches": parts, "start": min(start, len(parts))})
     return plan
+
+
+def draft_merge(engine, suggestion_id: str, other_id: str = "") -> dict:
+    """
+    One text made of two waiting suggestions that change the same thing (or of
+    one, and the change made on the site after it was sent), written by the
+    language model for a reviewer to check before accepting it. Nothing is saved.
+    LLMUnavailable when no model can answer.
+    """
+    lore: Lore = engine.lore
+    items = lore.suggestions()
+    s = next((x for x in items if x["id"] == suggestion_id and x["status"] == "pending"), None)
+    if s is None:
+        raise KeyError(suggestion_id)
+    now = lore.current(s["kind"], s["target"])
+    group = [s]
+    if other_id:
+        other = next((o for o in lore.overlaps(s, items) if o["id"] == other_id), None)
+        if other is None:
+            raise ValueError("that suggestion can't be merged with this one")
+        group = sorted([s, other], key=lambda x: x["created"])
+    elif all(s["before"].get(k, "") == now.get(k, "") for k in s["fields"]):
+        raise ValueError("nothing changed since it was sent: there is nothing to merge")
+    labels = FIELDS[s["kind"]]
+    keys = [k for k in labels if any(k in g["fields"] for g in group)]
+    parts = [{"field": k, "label": labels[k], "now": now.get(k, ""),
+              "versions": [{"who": g["by"] or "someone", "started_from": g["before"].get(k, ""), "text": g["fields"][k]}
+                           for g in group if k in g["fields"]]} for k in keys]
+    what = {"character": "the player character", "npc": "the NPC", "note": "the lore note"}[s["kind"]]
+    raw = engine.llm.complete(engine._system(prompts.MERGE_SYSTEM),
+                              prompts.merge_prompt(f"{what} {s['target_name']}".strip(), parts),
+                              schema=prompts.MERGE_SCHEMA, temperature=0.1)
+    try:
+        data = json.loads(raw)
+        got = {str(f.get("field")): str(f.get("text", "")) for f in data.get("fields", []) if isinstance(f, dict)}
+    except (json.JSONDecodeError, AttributeError) as exc:
+        raise LLMUnavailable("its answer couldn't be read") from exc
+    latest = {k: [g["fields"][k] for g in group if k in g["fields"]][-1] for k in keys}
+    return {"fields": {k: got[k].strip()[:SHORT.get(k, LONG)] if k in got else latest[k] for k in keys},
+            "note": " ".join(str(data.get("note", "")).split())[:600],
+            "model": getattr(engine.llm, "last_used", None) or engine.llm.describe(), "with": other_id}
 
 
 def find_npcs(engine, session_ids: list[str] | None = None, redo: bool = False,

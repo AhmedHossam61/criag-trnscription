@@ -285,3 +285,85 @@ def test_users_command_links_characters(lore_archive, monkeypatch, capsys):
     assert "Seif                 member   vaelor" in capsys.readouterr().out
     users_cli.main(["--config", str(config), "character", "seif", "none"])
     assert load_users(lore_archive.root / "config" / "users.toml")["seif"].character == ""
+
+
+class MergeLLM(FakeLLM):
+    """Merges by keeping both details, and says so."""
+
+    def complete(self, system, prompt, *, schema=None, temperature=0.2):
+        if schema is not prompts.MERGE_SCHEMA:
+            return super().complete(system, prompt, schema=schema, temperature=temperature)
+        self.prompts.append((system, prompt))
+        return json.dumps({"fields": [{"field": "details", "text": "Lives in Varn. Sells bad ale."}],
+                           "note": "Kept Seif's town and Nour's ale."})
+
+
+def test_reviewers_see_what_a_change_affects_and_merge_clashing_ones(engine, lore_archive):
+    save_users(lore_archive.root / "config" / "users.toml",
+               [User(n, role, hash_password("a-long-password")) for n, role in
+                (("Ahmed", "admin"), ("Rica", "dm"), ("Seif", "member"), ("Nour", "member"))])
+    seif, nour, ahmed, rica = (client(engine, n) for n in ("Seif", "Nour", "Ahmed", "Rica"))
+    ahmed.post("/api/lore/suggestions", json={"kind": "npc", "fields": {"name": "Olik", "aliases": "Oleek",
+                                                                         "details": "Lives in Brenn."}})
+    seif.put("/api/npcs/olik/star", json={"on": True})
+    a = seif.post("/api/lore/suggestions", json={"kind": "npc", "target": "olik", "fields": {
+        "details": "Lives in Varn.", "aliases": "اوليك"}}).json()["suggestion"]
+    b = nour.post("/api/lore/suggestions", json={"kind": "npc", "target": "olik", "fields": {
+        "details": "Lives in Brenn. Sells bad ale.", "name": "Olik the Brewer"}}).json()["suggestion"]
+
+    queue = {s["id"]: s for s in ahmed.get("/api/lore/suggestions").json()["suggestions"]}
+    said = {e["text"]: e["warn"] for e in queue[a["id"]]["effects"]}
+    assert "Olik's page (starred by 1 person)" in said
+    assert said["The chats and the search also find them as “اوليك”"] is False
+    assert said["They stop finding them as “Oleek”, and reading the sessions again won't link those spellings "
+                "to this page"] is True
+    assert any(t.startswith("Nour also suggests a change to the what we know") and w for t, w in said.items())
+    assert [(c["id"], c["fields"]) for c in queue[a["id"]]["clashes"]] == [(b["id"], ["details"])]
+    assert any(e["text"].startswith("Renames Olik to Olik the Brewer") for e in queue[b["id"]]["effects"])
+    mine = seif.get("/api/lore/suggestions").json()["suggestions"][0]
+    assert "clashes" not in mine and not any("Nour" in e["text"] for e in mine["effects"])   # others' stay private
+
+    # the language model drafts one text from both; nothing is saved until a reviewer accepts it
+    assert seif.post(f"/api/lore/suggestions/{a['id']}/merge", json={"other": b["id"]}).status_code == 403
+    engine.llm = FakeLLM(fail=True)
+    r = rica.post(f"/api/lore/suggestions/{a['id']}/merge", json={"other": b["id"]})
+    assert r.status_code == 503 and "by hand" in r.json()["detail"]
+    engine.llm = MergeLLM()
+    draft = rica.post(f"/api/lore/suggestions/{a['id']}/merge", json={"other": b["id"]}).json()
+    assert draft["fields"] == {"name": "Olik the Brewer", "aliases": "اوليك", "details": "Lives in Varn. Sells bad ale."}
+    assert draft["note"] == "Kept Seif's town and Nour's ale." and draft["model"] == "fake-llm"
+    prompt = engine.llm.prompts[-1][1]
+    assert prompt.index("Version 1, by Seif") < prompt.index("Version 2, by Nour") and "Lives in Brenn." in prompt
+    assert rica.post(f"/api/lore/suggestions/{a['id']}/merge", json={"other": "s-nothing"}).status_code == 422
+    assert {s["status"] for s in ahmed.get("/api/lore/suggestions").json()["suggestions"]} == {"pending", "accepted"}
+
+    r = rica.post(f"/api/lore/suggestions/{a['id']}/accept", json={"fields": draft["fields"], "merge": b["id"]})
+    assert r.json()["suggestion"]["merged_with"] == {"id": b["id"], "by": "Nour"}
+    npc = seif.get("/api/npcs/olik").json()
+    assert npc["name"] == "Olik the Brewer" and npc["details"] == "Lives in Varn. Sells bad ale."
+    assert set(npc["aliases"]) == {"اوليك", "Olik"} and npc["edited_by"] == "Seif and Nour"
+    theirs = nour.get("/api/lore/suggestions").json()["suggestions"][0]
+    assert theirs["status"] == "accepted" and theirs["merged_with"]["by"] == "Seif"
+    assert theirs["before"]["details"] == "Lives in Brenn." and nour.get("/api/status").json()["lore"]["news"] == 1
+
+    # changed on the site after it was sent: "Before" is what is there now, and it can be merged with that
+    c = seif.post("/api/lore/suggestions", json={"kind": "npc", "target": "olik", "fields": {
+        "details": "Lives in Varn. Sells bad ale. Owes Kael money."}}).json()["suggestion"]
+    assert rica.post(f"/api/lore/suggestions/{c['id']}/merge", json={}).status_code == 422   # nothing to merge yet
+    ahmed.post("/api/lore/suggestions", json={"kind": "npc", "target": "olik", "fields": {
+        "details": "Lives in Varn. Sells good ale."}})
+    waiting = next(s for s in ahmed.get("/api/lore/suggestions").json()["suggestions"] if s["id"] == c["id"])
+    assert waiting["stale"] == ["details"] and waiting["now"]["details"] == "Lives in Varn. Sells good ale."
+    assert any("changed after this was sent" in e["text"] and e["warn"] for e in waiting["effects"])
+    assert rica.post(f"/api/lore/suggestions/{c['id']}/merge", json={}).status_code == 200
+    assert "started from:\nLives in Varn. Sells bad ale." in engine.llm.prompts[-1][1]
+    seif.delete(f"/api/lore/suggestions/{c['id']}")
+
+    # only some parts: the rest stays as it is
+    d = seif.post("/api/lore/suggestions", json={"kind": "npc", "target": "olik", "fields": {
+        "summary": "A brewer.", "details": "Gone."}}).json()["suggestion"]
+    assert ahmed.post(f"/api/lore/suggestions/{d['id']}/accept", json={"fields": {}}).status_code == 422
+    r = ahmed.post(f"/api/lore/suggestions/{d['id']}/accept", json={"fields": {"summary": "A brewer."}}).json()
+    assert r["suggestion"]["accepted_fields"] == {"summary": "A brewer."} and r["suggestion"]["before"] == {"summary": ""}
+    npc = seif.get("/api/npcs/olik").json()
+    assert npc["summary"] == "A brewer." and npc["details"] == "Lives in Varn. Sells good ale."

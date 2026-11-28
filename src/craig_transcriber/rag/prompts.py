@@ -200,6 +200,53 @@ SESSION_NPCS_SCHEMA = {
 }
 
 
+MERGE_SYSTEM = """\
+You combine edits to one entry in the archive of a Dungeons & Dragons \
+campaign, written by its players. Two people changed the same text while \
+neither had seen the other's change, or the text changed on the site after \
+someone wrote their version.
+
+For each field you get the text as it is now on the site, then each version: \
+who wrote it, the text they started from when it differs from what is there \
+now, and what they wrote. Compare each version with what it started from to \
+see what that person added, corrected or took out.
+
+For each field, write one text that keeps every person's changes. Keep the \
+words nobody changed as they are. When two changes say different things about \
+the same fact, keep the later version's (they are in the order they were \
+written) and say so in the note. Don't add facts, don't summarize, and don't \
+polish the style. Keep each part in the language it was written in (Egyptian \
+Arabic or English), and names spelled as written.
+
+note: one or two plain sentences for the Dungeon Master: what you combined, \
+and any contradiction and which version you kept."""
+
+MERGE_SCHEMA = {
+    "type": "OBJECT",
+    "properties": {
+        "fields": {"type": "ARRAY", "items": {
+            "type": "OBJECT",
+            "properties": {"field": {"type": "STRING"}, "text": {"type": "STRING"}},
+            "required": ["field", "text"],
+        }},
+        "note": {"type": "STRING"},
+    },
+    "required": ["fields", "note"],
+}
+
+
+def merge_prompt(what: str, parts: list[dict]) -> str:
+    """parts: per field, {"field", "label", "now", "versions": [{"who", "started_from", "text"}]}, oldest version first."""
+    out = [f"The entry: {what}."]
+    for p in parts:
+        out.append(f'\n=== Field "{p["field"]}" ({p["label"]}) ===\nAs it is now on the site:\n{p["now"] or "(empty)"}')
+        for n, v in enumerate(p["versions"], 1):
+            if v["started_from"] != p["now"]:
+                out.append(f"\nVersion {n}, by {v['who']}, started from:\n{v['started_from'] or '(empty)'}")
+            out.append(f"\nVersion {n}, by {v['who']}:\n{v['text'] or '(empty: they took it out)'}")
+    return "\n".join(out)
+
+
 def npc_prompt(known: list[str], lines: str) -> str:
     """The transcript part, after the NPCs found so far, so a known one keeps its name."""
     head = ("NPCs already known: " + "; ".join(known[:400]) + ".") if known else "No NPCs are known yet."
