@@ -1,0 +1,24 @@
+{
+ "npc": "placcido",
+ "id": "placcido",
+ "name": "Placcido",
+ "aliases": [
+  "بلاشدو"
+ ],
+ "summary": "The Archmage of the Veiled Horizon. Kael previously spoke with him about a book.",
+ "details": "",
+ "seen": [
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 2026-11-21 (v3owGZBtlLQA)",
+   "at": 366.784,
+   "clock": "00:06:06",
+   "who": "The Archmage of the Veiled Horizon. Kael previously spoke with him about a book.",
+   "what": "Kael mentions that Placcido told him about a book on the basics of magic, which Kael now wants to add to his inventory.",
+   "quote": "وأنا بكلم اسمه إيه ده بلاشدو كنا كان قالها لي وأنت ما ضفتهاش أو معرفش المفروض تتضافلي ولا إيه. كتاب عن أساسيات السحر"
+  }
+ ],
+ "found": true,
+ "added": "2026-11-28",
+ "title": "NPC: Placcido"
+}

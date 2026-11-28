@@ -63,7 +63,8 @@ const state = {
   selected: null,     // index of the assistant message shown in the catalog
   controller: null,   // AbortController of the running answer
   status: null,
-  view: { kind: "chat" },   // chat | character | companions | comics | comic | rules (page) | book (id, n); follows location.hash
+  view: { kind: "home" },   // home | chat | character | companions | comics | comic | rules (page) | book (id, n)
+                            // | npcs | npc (id) | lore | suggestions | people; follows location.hash
   comics: null,             // from /api/comics
   party: null,              // /api/party
   partyError: null,
@@ -78,6 +79,15 @@ const state = {
   ruleQuery: "",      // what the Rules page is filtered by
   ruleCategory: "",
   editing: null,      // the rule open in a form: its id, or "new"
+  lore: null,         // /api/lore: the lore notes, and the fields each kind of suggestion has
+  npcs: null,         // /api/npcs: every NPC, with your stars and the important ones
+  npcFilter: "all",   // all | starred | important
+  npcQuery: "",
+  noteQuery: "",
+  noteTopic: "",
+  loreNote: null,     // a note about the last suggestion, shown once
+  openWriting: null,  // a character whose page should open with the writing form (from Home)
+  openNote: false,    // open the Lore notes page with a new note's form
 };
 
 function loadState() {
@@ -334,9 +344,16 @@ function renderRulesWelcome() {
 }
 
 // The composer follows the conversation: its chat, and its placeholder.
-function syncScope() {
+// The conversation the question box adds to: the open one in the chat. On Home, or in
+// an empty chat, the next question starts a new one.
+function going() {
   const conv = current();
-  if (conv && conv.messages.length) state.scope = scopeOf(conv);
+  return state.view.kind === "chat" && conv && conv.messages.length ? conv : null;
+}
+
+function syncScope() {
+  const conv = going();
+  if (conv) state.scope = scopeOf(conv);
   for (const input of document.querySelectorAll('#scope input')) input.checked = input.value === state.scope;
   $("#question").placeholder = PLACEHOLDER[state.scope];
   syncFocus();
@@ -444,10 +461,12 @@ const layout = { ...LAYOUT_DEFAULT, ...storage.get(LAYOUT_KEY, {}) };
 const WIDE = "(min-width: 1181px)", NARROW = "(max-width: 760px)";
 const DESK_MIN = 360;   // the questions column never gets narrower than this
 
+// Beside the questions a panel shares the width with them; sliding over the page (on
+// small screens) it keeps its own, and the CSS fits it to the screen.
 function clampWidths() {
-  const room = innerWidth - DESK_MIN;
-  layout.rail = Math.round(Math.min(Math.max(layout.rail, 200), 480, room - (matchMedia(WIDE).matches ? 280 : 0)));
-  layout.catalog = Math.round(Math.min(Math.max(layout.catalog, 280), room - (layout.railHidden ? 0 : layout.rail)));
+  const room = innerWidth - DESK_MIN, wide = matchMedia(WIDE).matches, narrow = matchMedia(NARROW).matches;
+  layout.rail = Math.round(Math.min(Math.max(layout.rail, 200), 480, narrow ? 480 : room - (wide ? 280 : 0)));
+  layout.catalog = Math.round(Math.min(Math.max(layout.catalog, 280), wide ? room - (layout.railHidden ? 0 : layout.rail) : 900));
 }
 
 function applyLayout(save = true) {
@@ -501,7 +520,7 @@ function showTab(name) {
     $(`#panel-${tab}`).hidden = tab !== name;
   }
   if (name === "library") loadDocuments();
-  if (name === "party") loadParty();
+  if (name === "party") { loadParty(); Promise.allSettled([loadNpcs(), loadLore()]).then(renderPartyList); }
   if (name === "rules") loadRules();
 }
 
@@ -528,7 +547,7 @@ function openConversation(id) {
   const conv = current();
   const last = conv ? conv.messages.map((m) => m.role).lastIndexOf("assistant") : -1;
   state.selected = last >= 0 ? last : null;
-  saveState(); navigate(""); closePanels();
+  saveState(); navigate("chat"); closePanels();
   $("#thread").scrollTop = $("#thread").scrollHeight;
 }
 
@@ -633,13 +652,13 @@ const loadFocusOptions = once(async () => (state.focusOptions = await api("/api/
 const focusKey = (item) => item.ids.join("|");
 
 function focusItems() {
-  const conv = current();
-  return conv && conv.messages.length ? (conv.focus || []) : (state.focus[state.scope] || []);
+  const conv = going();
+  return conv ? (conv.focus || []) : (state.focus[state.scope] || []);
 }
 
 function setFocusItems(items) {
-  const conv = current();
-  if (conv && conv.messages.length) conv.focus = items;
+  const conv = going();
+  if (conv) conv.focus = items;
   else state.focus[state.scope] = items;
   saveState();
   syncFocus();
@@ -711,6 +730,229 @@ function closeFocus(refocus = false) {
   $("#focus-pop").hidden = true;
   $("#focus-btn").setAttribute("aria-expanded", "false");
   if (refocus) $("#question").focus();
+}
+
+/* ------------------------------------------------------------------- home */
+
+// The front page: the party's crest and name, then a room for each part of the
+// archive, each shown by what it holds. The question box stays at the bottom.
+const loadSessions = once(async () => (state.sessions = (await api("/api/documents")).documents
+  .filter((d) => d.kind === "transcript")));
+let homeLit = false;   // the crest lights up the first time it is shown, not on every visit
+
+const longDate = (iso) => (iso ? new Date(`${iso}T12:00:00`).toLocaleDateString(undefined,
+  { weekday: "short", day: "numeric", month: "long", year: "numeric" }) : "");
+const listOf = (parts) => (parts.length < 2 ? parts.join("") : `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}`);
+
+function renderHome() {
+  const s = state.status, crest = s && s.emblem;
+  $("#chat-title").textContent = "Home";
+  document.title = `${partyName() === "the party" ? "" : partyName() + " "}Lore`.trim();
+  const seal = el("header", { class: "seal" + (crest && !homeLit ? " igniting" : "") },
+    crest ? el("div", { class: "seal-crest" }, el("img", { src: sizedImage(s.emblem, 384), alt: `${partyName()} crest` })) : null,
+    el("div", { class: "seal-text" },
+      el("h2", { class: "seal-name", text: s ? s.party.name : "" }),
+      s && s.party.tagline ? el("p", { class: "seal-tag", text: s.party.tagline }) : null,
+      el("p", { class: "seal-census", id: "census" })));
+  if (crest) homeLit = true;
+  $("#profile").replaceChildren(el("div", { class: "home" }, seal, el("div", { class: "rooms", id: "rooms" })));
+  $("#profile").scrollTop = 0;
+  fillHome();
+  Promise.allSettled([loadParty(), loadComics(), loadRules(), loadSessions(), loadNpcs(), loadLore()]).then(fillHome);
+}
+
+function fillHome() {
+  const rooms = $("#rooms");
+  if (state.view.kind !== "home" || !rooms) return;
+  $("#census").textContent = census();
+  rooms.replaceChildren(...[youRoom(), partyRoom(), sessionsRoom(), npcRoom(), rulesRoom(), loreRoom(), questionsRoom(),
+    comicsRoom(), libraryRoom()].filter(Boolean));
+}
+
+function census() {
+  const s = state.status;
+  if (!s) return "";
+  const parts = [];
+  const sessions = state.sessions ? state.sessions.length : (s.kinds.transcript || 0);
+  if (sessions) parts.push(`${plural(sessions, "session")} recorded`);
+  if (mains().length) parts.push(plural(mains().length, "character"));
+  if (companions().length) parts.push(plural(companions().length, "companion"));
+  const books = state.rules ? state.rules.books.filter((b) => !b.house).length : 0;
+  if (books) parts.push(plural(books, "rulebook"));
+  if (state.comics && state.comics.length) parts.push(plural(state.comics.length, "comic"));
+  return parts.length ? `${listOf(parts)}.` : "Nothing is in the archive yet.";
+}
+
+function room(title, link, body, extra = "") {
+  return el("section", { class: `room ${extra}` },
+    el("header", { class: "room-head" }, el("h3", { text: title }), link), body);
+}
+
+// The first room is the signed-in person's: their character and what is still
+// to write about them, answers to what they sent, and the NPCs they starred.
+function youRoom() {
+  const s = state.status, me = s && s.user;
+  if (!me) return null;
+  const counts = s.lore || {};
+  const c = me.character && state.party ? state.party.characters.find((x) => x.id === me.character) : null;
+  let mine;
+  if (c) {
+    const names = { summary: "who they are", appearance: "looks", personality: "personality", backstory: "backstory",
+                    goals: "goals", bonds: "bonds", notes: "anything else" };
+    const missing = Object.keys(names).filter((k) => !(k === "summary" ? c.summary : (c.written || []).includes(k)));
+    const write = () => { state.openWriting = c.id; navigate(c.id); };
+    mine = el("div", { class: "you-char" },
+      el("a", { class: "you-portrait", href: `#${c.id}`, "aria-hidden": "true", tabindex: "-1" }, avatar(c, "lg")),
+      el("div", { class: "you-text" },
+        el("span", { class: "you-label", text: "Your character" }),
+        el("a", { class: "you-name", href: `#${c.id}`, text: c.name }),
+        el("p", { class: "you-progress", text: missing.length
+          ? `${Object.keys(names).length - missing.length} of ${Object.keys(names).length} parts of their page are written. Still to write: ${listOf(missing.map((k) => names[k]))}.`
+          : "Every part of their page is written. Keep it up to date as the story moves." }),
+        missing.length ? el("p", { class: "you-nudge", text: "Be as detailed as you can: names, places, and why. The chats answer about them from what you write." }) : null,
+        el("button", { class: missing.length ? "btn btn-primary" : "btn", type: "button", onclick: write }, `Write about ${c.name}`)));
+  } else {
+    mine = el("div", { class: "you-char none" },
+      el("p", { text: me.admin
+        ? "Your login isn't linked to a character yet. Link yours, and everyone else's, on the People page; then each player's Home shows their character."
+        : "Your login isn't linked to your character yet. Ask an admin to link it; then you can write about them here." }),
+      me.admin ? el("button", { class: "btn", type: "button", onclick: () => navigate("people") }, "Open People") : null);
+  }
+  const alerts = [];
+  if (counts.review && counts.pending) alerts.push(el("a", { class: "you-alert", href: "#suggestions" }, `${plural(counts.pending, "suggestion")} waiting for you to review`));
+  if (counts.news) alerts.push(el("a", { class: "you-alert", href: "#suggestions" }, `${plural(counts.news, "new answer")} to what you sent`));
+  if (counts.mine_pending) alerts.push(el("a", { class: "you-line", href: "#suggestions" }, `${plural(counts.mine_pending, "suggestion")} of yours waiting for review`));
+  const stars = state.npcs ? state.npcs.npcs.filter((n) => n.starred) : [];
+  const side = el("div", { class: "you-side" },
+    alerts.length ? el("div", { class: "you-alerts" }, alerts) : null,
+    el("h4", { text: "Your NPCs" }),
+    stars.length ? el("ul", { class: "you-stars" }, stars.slice(0, 10).map((n) => el("li", {},
+      el("a", { href: `#npcs/${n.id}`, dir: "auto" }, el("span", { class: "star-mark", html: STAR }), n.name))))
+      : el("p", { class: "room-empty", text: "Star the NPCs you care about on the NPCs page, and they gather here." }));
+  return room(`Welcome back, ${me.name}`, el("a", { class: "room-link", href: "#npcs" }, "All NPCs"),
+    el("div", { class: "you" }, mine, side), "wide you-room");
+}
+
+function npcRoom() {
+  const d = state.npcs;
+  if (!d) return null;
+  const important = d.npcs.filter((n) => n.important);
+  const shown = (important.length ? important : [...d.npcs].sort((a, b) => b.last_n - a.last_n)).slice(0, 6);
+  return room("NPCs", d.npcs.length ? el("a", { class: "room-link", href: "#npcs" }, `All ${d.npcs.length}`) : null,
+    d.npcs.length ? el("div", { class: "room-body" },
+      el("p", { class: "room-sub", text: important.length ? "Marked important for everyone" : "Seen most recently" }),
+      el("ul", { class: "shelf-list" }, shown.map((n) => el("li", {}, el("a", { href: `#npcs/${n.id}` },
+        el("span", { class: "shelf-title", dir: "auto", text: n.name }), el("span", { class: "shelf-sub", text: n.last || "added by hand" }))))))
+      : el("p", { class: "room-empty", text: d.can_mark ? "No NPCs yet. The NPCs page can find them in the sessions." : "No NPCs yet. Add the first one on the NPCs page." }));
+}
+
+function loreRoom() {
+  const l = state.lore;
+  if (!l) return null;
+  return room("Lore notes", l.notes.length > 4 ? el("a", { class: "room-link", href: "#lore" }, `All ${l.notes.length}`) : null,
+    el("div", { class: "room-body" },
+      l.notes.length ? el("ul", { class: "shelf-list" }, l.notes.slice(0, 4).map((n) => el("li", {}, el("a", { href: "#lore" },
+        el("span", { class: "shelf-title", dir: "auto", text: n.title }), el("span", { class: "shelf-sub", text: n.topic })))))
+        : el("p", { class: "room-empty", text: "Places, factions, legends: write down what the party learns, and the chats can answer from it." }),
+      el("button", { class: "btn", type: "button", onclick: () => { state.openNote = true; navigate("lore"); } }, "Write a note")));
+}
+
+function partyRoom() {
+  if (!mains().length && !companions().length) return null;
+  const mine = state.status && state.status.user && state.status.user.character;
+  return room("The party", null, el("ul", { class: "roster" },
+    mains().map((c) => el("li", { class: c.id === mine ? "yours" : null }, el("a", { href: `#${c.id}` }, avatar(c, "lg"),
+      el("span", { class: "roster-name", text: c.name }),
+      c.id === mine ? el("span", { class: "roster-player", text: "You" })
+        : c.player ? el("span", { class: "roster-player", text: c.player }) : null))),
+    companions().length ? el("li", { class: "roster-more" }, el("a", { href: "#companions" },
+      el("span", { class: "avatar-stack ring" }, companions().slice(0, 3).map((c) => avatar(c, "sm"))),
+      el("span", { class: "roster-name", text: "Companions" }),
+      el("span", { class: "roster-player", text: plural(companions().length, "companion") }))) : null), "wide");
+}
+
+function sessionsRoom() {
+  const all = state.sessions;
+  if (!all) return room("Sessions", null, el("p", { class: "room-empty", text: "Opening the sessions…" }));
+  if (!all.length) return room("Sessions", null, el("p", { class: "room-empty",
+    text: "No sessions yet. Transcribe a recording, then re-index in the Library." }));
+  const sorted = [...all].sort((a, b) => (b.number ?? -1) - (a.number ?? -1) || (b.date || "").localeCompare(a.date || ""));
+  const more = sorted.length > 6 ? el("button", { class: "room-link", type: "button", onclick: () => revealRail("library") },
+    `All ${sorted.length} sessions`) : null;
+  return room("Sessions", more, el("ol", { class: "ledger" }, sorted.slice(0, 6).map((d) => el("li", {},
+    el("button", { class: "ledger-row", type: "button", onclick: () => askAboutSession(d),
+      title: `Ask about ${d.title}`, "aria-label": `Ask about ${d.title}` },
+      el("span", { class: "ledger-no" + (d.number ? "" : " none"), "aria-hidden": "true", text: d.number ?? "–" }),
+      el("span", { class: "ledger-text" },
+        el("span", { class: "ledger-date", text: d.number ? `Session ${d.number}` : longDate(d.date) || d.session }),
+        el("span", { class: "ledger-sub", text: d.number ? longDate(d.date) : `${d.session}, not numbered yet` })),
+      el("span", { class: "ledger-ask", text: "Ask about it" }))))));
+}
+
+// Set the question box up for one session: the story chat, searching only that session.
+function askAboutSession(d) {
+  if (state.controller) return;
+  state.scope = "story";
+  state.focus.story = [{ key: d.path, title: d.title, ids: [d.path] }];
+  saveState(); syncScope();
+  const q = $("#question");
+  q.value = d.number ? `What happened in session ${d.number}?` : "What happened in this session?";
+  q.dispatchEvent(new Event("input"));
+  q.focus(); q.select();
+}
+
+function rulesRoom() {
+  const r = state.rules;
+  if (!r) return room("Rules", null, el("p", { class: "room-empty", text: "Opening the rules…" }));
+  const books = sortBooks(r.books.filter((b) => !b.house));
+  const house = r.house.length + r.books.filter((b) => b.house).reduce((n, b) => n + b.entries, 0);
+  const row = (title, sub, href) => el("li", {}, el("a", { href }, el("span", { class: "shelf-title", text: title }),
+    el("span", { class: "shelf-sub", text: sub })));
+  return room("Rules", el("a", { class: "room-link", href: "#rules" }, "Books & house rules"),
+    el("div", { class: "room-body" },
+      el("ul", { class: "shelf-list" },
+        row("House rules", house ? plural(house, "rule") : "None yet", "#rules"),
+        row("Rulings from the sessions", r.rulings ? plural(r.rulings, "ruling") : "None found yet", "#rules/sessions"),
+        books.slice(0, 4).map((b) => row(b.title, b.entries ? plural(b.entries, "section") : "Can't be searched yet",
+          b.entries ? `#rules/book/${b.id}` : "#rules"))),
+      el("button", { class: "btn", type: "button", onclick: () => $('#scope input[value="rules"]').click() }, "Ask the rules chat")));
+}
+
+function questionsRoom() {
+  const convs = state.convs.filter((c) => c.messages.length).slice(0, 5);
+  return room("Your questions",
+    convs.length ? el("button", { class: "room-link", type: "button", onclick: () => revealRail("chats") }, "All questions") : null,
+    convs.length ? el("ul", { class: "recent" }, convs.map((c) => el("li", {},
+      el("button", { type: "button", onclick: () => openConversation(c.id) },
+        el("span", { class: "recent-q", dir: "auto", text: c.title || "Untitled" }),
+        el("span", { class: "recent-when", text: `${scopeOf(c) === "rules" ? "Rules chat, " : ""}${fmtDate(c.updated)}` })))))
+    : el("p", { class: "room-empty", text: "Ask something below. Your questions are kept here, in this browser." }));
+}
+
+function comicsRoom() {
+  const comics = state.comics || [];
+  if (!comics.length) return null;
+  return room("Comics", comics.length > 3 ? el("a", { class: "room-link", href: "#comics" }, `All ${comics.length} comics`) : null,
+    el("ul", { class: "covers" }, comics.slice(0, 3).map((m) => el("li", {}, el("a", { href: `#comics/${m.id}` },
+      el("img", { src: sizedImage(m.pages[0], 320), alt: "", loading: "lazy" }),
+      el("span", { class: "cover-title", dir: "auto", text: m.title }))))));
+}
+
+function libraryRoom() {
+  const s = state.status;
+  if (!s) return null;
+  return el("section", { class: "room wide library-line" },
+    el("p", {}, s.documents
+      ? `The Library holds ${plural(s.documents, "file")}: notes, character sheets, rulebooks and session transcripts.`
+      : "The Library is empty. Add your notes, character sheets and rulebooks there."),
+    el("button", { class: "btn", type: "button", onclick: () => revealRail("library") }, state.canEdit ? "Add to the Library" : "Open the Library"));
+}
+
+// Show the left panel on one of its tabs: slide it in on phones, unhide it on wide screens.
+function revealRail(tab) {
+  showTab(tab);
+  if (matchMedia(NARROW).matches) openRail();
+  else if (layout.railHidden) { layout.railHidden = false; applyLayout(); }
 }
 
 /* ---------------------------------------------------------------- library */
@@ -794,7 +1036,7 @@ async function loadDocuments() {
     const books = documents.filter((d) => d.collection === "rules");
     const sessions = documents.filter((d) => d.kind === "transcript")
       .sort((a, b) => (a.number ?? 1e9) - (b.number ?? 1e9) || (a.date || "").localeCompare(b.date || ""));
-    loadFocusOptions.reset();       // files came or went, or a session was renumbered
+    loadFocusOptions.reset(); loadSessions.reset();   // files came or went, or a session was renumbered
     groups.replaceChildren(
       el("div", { class: "doc-group" }, el("h3", { text: `Documents · ${files.length}` }),
         files.length ? el("ul", { class: "doc-list" }, files.map((d) => docRow(d, state.canEdit)))
@@ -908,6 +1150,16 @@ function renderPartyList() {
     el("a", { class: "party-row" + (view.kind === "comics" || view.kind === "comic" ? " active" : ""), href: "#comics" },
       el("span", { class: "who-text" }, el("span", { class: "n", text: "Comics" }),
         el("span", { class: "s", text: comics.length ? plural(comics.length, "comic") : "none yet" })))));
+  const npcs = state.npcs && state.npcs.npcs, starred = npcs ? npcs.filter((n) => n.starred).length : 0;
+  items.push(el("li", { class: "party-sep" },
+    el("a", { class: "party-row" + (view.kind === "npcs" || view.kind === "npc" ? " active" : ""), href: "#npcs" },
+      el("span", { class: "who-text" }, el("span", { class: "n", text: "NPCs" }),
+        el("span", { class: "s", text: !npcs ? "" : !npcs.length ? "none yet" : `${plural(npcs.length, "NPC")}${starred ? `, ${starred} starred by you` : ""}` })))));
+  const notes = state.lore && state.lore.notes;
+  items.push(el("li", {},
+    el("a", { class: "party-row" + (view.kind === "lore" ? " active" : ""), href: "#lore" },
+      el("span", { class: "who-text" }, el("span", { class: "n", text: "Lore notes" }),
+        el("span", { class: "s", text: !notes ? "" : notes.length ? plural(notes.length, "note") : "none yet" })))));
   $("#party-list").replaceChildren(...items);
 }
 
@@ -952,7 +1204,7 @@ function askFresh(question, scope = "story") {
   if (state.controller) return;
   state.scope = scope;
   newConversation(scope);
-  navigate("");
+  navigate("chat");
   showTab("chats");
   ask(question);
 }
@@ -1049,7 +1301,7 @@ async function renderProfile(id) {
     el("header", { class: "hero" + (c.portrait ? " has-portrait" : "") },
       avatar(c, "xl"),
       el("div", { class: "hero-text" },
-        el("div", { class: "eyebrow", text: c.role === "companion" ? "Companion" : partyName() }),
+        el("div", { class: "eyebrow", text: c.yours ? "Your character" : c.role === "companion" ? "Companion" : partyName() }),
         el("h2", { text: c.name }),
         c.full_name && c.full_name !== c.name ? el("div", { class: "full", text: c.full_name }) : null,
         c.title ? el("div", { class: "title-line", text: c.title }) : null,
@@ -1060,8 +1312,10 @@ async function renderProfile(id) {
     c.summary ? el("p", { class: "summary", dir: "auto", text: c.summary }) : null,
     el("div", { class: "ask-row" }, el("span", { class: "meet-label", text: "Ask" }),
       characterQuestions(c).map((q) => el("button", { class: "ask-chip", type: "button", onclick: () => askFresh(q) }, q))),
+    renderWritten(c),
     renderSheet(c)));
   renderAppearances(c);
+  if (state.openWriting === id) { state.openWriting = null; openWriting(c, $("#written")); }
 }
 
 function renderCompanions() {
@@ -1206,7 +1460,7 @@ function renderRulesList() {
     class: "party-row sub" + on(view.kind === "book" && view.id === b.id), href: b.entries ? `#rules/book/${b.id}` : "#rules",
     title: b.note || b.title },
     el("span", { class: "who-text" }, el("span", { class: "n", text: b.title }),
-      el("span", { class: "s", text: b.entries ? plural(b.entries, "rule") : b.indexed ? "no text yet" : "not indexed yet" }))))));
+      el("span", { class: "s", text: b.entries ? plural(b.entries, b.house ? "rule" : "section") : b.indexed ? "can't be searched yet" : "not read yet" }))))));
   items.push(el("li", { class: "party-sep" }, el("a", { class: "party-row" + on(view.kind === "rules" && view.page === "sessions"), href: "#rules/sessions" },
     el("span", { class: "who-text" }, el("span", { class: "n", text: "From the sessions" }),
       el("span", { class: "s", text: `${plural(r.rulings, "rule")} · ${read} of ${plural(r.sessions.length, "session")} read` })))));
@@ -1325,40 +1579,71 @@ function searchBar(page, onFilter) {
   return el("div", { class: "rule-search" }, input, askIt);
 }
 
+// "Player's Handbook (2024)" -> ["Player's Handbook", "2024"]
+const splitTitle = (title) => { const m = title.match(/^(.*?)\s*\(([^()]+)\)$/); return m ? [m[1], m[2]] : [title, ""]; };
+// The rules chat goes by the 2024 books; the others are for monsters, places and ideas.
+const isCurrent = (b) => /\b2024\b/.test(b.title);
+const sortBooks = (books) => [...books].sort((x, y) =>
+  isCurrent(y) - isCurrent(x) || Boolean(y.entries) - Boolean(x.entries) || x.title.localeCompare(y.title));
+
 function renderRulesBooks() {
   const r = state.rules;
   pageTitle("Books & house rules");
   const editing = state.editing;
+  // House rules are one list: those added here, and the ones in house-rules files.
+  const files = r.books.filter((b) => b.house), books = sortBooks(r.books.filter((b) => !b.house));
+  const count = r.house.length + files.reduce((n, b) => n + b.entries, 0);
   const house = el("section", { class: "rules-section" },
     el("h3", { class: "section-label" }, "House rules",
-      el("span", { class: "label-meta", text: r.house.length ? plural(r.house.length, "rule") : "" }),
+      el("span", { class: "label-meta", text: count ? plural(count, "rule") : "" }),
       r.can_edit && editing !== "new" ? el("button", { class: "btn label-btn", type: "button",
         onclick: () => { state.editing = "new"; renderRulesView(); } }, "Add a house rule") : null),
     editing === "new" ? ruleForm({}, "books") : null,
-    r.house.length ? el("div", { class: "rule-list" }, r.house.map((rule) => (editing === rule.id ? ruleForm(rule, "books") : ruleCard(rule, "books"))))
-      : editing !== "new" ? el("p", { class: "muted note", text: r.books.some((b) => b.house)
-        ? "None added here yet. Your house-rules files are on the shelf below."
-        : r.can_edit ? "None yet. Add the rules your table plays by; the rules chat puts them above the books."
-        : "None yet. The DM or an admin can add them." }) : null);
+    r.house.length ? el("div", { class: "rule-list" }, r.house.map((rule) => (editing === rule.id ? ruleForm(rule, "books") : ruleCard(rule, "books")))) : null,
+    files.map((b) => el("div", { class: "house-file" },
+      el("h4", {}, "From the file ", b.entries ? el("a", { href: `#rules/book/${b.id}`, text: b.title }) : el("span", { text: b.title })),
+      el("ul", { class: "house-entries", id: `house-${b.id}` },
+        el("li", { class: "muted small", text: b.entries ? "Opening…" : b.note || "Not read yet." })))),
+    !count && !files.length && editing !== "new" ? el("p", { class: "muted note", text: r.can_edit
+      ? "None yet. Add the rules your table plays by; the rules chat puts them above the books."
+      : "None yet. The DM or an admin adds them here." }) : null);
+  const current = books.filter(isCurrent), other = books.filter((b) => !isCurrent(b)), both = current.length && other.length;
   const shelf = el("section", { class: "rules-section" },
-    el("h3", { class: "section-label" }, "Rulebooks", el("span", { class: "label-meta", text: plural(r.books.length, "file") })),
-    r.books.length ? el("div", { class: "book-grid" }, r.books.map((b) => el(b.entries ? "a" : "div", {
-      class: "book-card" + (b.entries ? "" : " unread"), href: b.entries ? `#rules/book/${b.id}` : null },
-      el("span", { class: "book-spine", "aria-hidden": "true", text: (b.title.match(/\p{L}/u) || ["?"])[0].toUpperCase() }),
-      el("div", { class: "cc-body" },
-        el("h3", { text: b.title }),
-        el("div", { class: "cc-meta" }, [b.house ? "House rules" : "Rulebook", b.entries ? plural(b.entries, "rule") : null,
-          b.size_mb >= 0.1 ? `${b.size_mb} MB` : null].filter(Boolean).join(" · ")),
-        b.note ? el("p", { class: "note", text: b.note }) : null))))
-      : el("p", { class: "muted note", text: "No rulebooks yet. Put PDFs (or your own rules as .md, .txt or .docx) in data/Books, then re-index." }));
+    el("h3", { class: "section-label" }, "Rulebooks", el("span", { class: "label-meta", text: books.length ? plural(books.length, "book") : "" })),
+    books.length ? null : el("p", { class: "muted note", text: state.canEdit
+      ? "No rulebooks yet. Put the PDFs in data/Books, then re-index in the Library." : "No rulebooks yet." }),
+    both ? el("h4", { class: "shelf-label", text: "The rules we play by" }) : null,
+    current.length ? el("div", { class: "tomes" }, current.map(bookTile)) : null,
+    both ? el("h4", { class: "shelf-label", text: "Older editions and other books" }) : null,
+    both ? el("p", { class: "muted note", text: "The rules chat goes by the 2024 books. It uses these for monsters, places and ideas, and says when it does." }) : null,
+    other.length ? el("div", { class: "tomes" }, other.map(bookTile)) : null);
   $("#profile").replaceChildren(el("div", { class: "profile-inner" },
-    rulesHead("books", "Books & house rules", "Your rulebooks, read rule by rule, and the rules your table plays by. The rules chat answers from all of them, house rules first."),
+    rulesHead("books", "Books & house rules", "The rules your table plays by, and the books behind them. Search them here, or ask the rules chat."),
     takeRulesNote(),
     searchBar("books", updateBookResults),
     el("div", { id: "rule-results", hidden: true }),
     el("div", { id: "rule-default", class: "rules-body" }, house, shelf)));
-  renderBookShelfPanel();
+  for (const b of files.filter((f) => f.entries)) {
+    loadBook(b.id).then((book) => {
+      const list = document.getElementById(`house-${b.id}`);
+      if (list) list.replaceChildren(...book.entries.map((e) => el("li", {},
+        el("a", { href: `#rules/book/${b.id}/${e.n}`, dir: "auto", text: lastPart(e.heading) || "Introduction" }))));
+    }).catch(() => {});
+  }
   if (state.ruleQuery.trim()) updateBookResults();
+}
+
+// A rulebook on the shelf, like a cover: its name, its edition, and how much of it can be searched.
+function bookTile(b) {
+  const [name, edition] = splitTitle(b.title);
+  const readable = b.entries > 0;
+  const why = readable ? "" : !b.indexed ? (state.canEdit ? b.note : "Not read yet.")
+    : state.canEdit ? b.note : "Can't be searched yet: it's a scanned book with no text in it.";
+  return el(readable ? "a" : "div", { class: "tome" + (readable ? "" : " unread") + (isCurrent(b) ? " current" : ""),
+    href: readable ? `#rules/book/${b.id}` : null },
+    el("span", { class: "tome-name", dir: "auto", text: name }),
+    edition ? el("span", { class: "tome-edition", text: edition }) : null,
+    readable ? el("span", { class: "tome-count", text: plural(b.entries, "section") }) : el("span", { class: "tome-note", text: why }));
 }
 
 let searchSeq = 0;
@@ -1383,15 +1668,6 @@ async function updateBookResults() {
           el("div", { class: "hit-where" }, el("span", { text: hit.book_title }), el("span", { class: "clock", text: hit.location })),
           el("div", { class: "hit-heading", dir: "auto", text: hit.heading ? hit.heading.split(" > ").join(" › ") : "(untitled)" }),
           el("div", { class: "hit-snippet", dir: "auto", text: hit.snippet }))))));
-}
-
-function renderBookShelfPanel() {
-  const r = state.rules;
-  $("#appearances").replaceChildren(el("section", { class: "app-group" }, el("h3", { text: "Rulebooks" }),
-    el("ol", { class: "mentions" }, r.books.map((b) => el("li", { class: "doc-mention" },
-      b.entries ? el("a", { class: "panel-link", href: `#rules/book/${b.id}` }, b.title) : el("span", { class: "speaker", text: b.title }),
-      el("span", { class: "muted small", text: b.entries ? plural(b.entries, "rule") : b.note }))))),
-    el("p", { class: "cards-empty", text: "Open a book to see its contents here." }));
 }
 
 function matchesRule(rule, words, category) {
@@ -1525,7 +1801,7 @@ function renderSessionIndex() {
     el("p", { class: "cards-empty", text: "“Show the moment” on a rule opens the lines around it here." }));
 }
 
-async function showMoment(rule) {
+async function showMoment(rule, back = renderSessionIndex) {
   openCatalog();
   if (matchMedia(WIDE).matches && layout.catalogHidden) { layout.catalogHidden = false; applyLayout(); }
   const box = $("#appearances");
@@ -1545,7 +1821,7 @@ async function showMoment(rule) {
     el("h3", { text: m.title }),
     el("div", { class: "app-stats", text: `Around ${m.clock} · ${rule.title || "the rule"}` }),
     items.length ? el("ol", { class: "mentions" }, items) : el("p", { class: "cards-empty", text: "No lines there any more." }),
-    el("button", { class: "link-btn", type: "button", onclick: renderSessionIndex }, "All sessions")));
+    back ? el("button", { class: "link-btn", type: "button", onclick: back }, "All sessions") : null));
   if (here) here.scrollIntoView({ block: "center" });
 }
 
@@ -1596,7 +1872,7 @@ async function renderBook(id, n) {
       el("header", { class: "page-head" },
         el("a", { class: "eyebrow", href: "#rules", text: "Rulebooks" }),
         el("h2", { text: book.title }),
-        el("div", { class: "facts" }, el("span", { class: "chip", text: plural(book.entries.length, "rule") }),
+        el("div", { class: "facts" }, el("span", { class: "chip", text: plural(book.entries.length, book.kind === "pdf" ? "section" : "rule") }),
           el("span", { class: "chip", text: plural(groups.length, "chapter") }))),
       el("div", { class: "ask-row" }, el("span", { class: "meet-label", text: "Ask" }),
         [`What are the most important rules in ${book.title}?`, `What in ${book.title} matters most for our campaign?`]
@@ -1644,17 +1920,757 @@ async function refreshRules() {
   $("#profile").scrollTop = top;
 }
 
+/* ----------------------------------------------------------------- people */
+
+// Admins see who can sign in and take a login away. Adding people and setting
+// passwords stays on the server (scribe users), so no password passes through the site.
+const ROLE_NAMES = { admin: "Admin", dm: "DM", member: "Member" };
+
+async function renderPeople(note = null) {
+  pageTitle("People");
+  const box = $("#profile");
+  let res;
+  try { res = await api("/api/users"); }
+  catch (e) { box.replaceChildren(el("div", { class: "profile-inner" }, el("div", { class: "error-box", role: "alert", text: e.message }))); return; }
+  await loadParty().catch(() => {});
+  if (state.view.kind !== "people") return;
+  const status = el("p", { class: "library-note" + (note && note.error ? " error" : ""), role: "status", text: note ? note.text : "" });
+  const characters = state.party ? state.party.characters : [];
+  const plays = (u) => {
+    const select = el("select", { class: "plays", "aria-label": `Who ${u.name} plays` },
+      el("option", { value: "" }, "Plays no one"),
+      characters.map((c) => el("option", { value: c.id, selected: c.id === u.character }, c.name)));
+    select.addEventListener("change", async () => {
+      const name = select.selectedOptions[0].textContent;
+      try {
+        await api(`/api/users/${encodeURIComponent(u.name)}/character`, jsonBody("PUT", { character: select.value }));
+        renderPeople({ text: select.value ? `${u.name} plays ${name}: their Home shows ${name}, and they can write about them.`
+                                          : `${u.name} plays no one now.` });
+        refreshStatus();
+      } catch (e) { renderPeople({ text: `Could not change it: ${e.message}`, error: true }); }
+    });
+    return select;
+  };
+  const row = (u) => el("li", { class: "person" },
+    el("span", { class: "person-name", text: u.name }),
+    el("span", { class: `person-role ${u.role}`, text: ROLE_NAMES[u.role] || u.role }),
+    plays(u),
+    u.you ? el("span", { class: "muted small", text: "You" })
+      : confirmButton(el("button", { class: "btn", type: "button" }, "Remove"), `Remove ${u.name}`, async () => {
+        try {
+          await api(`/api/users/${encodeURIComponent(u.name)}`, { method: "DELETE" });
+          renderPeople({ text: `Removed ${u.name}. They can't sign in any more.` });
+        } catch (e) { renderPeople({ text: `Could not remove ${u.name}: ${e.message}`, error: true }); }
+      }));
+  box.replaceChildren(el("div", { class: "profile-inner" },
+    el("header", { class: "page-head" },
+      el("h2", { text: "People" }),
+      el("p", { class: "muted", text: "Who can sign in to the site, and who each of them plays: their Home shows that character, and they can write about them. Removing someone signs them out at once." })),
+    status,
+    res.users.length ? el("ul", { class: "people" }, res.users.map(row))
+      : el("p", { class: "muted note", text: "Nobody has a login, so the site is open on this computer only." }),
+    el("section", { class: "people-help" },
+      el("h3", { text: "Adding people and passwords" }),
+      el("p", { class: "muted", text: "These run on the computer the site runs on, so passwords never pass through the site:" }),
+      el("pre", {}, el("code", { text: [
+        "scribe users add NAME          # a member; --dm or --admin for those roles",
+        "scribe users passwd NAME       # a new password, if they forgot theirs",
+        "scribe users role NAME dm      # admin, dm or member",
+        "scribe users character NAME vaelor   # who they play; none to unlink",
+      ].join("\n") })))));
+}
+
+/* ------------------------------------------------------------------- lore */
+
+// What the players write: details about their own character, lore notes, and
+// what we know about the NPCs. Anyone suggests; an admin or the DM accepts, and only
+// then does it reach the archive (their own changes go straight in). The forms
+// ask for detail, because the chats can only answer from what is written.
+const loadLore = once(async () => (state.lore = await api("/api/lore")));
+const loadNpcs = once(async () => (state.npcs = await api("/api/npcs")));
+const reviewer = () => Boolean(state.status && state.status.lore && state.status.lore.review);
+const jsonBody = (method, body) => ({ method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+const KIND_NAME = { character: "Character", npc: "NPC", note: "Lore note" };
+const DETAIL_KEYS = ["appearance", "personality", "backstory", "goals", "bonds", "notes"];
+const LONG_FIELDS = new Set(["summary", "appearance", "personality", "backstory", "goals", "bonds", "notes", "details", "text"]);
+const ROWS = { summary: 3, backstory: 7, details: 6, text: 6 };
+
+// Each box asks questions to answer, not a label to fill: "kind.field" first, then "field".
+const PROMPTS = {
+  "character.title": "One line, like: Bladesinger of House Veyron",
+  "character.summary": "Who they are in three or four sentences: where they come from, what they do, what they want.",
+  appearance: "Height, build, face, eyes, hair, scars, clothes, how they sound, the first thing people notice.",
+  personality: "How do they talk and act? What makes them laugh, angry or afraid? Their habits, ideals and flaws.",
+  backstory: "Where were they born, and who raised them? What happened before they met the party? Name the people and places, and say when.",
+  goals: "What do they want now, and in the long run? What would they never do, and why?",
+  bonds: "Family, friends, rivals, enemies, patrons. How do they feel about each member of the party, and why?",
+  "character.notes": "Secrets the party knows, items that matter, debts, promises, what they have learned.",
+  name: "The name the party uses",
+  aliases: "Other spellings, with commas: ثورين, Thorinn",
+  "npc.summary": "Who they are in a sentence or two: race, calling, whose side they are on.",
+  details: "Everything we know: where they live, who they work for, what they want, what they did with or to the party, and in which session.",
+  "note.title": "The Silver Order",
+  text: "What it is, where, who is involved, what happened and in which session. Name names.",
+};
+
+// A note about the last change, shown once at the top of the page.
+function takeLoreNote() {
+  const n = state.loreNote;
+  state.loreNote = null;
+  return n ? el("p", { class: "note" + (n.error ? " error" : " ok"), role: "status", text: n.text }) : null;
+}
+
+function detailTips(kind) {
+  const about = kind === "character" ? "your character" : kind === "npc" ? "them" : "it";
+  return el("aside", { class: "tips" },
+    el("h4", { text: "Be as detailed as you can" }),
+    el("p", { text: `The chats answer only from what is written here, so every name, place and reason you add about ${about} is something they can tell the table later.` }),
+    el("ul", {}, ["Name the people and places, even small ones.", "Say when: which session, or how long before the campaign.",
+      "Write why, not only what: what they wanted, felt or feared.", "Arabic or English, whichever comes easier."]
+      .map((t) => el("li", { text: t }))));
+}
+
+// Counts the words written into the boxes that changed, and says whether that's enough.
+function detailMeter(form) {
+  const fillBar = el("i"), bar = el("span", { class: "meter-bar" }, fillBar), text = el("span", { class: "meter-text" });
+  const update = () => {
+    let words = 0;
+    for (const box of form.querySelectorAll("textarea[data-before], input[data-before]")) {
+      if (box.value.trim() !== box.dataset.before.trim()) words += box.value.trim().split(/\s+/).filter(Boolean).length;
+    }
+    const level = !words ? 0 : words < 25 ? 1 : words < 90 ? 2 : 3;
+    fillBar.style.width = `${Math.min(100, (words / 120) * 100)}%`;
+    bar.dataset.level = level;
+    text.textContent = ["Change the boxes you want to; leave the rest as they are.",
+      `${plural(words, "word")} so far. Add who, where, when and why.`,
+      `${plural(words, "word")}. A good start: names, places and the session it happened in make it more useful.`,
+      `${plural(words, "word")}. Plenty of detail, thank you.`][level];
+  };
+  form.addEventListener("input", update);
+  requestAnimationFrame(update);
+  return el("div", { class: "detail-meter", role: "status" }, bar, text);
+}
+
+// One suggestion's form. The boxes start with what is there now (or, changing one of yours
+// that is still waiting, with what you sent); only what differs from what is there now is sent.
+async function suggestForm({ kind, target = "", now = {}, title, onDone, onCancel, suggestion = null }) {
+  const lore = await loadLore();
+  const labels = lore.fields[kind];
+  const note = el("span", { class: "form-note", role: "status" });
+  const control = (key) => {
+    const before = now[key] || "", placeholder = PROMPTS[`${kind}.${key}`] || PROMPTS[key] || "";
+    const value = suggestion && key in suggestion.fields ? suggestion.fields[key] : before;
+    if (key === "topic") {
+      return el("select", { name: key, "data-before": before },
+        ["", ...lore.topics].map((t) => el("option", { value: t, selected: t === value }, t || "Choose one")));
+    }
+    return LONG_FIELDS.has(key)
+      ? el("textarea", { name: key, rows: ROWS[key] || 4, dir: "auto", maxlength: 8000, placeholder, "data-before": before, text: value })
+      : el("input", { name: key, value, dir: "auto", maxlength: key === "aliases" ? 300 : 140, placeholder, "data-before": before });
+  };
+  const source = el("input", { name: "source", dir: "auto", maxlength: 300, value: suggestion ? suggestion.source : "",
+    placeholder: "Session 12, my backstory notes, what the DM told us…" });
+  const form = el("form", { class: "rule-form suggest-form" },
+    el("h3", { text: title }),
+    detailTips(kind),
+    Object.keys(labels).map((key) => el("label", { class: "field" }, el("span", { text: labels[key] }), control(key))),
+    el("label", { class: "field" }, el("span", { text: "Where this comes from (optional)" }), source),
+    el("div", { class: "form-actions" },
+      el("button", { class: "btn btn-primary", type: "submit" }, suggestion ? "Save the changes" : reviewer() ? "Save" : "Send for review"),
+      el("button", { class: "btn", type: "button", onclick: onCancel }, "Cancel"),
+      note));
+  form.querySelector(".form-actions").before(detailMeter(form));
+  const busy = (yes) => form.querySelectorAll("button").forEach((b) => { b.disabled = yes; });
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const changed = {};
+    for (const box of form.querySelectorAll("[data-before]")) {
+      if (box.value.trim() !== box.dataset.before.trim()) changed[box.name] = box.value;
+    }
+    if (!Object.keys(changed).length) {
+      note.textContent = suggestion ? "That is the same as what is there now: take it back instead." : "Change something first.";
+      note.classList.add("error");
+      return;
+    }
+    note.textContent = suggestion ? "Saving…" : reviewer() ? "Saving and indexing…" : "Sending…";
+    note.classList.remove("error");
+    busy(true);
+    try {
+      const res = suggestion
+        ? await api(`/api/lore/suggestions/${encodeURIComponent(suggestion.id)}`, jsonBody("PUT", { fields: changed, source: source.value }))
+        : await api("/api/lore/suggestions", jsonBody("POST", { kind, target, fields: changed, source: source.value }));
+      refreshStatus();
+      loadParty.reset(); loadNpcs.reset(); loadLore.reset(); loadFocusOptions.reset();
+      onDone(suggestion ? { text: "Changed. Whoever reviews it sees your new version." }
+        : res.suggestion.status === "accepted"
+        ? (res.indexed === false ? { text: res.note, error: true } : { text: "Saved. The chats can find it now." })
+        : { text: "Sent. An admin or the DM reads it before it goes in; their answer shows on Home and under Suggestions. You can still change it until then." });
+    } catch (err) {
+      note.textContent = err.message;
+      note.classList.add("error");
+      busy(false);
+    }
+  });
+  form.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); onCancel(); } });
+  requestAnimationFrame(() => {
+    form.scrollIntoView({ block: "start", behavior: "smooth" });
+    form.querySelector("textarea, input, select").focus({ preventScroll: true });
+  });
+  return form;
+}
+
+// One of yours, still waiting: it can be changed until an admin or the DM decides.
+function waitingNote(s, where, now, redraw) {
+  const edit = async () => {
+    if (where.querySelector(".suggest-form")) return;
+    let form = null;
+    form = await suggestForm({ kind: s.kind, target: s.target, now, suggestion: s, title: "Change what you sent",
+      onCancel: () => form.remove(), onDone: (note) => { state.loreNote = note; redraw(); } });
+    where.append(form);
+  };
+  return el("p", { class: "note waiting" }, `What you sent on ${s.created.slice(0, 10)} is waiting for review; you can still change it. `,
+    el("button", { class: "inline-btn", type: "button", onclick: edit }, "Edit it"));
+}
+
+// On a character's page: what the players wrote, and the way to write more.
+function renderWritten(c) {
+  const section = el("section", { class: "written", id: "written" });
+  const fields = c.written.fields, by = c.written.by;
+  const label = c.yours ? `Write about ${c.name}` : reviewer() ? "Change it" : "Suggest a change";
+  const open = () => openWriting(c, section);
+  section.append(el("h3", { class: "section-label" }, "From the players",
+    c.can_suggest ? el("button", { class: "btn label-btn", type: "button", onclick: open }, label) : null));
+  const note = takeLoreNote();
+  if (note) section.append(note);
+  const now = { title: c.title, summary: c.summary, ...c.written.fields };
+  for (const s of c.your_waiting) section.append(waitingNote(s, section, now, () => renderProfile(c.id)));
+  const others = c.waiting - c.your_waiting.length;
+  if (others && reviewer()) {
+    section.append(el("p", { class: "note waiting" }, `${plural(others, "suggestion")} about ${c.name} ${others === 1 ? "is" : "are"} waiting for you. `,
+      el("a", { href: "#suggestions" }, "Review them")));
+  }
+  const shown = DETAIL_KEYS.filter((k) => fields[k]);
+  if (shown.length) {
+    section.append(el("dl", { class: "written-list" }, shown.flatMap((k) => [
+      el("dt", {}, c.fields[k], by[k] ? el("span", { class: "by", text: `from ${by[k]}` }) : null),
+      el("dd", { dir: "auto", text: fields[k] })])));
+    const missing = DETAIL_KEYS.filter((k) => !fields[k]);
+    if (c.can_suggest && missing.length) {
+      section.append(el("p", { class: "muted note", text: `Not written yet: ${listOf(missing.map((k) => c.fields[k].toLowerCase()))}.` }));
+    }
+  } else if (c.yours && c.your_waiting.length) {
+    section.append(el("p", { class: "muted note", text: "Nothing is in yet: once an admin or the DM accepts what you sent, it shows here." }));
+  } else if (c.yours) {
+    section.append(el("div", { class: "nudge" },
+      el("p", { text: `Nobody has written about ${c.name} yet, and you know them best. Tell the archive how they look, where they come from and what they want. The more detail you give, the better the chats can answer about them.` }),
+      el("button", { class: "btn btn-primary", type: "button", onclick: open }, label)));
+  } else {
+    section.append(el("p", { class: "muted note", text: c.can_suggest
+      ? `Nothing is written about ${c.name} yet.`
+      : `Nothing is written about ${c.name} yet. Whoever plays them can add it.` }));
+  }
+  return section;
+}
+
+async function openWriting(c, section) {
+  if (section.querySelector(".suggest-form")) return;
+  let form = null;
+  form = await suggestForm({ kind: "character", target: c.id, now: { title: c.title, summary: c.summary, ...c.written.fields },
+    title: c.yours ? `Write about ${c.name}` : `${reviewer() ? "Change" : "Suggest a change to"} ${c.name}`,
+    onCancel: () => form.remove(),
+    onDone: (note) => { state.loreNote = note; renderProfile(c.id); } });
+  section.append(form);
+}
+
+/* ------------------------------------------------------------------- npcs */
+
+// #npcs: everyone the party has met. Stars are each account's own; "important"
+// is one mark for everyone, set by an admin or the DM.
+const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.4l2.6 5.4 5.9.8-4.3 4.1 1.1 5.9L12 16.8l-5.3 2.8 1.1-5.9-4.3-4.1 5.9-.8z"/></svg>';
+const NPC_FILTERS = [["all", "Everyone"], ["starred", "Your stars"], ["important", "Important"]];
+
+function starButton(n, redraw) {
+  const b = el("button", { class: "star-btn" + (n.starred ? " on" : ""), type: "button", html: STAR,
+    "aria-pressed": String(n.starred), "aria-label": `Star ${n.name} for yourself`,
+    title: n.starred ? "Starred by you. Click to take your star away." : "Star for yourself: only you see your stars" });
+  b.addEventListener("click", async (e) => {
+    e.preventDefault(); e.stopPropagation();
+    b.disabled = true;
+    try {
+      await api(`/api/npcs/${encodeURIComponent(n.id)}/star`, jsonBody("PUT", { on: !n.starred }));
+      n.starred = !n.starred;
+      loadNpcs.reset();
+      redraw();
+    } catch (err) { b.title = err.message; b.disabled = false; }
+  });
+  return b;
+}
+
+function importantButton(n, redraw) {
+  if (!state.npcs || !state.npcs.can_mark) return n.important ? el("span", { class: "imp-badge", text: "Important" }) : null;
+  const b = el("button", { class: "imp-btn" + (n.important ? " on" : ""), type: "button", "aria-pressed": String(n.important),
+    title: n.important ? "Marked important for everyone. Click to take the mark away." : "Mark important for everyone" },
+  n.important ? "Important" : "Mark important");
+  b.addEventListener("click", async () => {
+    b.disabled = true;
+    try {
+      await api(`/api/npcs/${encodeURIComponent(n.id)}/important`, jsonBody("PUT", { on: !n.important }));
+      n.important = !n.important;
+      loadNpcs.reset();
+      redraw();
+    } catch (err) { b.title = err.message; b.disabled = false; }
+  });
+  return b;
+}
+
+function npcCard(n, redraw) {
+  const where = !n.sessions ? "Added by hand" : n.sessions === 1 ? `In ${n.first}` : `In ${plural(n.sessions, "session")}, last ${n.last}`;
+  return el("article", { class: "npc-card" + (n.important ? " important" : "") },
+    el("a", { class: "npc-link", href: `#npcs/${n.id}` },
+      el("h4", { class: "npc-name", dir: "auto", text: n.name }),
+      n.aliases.length ? el("div", { class: "npc-aliases" }, ...n.aliases.flatMap((a, i) => [i ? ", " : "", el("bdi", { text: a })])) : null,
+      el("p", { class: "npc-summary" + (n.summary ? "" : " muted"), dir: "auto", text: n.summary || "Nobody has said who they are yet." }),
+      el("span", { class: "npc-meta", text: where })),
+    el("div", { class: "npc-marks" }, starButton(n, redraw), n.important ? el("span", { class: "imp-badge", text: "Important" }) : null));
+}
+
+async function renderNpcs() {
+  pageTitle("NPCs");
+  const box = $("#profile");
+  let data;
+  try { data = await loadNpcs(); }
+  catch (e) { box.replaceChildren(el("div", { class: "profile-inner" }, el("div", { class: "error-box", role: "alert", text: e.message }))); return; }
+  if (state.view.kind !== "npcs") return;
+  renderPartyList();
+  const list = el("div", { class: "npc-sections" }), slot = el("div");
+  const redraw = () => fill();
+  const fill = () => {
+    const words = state.npcQuery.toLowerCase().split(/\s+/).filter(Boolean);
+    const match = (n) => words.every((w) => `${n.name} ${n.aliases.join(" ")} ${n.summary}`.toLowerCase().includes(w));
+    const picked = data.npcs.filter((n) => match(n) && (state.npcFilter === "all" || n[state.npcFilter]));
+    const recent = (a, b) => b.last_n - a.last_n || a.name.localeCompare(b.name);
+    const top = state.npcFilter === "all" && !words.length ? picked.filter((n) => n.important).sort(recent) : [];
+    const rest = picked.filter((n) => !top.includes(n)).sort(recent);
+    const group = (title, items) => el("section", { class: "npc-section" },
+      el("h3", { class: "section-label" }, title, el("span", { class: "label-meta", text: plural(items.length, "NPC") })),
+      el("div", { class: "npc-grid" }, items.map((n) => npcCard(n, redraw))));
+    const empty = !data.npcs.length
+      ? `No NPCs yet. ${data.can_mark ? "Find them in the sessions above, or add one by hand." : "Add the first one, or ask the DM to find them in the sessions."}`
+      : words.length ? "No NPC matches that."
+      : state.npcFilter === "starred" ? "You haven't starred anyone yet. Star the NPCs you care about and they gather here, and on your Home."
+      : `No NPC is marked important yet. ${data.can_mark ? "Open one and mark it." : "The DM or an admin marks them."}`;
+    list.replaceChildren(...[top.length ? group("Important", top) : null,
+      rest.length ? group(top.length ? "Everyone else" : NPC_FILTERS.find(([v]) => v === state.npcFilter)[1], rest) : null,
+      picked.length ? null : el("p", { class: "muted note", text: empty })].filter(Boolean));
+  };
+  const search = el("input", { type: "search", class: "rule-search-input", value: state.npcQuery, dir: "auto",
+    "aria-label": "Find an NPC", placeholder: "Find an NPC by name or by who they are…" });
+  search.addEventListener("input", () => { state.npcQuery = search.value; fill(); });
+  const filters = el("fieldset", { class: "segmented", "aria-label": "Which NPCs" }, NPC_FILTERS.map(([value, label]) =>
+    el("label", {}, el("input", { type: "radio", name: "npc-filter", value, checked: state.npcFilter === value,
+      onchange: () => { state.npcFilter = value; fill(); } }), el("span", { text: label }))));
+  const add = el("button", { class: "btn", type: "button", onclick: async () => {
+    if (slot.firstChild) return;
+    slot.append(await suggestForm({ kind: "npc", title: reviewer() ? "Add an NPC" : "Suggest an NPC to add",
+      onCancel: () => slot.replaceChildren(),
+      onDone: (note) => { state.loreNote = note; renderNpcs(); } }));
+  } }, "Add an NPC");
+  fill();
+  box.replaceChildren(el("div", { class: "profile-inner wide" },
+    el("header", { class: "page-head" },
+      el("div", { class: "eyebrow", text: partyName() }),
+      el("h2", { text: "NPCs" }),
+      el("p", { class: "muted", text: "Everyone the party has met, found in the session transcripts and filled in by the players. Star the ones you care about: your stars are yours alone. The important ones are marked for everyone." })),
+    takeLoreNote(),
+    data.can_mark ? npcFindBox(data) : null,
+    el("div", { class: "rule-tools" }, el("div", { class: "rule-search" }, search), filters, add),
+    slot,
+    list));
+}
+
+function npcFindBox(data) {
+  const x = data.extraction || {}, unread = data.sessions - data.sessions_read;
+  const box = el("div", { class: "extract-box", id: "npc-find" });
+  if (x.running) {
+    const pct = x.calls ? Math.round((100 * (x.calls_done || 0)) / x.calls) : 0;
+    box.append(
+      el("div", { class: "extract-line" }, el("span", { class: "dot busy" }),
+        `Reading ${x.session || "the sessions"}${x.batch ? `, part ${x.batch} of ${x.batches}` : ""}…`),
+      el("div", { class: "progress", role: "progressbar", "aria-valuenow": pct, "aria-valuemin": 0, "aria-valuemax": 100 }, el("i", { style: `width:${pct}%` })),
+      el("div", { class: "muted small", text: `${x.calls_done || 0} of ${plural(x.calls || 0, "call")} done · ${plural(x.new || 0, "new NPC")} so far` }));
+    pollNpcFind();
+    return box;
+  }
+  box.append(el("div", { class: "extract-line" }, el("span", { class: "dot" + (unread ? "" : " ok") }),
+    unread ? `${plural(unread, "session")} not read for NPCs yet.` : "Every session has been read for NPCs."));
+  if (x.error) box.append(el("p", { class: "note error", text: x.error }));
+  else if (x.finished) box.append(el("p", { class: "note", text: `The last run finished at ${x.finished} and found ${plural(x.new || 0, "new NPC")}.` }));
+  if (unread) {
+    const start = el("button", { class: "btn btn-primary", type: "button" }, "Find the NPCs in them");
+    start.addEventListener("click", () => confirmNpcFind(start));
+    box.append(el("div", { class: "form-actions" }, start));
+  }
+  box.append(el("p", { class: "muted small", text: "The language model reads each transcript in parts, one call per part, and writes down everyone the party meets. On the server, scribe npcs find does the same." }));
+  return box;
+}
+
+// It spends the day's LLM calls, so say how many first.
+async function confirmNpcFind(button) {
+  button.disabled = true;
+  let plan;
+  try { plan = await api("/api/npcs/find", jsonBody("POST", { dry_run: true })); }
+  catch (e) { button.disabled = false; button.after(el("p", { class: "note error", text: e.message })); return; }
+  const go = el("button", { class: "btn btn-primary", type: "button" }, `Start: ${plural(plan.calls, "call")}`);
+  button.parentNode.replaceWith(el("div", { class: "form-actions" }, go,
+    el("button", { class: "btn", type: "button", onclick: () => renderNpcs() }, "Cancel"),
+    el("span", { class: "form-note", text: `${plural(plan.sessions, "session")}. Answers come from ${(state.status && state.status.llm) || "the language model"}.` })));
+  go.addEventListener("click", async () => {
+    go.disabled = true;
+    try { await api("/api/npcs/find", jsonBody("POST", {})); }
+    catch (e) { state.loreNote = { text: e.message, error: true }; }
+    loadNpcs.reset();
+    renderNpcs();
+  });
+}
+
+let npcFindTimer = null;
+function pollNpcFind() {
+  clearTimeout(npcFindTimer);
+  npcFindTimer = setTimeout(async () => {
+    let x;
+    try { x = await api("/api/npcs/find"); } catch (e) { pollNpcFind(); return; }
+    if (state.npcs) state.npcs.extraction = x;
+    const here = state.view.kind === "npcs";
+    if (x.running) {
+      if (here && $("#npc-find")) $("#npc-find").replaceWith(npcFindBox(state.npcs)); else pollNpcFind();
+    } else {
+      loadNpcs.reset();
+      if (here) renderNpcs();
+    }
+  }, 3000);
+}
+
+function npcQuestions(n) {
+  return [`Who is ${n.name}?`, `What has ${n.name} done with ${partyName()}?`, `When did we last see ${n.name}, and what happened?`];
+}
+
+async function renderNpc(id) {
+  const box = $("#profile");
+  if (!box.querySelector(".npc-page")) box.replaceChildren(el("div", { class: "profile-inner" }, el("p", { class: "muted", text: "Opening the page…" })));
+  $("#appearances").replaceChildren(el("p", { class: "cards-empty", text: "“Show the moment” under any of their moments opens the transcript around it here." }));
+  let n;
+  try { [n] = await Promise.all([api(`/api/npcs/${encodeURIComponent(id)}`), loadNpcs(), loadParty().catch(() => null)]); }
+  catch (e) { box.replaceChildren(el("div", { class: "profile-inner" }, el("div", { class: "error-box", role: "alert", text: e.message }))); return; }
+  if (state.view.kind !== "npc" || state.view.id !== id) return;
+  pageTitle(n.name);
+  renderPartyList();
+  const redraw = () => renderNpc(id);
+  const facts = [];
+  if (n.sessions) facts.push(n.sessions === 1 ? `In ${n.first}` : `In ${plural(n.sessions, "session")}`);
+  if (n.sessions > 1) facts.push(`First met in ${n.first}`);
+  if (n.edited_by) facts.push(`Last changed by ${n.edited_by}`);
+
+  const known = el("section", { class: "written" });
+  const suggest = async () => {
+    if (known.querySelector(".suggest-form")) return;
+    let form = null;
+    form = await suggestForm({ kind: "npc", target: n.id, now,
+      title: `${reviewer() ? "Change" : "Suggest a change to"} ${n.name}`,
+      onCancel: () => form.remove(),
+      onDone: (note) => { state.loreNote = note; renderNpc(id); } });
+    known.append(form);
+  };
+  known.append(el("h3", { class: "section-label" }, "What we know",
+    el("button", { class: "btn label-btn", type: "button", onclick: suggest }, reviewer() ? "Change it" : "Suggest a change")));
+  const now = { name: n.name, aliases: n.aliases.join(", "), summary: n.summary, details: n.details };
+  for (const s of n.your_waiting) known.append(waitingNote(s, known, now, redraw));
+  if (n.waiting > n.your_waiting.length && reviewer()) {
+    known.append(el("p", { class: "note waiting" }, `${plural(n.waiting - n.your_waiting.length, "suggestion")} about ${n.name} waiting for you. `,
+      el("a", { href: "#suggestions" }, "Review them")));
+  }
+  known.append(n.details ? el("p", { class: "written-text", dir: "auto", text: n.details })
+    : el("p", { class: "muted note", text: `Nothing is written about ${n.name} beyond what the sessions say. If you remember more, suggest it: where they live, who they serve, what they want.` }));
+
+  const groups = new Map();
+  for (const m of n.seen) groups.set(m.session_title, [...(groups.get(m.session_title) || []), m]);
+  const moments = el("section", { class: "npc-moments" },
+    el("h3", { class: "section-label" }, "In the sessions", n.seen.length ? el("span", { class: "label-meta", text: plural(n.seen.length, "moment") }) : null),
+    n.seen.length ? [...groups].map(([title, items]) => el("div", { class: "moment-group" }, el("h4", { text: title }),
+      el("ol", { class: "moments" }, items.map((m) => el("li", {},
+        el("span", { class: "clock", text: m.clock }),
+        el("div", { class: "moment-body" },
+          m.what ? el("p", { dir: "auto", text: m.what }) : null,
+          m.who && m.who !== n.summary ? el("p", { class: "muted small", dir: "auto", text: m.who }) : null,
+          m.quote ? el("blockquote", { class: "rule-quote", dir: "auto", text: m.quote }) : null,
+          el("button", { class: "link-btn", type: "button", onclick: () => showMoment({ session: m.session, at: m.at, title: n.name }, null) }, "Show the moment")))))))
+      : el("p", { class: "muted note", text: "Not found in the transcripts: someone added them by hand." }));
+
+  let tools = null;
+  if (state.npcs.can_edit) {
+    // Another NPC under a second name, or one of the party ("the goliath" was Arnok).
+    const party = state.party ? state.party.characters : [];
+    const into = el("select", { "aria-label": `Who ${n.name} really is` }, el("option", { value: "" }, "Choose who they really are…"),
+      party.length ? el("optgroup", { label: "One of the party" }, party.map((c) => el("option", { value: `party:${c.id}` }, c.name))) : null,
+      el("optgroup", { label: "Another NPC" },
+        [...n.others].sort((a, b) => a.name.localeCompare(b.name)).map((o) => el("option", { value: o.id }, o.name))));
+    const merge = confirmButton(el("button", { class: "btn", type: "button" }, "Merge"), "Merge them", async () => {
+      if (!into.value) { into.focus(); return; }
+      const who = into.selectedOptions[0].textContent;
+      try {
+        if (into.value.startsWith("party:")) {
+          await api(`/api/npcs/${encodeURIComponent(n.id)}/party`, jsonBody("POST", { character: into.value.slice(6) }));
+          state.loreNote = { text: `${n.name} was ${who}. It's off the NPC page, and reading those sessions again won't bring it back. The chats and the search now know the table has called ${who} that, and tell from the context when it means them.` };
+          loadNpcs.reset();
+          navigate("npcs");
+          return;
+        }
+        const r = await api(`/api/npcs/${encodeURIComponent(n.id)}/merge`, jsonBody("POST", { into: into.value }));
+        state.loreNote = { text: `Merged. ${n.name}'s moments, spellings and stars are with ${who} now.` };
+        loadNpcs.reset();
+        navigate(`npcs/${r.into}`);
+      } catch (e) { state.loreNote = { text: e.message, error: true }; redraw(); }
+    });
+    const del = confirmButton(el("button", { class: "btn", type: "button" }, "Delete"), `Delete ${n.name}`, async () => {
+      try { await api(`/api/npcs/${encodeURIComponent(n.id)}`, { method: "DELETE" }); }
+      catch (e) { state.loreNote = { text: e.message, error: true }; redraw(); return; }
+      state.loreNote = { text: `${n.name} is off the NPC page.` };
+      loadNpcs.reset();
+      navigate("npcs");
+    });
+    tools = el("section", { class: "npc-tools" },
+      el("h3", { class: "section-label" }, "For admins"),
+      el("p", { class: "muted small", text: "The same NPC found under two names? Merge them into one. One of the party, called by race or looks, like “the goliath” for Arnok? Choose them. Not an NPC at all? Delete it. Either way, reading those sessions again won't bring it back." }),
+      el("div", { class: "form-actions" }, into, merge, del));
+  }
+
+  box.replaceChildren(el("div", { class: "profile-inner npc-page" },
+    el("header", { class: "page-head" },
+      el("div", { class: "eyebrow", text: n.important ? "Important NPC" : "NPC" }),
+      el("div", { class: "npc-title" }, el("h2", { dir: "auto", text: n.name }), starButton(n, redraw), importantButton(n, redraw)),
+      n.aliases.length ? el("div", { class: "aliases" }, "Also written ", ...n.aliases.flatMap((a, i) => [i ? ", " : "", el("bdi", { text: a })])) : null,
+      facts.length ? el("div", { class: "facts" }, facts.map((f) => el("span", { class: "chip", text: f }))) : null),
+    takeLoreNote(),
+    n.summary ? el("p", { class: "summary", dir: "auto", text: n.summary }) : null,
+    el("div", { class: "ask-row" }, el("span", { class: "meet-label", text: "Ask" }),
+      npcQuestions(n).map((q) => el("button", { class: "ask-chip", type: "button", onclick: () => askFresh(q) }, q))),
+    known, moments, tools));
+}
+
+/* ------------------------------------------------------------- lore notes */
+
+async function renderLoreNotes() {
+  pageTitle("Lore notes");
+  const box = $("#profile");
+  let lore;
+  try { loadLore.reset(); lore = await loadLore(); }
+  catch (e) { box.replaceChildren(el("div", { class: "profile-inner" }, el("div", { class: "error-box", role: "alert", text: e.message }))); return; }
+  if (state.view.kind !== "lore") return;
+  renderPartyList();
+  const slot = el("div"), list = el("div", { class: "rule-list" }), chips = el("div", { class: "cat-row" });
+  const topics = [...new Set(lore.notes.map((n) => n.topic).filter(Boolean))].sort();
+  const fill = () => {
+    const words = state.noteQuery.toLowerCase().split(/\s+/).filter(Boolean);
+    chips.replaceChildren(...["", ...topics].map((t) => el("button", { class: "cat-chip" + (state.noteTopic === t ? " on" : ""), type: "button",
+      "aria-pressed": String(state.noteTopic === t), onclick: () => { state.noteTopic = t; fill(); } }, t || "All")));
+    const shown = lore.notes.filter((n) => (!state.noteTopic || n.topic === state.noteTopic)
+      && words.every((w) => `${n.title} ${n.text}`.toLowerCase().includes(w)));
+    list.replaceChildren(...(shown.length ? shown.map(noteCard) : [el("p", { class: "muted note", text: lore.notes.length
+      ? "No note matches that." : "No notes yet. Write the first one: a place you visited, a faction you met, a legend someone told." })]));
+  };
+  const write = async () => {
+    if (slot.firstChild) return;
+    slot.append(await suggestForm({ kind: "note", title: reviewer() ? "Write a lore note" : "Write a lore note for review",
+      onCancel: () => slot.replaceChildren(), onDone: (note) => { state.loreNote = note; renderLoreNotes(); } }));
+  };
+  const search = el("input", { type: "search", class: "rule-search-input", value: state.noteQuery, dir: "auto",
+    "aria-label": "Search the notes", placeholder: "Search the notes…" });
+  search.addEventListener("input", () => { state.noteQuery = search.value; fill(); });
+  fill();
+  box.replaceChildren(el("div", { class: "profile-inner" },
+    el("header", { class: "page-head" },
+      el("div", { class: "eyebrow", text: partyName() }),
+      el("h2", { text: "Lore notes" }),
+      el("p", { class: "muted", text: "Places, factions, legends and events worth remembering, written by the players and checked by an admin or the DM. Both chats answer from them." })),
+    takeLoreNote(),
+    el("div", { class: "rule-tools" }, el("div", { class: "rule-search" }, search),
+      el("button", { class: "btn", type: "button", onclick: write }, "Write a note")),
+    slot,
+    topics.length > 1 ? chips : null,
+    list));
+  if (state.openNote) { state.openNote = false; write(); }
+}
+
+function noteCard(note) {
+  const meta = [`from ${note.by}`, note.added];
+  if (note.edited_by) meta.push(`changed by ${note.edited_by}`);
+  const card = el("article", { class: "rule-card note-card" });
+  const actions = [
+    el("button", { type: "button", onclick: () => askFresh(`${note.title}: what do we know about it?`) }, "Ask about this"),
+    el("button", { type: "button", onclick: async () => {
+      if (card.querySelector(".suggest-form")) return;
+      let form = null;
+      form = await suggestForm({ kind: "note", target: note.note, now: note, title: `${reviewer() ? "Change" : "Suggest a change to"} this note`,
+        onCancel: () => form.remove(), onDone: (n) => { state.loreNote = n; renderLoreNotes(); } });
+      card.append(form);
+    } }, reviewer() ? "Change it" : "Suggest a change")];
+  if (state.canEdit) {
+    actions.push(confirmButton(el("button", { type: "button", text: "Delete" }), "Delete it", async () => {
+      try { await api(`/api/lore/notes/${encodeURIComponent(note.note)}`, { method: "DELETE" }); state.loreNote = { text: "Deleted." }; }
+      catch (e) { state.loreNote = { text: `Could not delete: ${e.message}`, error: true }; }
+      loadLore.reset(); loadFocusOptions.reset();
+      renderLoreNotes();
+    }));
+  }
+  card.append(
+    el("div", { class: "rule-head" }, el("span", { class: "rule-kind house", text: note.topic || "Other" })),
+    el("h3", { dir: "auto", text: note.title }),
+    el("p", { class: "rule-text", dir: "auto", text: note.text }),
+    el("div", { class: "rule-foot" }, el("span", { class: "rule-meta", text: meta.join(", ") }), el("span", { class: "rule-actions" }, actions)));
+  return card;
+}
+
+/* ------------------------------------------------------------ suggestions */
+
+// #suggestions: the queue for admins and the DM, or what you've sent and the answers.
+async function renderSuggestions() {
+  pageTitle("Suggestions");
+  const box = $("#profile");
+  let data;
+  try { data = await api("/api/lore/suggestions"); }
+  catch (e) { box.replaceChildren(el("div", { class: "profile-inner" }, el("div", { class: "error-box", role: "alert", text: e.message }))); return; }
+  if (state.view.kind !== "suggestions") return;
+  const review = data.can_review;
+  const pending = data.suggestions.filter((s) => s.status === "pending");
+  const decided = data.suggestions.filter((s) => s.status !== "pending");
+  const section = (title, items, empty) => el("section", { class: "sugg-section" },
+    el("h3", { class: "section-label" }, title, items.length ? el("span", { class: "label-meta", text: String(items.length) }) : null),
+    items.length ? el("div", { class: "rule-list" }, items.map((s) => suggestionCard(s, data.fields, review)))
+      : el("p", { class: "muted note", text: empty }));
+  box.replaceChildren(el("div", { class: "profile-inner" },
+    el("header", { class: "page-head" },
+      el("div", { class: "eyebrow", text: partyName() }),
+      el("h2", { text: "Suggestions" }),
+      el("p", { class: "muted", text: review
+        ? "What the players want to add or change. Nothing reaches the archive until you accept it, and then the chats can find it at once. You can change the wording before you accept."
+        : "What you've sent, and what an admin or the DM answered. Accepted changes are in the archive, and the chats can find them." })),
+    takeLoreNote(),
+    section(review ? "Waiting for you" : "Waiting for review", pending, review
+      ? "Nothing is waiting. When someone suggests a change, it shows here and on Home."
+      : "Nothing of yours is waiting."),
+    section(review ? "Decided" : "Answered", decided.slice(0, 60), review
+      ? "Nothing decided yet."
+      : "No answers yet. When an admin or the DM accepts or declines something you sent, it shows here and on Home."),
+    review ? null : el("p", { class: "muted small", text: "Write about your character on their page, add NPCs or suggest changes to them on the NPCs page, and write lore notes on the Lore notes page." })));
+  if (!review && decided.some((s) => !s.seen)) api("/api/lore/suggestions/seen", { method: "POST" }).then(refreshStatus, () => {});
+}
+
+function suggestionCard(s, fields, review) {
+  const labels = fields[s.kind] || {};
+  const link = s.kind === "character" ? `#${s.target}` : s.kind === "npc" ? (s.target ? `#npcs/${s.target}` : "#npcs") : "#lore";
+  const name = s.target ? s.target_name : `New ${KIND_NAME[s.kind].toLowerCase()}: ${s.target_name}`;
+  const after = s.accepted_fields || {};
+  const changes = el("div", { class: "changes" }, Object.keys(s.fields).map((k) => el("div", { class: "change" },
+    el("div", { class: "change-label", text: labels[k] || k }),
+    s.before[k] ? el("div", { class: "was", dir: "auto" }, el("span", { class: "tag", text: "Before" }), s.before[k]) : null,
+    el("div", { class: "now", dir: "auto", "data-key": k }, el("span", { class: "tag", text: s.before[k] ? "Suggested" : "New" }),
+      s.fields[k] || el("em", { text: "(left empty)" })),
+    k in after && after[k] !== s.fields[k] ? el("div", { class: "now edited", dir: "auto" }, el("span", { class: "tag", text: "As accepted" }), after[k]) : null)));
+  const status = { pending: "Waiting", accepted: "Accepted", declined: "Declined" }[s.status];
+  const card = el("article", { class: `rule-card sugg ${s.status}` + (!review && s.status !== "pending" && !s.seen ? " fresh" : "") },
+    el("div", { class: "rule-head" },
+      el("span", { class: `rule-kind ${s.kind === "character" ? "ruling" : "house"}`, text: KIND_NAME[s.kind] }),
+      el("a", { class: "sugg-target", href: link, dir: "auto", text: name }),
+      el("span", { class: `sugg-status ${s.status}`, text: status })),
+    el("div", { class: "rule-meta", text: `${s.by ? `From ${s.by}` : "From this computer"}, ${s.created}`
+      + `${s.revised ? `, changed ${s.revised}` : ""}${s.source ? `. Where it comes from: ${s.source}` : ""}` }),
+    changes,
+    s.status !== "pending" ? el("p", { class: "sugg-reply", dir: "auto",
+      text: `${status} by ${s.decided_by || "a reviewer"} on ${s.decided.slice(0, 10)}${s.reply ? `: “${s.reply}”` : "."}` }) : null);
+  if (s.status === "pending") card.append(review ? reviewActions(s, card) : yourActions(s, card));
+  return card;
+}
+
+function reviewActions(s, card) {
+  const note = el("span", { class: "form-note", role: "status" });
+  const reply = el("input", { class: "reply-input", dir: "auto", maxlength: 500, "aria-label": `A word back to ${s.by || "them"}`,
+    placeholder: `A word back to ${s.by || "them"} (optional): why, or what you changed` });
+  const busy = (yes) => card.querySelectorAll("button").forEach((b) => { b.disabled = yes; });
+  const decide = async (how, fields = null) => {
+    busy(true);
+    note.textContent = how === "accept" ? "Accepting and indexing…" : "Declining…";
+    note.classList.remove("error");
+    try {
+      const res = await api(`/api/lore/suggestions/${encodeURIComponent(s.id)}/${how}`, jsonBody("POST", { reply: reply.value, fields }));
+      state.loreNote = how === "decline" ? { text: `Declined. ${s.by || "They"} will see your answer on their Home.` }
+        : res.indexed === false ? { text: res.note, error: true }
+        : { text: `Accepted. It's on ${s.target_name ? `${s.target_name}'s page` : "its page"}, and the chats can find it now.` };
+      loadParty.reset(); loadNpcs.reset(); loadLore.reset(); loadFocusOptions.reset();
+      refreshStatus();
+      renderSuggestions();
+    } catch (err) { note.textContent = err.message; note.classList.add("error"); busy(false); }
+  };
+  const row = el("div", { class: "form-actions" });
+  const plain = () => row.replaceChildren(
+    el("button", { class: "btn btn-primary", type: "button", onclick: () => decide("accept") }, "Accept"),
+    el("button", { class: "btn", type: "button", onclick: reword }, "Change the wording first"),
+    el("button", { class: "btn", type: "button", onclick: () => decide("decline") }, "Decline"),
+    note);
+  // The suggested text turns into boxes; what's in them when accepted is what goes in.
+  function reword() {
+    for (const box of card.querySelectorAll(".now[data-key]")) {
+      const k = box.dataset.key, value = s.fields[k];
+      box.replaceChildren(el("span", { class: "tag", text: "As you accept it" }), LONG_FIELDS.has(k)
+        ? el("textarea", { "data-field": k, dir: "auto", rows: Math.min(12, Math.max(3, Math.ceil(value.length / 70))), text: value })
+        : el("input", { "data-field": k, dir: "auto", value }));
+    }
+    row.replaceChildren(
+      el("button", { class: "btn btn-primary", type: "button", onclick: () => decide("accept",
+        Object.fromEntries([...card.querySelectorAll("[data-field]")].map((x) => [x.dataset.field, x.value]))) }, "Accept this version"),
+      el("button", { class: "btn", type: "button", onclick: () => renderSuggestions() }, "Cancel"),
+      note);
+    card.querySelector("[data-field]").focus();
+  }
+  plain();
+  return el("div", { class: "sugg-actions" }, reply, row);
+}
+
+// Yours, still waiting: change it, or take it back.
+function yourActions(s, card) {
+  const changes = card.querySelector(".changes");
+  const edit = el("button", { class: "btn", type: "button", onclick: async () => {
+    if (card.querySelector(".suggest-form")) return;
+    let form = null;
+    form = await suggestForm({ kind: s.kind, target: s.target, now: s.now || {}, suggestion: s, title: "Change what you sent",
+      onCancel: () => { form.remove(); changes.hidden = false; },
+      onDone: (note) => { state.loreNote = note; renderSuggestions(); } });
+    changes.hidden = true;
+    card.append(form);
+  } }, "Edit it");
+  return el("div", { class: "form-actions" }, edit, confirmButton(el("button", { class: "btn", type: "button" }, "Take it back"), "Take it back", async () => {
+    try { await api(`/api/lore/suggestions/${encodeURIComponent(s.id)}`, { method: "DELETE" }); state.loreNote = { text: "Taken back." }; }
+    catch (e) { state.loreNote = { text: e.message, error: true }; }
+    refreshStatus();
+    renderSuggestions();
+  }));
+}
+
 /* ---------------------------------------------------------------- routing */
 
-// The address bar holds the page: "" is the chat, #companions, #comics, #comics/<id>, #rules,
-// #rules/sessions, #rules/book/<id>[/<n>], or #<character>.
+// The address bar holds the page: "" is Home, #chat, #companions, #comics, #comics/<id>, #rules,
+// #rules/sessions, #rules/book/<id>[/<n>], #npcs, #npcs/<id>, #lore, #suggestions, #people, or #<character>.
 function applyView() {
-  const v = state.view, chat = v.kind === "chat";
-  $("#thread").hidden = !chat; $("#composer").hidden = !chat; $("#profile").hidden = chat;
+  const v = state.view, chat = v.kind === "chat", home = v.kind === "home";
+  $("#thread").hidden = !chat; $("#composer").hidden = !chat && !home; $("#profile").hidden = chat;
+  // Home and the shelf of books have nothing for the side panel
+  const bare = home || ["people", "suggestions", "npcs", "lore"].includes(v.kind) || (v.kind === "rules" && v.page === "books");
+  app.classList.toggle("bare", bare);
+  $("#open-catalog").hidden = bare;
+  $("#go-home").hidden = home;
+  if (bare) closePanels();
   $("#trace").hidden = !chat; $("#cards").hidden = !chat; $("#appearances").hidden = chat;
   const comic = v.kind === "comics" || v.kind === "comic";
   $("#catalog-title").textContent = chat ? "Sources" : comic ? "Pages" : v.kind === "book" ? "Contents"
-    : v.kind === "rules" ? (v.page === "sessions" ? "In the session" : "Rulebooks") : "In the sessions";
+    : v.kind === "rules" ? (v.page === "sessions" ? "In the session" : "Rulebooks") : v.kind === "npc" ? "In the session" : "In the sessions";
   $("#open-catalog").setAttribute("aria-label", chat ? "Show sources" : "Show where they come up");
   if (chat) document.title = `${partyName() === "the party" ? "" : partyName() + " "}Lore`.trim();
 }
@@ -1667,7 +2683,13 @@ function bookView(rest) {
 async function route() {
   const hash = decodeURIComponent(location.hash.slice(1));
   const before = state.view;
-  state.view = !hash ? { kind: "chat" }
+  state.view = !hash ? { kind: "home" }
+    : hash === "chat" ? { kind: "chat" }
+    : hash === "people" ? { kind: "people" }
+    : hash === "suggestions" ? { kind: "suggestions" }
+    : hash === "npcs" ? { kind: "npcs" }
+    : hash.startsWith("npcs/") ? { kind: "npc", id: hash.slice(5) }
+    : hash === "lore" ? { kind: "lore" }
     : hash === "companions" ? { kind: "companions" }
     : hash === "comics" ? { kind: "comics" }
     : hash.startsWith("comics/") ? { kind: "comic", id: hash.slice(7) }
@@ -1678,6 +2700,9 @@ async function route() {
   applyView();
   closePanels();
   if (state.view.kind === "chat") { renderAll(); renderPartyList(); return; }
+  if (state.view.kind === "home") { syncScope(); renderChatList(); renderHome(); renderPartyList(); return; }
+  if (state.view.kind === "people") { $("#profile").scrollTop = 0; renderPeople(); return; }
+  if (state.view.kind === "suggestions") { $("#profile").scrollTop = 0; renderSuggestions(); return; }
   if (state.view.kind === "rules" || state.view.kind === "book") {
     if (before.kind !== state.view.kind || before.page !== state.view.page) { state.ruleQuery = ""; state.ruleCategory = ""; }
     state.editing = null;
@@ -1696,13 +2721,18 @@ async function route() {
     if (state.view.kind === "comics") renderComics(); else renderComic(state.view.id);
     return;
   }
+  if (state.view.kind === "npcs") return renderNpcs();
+  if (state.view.kind === "npc") return renderNpc(state.view.id);
+  if (state.view.kind === "lore") return renderLoreNotes();
   if (state.view.kind === "companions") renderCompanions();
   else if (state.view.kind === "character") await renderProfile(state.view.id);
 }
 
+// Shows the page at once (a link's hashchange comes later), and adds it to the history.
 function navigate(hash) {
-  if (hash) { if (location.hash === `#${hash}`) route(); else location.hash = hash; return; }
-  if (location.hash) history.pushState(null, "", location.pathname + location.search);
+  if (decodeURIComponent(location.hash.slice(1)) !== hash) {
+    history.pushState(null, "", hash ? `#${hash}` : location.pathname + location.search);
+  }
   route();
 }
 
@@ -1728,6 +2758,15 @@ async function refreshStatus() {
       if (!$("#panel-library").hidden) loadDocuments();
     }
     $("#account").hidden = !s.user;
+    $("#people-link").hidden = !(s.user && s.user.admin);
+    const lore = s.lore || {}, waiting = lore.review ? lore.pending : lore.news;
+    $("#suggest-badge").hidden = !waiting;
+    $("#suggest-badge").textContent = waiting || "";
+    $("#suggest-link").title = lore.review ? `${plural(lore.pending || 0, "suggestion")} waiting for you`
+      : waiting ? `${plural(waiting, "new answer")} to what you sent` : "What you've suggested";
+    const mine = JSON.stringify([s.user, lore]);
+    if (state.mine !== undefined && state.mine !== mine && state.view.kind === "home") fillHome();
+    state.mine = mine;
     if (s.user) $("#account-name").textContent = `Signed in as ${s.user.name}${({ admin: " · admin", dm: " · DM" })[s.user.role] || ""}`;
     const dot = $("#status-dot"), main = $("#status-main");
     if (s.warmup_error) { dot.className = "dot bad"; main.textContent = "Models failed to load"; }
@@ -1746,6 +2785,7 @@ async function refreshStatus() {
     if (s.warmup_error) rows.push(["Error", s.warmup_error]);
     $("#status-grid").replaceChildren(...rows.flatMap(([k, v]) => [el("dt", { text: k }), el("dd", { text: v })]));
     if (firstLoad && state.view.kind === "chat") { applyView(); if (!current()?.messages.length) renderThread(); }
+    if (firstLoad && state.view.kind === "home") renderHome();
   } catch (e) {
     $("#status-dot").className = "dot bad";
     $("#status-main").textContent = "Server not reachable";
@@ -1785,6 +2825,10 @@ function wire() {
     const q = textarea.value;
     if (!q.trim()) { textarea.focus(); return; }
     textarea.value = ""; grow();
+    if (state.view.kind !== "chat") {   // asked on Home: a new conversation
+      if (!current() || current().messages.length) newConversation(state.scope);
+      navigate("chat");
+    }
     ask(q);
   });
 
@@ -1799,9 +2843,12 @@ function wire() {
     if (state.controller) return;
     const conv = current();
     if (!conv || conv.messages.length) newConversation();
-    saveState(); navigate(""); showTab("chats"); closePanels(); textarea.focus();
+    saveState(); navigate("chat"); showTab("chats"); closePanels(); textarea.focus();
   });
   $("#tab-chats").addEventListener("click", () => showTab("chats"));
+  for (const home of [$("#brand"), $("#go-home")]) {
+    home.addEventListener("click", (e) => { e.preventDefault(); navigate(""); closePanels(); });
+  }
   $("#tab-party").addEventListener("click", () => showTab("party"));
   $("#tab-rules").addEventListener("click", () => showTab("rules"));
   $("#focus-btn").addEventListener("click", () => ($("#focus-pop").hidden ? openFocus() : closeFocus(true)));
@@ -1813,10 +2860,13 @@ function wire() {
       if (!input.checked) return;
       if (state.controller) { syncScope(); return; }
       state.scope = input.value;
-      const conv = current();
-      if (conv && conv.messages.length) newConversation(input.value);
-      else if (conv) conv.scope = input.value;
-      saveState(); renderAll(); textarea.focus();
+      if (state.view.kind === "chat") {
+        const conv = current();
+        if (conv && conv.messages.length) newConversation(input.value);
+        else if (conv) conv.scope = input.value;
+        saveState(); renderAll();
+      } else syncScope();
+      textarea.focus();
     });
   }
   // On wide screens these hide and show the panels; on small ones they slide them over the page.
@@ -1874,5 +2924,7 @@ wire();
 }
 window.addEventListener("hashchange", route);
 route();
+// sessions picked earlier may have been numbered since, on another device
+if (state.focus.story.length || state.convs.some((c) => c.focus && c.focus.length)) loadFocusOptions().then(renameFocus, () => {});
 refreshStatus();
 Promise.all([loadParty(), loadComics()]).then(() => { if (state.view.kind === "chat" && !current()?.messages.length) renderThread(); });

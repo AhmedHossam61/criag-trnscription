@@ -1,0 +1,62 @@
+{
+ "npc": "avarol-holdens",
+ "id": "avarol-holdens",
+ "name": "Avarol Holdens",
+ "aliases": [
+  "افارور",
+  "افروال",
+  "Averol Holdings"
+ ],
+ "summary": "A historical figure from around 100 years ago connected to the kingdom's history and echo shards.",
+ "details": "",
+ "seen": [
+  {
+   "session": "undated-session",
+   "session_title": "Session undated-session",
+   "at": 5533.643,
+   "clock": "01:32:13",
+   "who": "A historical figure from around 100 years ago connected to the kingdom's history and echo shards.",
+   "what": "He is brought up by Aurelius when explaining the history of the echo shards and past events.",
+   "quote": "سمى قبل كده عن Everol Holdings"
+  },
+  {
+   "session": "undated-session",
+   "session_title": "Session undated-session",
+   "at": 10962.244,
+   "clock": "03:02:42",
+   "who": "The traitor who used to live in Danafor, whose preserved body is found hidden under the floorboards of the room.",
+   "what": "Vaelor cuts open his preserved body to find a pale crystal hidden inside.",
+   "quote": "كريستاله لونها باهت"
+  },
+  {
+   "session": "5oTKajQzwGEm",
+   "session_title": "Session 2026-10-24 (5oTKajQzwGEm)",
+   "at": 2939.444,
+   "clock": "00:48:59",
+   "who": "A traitor killed by the kingdom, who used to live in Danafor, and was involved in necromancy.",
+   "what": "Regulus warns Vaelor not to end up like Avarol Holdens, who pursued necromancy. Vaelor dismisses the comparison, believing his own understanding is broader.",
+   "quote": "الطريق اللي انت عايز تمشي فيه ده انا لازم أحذرك منه انت اكيد مش عايز ينتهي بيك الحال زي overroll و انا زي انا زي ما انا واخد بالي انت already عرفت كتير عن حياته"
+  },
+  {
+   "session": "5oTKajQzwGEm",
+   "session_title": "Session 2026-10-24 (5oTKajQzwGEm)",
+   "at": 3753.363,
+   "clock": "01:02:33",
+   "who": "A traitor who was killed by the kingdom, known for his research. Vaelor is interested in his research.",
+   "what": "Vaelor mentions that Avarol's research is a reason for his current commitment to his own studies.",
+   "quote": "ابحاث افروال بالذات"
+  },
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 2026-11-21 (v3owGZBtlLQA)",
+   "at": 351.224,
+   "clock": "00:05:51",
+   "who": "A traitor who was killed by the kingdom and used to live in Danafor. Vaylor plans to research his studies.",
+   "what": "Vaylor expresses his intention to research Avarol Holdens' studies during the party's downtime.",
+   "quote": "أنا برضه في الـ down time بتاعنا في خلال اليومين دول أنا هقعد أعرف الأبحاث بتاعت Averol Holdings ده"
+  }
+ ],
+ "found": true,
+ "added": "2026-11-28",
+ "title": "NPC: Avarol Holdens"
+}

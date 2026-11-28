@@ -1,0 +1,24 @@
+{
+ "npc": "corona",
+ "id": "corona",
+ "name": "Corona",
+ "aliases": [
+  "كورونا"
+ ],
+ "summary": "An individual whose acquaintance Arnok found beneficial.",
+ "details": "",
+ "seen": [
+  {
+   "session": "nzvn2MK67jmS",
+   "session_title": "Session 2026-07-04 (nzvn2MK67jmS)",
+   "at": 10916.85,
+   "clock": "03:01:56",
+   "who": "An individual whose acquaintance Arnok found beneficial.",
+   "what": "Arnok states that he benefited from knowing Corona.",
+   "quote": "استفدت بمعرفة اللورد ومعرفة كورونا"
+  }
+ ],
+ "found": true,
+ "added": "2026-11-28",
+ "title": "NPC: Corona"
+}

@@ -1,0 +1,24 @@
+{
+ "npc": "vergil",
+ "id": "vergil",
+ "name": "Vergil",
+ "aliases": [
+  "مرجل"
+ ],
+ "summary": "A tiefling from the cruiser, as identified in the campaign glossary.",
+ "details": "",
+ "seen": [
+  {
+   "session": "5oTKajQzwGEm",
+   "session_title": "Session 2026-10-24 (5oTKajQzwGEm)",
+   "at": 16799.024,
+   "clock": "04:39:59",
+   "who": "A tiefling from the cruiser, as identified in the campaign glossary.",
+   "what": "The Dungeon Master identifies him by name, saying 'Bravo, that's Vergil.'",
+   "quote": "برافو، ده مرجل"
+  }
+ ],
+ "found": true,
+ "added": "2026-11-28",
+ "title": "NPC: Vergil"
+}

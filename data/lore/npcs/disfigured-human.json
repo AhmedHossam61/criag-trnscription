@@ -1,0 +1,22 @@
+{
+ "npc": "disfigured-human",
+ "id": "disfigured-human",
+ "name": "Disfigured Human",
+ "aliases": [],
+ "summary": "An unconscious human with a strange crystal on his back, who was attacked and bitten by a group of rats.",
+ "details": "",
+ "seen": [
+  {
+   "session": "2026-06-27",
+   "session_title": "Session 2026-06-27 (2026-06-27)",
+   "at": 21302.0,
+   "clock": "05:55:02",
+   "who": "An unconscious human with a strange crystal on his back, who was attacked and bitten by a group of rats.",
+   "what": "He is knocked out by Hasaneen, stabilized by the party, and later partially wakes up and murmurs warnings to stay away.",
+   "quote": "مخابط الـ Disfigured Human على وشه وبيغم عليه"
+  }
+ ],
+ "found": true,
+ "added": "2026-11-28",
+ "title": "NPC: Disfigured Human"
+}

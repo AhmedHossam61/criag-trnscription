@@ -29,6 +29,7 @@ from . import prompts
 from .config import RagConfig
 from .glossary import GlossaryFile
 from .index import Index, IngestReport, ingest
+from .lore import Lore
 from .models import CrossEncoderReranker, Embedder, Reranker, TransformerEmbedder
 from .party import Party
 from .retriever import Hit, Retriever
@@ -93,6 +94,7 @@ class RagEngine:
         self.party = Party(config)
         self.glossary = GlossaryFile(config.path(config.party.glossary))
         self.rules = Rules(config, self.party)
+        self.lore = Lore(config, self.party)
         self._lock = threading.RLock()   # guards index swaps
         self._index: Index | None = None
         self.ingesting = False
@@ -178,7 +180,15 @@ class RagEngine:
 
         sessions = sorted((d for d in docs if d["kind"] == "transcript"),
                           key=lambda d: (d["number"] is None, d["number"] or 0, d["date"], d["session"]))
-        notes = [d for d in docs if d["collection"] != "rules" and d["kind"] != "transcript"]
+        notes = [d for d in docs if d["collection"] != "rules" and d["kind"] not in ("transcript", "lore")]
+        lore = [d for d in docs if d["kind"] == "lore"]
+        written = [{"ids": [d["path"] for d in group], "title": title, "detail": detail}
+                   for title, group, detail in (
+                       ("NPCs", [d for d in lore if "/npcs/" in d["path"]], "everyone the party has met"),
+                       ("Lore notes", [d for d in lore if "/notes/" in d["path"]], "written on the site"),
+                       ("Characters, as the players tell them", [d for d in lore if "/characters/" in d["path"]],
+                        "looks, backstory, goals"))
+                   if group]
         books = [d for d in docs if d["collection"] == "rules" and d["kind"] == "pdf"]
         house = [d for d in docs if d["collection"] == "rules" and d["kind"] not in ("pdf", "rules")]
         stored = [d for d in docs if d["kind"] == "rules"]          # data/rules: added.json, sessions/<id>.json
@@ -188,7 +198,8 @@ class RagEngine:
         story = [{"group": "Sessions", "items": [
                     item(d, " · ".join(x for x in (d["date"] if d["number"] is not None else "",
                                                      d["session"]) if x)) for d in sessions]},
-                 {"group": "Documents", "items": [item(d, d["path"].split("/", 2)[-1]) for d in notes]}]
+                 {"group": "Documents", "items": [item(d, d["path"].split("/", 2)[-1]) for d in notes]},
+                 {"group": "Written on the site", "items": written}]
         yours = [item(d, "house rules") for d in house] + [item(d) for d in added]
         if found:
             yours.append({"ids": [d["path"] for d in found], "title": "Rules found in the sessions",
@@ -218,7 +229,7 @@ class RagEngine:
 
     def _expand(self, query: str) -> str:
         """A keyword search gets every spelling of the names it uses: the roster's, then the glossary's."""
-        for expand in (self.party.expand_query, lambda q: self.glossary.current.expand(q)):
+        for expand in (self.party.expand_query, self.lore.expand_query, lambda q: self.glossary.current.expand(q)):
             try:
                 query = expand(query)
             except (OSError, ValueError):   # a broken roster or glossary must not break search
@@ -227,9 +238,13 @@ class RagEngine:
 
     def _system(self, system: str) -> str:
         try:
-            roster = self.party.describe()
+            roster = self.party.describe(self.lore.titles())
         except (OSError, ValueError):
             roster = ""
+        try:
+            roster = "\n".join(x for x in (roster, self.lore.describe()) if x)
+        except (OSError, ValueError):   # a broken file in data/lore must not stop an answer
+            pass
         try:
             glossary = self.glossary.current.text
         except (OSError, ValueError):

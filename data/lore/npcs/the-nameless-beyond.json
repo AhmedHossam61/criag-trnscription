@@ -1,0 +1,22 @@
+{
+ "npc": "the-nameless-beyond",
+ "id": "the-nameless-beyond",
+ "name": "The Nameless Beyond",
+ "aliases": [],
+ "summary": "An entity who spoke to the party, offering advice and fading away into the Nameless Beyond. Vaylor identifies him as Helios.",
+ "details": "",
+ "seen": [
+  {
+   "session": "F4fL0XAStKft",
+   "session_title": "Session 2026-11-21 (F4fL0XAStKft)",
+   "at": 308.863,
+   "clock": "00:05:08",
+   "who": "An entity who spoke to the party, offering advice and fading away into the Nameless Beyond. Vaylor identifies him as Helios.",
+   "what": "He advises the party on how to deal with the cult and the shards, and warns them about rushing. He fades away after the conversation.",
+   "quote": "thank you the nameless beyond i knew it i knew it that motherfucker was the nameless beyond i fucking knew it"
+  }
+ ],
+ "found": true,
+ "added": "2026-11-28",
+ "title": "NPC: The Nameless Beyond"
+}

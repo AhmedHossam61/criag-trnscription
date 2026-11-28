@@ -36,6 +36,12 @@ class RulesConfig:
 
 
 @dataclass
+class LoreConfig:
+    store: str = "data/lore"           # what the players write on the site, and the NPCs
+    session_words: int = 6000          # transcript words per LLM call when finding NPCs in sessions
+
+
+@dataclass
 class ChunkingConfig:
     chunk_words: int = 220
     overlap_words: int = 40
@@ -123,6 +129,7 @@ class RagConfig:
     party: PartyConfig = field(default_factory=PartyConfig)
     sources: SourcesConfig = field(default_factory=SourcesConfig)
     rules: RulesConfig = field(default_factory=RulesConfig)
+    lore: LoreConfig = field(default_factory=LoreConfig)
     chunking: ChunkingConfig = field(default_factory=ChunkingConfig)
     embedding: EmbeddingConfig = field(default_factory=EmbeddingConfig)
     retrieval: RetrievalConfig = field(default_factory=RetrievalConfig)

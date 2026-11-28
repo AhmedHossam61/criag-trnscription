@@ -1,0 +1,24 @@
+{
+ "npc": "abo-el-wafa",
+ "id": "abo-el-wafa",
+ "name": "Abo el Wafa",
+ "aliases": [
+  "أبو الوفا"
+ ],
+ "summary": "The front desk man who works for Hareedy, described as a frail assistant.",
+ "details": "",
+ "seen": [
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 2026-11-21 (v3owGZBtlLQA)",
+   "at": 7087.004,
+   "clock": "01:58:07",
+   "who": "The front desk man who works for Hareedy, described as a frail assistant.",
+   "what": "The party interacts with him at Hareedy's shop. He is busy with customers, then informs Hareedy of the party's arrival. He also evaluates a diamond Arnok tries to sell, determining its value is lower than Arnok claims.",
+   "quote": "ما هو ده أبو الوفا يا أسطى"
+  }
+ ],
+ "found": true,
+ "added": "2026-11-28",
+ "title": "NPC: Abo el Wafa"
+}

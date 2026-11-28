@@ -152,6 +152,52 @@ SESSION_RULES_SCHEMA = {
 }
 
 
+SESSION_NPCS_SYSTEM = """\
+You read part of the transcript of a Dungeons & Dragons session, played in \
+Egyptian Arabic mixed with English game terms. The transcript is automatic, so \
+names can be misheard. Each line is "[hh:mm:ss] Speaker: text". The Dungeon \
+Master speaks for every non-player character.
+
+List the non-player characters (NPCs) in this part: people, creatures, gods and \
+other beings the party meets, fights, talks to or talks about, who have a name \
+or a clear identity of their own ("the one-eyed innkeeper"). Leave out the \
+player characters and their companions (see who is who), the Dungeon Master as \
+a person, and nameless crowds ("some goblins"). The table often calls a party \
+member by race, class or looks instead of a name ("the goliath", "the elf", \
+"the paladin"); when the lines around it show it is one of the party (the DM \
+talking to the players about one of them, or what they did), leave it out too. \
+If this part has none, return an empty list.
+
+For each NPC:
+- name: what the party calls them, in English letters (an Arabic-only name \
+written as it sounds). If they are one of the NPCs already known, listed above \
+the transcript, use exactly that name;
+- spelled: the name as the transcript writes it, in its own script, or "" when \
+that is the same as name;
+- who: who or what they are, in one or two plain English sentences, from what \
+this part says (race, calling, which side they are on, how they know the party);
+- what: what happens with them in this part, in one or two English sentences;
+- at: the timestamp of the first line where they come up, exactly as written;
+- quote: the key words said by or about them, copied from the transcript in its \
+own language, at most 200 characters."""
+
+SESSION_NPCS_SCHEMA = {
+    "type": "OBJECT",
+    "properties": {"npcs": {"type": "ARRAY", "items": {
+        "type": "OBJECT",
+        "properties": {name: {"type": "STRING"} for name in ("name", "spelled", "who", "what", "at", "quote")},
+        "required": ["name", "spelled", "who", "what", "at", "quote"],
+    }}},
+    "required": ["npcs"],
+}
+
+
+def npc_prompt(known: list[str], lines: str) -> str:
+    """The transcript part, after the NPCs found so far, so a known one keeps its name."""
+    head = ("NPCs already known: " + "; ".join(known[:400]) + ".") if known else "No NPCs are known yet."
+    return f"{head}\n\nTranscript:\n{lines}"
+
+
 def for_party(system: str, party: str, roster: str = "", glossary: str = "") -> str:
     """A system prompt that knows the players' party by name, who is in it, and the campaign's names."""
     if party:

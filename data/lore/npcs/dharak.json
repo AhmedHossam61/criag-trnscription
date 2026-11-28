@@ -1,0 +1,54 @@
+{
+ "npc": "dharak",
+ "id": "dharak",
+ "name": "Dharak",
+ "aliases": [
+  "دارك",
+  "بدرك",
+  "Dark",
+  "درك"
+ ],
+ "summary": "A powerful entity, described as a 'creature from a higher plane,' worshipped by Regulus and his cult.",
+ "details": "",
+ "seen": [
+  {
+   "session": "5oTKajQzwGEm",
+   "session_title": "Session 2026-10-24 (5oTKajQzwGEm)",
+   "at": 2230.719,
+   "clock": "00:37:10",
+   "who": "A powerful entity, described as a 'creature from a higher plane,' worshipped by Regulus and his cult.",
+   "what": "Regulus explains Dharak's philosophy, emphasizing the freedom and power he offers, and contrasts him with other deities and the True Light Bearers. Vaelor expresses interest in learning Dharak's power.",
+   "quote": "احنا قد يكون معلوماتنا محدودة عن دارك نفسه لكن السيد دارك العظيم"
+  },
+  {
+   "session": "F4fL0XAStKft",
+   "session_title": "Session 2026-11-21 (F4fL0XAStKft)",
+   "at": 624.459,
+   "clock": "00:10:24",
+   "who": "An individual who gave the party a primordial vestige. Vaylor refers to him negatively.",
+   "what": "Vaylor expresses a desire to 'fuck up' Dharak for misleading him. The Dungeon Master confirms Dharak gave them the primordial vestige.",
+   "quote": "والله ما حلّب ابن المتناكة ده هو وصاحبه Falorak ده. وبدرك ابن الأحبل اللي جابني أنا كنت فاكر نفسي هموت."
+  },
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 2026-11-21 (v3owGZBtlLQA)",
+   "at": 687.539,
+   "clock": "00:11:27",
+   "who": "A deity and the leader of a cult that Vaylor and Ronaldo Raddis the Third are members of.",
+   "what": "Vaylor and Ronaldo discuss their membership in Dharak's cult, the powers they've gained, and their goal to reach the highest status within his teachings.",
+   "quote": "أنتَ عارف إن أنا جديد في الـ cult بتاع Dark. أنتَ أكيد واعي حاجة زي دي"
+  },
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 2026-11-21 (v3owGZBtlLQA)",
+   "at": 3715.273,
+   "clock": "01:01:55",
+   "who": "A deity or entity whose pendant Ronaldo Raddis the Third uses for healing.",
+   "what": "Ronaldo Raddis the Third uses his pendant, which is associated with Dharak, to cast cure wounds on Kael.",
+   "quote": "بتاع بطيخة ده درك"
+  }
+ ],
+ "found": true,
+ "added": "2026-11-28",
+ "title": "NPC: Dharak"
+}

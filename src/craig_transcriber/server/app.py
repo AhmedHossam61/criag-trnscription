@@ -2,8 +2,9 @@
 The HTTP API behind the chat UI. Bound to 127.0.0.1 by default. To share it
 through a tunnel, add logins first (scribe users add): with any user in
 config/users.toml every route but the login page needs one, only admins can
-change the library, and admins and DMs can change the rules and number the
-sessions. Without users,
+change the library, remove people and accept what members suggest, and admins
+and DMs can change the rules, number the sessions and mark NPCs important.
+Without users,
 requests that come through a proxy (an X-Forwarded-For header) are refused.
 
     GET    /                      the UI
@@ -17,8 +18,21 @@ requests that come through a proxy (an X-Forwarded-For header) are refused.
     POST   /api/classify          {"question"} -> one-step or multi-step
     GET    /api/focus             what each chat can be focused on: sessions, documents, books
     PUT    /api/sessions/{id}/number  {"number": 19} (null takes it away), then re-index
+    GET    /api/users             who can sign in (admins);  DELETE /api/users/{name} takes a login away
+    PUT    /api/users/{name}/character  {"character": "kael"} links a login to who they play ("" unlinks)
     GET    /api/party            the characters in config/party.toml
-    GET    /api/party/{id}        one character's page: sheet, sessions, mentions
+    GET    /api/party/{id}        one character's page: sheet, sessions, mentions, what the players wrote
+    GET    /api/lore              lore notes, the fields each kind of suggestion has
+    POST   /api/lore/suggestions  {"kind", "target", "fields", "source"}: waits for an admin (an admin's goes in)
+    GET    /api/lore/suggestions  an admin's queue, or your own;  POST .../seen marks your answers read
+    PUT    /api/lore/suggestions/{id}  {"fields", "source"}: change yours while it waits
+    POST   /api/lore/suggestions/{id}/accept  {"fields"?, "reply"};  .../decline {"reply"};  DELETE takes yours back
+    DELETE /api/lore/notes/{id}   an admin removes a note
+    GET    /api/npcs              every NPC, with your stars and the important ones;  GET /api/npcs/{id} one
+    PUT    /api/npcs/{id}/star    {"on"}: your own star;  .../important: for everyone (admins and DMs)
+    POST   /api/npcs/{id}/merge   {"into"} (admins);  DELETE /api/npcs/{id}
+    POST   /api/npcs/{id}/party   {"character"}: it was one of the party, called by race or looks (admins)
+    POST   /api/npcs/find         find the NPCs in new sessions (LLM);  GET: how far it has got
     GET    /api/comics            the comics in assets/comics;  /api/comics/{id}/pages/{n}
     GET    /api/rules             the rulebooks, house rules and sessions;  POST adds a rule
     PUT    /api/rules/{id}        edit a rule;  DELETE removes it
@@ -50,6 +64,7 @@ from pydantic import BaseModel, Field
 from ..rag import prompts
 from ..rag.documents import DOCUMENT_TYPES
 from ..rag.engine import SCOPES, RagEngine
+from ..rag.lore import CHARACTER_FIELDS, FIELDS, TOPICS, find_npcs, plan_npc_search
 from ..rag.party import image_version
 from ..rag.rules import extract_sessions, plan_extraction
 from ..sessions import parse_number, session_number, session_title, set_session_number
@@ -96,6 +111,35 @@ class ExtractRequest(BaseModel):
     redo: bool = False
     sessions: list[str] = Field(default_factory=list)
     dry_run: bool = False      # only say how many sessions and calls it would take
+
+
+class SuggestionRequest(BaseModel):
+    kind: str                  # character | note | npc
+    target: str = ""           # its id; "" for a new note or NPC
+    fields: dict[str, str | list[str]] = Field(default_factory=dict)
+    source: str = ""           # where it comes from: "session 12", "my backstory doc"
+
+
+class ReviseRequest(BaseModel):
+    fields: dict[str, str | list[str]] = Field(default_factory=dict)
+    source: str | None = None
+
+
+class DecisionRequest(BaseModel):
+    fields: dict[str, str] | None = None   # the admin's own wording, when they changed it
+    reply: str = ""
+
+
+class OnRequest(BaseModel):
+    on: bool = True
+
+
+class LinkRequest(BaseModel):
+    character: str = ""        # "" unlinks
+
+
+class MergeRequest(BaseModel):
+    into: str
 
 
 class ClassifyRequest(BaseModel):
@@ -217,10 +261,10 @@ def create_app(engine: RagEngine, *, warm_up: bool = True) -> FastAPI:
             return JSONResponse({"detail": "sign in first"}, 401)
         return RedirectResponse("/login", 303)
 
-    def require_admin(request: Request) -> None:
+    def require_admin(request: Request, what: str = "change the library") -> None:
         user = request.state.user
         if auth.enabled and not (user and user.admin):
-            raise HTTPException(403, "only an admin can change the library")
+            raise HTTPException(403, f"only an admin can {what}")
 
     def require_rules_editor(request: Request, what: str = "change the rules") -> str:
         """Admins and DMs change the rules (and number the sessions). Returns who, for the record."""
@@ -272,7 +316,7 @@ def create_app(engine: RagEngine, *, warm_up: bool = True) -> FastAPI:
         except TooManyAttempts as exc:
             return login_form(str(exc).capitalize() + ".", name, 429)
         if user is None:
-            return login_form("That name and password don't match.", name, 401)
+            return login_form("That name and password don't match. Capital letters in the password count.", name, 401)
         response = RedirectResponse("/", 303)
         https = request.url.scheme == "https" or request.headers.get("x-forwarded-proto") == "https"
         response.set_cookie(COOKIE, auth.token(user), max_age=auth.session_s, httponly=True,
@@ -294,6 +338,28 @@ def create_app(engine: RagEngine, *, warm_up: bool = True) -> FastAPI:
             raise HTTPException(404, f"no character '{character_id}' in the roster")
         return c
 
+    lore = engine.lore
+
+    def who(request: Request) -> str:
+        """The signed-in name ("" without logins): stars and suggestions are kept under it."""
+        user = request.state.user
+        return user.name if user else ""
+
+    def reviewer(request: Request) -> bool:
+        """Admins and the DM accept what others suggest; without logins, whoever is at this computer does."""
+        user = request.state.user
+        return not auth.enabled or bool(user and user.rules_editor)
+
+    def may_write_about(request: Request, character_id: str) -> bool:
+        """Their own character; an admin or the DM may write about anyone."""
+        user = request.state.user
+        return not auth.enabled or bool(user and (user.rules_editor or user.character == character_id))
+
+    def with_lore(card: dict) -> dict:
+        """A title or summary the players wrote takes the place of the roster's."""
+        written = lore.character(card["id"])["fields"]
+        return card | {k: written[k] for k in ("title", "summary") if written.get(k)} | {"written": sorted(written)}
+
     @app.get("/api/party")
     def party_list():
         try:
@@ -301,11 +367,18 @@ def create_app(engine: RagEngine, *, warm_up: bool = True) -> FastAPI:
         except ValueError as exc:
             raise HTTPException(422, str(exc)) from exc
         return {"name": party, "roster": config.party.roster,
-                "characters": [engine.party.card(c) for c in characters]}
+                "characters": [with_lore(engine.party.card(c)) for c in characters]}
 
     @app.get("/api/party/{character_id}")
-    def party_page(character_id: str):
-        return engine.party.page(_character(character_id), engine.index.passages)
+    def party_page(request: Request, character_id: str):
+        c = _character(character_id)
+        user, me = request.state.user, who(request).lower()
+        waiting = [s for s in lore.suggestions() if s["kind"] == "character" and s["target"] == c.id
+                   and s["status"] == "pending"]
+        return with_lore(engine.party.page(c, engine.index.passages)) | {
+            "written": lore.character(c.id), "fields": CHARACTER_FIELDS,
+            "can_suggest": may_write_about(request, c.id), "yours": bool(user and user.character == c.id),
+            "waiting": len(waiting), "your_waiting": [s for s in waiting if s["by"].lower() == me]}
 
     @app.get("/api/party/{character_id}/portrait", include_in_schema=False)
     def party_portrait(request: Request, character_id: str, w: int | None = None, v: str = ""):
@@ -353,8 +426,9 @@ def create_app(engine: RagEngine, *, warm_up: bool = True) -> FastAPI:
         return engine.status() | {"warmup_error": state["warmup_error"],
                                   "upload_types": sorted(DOCUMENT_TYPES), "emblem": emblem_url,
                                   "login": auth.enabled,
-                                  "user": {"name": user.name, "admin": user.admin, "role": user.role}
-                                  if user else None}
+                                  "user": {"name": user.name, "admin": user.admin, "role": user.role,
+                                           "character": user.character or None} if user else None,
+                                  "lore": lore.counts(who(request)) | {"review": reviewer(request)}}
 
     @app.get("/api/documents")
     def documents():
@@ -418,6 +492,43 @@ def create_app(engine: RagEngine, *, warm_up: bool = True) -> FastAPI:
     @app.post("/api/classify")
     def classify(req: ClassifyRequest):
         return engine.classify(req.question).as_dict()
+
+    @app.get("/api/users")
+    def list_users(request: Request):
+        """Who can sign in, for the admins' People page. Passwords never leave the server."""
+        require_admin(request, "see who can sign in")
+        me = request.state.user
+        return {"users": [{"name": u.name, "role": u.role, "character": u.character or None,
+                           "you": bool(me) and u.name == me.name} for u in auth.users.values()]}
+
+    @app.delete("/api/users/{name}")
+    def remove_user(request: Request, name: str):
+        """An admin takes someone's login away; they are signed out at once. Admins can't remove
+        themselves, so there is always one left."""
+        require_admin(request, "remove people")
+        users = dict(auth.users)
+        key = name.strip().lower()
+        if key not in users:
+            raise HTTPException(404, f"no login called {name}")
+        me = request.state.user
+        if me and key == me.name.lower():
+            raise HTTPException(400, "you can't remove yourself here; another admin can")
+        gone = users.pop(key)
+        auth.save(list(users.values()))
+        return {"removed": gone.name}
+
+    @app.put("/api/users/{name}/character")
+    def link_character(request: Request, name: str, req: LinkRequest):
+        """An admin says who someone plays: their Home and that character's page become theirs."""
+        require_admin(request, "link logins to characters")
+        users = dict(auth.users)
+        key = name.strip().lower()
+        if key not in users:
+            raise HTTPException(404, f"no login called {name}")
+        character = _character(req.character).id if req.character else ""
+        users[key].character = character
+        auth.save(list(users.values()))
+        return {"name": users[key].name, "character": character or None}
 
     @app.get("/api/focus")
     def focus_options():
@@ -578,6 +689,231 @@ def create_app(engine: RagEngine, *, warm_up: bool = True) -> FastAPI:
     @app.get("/api/rules/extract")
     def rules_extract_status():
         return rules.extraction
+
+    # -- what the players write -------------------------------------------------
+
+    def require_reviewer(request: Request) -> None:
+        if not reviewer(request):
+            raise HTTPException(403, "only an admin or the DM can accept or decline suggestions")
+
+    @app.get("/api/lore")
+    def lore_overview(request: Request):
+        return {"notes": lore.notes(), "fields": FIELDS, "topics": TOPICS, "can_review": reviewer(request)}
+
+    @app.post("/api/lore/suggestions")
+    def lore_suggest(request: Request, req: SuggestionRequest):
+        if req.kind == "character" and not may_write_about(request, req.target):
+            raise HTTPException(403, "you can write about your own character only" if request.state.user.character
+                                else "an admin links your login to your character first, on the People page")
+        try:
+            item = lore.suggest(req.kind, req.target, req.fields, who(request), req.source)
+            if reviewer(request):              # an admin's or the DM's own change needs nobody's yes
+                item = lore.accept(item["id"], who(request))
+        except KeyError as exc:
+            raise HTTPException(404, "that isn't there any more") from exc
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+        return _after_change({"suggestion": item}) if item["status"] == "accepted" else {"suggestion": item}
+
+    @app.get("/api/lore/suggestions")
+    def lore_suggestions(request: Request):
+        """An admin sees everyone's; anyone else, their own. Newest first."""
+        items = lore.suggestions()
+        if not reviewer(request):
+            items = [s for s in items if s["by"].lower() == who(request).lower()]
+        for s in items:
+            if s["status"] == "pending":       # what it would change now, for editing it
+                try:
+                    s["now"] = lore.current(s["kind"], s["target"])
+                except KeyError:
+                    s["now"] = {}
+        return {"suggestions": items[::-1], "can_review": reviewer(request), "fields": FIELDS}
+
+    @app.put("/api/lore/suggestions/{suggestion_id}")
+    def lore_revise(request: Request, suggestion_id: str, req: ReviseRequest):
+        try:
+            item = lore.revise(suggestion_id, who(request), req.fields, req.source)
+        except KeyError as exc:
+            raise HTTPException(404, "no such suggestion, or what it changes is gone") from exc
+        except PermissionError as exc:
+            raise HTTPException(403, str(exc)) from exc
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+        return {"suggestion": item}
+
+    @app.post("/api/lore/suggestions/seen")
+    def lore_seen(request: Request):
+        return {"seen": lore.mark_seen(who(request))}
+
+    @app.post("/api/lore/suggestions/{suggestion_id}/accept")
+    def lore_accept(request: Request, suggestion_id: str, req: DecisionRequest | None = None):
+        require_reviewer(request)
+        req = req or DecisionRequest()
+        try:
+            item = lore.accept(suggestion_id, who(request), req.fields, req.reply)
+        except KeyError as exc:
+            raise HTTPException(404, "no such suggestion, or what it changes is gone") from exc
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+        return _after_change({"suggestion": item})
+
+    @app.post("/api/lore/suggestions/{suggestion_id}/decline")
+    def lore_decline(request: Request, suggestion_id: str, req: DecisionRequest | None = None):
+        require_reviewer(request)
+        try:
+            item = lore.decline(suggestion_id, who(request), (req or DecisionRequest()).reply)
+        except KeyError as exc:
+            raise HTTPException(404, "no such suggestion") from exc
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+        return {"suggestion": item}
+
+    @app.delete("/api/lore/suggestions/{suggestion_id}")
+    def lore_withdraw(request: Request, suggestion_id: str):
+        try:
+            item = lore.withdraw(suggestion_id, who(request))
+        except KeyError as exc:
+            raise HTTPException(404, "no such suggestion") from exc
+        except PermissionError as exc:
+            raise HTTPException(403, str(exc)) from exc
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+        return {"withdrawn": item["id"]}
+
+    @app.delete("/api/lore/notes/{note_id}")
+    def lore_delete_note(request: Request, note_id: str):
+        require_admin(request, "delete notes")
+        try:
+            lore.delete_note(note_id)
+        except KeyError as exc:
+            raise HTTPException(404, "no such note") from exc
+        return _after_change({"deleted": note_id})
+
+    # -- NPCs -------------------------------------------------------------------
+
+    def npc_card(npc: dict, starred: set, important: set, sessions: dict) -> dict:
+        """sessions: id -> (order, current title), so a session numbered since shows its new name."""
+        seen = npc.get("seen", [])
+        ids = sorted(dict.fromkeys(s["session"] for s in seen), key=lambda i: sessions.get(i, (1e9, ""))[0])
+        title = lambda i: sessions.get(i, (0, ""))[1]
+        return {"id": npc["id"], "name": npc["name"], "aliases": npc.get("aliases", []),
+                "summary": npc.get("summary", ""), "sessions": len(ids), "moments": len(seen),
+                "first": title(ids[0]) if ids else "", "last": title(ids[-1]) if ids else "",
+                "last_n": sessions.get(ids[-1], (-1, ""))[0] if ids else -1,
+                "starred": npc["id"] in starred, "important": npc["id"] in important,
+                "found": bool(npc.get("found")), "edited_by": npc.get("edited_by", ""), "by": npc.get("by", "")}
+
+    def session_order() -> dict:
+        return {s["id"]: (n, s["title"]) for n, s in enumerate(engine.party.sessions())}
+
+    def _npc(npc_id: str) -> dict:
+        try:
+            return lore.npc(npc_id)
+        except KeyError as exc:
+            raise HTTPException(404, f"no NPC '{npc_id}'") from exc
+
+    @app.get("/api/npcs")
+    def npc_list(request: Request):
+        user = request.state.user
+        starred, important = set(lore.starred(who(request))), set(lore.important())
+        order = session_order()
+        read = lore.sessions_read()
+        return {"npcs": [npc_card(n, starred, important, order) for n in lore.npcs()],
+                "can_mark": not auth.enabled or bool(user and user.rules_editor), "can_edit": not auth.enabled or bool(user and user.admin),
+                "sessions": len(read), "sessions_read": sum(bool(s["total"]) and s["done"] >= s["total"] for s in read),
+                "extraction": lore.extraction}
+
+    @app.get("/api/npcs/find")        # before /api/npcs/{npc_id}, which would take "find" for a name
+    def npcs_find_status():
+        return lore.extraction
+
+    @app.get("/api/npcs/{npc_id}")
+    def npc_page(request: Request, npc_id: str):
+        npc = _npc(npc_id)
+        order, me = session_order(), who(request).lower()
+        waiting = [s for s in lore.suggestions() if s["kind"] == "npc" and s["target"] == npc_id
+                   and s["status"] == "pending"]
+        seen = [s | {"session_title": order.get(s["session"], (0, s.get("session_title", "")))[1]}
+                for s in npc.get("seen", [])]
+        return npc_card(npc, set(lore.starred(who(request))), set(lore.important()), order) | {
+            "details": npc.get("details", ""), "seen": seen, "added": npc.get("added", ""),
+            "edited": npc.get("edited", ""), "waiting": len(waiting),
+            "your_waiting": [s for s in waiting if s["by"].lower() == me],
+            "others": [{"id": n["id"], "name": n["name"]} for n in lore.npcs() if n["id"] != npc_id]}
+
+    @app.put("/api/npcs/{npc_id}/star")
+    def npc_star(request: Request, npc_id: str, req: OnRequest):
+        _npc(npc_id)
+        lore.mark(npc_id, req.on, who(request))
+        return {"id": npc_id, "starred": req.on}
+
+    @app.put("/api/npcs/{npc_id}/important")
+    def npc_important(request: Request, npc_id: str, req: OnRequest):
+        require_rules_editor(request, "mark NPCs important for everyone")
+        _npc(npc_id)
+        lore.mark(npc_id, req.on)
+        return {"id": npc_id, "important": req.on}
+
+    @app.post("/api/npcs/{npc_id}/merge")
+    def npc_merge(request: Request, npc_id: str, req: MergeRequest):
+        require_admin(request, "merge NPCs")
+        try:
+            kept = lore.merge_npcs(npc_id, req.into)
+        except KeyError as exc:
+            raise HTTPException(404, "no such NPC") from exc
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+        return _after_change({"merged": npc_id, "into": kept["id"]})
+
+    @app.post("/api/npcs/{npc_id}/party")
+    def npc_party(request: Request, npc_id: str, req: LinkRequest):
+        require_admin(request, "say an NPC is one of the party")
+        try:
+            lore.delete_npc(npc_id, req.character)
+        except KeyError as exc:
+            raise HTTPException(404, "no such NPC or character") from exc
+        return _after_change({"removed": npc_id, "character": req.character})
+
+    @app.delete("/api/npcs/{npc_id}")
+    def npc_delete(request: Request, npc_id: str):
+        require_admin(request, "delete NPCs")
+        try:
+            lore.delete_npc(npc_id)
+        except KeyError as exc:
+            raise HTTPException(404, "no such NPC") from exc
+        return _after_change({"deleted": npc_id})
+
+    def _find(redo: bool, sessions: list[str]) -> None:
+        try:
+            result = find_npcs(engine, sessions or None, redo, lambda s: lore.extraction.update(s, running=True))
+            lore.extraction.update(result)
+            for _ in range(120):               # wait out a re-index someone else started
+                try:
+                    engine.reindex(progress=lambda _msg: None)
+                    break
+                except RuntimeError:
+                    time.sleep(1.0)
+        except Exception as exc:  # noqa: BLE001 -- shown on the page
+            traceback.print_exc()
+            lore.extraction["error"] = f"{type(exc).__name__}: {exc}"
+        finally:
+            lore.extraction.update(running=False, finished=time.strftime("%H:%M"))
+
+    @app.post("/api/npcs/find")
+    def npcs_find(request: Request, req: ExtractRequest | None = None):
+        require_rules_editor(request, "find the NPCs in the sessions")
+        req = req or ExtractRequest()
+        if lore.extraction.get("running"):
+            raise HTTPException(409, "already finding the NPCs in the sessions")
+        plan = plan_npc_search(lore, req.sessions or None, req.redo)
+        calls = sum(len(p["batches"]) - p["start"] for p in plan)
+        if not calls or req.dry_run:
+            return {"started": False, "sessions": len(plan) if calls else 0, "calls": calls}
+        lore.extraction.clear()
+        lore.extraction.update(running=True, sessions=len(plan), calls=calls, calls_done=0, found=0, new=0,
+                               session="", error=None, started=time.strftime("%H:%M"))
+        threading.Thread(target=_find, args=(req.redo, req.sessions), daemon=True).start()
+        return {"started": True, "sessions": len(plan), "calls": calls}
 
     @app.post("/api/chat")
     def chat(req: ChatRequest):

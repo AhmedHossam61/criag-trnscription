@@ -1,0 +1,22 @@
+{
+ "npc": "lord-of-whispers",
+ "id": "lord-of-whispers",
+ "name": "Lord of Whispers",
+ "aliases": [],
+ "summary": "A mysterious and very strange man who was seen with Thalion earlier and later in Ge'eady's tavern. He is unbeatable in games and left a cryptic note for Thalion.",
+ "details": "",
+ "seen": [
+  {
+   "session": "AqliOggnsXbo",
+   "session_title": "Session 2026-08-29 (AqliOggnsXbo)",
+   "at": 2996.564,
+   "clock": "00:49:56",
+   "who": "A mysterious and very strange man who was seen with Thalion earlier and later in Ge'eady's tavern. He is unbeatable in games and left a cryptic note for Thalion.",
+   "what": "Ge'eady tells Thalion about this man, who returned to the tavern, played games with everyone, and left a note for Thalion signed 'lord of whispers'.",
+   "quote": "الجدع اللي انت كنت قاعد معاها بره ده الصبح فاكر... ده راجل غريب جدا... lord of whispers"
+  }
+ ],
+ "found": true,
+ "added": "2026-11-28",
+ "title": "NPC: Lord of Whispers"
+}

@@ -4,8 +4,9 @@
 Usage:
     scribe users add Ahmed --admin     # asks for a password; admins can upload, delete, re-index
     scribe users add Hazem --dm        # the DM: adds, edits and deletes rules
-    scribe users add Seif              # a member: reads and asks
+    scribe users add Seif              # a member: reads, asks and suggests changes
     scribe users role Hazem dm         # change someone's role: admin, dm or member
+    scribe users character Seif vaelor # who Seif plays: their Home and Vaelor's page are theirs
     scribe users passwd Seif           # a new password (signs Seif out everywhere)
     scribe users remove Seif
     scribe users list
@@ -51,6 +52,9 @@ def main(argv: list[str] | None = None) -> None:
     role = sub.add_parser("role", help="make someone an admin, the DM or a member")
     role.add_argument("name")
     role.add_argument("role", choices=ROLES)
+    plays = sub.add_parser("character", help="link someone to the character they play (none unlinks)")
+    plays.add_argument("name")
+    plays.add_argument("character", help="the character's name or page address, e.g. kael; none unlinks")
     sub.add_parser("passwd", help="set a new password").add_argument("name")
     sub.add_parser("remove", help="take someone's login away").add_argument("name")
     sub.add_parser("list", help="who can sign in")
@@ -69,7 +73,7 @@ def main(argv: list[str] | None = None) -> None:
         if not users:
             print(f"No logins in {path}: the site is open on this computer only.")
         for u in users.values():
-            print(f"{u.name:<20} {u.role}")
+            print(f"{u.name:<20} {u.role:<8} {u.character}".rstrip())
         return
 
     name = args.name.strip()
@@ -90,6 +94,14 @@ def main(argv: list[str] | None = None) -> None:
         done = f"{users[key].name} is now {({'admin': 'an admin', 'dm': 'a DM'}).get(args.role, 'a member')}."
         if not any(u.admin for u in users.values()):
             print("Note: nobody is an admin now, so nobody can change the library from the site.")
+    elif args.action == "character":
+        from ..rag.party import load_roster, slug
+        wanted = "" if args.character.strip().lower() in ("", "none", "-") else slug(args.character)
+        ids = [c.id for c in load_roster(config.path(config.party.roster))]
+        if wanted and wanted not in ids:
+            sys.exit(f"error: no character '{args.character}' in config/party.toml ({', '.join(ids)})")
+        users[key].character = wanted
+        done = f"{users[key].name} plays {wanted}." if wanted else f"{users[key].name} plays no character now."
     elif args.action == "passwd":
         users[key].password = hash_password(ask_password(users[key].name))
         done = f"New password set for {users[key].name}; their other sign-ins are ended."

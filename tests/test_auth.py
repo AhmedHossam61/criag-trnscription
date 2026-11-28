@@ -55,7 +55,7 @@ def test_members_read_and_ask_admins_change_the_library(engine, archive):
         assert r.status_code == 401 and "don&#x27;t match" in r.text
         assert sign_in(c, "SEIF", "modmen-rules").headers["location"] == "/"   # names ignore case
         status = c.get("/api/status").json()
-        assert status["user"] == {"name": "Seif", "admin": False, "role": "member"}
+        assert status["user"] == {"name": "Seif", "admin": False, "role": "member", "character": None}
         assert c.post("/api/chat", json={"question": "What does Ritual Adept do?"}).status_code == 200
         assert c.post("/api/reindex").status_code == 403
         assert c.delete("/api/documents", params={"path": "data/documents/rules.txt"}).status_code == 403
@@ -80,6 +80,27 @@ def test_new_password_ends_sessions_and_wrong_guesses_lock(engine, archive, monk
         for _ in range(3):
             assert sign_in(c, "Seif", "guess").status_code == 401
         assert sign_in(c, "Seif", "new-password").status_code == 429    # locked, even with the right one
+
+
+def test_admins_remove_people_on_the_site(engine, archive):
+    path = make_users(archive, Ahmed=("admin", "keeper-of-lore"), Rica=("dm", "rules-lawyer"),
+                      Seif=("member", "modmen-rules"))
+    with TestClient(create_app(engine, warm_up=False)) as admin, TestClient(create_app(engine, warm_up=False)) as seif:
+        sign_in(seif, "Seif", "modmen-rules")
+        assert seif.get("/api/users").status_code == 403
+        assert seif.delete("/api/users/Rica").json()["detail"] == "only an admin can remove people"
+
+        sign_in(admin, "Ahmed", "keeper-of-lore")
+        listed = admin.get("/api/users").json()["users"]
+        assert listed == [{"name": "Ahmed", "role": "admin", "character": None, "you": True},
+                          {"name": "Rica", "role": "dm", "character": None, "you": False},
+                          {"name": "Seif", "role": "member", "character": None, "you": False}]
+        assert "password" not in str(listed)
+        assert admin.delete("/api/users/seif").json() == {"removed": "Seif"}       # names ignore case
+        assert seif.get("/api/status").status_code == 401                          # signed out at once
+        assert set(load_users(path)) == {"ahmed", "rica"}
+        assert admin.delete("/api/users/Seif").status_code == 404
+        assert admin.delete("/api/users/Ahmed").status_code == 400                 # not yourself
 
 
 def test_broken_users_file_keeps_the_site_shut(engine, archive):

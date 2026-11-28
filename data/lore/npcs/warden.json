@@ -1,0 +1,43 @@
+{
+ "npc": "warden",
+ "id": "warden",
+ "name": "Warden",
+ "aliases": [
+  "الوردن",
+  "وردن"
+ ],
+ "summary": "An enemy construct or creature that has a crystal shield and glowing core, fought by the party.",
+ "details": "",
+ "seen": [
+  {
+   "session": "2026-06-29",
+   "session_title": "Session 2026-06-29 (2026-06-29)",
+   "at": 9822.0,
+   "clock": "02:43:42",
+   "who": "An enemy construct or creature that has a crystal shield and glowing core, fought by the party.",
+   "what": "He is attacked by the party with spells and strikes until his crystal hands shatter and he falls down to his death.",
+   "quote": "الوردن بيبدأ ان هو يتحرق من جوة ويده الشمال بتبدأ تشقق وتتكسر بالكامل وبيفول داون تو هز ديث"
+  },
+  {
+   "session": "nzvn2MK67jmS",
+   "session_title": "Session 2026-07-04 (nzvn2MK67jmS)",
+   "at": 770.64,
+   "clock": "00:12:50",
+   "who": "A powerful construct guardian that fought the party in the tower and crumbled into crystal fragments upon defeat.",
+   "what": "The party defeats the Warden, which shatters into crystalline fragments and drops a dormant core and a mysterious book.",
+   "quote": "للوردن الوردن بيبدأ أنه هو جسمه يتهشم على الارض"
+  },
+  {
+   "session": "nzvn2MK67jmS",
+   "session_title": "Session 2026-07-04 (nzvn2MK67jmS)",
+   "at": 4154.5,
+   "clock": "01:09:14",
+   "who": "A dungeon guardian creature previously fought and killed by the party.",
+   "what": "The party mentions defeating him to explain where they obtained the mysterious book and items shown to Alfonse.",
+   "quote": "دي وقعت من اه من وردن كان بيفاكنا جوة"
+  }
+ ],
+ "found": true,
+ "added": "2026-11-28",
+ "title": "NPC: Warden"
+}

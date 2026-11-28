@@ -1,0 +1,52 @@
+{
+ "npc": "edgar",
+ "id": "edgar",
+ "name": "Edgar",
+ "aliases": [
+  "ادجار",
+  "ادجر"
+ ],
+ "summary": "An employee and merchant's assistant working for Hareedy who is traveling with the party and hiding in trees.",
+ "details": "",
+ "seen": [
+  {
+   "session": "2026-06-27",
+   "session_title": "Session 2026-06-27 (2026-06-27)",
+   "at": 614.0,
+   "clock": "00:10:14",
+   "who": "An employee and merchant's assistant working for Hareedy who is traveling with the party and hiding in trees.",
+   "what": "He is questioned by the party about where he went and why he ran away during the danger, leading to tense negotiations and talk of a dagger.",
+   "quote": "بتلاقوا الولد التاجر بتاعة التجار هاريدي نازل من شجرة جنبكو"
+  },
+  {
+   "session": "2026-06-27",
+   "session_title": "Session 2026-06-27 (2026-06-27)",
+   "at": 22357.0,
+   "clock": "06:12:37",
+   "who": "An employee of Hareedy traveling or working with Otto.",
+   "what": "He cuts Otto's ropes with his dagger, insists on tending to his wounds, and shows a handkerchief bearing Hareedy's name as proof.",
+   "quote": "ادجر في وسط كلامكو بيقرب ناحية اوتو وابتدي انه هو يعني يحط ايده يعني على رأس زميله"
+  },
+  {
+   "session": "nzvn2MK67jmS",
+   "session_title": "Session 2026-07-04 (nzvn2MK67jmS)",
+   "at": 2841.87,
+   "clock": "00:47:21",
+   "who": "An employee of merchant Hareedy who was rescued from the dungeon.",
+   "what": "He is punched by Kris for failing the trade expedition and asks the party to treat Otto gently.",
+   "quote": "كريس بينزل من على الحسنة وبيتحرك ناحية ادجر"
+  },
+  {
+   "session": "nzvn2MK67jmS",
+   "session_title": "Session 2026-07-04 (nzvn2MK67jmS)",
+   "at": 8730.17,
+   "clock": "02:25:30",
+   "who": "One of Hareedy's employees. He was involved in the promise to Gil.",
+   "what": "The party discusses whether Edgar should accompany them to give Gil the gem, as Edgar was involved in the original promise. Chris states Edgar should stay with the goods.",
+   "quote": "اه ادجر ادجر ادجر ووتو ادي فكرة كويسة"
+  }
+ ],
+ "found": true,
+ "added": "2026-11-28",
+ "title": "NPC: Edgar"
+}

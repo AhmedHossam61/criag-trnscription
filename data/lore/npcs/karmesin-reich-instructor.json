@@ -1,0 +1,24 @@
+{
+ "npc": "karmesin-reich-instructor",
+ "id": "karmesin-reich-instructor",
+ "name": "Karmesin Reich Instructor",
+ "aliases": [
+  "crimson ray instructors"
+ ],
+ "summary": "An instructor from the Karmesin Reich, a faction or organization.",
+ "details": "",
+ "seen": [
+  {
+   "session": "5oTKajQzwGEm",
+   "session_title": "Session 2026-10-24 (5oTKajQzwGEm)",
+   "at": 7496.223,
+   "clock": "02:04:56",
+   "who": "An instructor from the Karmesin Reich, a faction or organization.",
+   "what": "One or two of them are present in the nearly empty fortress late at night.",
+   "quote": "في مثلا واحد او اتنين بالكتير من ال crimson ray instructors"
+  }
+ ],
+ "found": true,
+ "added": "2026-11-28",
+ "title": "NPC: Karmesin Reich Instructor"
+}

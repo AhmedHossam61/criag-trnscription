@@ -1,0 +1,631 @@
+"""
+What the players write on the site, and the NPCs the party has met.
+
+Anyone signed in may suggest a change: details about their own character (an
+admin or the DM may suggest for anyone), a lore note, or what we know about an
+NPC. Nothing reaches the archive until an admin accepts it; an admin's own
+changes go straight in. Accepted text is JSON in data/lore/, indexed like any
+other file, so both chats answer from it:
+
+    characters/<id>.json   a character's details as the players tell them
+    notes/<id>.json        one lore note: a place, a faction, an event, ...
+    npcs/<id>.json         one NPC: who they are, what we know, each moment they come up
+
+Kept beside them, not indexed:
+
+    suggestions.json       every suggestion, waiting or decided
+    marks.json             the NPCs each account starred, and the ones marked important for everyone ("*")
+    found/<session>.json   how far finding the NPCs in a session has got (`scribe npcs find`)
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import secrets
+import threading
+import time
+from pathlib import Path
+from typing import Callable
+
+from ..llm.base import LLMUnavailable
+from ..transcription.filters import normalize_arabic
+from . import prompts
+from .config import RagConfig
+from .documents import fmt_clock
+from .index import file_hash
+from .party import add_spellings, slug
+from .rules import _read_json, _write_json, batches, parse_clock, transcript_lines
+
+# What can be suggested for each kind, with the labels the archive and the pages use.
+CHARACTER_FIELDS = {"title": "One line under the name", "summary": "Who they are", "appearance": "Looks",
+                    "personality": "Personality", "backstory": "Backstory", "goals": "Goals",
+                    "bonds": "Bonds", "notes": "Anything else"}
+NOTE_FIELDS = {"title": "Title", "topic": "Topic", "text": "The note"}
+NPC_FIELDS = {"name": "Name", "aliases": "Other spellings", "summary": "Who they are", "details": "What we know"}
+FIELDS = {"character": CHARACTER_FIELDS, "note": NOTE_FIELDS, "npc": NPC_FIELDS}
+TOPICS = ["Place", "Faction", "Person", "Creature", "Item", "Event", "History", "Other"]
+SHORT = {"title": 140, "name": 80, "topic": 40, "aliases": 300}   # one line each
+LONG = 8000
+IMPORTANT = "*"          # marks.json: the NPCs marked important for everyone
+
+
+def _norm(name: str) -> str:
+    """A name to compare: no case, no punctuation, no leading "the"."""
+    text = re.sub(r"[^\w\s]", " ", normalize_arabic(name).lower())
+    return re.sub(r"^the\s+", "", " ".join(text.split()))
+
+
+def split_aliases(value) -> list[str]:
+    parts = value if isinstance(value, list) else re.split(r"[,،;\n]", str(value or ""))
+    out: list[str] = []
+    for p in parts:
+        p = " ".join(str(p).split())
+        if p and _norm(p) not in {_norm(x) for x in out}:
+            out.append(p[:80])
+    return out
+
+
+def clean_fields(kind: str, fields: dict) -> dict:
+    allowed = FIELDS[kind]
+    out = {}
+    for key, value in fields.items():
+        if key not in allowed:
+            raise ValueError(f"'{key}' can't be changed here")
+        if key == "aliases":
+            value = ", ".join(split_aliases(value))
+        text = str(value or "").replace("\r\n", "\n").strip()
+        if key in SHORT:
+            text = " ".join(text.split())
+        limit = SHORT.get(key, LONG)
+        if len(text) > limit:
+            raise ValueError(f"{allowed[key]} is too long: at most {limit:,} characters")
+        if key == "topic" and text and text not in TOPICS:
+            text = "Other"
+        out[key] = text
+    return out
+
+
+def _today() -> str:
+    return time.strftime("%Y-%m-%d")
+
+
+def lore_sections(data: dict) -> list[tuple[str, str]]:
+    """(heading, text) for one data/lore file, as the chats read it."""
+    if "npc" in data:
+        aliases = data.get("aliases") or []
+        lines = [data["name"] + (f" (also written {', '.join(aliases)})" if aliases else "") + ", an NPC."]
+        if data.get("summary"):
+            lines.append(f"Who they are: {data['summary']}")
+        if data.get("details"):
+            lines.append(f"What we know: {data['details']}")
+        if data.get("seen"):
+            lines.append("In the sessions:")
+            lines += [f"- {s['session_title']}, {s['clock']}: {s.get('what') or s.get('who', '')}".rstrip(": ")
+                      for s in data["seen"]]
+        return [(f"NPCs > {data['name']}", "\n".join(lines))]
+    if "character" in data:
+        name = data.get("name", "")
+        return [(f"{name} > {CHARACTER_FIELDS[k]}", f"{name}, {CHARACTER_FIELDS[k].lower()}: {v}")
+                for k, v in data.get("fields", {}).items() if k in CHARACTER_FIELDS and v]
+    if "note" in data:
+        return [(" > ".join(x for x in (data.get("topic", ""), data.get("title", "")) if x), data.get("text", ""))]
+    return []
+
+
+class Lore:
+    def __init__(self, config: RagConfig, party):
+        self.config = config
+        self.party = party
+        self.dir = config.path(config.lore.store) or config.root / "data" / "lore"
+        self._lock = threading.RLock()
+        self._npc_files: dict[Path, tuple[tuple[int, int], dict]] = {}
+        self.extraction: dict = {"running": False}
+
+    # -- files ----------------------------------------------------------------
+
+    def _path(self, folder: str, item_id: str) -> Path:
+        if not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,80}", item_id or ""):
+            raise KeyError(item_id)
+        return self.dir / folder / f"{item_id}.json"
+
+    def _new_id(self, folder: str, name: str) -> str:
+        base = slug(name)[:60]
+        n, found = 1, base
+        while (self.dir / folder / f"{found}.json").exists():
+            n += 1
+            found = f"{base}-{n}"
+        return found
+
+    # -- characters -------------------------------------------------------------
+
+    def character(self, character_id: str) -> dict:
+        """What the players wrote about a character: {fields, by, updated}."""
+        try:
+            data = _read_json(self._path("characters", character_id))
+        except KeyError:
+            return {"fields": {}, "by": {}}
+        return {"fields": data.get("fields", {}), "by": data.get("by", {}), "updated": data.get("updated", "")}
+
+    def _character_now(self, character_id: str) -> dict:
+        """What the page shows now: the players' details over the roster's title and summary."""
+        c = self.party.get(character_id)
+        if c is None:
+            raise KeyError(character_id)
+        return {"title": c.title, "summary": c.summary} | self.character(character_id)["fields"]
+
+    # -- notes ------------------------------------------------------------------
+
+    def notes(self) -> list[dict]:
+        folder = self.dir / "notes"
+        notes = [_read_json(p) for p in sorted(folder.glob("*.json"))] if folder.is_dir() else []
+        return sorted(notes, key=lambda n: n.get("added", ""), reverse=True)
+
+    def note(self, note_id: str) -> dict:
+        data = _read_json(self._path("notes", note_id))
+        if not data:
+            raise KeyError(note_id)
+        return data
+
+    def delete_note(self, note_id: str) -> dict:
+        with self._lock:
+            note = self.note(note_id)
+            self._path("notes", note_id).unlink()
+            return note
+
+    # -- NPCs -------------------------------------------------------------------
+
+    def npcs(self) -> list[dict]:
+        """Every NPC, read again only when its file changes. Don't change what comes back."""
+        folder = self.dir / "npcs"
+        if not folder.is_dir():
+            return []
+        with self._lock:
+            live = {}
+            for p in sorted(folder.glob("*.json")):
+                st = p.stat()
+                stamp = (st.st_mtime_ns, st.st_size)
+                hit = self._npc_files.get(p)
+                live[p] = hit if hit and hit[0] == stamp else (stamp, _read_json(p))
+            self._npc_files = live
+            return [v[1] for v in live.values()]
+
+    def npc(self, npc_id: str) -> dict:
+        data = _read_json(self._path("npcs", npc_id))
+        if not data:
+            raise KeyError(npc_id)
+        return data
+
+    def _save_npc(self, npc: dict) -> None:
+        npc["title"] = f"NPC: {npc['name']}"
+        _write_json(self._path("npcs", npc["id"]), npc)
+
+    def find_npc(self, *names: str) -> str | None:
+        wanted = {_norm(n) for n in names if n and _norm(n)}
+        for npc in self.npcs():
+            if wanted & {_norm(t) for t in [npc["name"], *npc.get("aliases", [])]}:
+                return npc["id"]
+        return None
+
+    def delete_npc(self, npc_id: str, character_id: str = "") -> dict:
+        """
+        Not an NPC, or one of the party called something else ("the goliath" for
+        Arnok, a race and not a name, so it doesn't become one of his). Reading
+        those sessions again won't bring it back.
+        """
+        c = self.party.get(character_id) if character_id else None
+        if character_id and c is None:
+            raise KeyError(character_id)
+        with self._lock:
+            npc = self.npc(npc_id)
+            sessions = sorted({s["session"] for s in npc.get("seen", [])})
+            if sessions:
+                gone = self.not_npcs()
+                gone.append({"name": npc["name"], "aliases": npc.get("aliases", []), "character": c.id if c else "",
+                             "sessions": sessions, "date": _today()})
+                _write_json(self.dir / "not_npcs.json", {"not_npcs": gone})
+            self._path("npcs", npc_id).unlink()
+            self._drop_marks(npc_id)
+            return npc
+
+    def not_npcs(self) -> list[dict]:
+        """Names found in sessions that were not NPCs there (deleted, or one of the party)."""
+        return _read_json(self.dir / "not_npcs.json").get("not_npcs", [])
+
+    def merge_npcs(self, npc_id: str, into: str) -> dict:
+        """One NPC found under two names: the moments, spellings and stars go to `into`."""
+        if npc_id == into:
+            raise ValueError("an NPC can't be merged into itself")
+        with self._lock:
+            gone, keep = self.npc(npc_id), self.npc(into)
+            keep["aliases"] = split_aliases([*keep.get("aliases", []), gone["name"], *gone.get("aliases", [])])
+            keep["aliases"] = [a for a in keep["aliases"] if _norm(a) != _norm(keep["name"])]
+            keep["seen"] = sorted([*keep.get("seen", []), *gone.get("seen", [])], key=self._order())
+            keep["summary"] = keep.get("summary") or gone.get("summary", "")
+            keep["details"] = "\n\n".join(x for x in (keep.get("details", ""), gone.get("details", "")) if x)
+            self._save_npc(keep)
+            self._path("npcs", npc_id).unlink()
+            marks = self._marks()
+            for who, ids in marks.items():
+                if npc_id in ids:
+                    marks[who] = list(dict.fromkeys(into if i == npc_id else i for i in ids))
+            _write_json(self.dir / "marks.json", marks)
+            return keep
+
+    def titles(self) -> dict[str, str]:
+        """The one-line titles the players wrote for their characters ("Goliath barbarian")."""
+        out = {}
+        for path in sorted((self.dir / "characters").glob("*.json")):
+            title = _read_json(path).get("fields", {}).get("title")
+            if title:
+                out[path.stem] = title
+        return out
+
+    def _order(self) -> Callable[[dict], tuple]:
+        """Sorts an NPC's moments: by session, oldest first, then by time."""
+        order = {s["id"]: n for n, s in enumerate(self.party.sessions())}
+        return lambda seen: (order.get(seen.get("session"), len(order)), seen.get("at") or 0)
+
+    def describe(self) -> str:
+        """
+        For the LLM: the important NPCs, who they are and how the transcripts spell
+        them; and what party members have been called that isn't a name ("the
+        goliath" for Arnok), a hint to read in context, not another name.
+        """
+        important = set(self._marks().get(IMPORTANT, []))
+        people = []
+        for npc in self.npcs():
+            if npc["id"] in important:
+                bits = [f"also written {', '.join(npc['aliases'])}"] if npc.get("aliases") else []
+                if npc.get("summary"):
+                    bits.append(npc["summary"][:160])
+                people.append(npc["name"] + (f" ({'; '.join(bits)})" if bits else ""))
+        called: dict[str, list[str]] = {}
+        for x in self.not_npcs():
+            if x.get("character") and self.party.get(x["character"]):
+                called.setdefault(x["character"], []).extend([x["name"], *x.get("aliases", [])])
+        lines = [f"Important NPCs: {'; '.join(people)}."] if people else []
+        if called:
+            lines.append("Party members the table has also called by a race or a description, not a name (it means "
+                         "them only when the context shows it): " + "; ".join(
+                             f"{self.party.get(cid).name}: {', '.join(split_aliases(names))}" for cid, names in called.items()) + ".")
+        return "\n".join(lines)
+
+    def expand_query(self, query: str) -> str:
+        """Add an NPC's other spellings to a keyword search that names them."""
+        return add_spellings(query, ([n["name"], *n.get("aliases", [])] for n in self.npcs() if n.get("aliases")))
+
+    # -- stars ------------------------------------------------------------------
+
+    def _marks(self) -> dict[str, list[str]]:
+        return _read_json(self.dir / "marks.json")
+
+    def starred(self, who: str) -> list[str]:
+        return self._marks().get(who.lower(), [])
+
+    def important(self) -> list[str]:
+        return self._marks().get(IMPORTANT, [])
+
+    def mark(self, npc_id: str, on: bool, who: str = IMPORTANT) -> None:
+        """Star an NPC for one account (who: the login's name), or mark it important for everyone."""
+        with self._lock:
+            self.npc(npc_id)
+            marks = self._marks()
+            ids = [i for i in marks.get(who.lower(), []) if i != npc_id] + ([npc_id] if on else [])
+            marks[who.lower()] = ids
+            _write_json(self.dir / "marks.json", marks)
+
+    def _drop_marks(self, npc_id: str) -> None:
+        marks = self._marks()
+        _write_json(self.dir / "marks.json", {who: [i for i in ids if i != npc_id] for who, ids in marks.items()})
+
+    # -- suggestions ------------------------------------------------------------
+
+    def suggestions(self) -> list[dict]:
+        return _read_json(self.dir / "suggestions.json").get("suggestions", [])
+
+    def _save_suggestions(self, items: list[dict]) -> None:
+        _write_json(self.dir / "suggestions.json", {"suggestions": items})
+
+    def current(self, kind: str, target: str) -> dict:
+        """The text a suggestion would change, as it is now ({} for something new)."""
+        if kind == "character":
+            return self._character_now(target)
+        if not target:
+            return {}
+        if kind == "note":
+            return {k: v for k, v in self.note(target).items() if k in NOTE_FIELDS}
+        npc = self.npc(target)
+        return {k: v for k, v in npc.items() if k in NPC_FIELDS} | {"aliases": ", ".join(npc.get("aliases", []))}
+
+    def _target_name(self, kind: str, target: str, fields: dict) -> str:
+        if kind == "character":
+            return self.party.get(target).name
+        now = self.current(kind, target)
+        return now.get("name") or now.get("title") or fields.get("name") or fields.get("title") or ""
+
+    def suggest(self, kind: str, target: str, fields: dict, by: str, source: str = "") -> dict:
+        if kind not in FIELDS:
+            raise ValueError(f"kind must be one of {', '.join(FIELDS)}")
+        if kind == "character" and not target:
+            raise ValueError("say which character")
+        with self._lock:
+            now, changed = self._changes(kind, target, fields)
+            item = {"id": "s-" + secrets.token_hex(4), "kind": kind, "target": target,
+                    "target_name": self._target_name(kind, target, changed), "fields": changed,
+                    "before": {k: now.get(k, "") for k in changed}, "source": " ".join(source.split())[:300],
+                    "by": by, "created": time.strftime("%Y-%m-%d %H:%M"), "status": "pending"}
+            items = self.suggestions()
+            items.append(item)
+            self._save_suggestions(items)
+            return item
+
+    def _changes(self, kind: str, target: str, fields: dict) -> tuple[dict, dict]:
+        """What is there now, and what of `fields` differs from it; ValueError when that makes no sense."""
+        fields = clean_fields(kind, fields)
+        now = self.current(kind, target)          # KeyError: no such character, note or NPC
+        changed = {k: v for k, v in fields.items() if v != now.get(k, "")}
+        if not changed:
+            raise ValueError("nothing changed")
+        if not target:
+            after = now | changed
+            if kind == "note" and not (after.get("title") and after.get("text")):
+                raise ValueError("a note needs a title and its text")
+            if kind == "npc" and not after.get("name"):
+                raise ValueError("an NPC needs a name")
+            if kind == "npc" and self.find_npc(after["name"]):
+                raise ValueError(f"{after['name']} is already on the NPC page: suggest a change to them there")
+        elif kind in ("note", "npc") and changed.get(next(iter(FIELDS[kind]))) == "":
+            raise ValueError(f"the {next(iter(FIELDS[kind]))} can't be empty")
+        return now, changed
+
+    def revise(self, suggestion_id: str, by: str, fields: dict, source: str | None = None) -> dict:
+        """Whoever sent a suggestion changes it while it waits; the admin then sees the new version."""
+        with self._lock:
+            items, s = self._locate(suggestion_id)
+            if s["by"].lower() != by.lower():
+                raise PermissionError("only who sent it can change it")
+            if s["status"] != "pending":
+                raise ValueError(f"already {s['status']}: send a new one instead")
+            now, changed = self._changes(s["kind"], s["target"], fields)
+            s.update(fields=changed, before={k: now.get(k, "") for k in changed},
+                     target_name=self._target_name(s["kind"], s["target"], changed),
+                     revised=time.strftime("%Y-%m-%d %H:%M"))
+            if source is not None:
+                s["source"] = " ".join(source.split())[:300]
+            self._save_suggestions(items)
+            return s
+
+    def _locate(self, suggestion_id: str) -> tuple[list[dict], dict]:
+        items = self.suggestions()
+        found = next((s for s in items if s["id"] == suggestion_id), None)
+        if found is None:
+            raise KeyError(suggestion_id)
+        return items, found
+
+    def accept(self, suggestion_id: str, by: str, fields: dict | None = None, reply: str = "") -> dict:
+        """Put a suggestion in, as written or as the admin edited it."""
+        with self._lock:
+            items, s = self._locate(suggestion_id)
+            if s["status"] != "pending":
+                raise ValueError(f"already {s['status']}")
+            final = s["fields"] if fields is None else clean_fields(s["kind"], {k: v for k, v in fields.items()
+                                                                               if k in s["fields"]})
+            s["target"] = self._apply(s, final, by)
+            if final != s["fields"]:
+                s["accepted_fields"] = final
+            s.update(status="accepted", decided_by=by, decided=time.strftime("%Y-%m-%d %H:%M"),
+                     reply=" ".join(reply.split())[:500], seen=s["by"].lower() == by.lower())
+            self._save_suggestions(items)
+            return s
+
+    def _apply(self, s: dict, fields: dict, by: str) -> str:
+        kind, target, author = s["kind"], s["target"], s["by"]
+        if kind == "character":
+            c = self.party.get(target)
+            if c is None:
+                raise KeyError(target)
+            path = self._path("characters", target)
+            data = _read_json(path) or {"character": target, "fields": {}, "by": {}}
+            for key, value in fields.items():
+                data["fields"][key] = value
+                data["by"][key] = author
+            data["fields"] = {k: v for k, v in data["fields"].items() if v}
+            data |= {"name": c.name, "title": f"{c.name}, as the players tell it", "updated": _today()}
+            _write_json(path, data)
+            return target
+        if kind == "note":
+            if target:
+                note = self.note(target) | fields | {"edited_by": author, "edited": _today()}
+            else:
+                target = self._new_id("notes", fields["title"])
+                note = {"note": target, "topic": "Other"} | fields | {"by": author, "added": _today()}
+            note["accepted_by"] = by
+            _write_json(self._path("notes", target), note)
+            return target
+        if target:
+            npc = self.npc(target)
+        else:
+            target = self._new_id("npcs", fields["name"])
+            npc = {"npc": target, "id": target, "name": fields["name"], "aliases": [], "summary": "", "details": "",
+                   "seen": [], "by": author, "added": _today()}
+        old_name = npc["name"]
+        for key, value in fields.items():
+            npc[key] = split_aliases(value) if key == "aliases" else value
+        if npc["name"] != old_name and _norm(old_name) != _norm(npc["name"]):
+            npc["aliases"] = split_aliases([*npc.get("aliases", []), old_name])   # the old name still finds them
+        npc["aliases"] = [a for a in npc.get("aliases", []) if _norm(a) != _norm(npc["name"])]
+        npc |= {"edited_by": author, "edited": _today()}
+        self._save_npc(npc)
+        return target
+
+    def decline(self, suggestion_id: str, by: str, reply: str = "") -> dict:
+        with self._lock:
+            items, s = self._locate(suggestion_id)
+            if s["status"] != "pending":
+                raise ValueError(f"already {s['status']}")
+            s.update(status="declined", decided_by=by, decided=time.strftime("%Y-%m-%d %H:%M"),
+                     reply=" ".join(reply.split())[:500], seen=False)
+            self._save_suggestions(items)
+            return s
+
+    def withdraw(self, suggestion_id: str, by: str) -> dict:
+        """Someone takes back a suggestion of theirs that's still waiting."""
+        with self._lock:
+            items, s = self._locate(suggestion_id)
+            if s["by"].lower() != by.lower():
+                raise PermissionError("only who wrote it can take it back")
+            if s["status"] != "pending":
+                raise ValueError(f"already {s['status']}")
+            items.remove(s)
+            self._save_suggestions(items)
+            return s
+
+    def mark_seen(self, by: str) -> int:
+        """Their decided suggestions have been read; returns how many were new."""
+        with self._lock:
+            items = self.suggestions()
+            new = [s for s in items if s["by"].lower() == by.lower() and s["status"] != "pending" and not s.get("seen")]
+            for s in new:
+                s["seen"] = True
+            if new:
+                self._save_suggestions(items)
+            return len(new)
+
+    def counts(self, who: str) -> dict:
+        items = self.suggestions()
+        mine = [s for s in items if s["by"].lower() == who.lower()]
+        return {"pending": sum(s["status"] == "pending" for s in items),
+                "mine_pending": sum(s["status"] == "pending" for s in mine),
+                "news": sum(s["status"] != "pending" and not s.get("seen") for s in mine)}
+
+    # -- finding NPCs in the sessions -----------------------------------------
+
+    def forget_session(self, session_id: str) -> None:
+        """Before a session is read again: its moments go; NPCs only it had, that nobody edited, too."""
+        with self._lock:
+            for npc in self.npcs():
+                if not any(s.get("session") == session_id for s in npc.get("seen", [])):
+                    continue
+                npc = self.npc(npc["id"])
+                npc["seen"] = [s for s in npc["seen"] if s.get("session") != session_id]
+                if not npc["seen"] and npc.get("found") and not npc.get("edited_by"):
+                    self._path("npcs", npc["id"]).unlink()
+                    self._drop_marks(npc["id"])
+                else:
+                    self._save_npc(npc)
+
+    def add_sighting(self, raw: dict, session: dict, batch: list[dict]) -> str | None:
+        """One NPC the LLM found in a batch: a new page, or one more moment on theirs. Returns "new"/"seen"."""
+        name = " ".join(str(raw.get("name", "")).split())[:80]
+        spelled = " ".join(str(raw.get("spelled", "")).split())[:80]
+        if not name:
+            return None
+        party_names = {_norm(t) for c in self.party.characters for t in c.terms}
+        if {_norm(name), _norm(spelled)} & party_names:
+            return None                      # a player character or a companion
+        said = {_norm(name), _norm(spelled)} - {""}
+        for x in self.not_npcs():
+            if session["id"] in x.get("sessions", []) and said & {_norm(t) for t in [x["name"], *x.get("aliases", [])]}:
+                return None                  # an admin said it wasn't an NPC in this session
+        at = parse_clock(raw.get("at"))
+        starts = [float(s["start_s"]) for s in batch]
+        at = min(starts, key=lambda s: abs(s - at)) if at is not None else starts[0]
+        moment = {"session": session["id"], "session_title": session["title"], "at": at, "clock": fmt_clock(at),
+                  "who": " ".join(str(raw.get("who", "")).split())[:600],
+                  "what": " ".join(str(raw.get("what", "")).split())[:600],
+                  "quote": " ".join(str(raw.get("quote", "")).split())[:400]}
+        with self._lock:
+            npc_id = self.find_npc(name, spelled)
+            if npc_id is None:
+                npc_id = self._new_id("npcs", name)
+                self._save_npc({"npc": npc_id, "id": npc_id, "name": name,
+                                "aliases": split_aliases([spelled]) if spelled and _norm(spelled) != _norm(name) else [],
+                                "summary": moment["who"], "details": "", "seen": [moment], "found": True,
+                                "added": _today()})
+                return "new"
+            npc = self.npc(npc_id)
+            if spelled and _norm(spelled) not in {_norm(t) for t in [npc["name"], *npc.get("aliases", [])]}:
+                npc["aliases"] = split_aliases([*npc.get("aliases", []), spelled])
+            if not npc.get("summary"):
+                npc["summary"] = moment["who"]
+            npc["seen"] = sorted([*npc.get("seen", []), moment], key=self._order())
+            self._save_npc(npc)
+            return "seen"
+
+    def sessions_read(self) -> list[dict]:
+        """Every transcript, with how far finding its NPCs has got."""
+        out = []
+        for s in self.party.sessions():
+            found = _read_json(self.dir / "found" / f"{s['id']}.json")
+            out.append({"id": s["id"], "title": s["title"], "date": s["date"],
+                        "path": self.config.path(self.config.sources.transcripts) / s["id"] / "transcript.json",
+                        "done": found.get("batches_done", 0), "total": found.get("batches_total", 0),
+                        "batch_words": found.get("batch_words"), "sha": found.get("transcript_sha256"),
+                        "extracted": found.get("extracted"), "model": found.get("model")})
+        return out
+
+
+def plan_npc_search(lore: Lore, session_ids: list[str] | None = None, redo: bool = False) -> list[dict]:
+    """Which sessions need reading for NPCs, and how many LLM calls each will take."""
+    words = lore.config.lore.session_words
+    full = {s["id"]: s for s in lore.party.sessions()}
+    plan = []
+    for s in lore.sessions_read():
+        if session_ids and s["id"] not in session_ids:
+            continue
+        sha = file_hash(s["path"])
+        same = s["sha"] == sha and s["batch_words"] == words
+        if same and s["done"] >= s["total"] > 0 and not redo:
+            continue
+        parts = batches(full[s["id"]]["segments"], words)
+        if parts:
+            start = s["done"] if same and not redo else 0
+            plan.append({"session": full[s["id"]], "sha": sha, "batches": parts, "start": min(start, len(parts))})
+    return plan
+
+
+def find_npcs(engine, session_ids: list[str] | None = None, redo: bool = False,
+              progress: Callable[[dict], None] = lambda _: None) -> dict:
+    """
+    Ask the LLM for the NPCs in each session not read yet (or changed since), a
+    batch of lines per call, saving as it goes: a run cut short by the daily quota
+    carries on where it stopped. What people wrote about an NPC is kept when a
+    session is read again.
+    """
+    lore: Lore = engine.lore
+    system = engine._system(prompts.SESSION_NPCS_SYSTEM)
+    plan = plan_npc_search(lore, session_ids, redo)
+    status = {"sessions": len(plan), "session_n": 0, "calls": sum(len(p["batches"]) - p["start"] for p in plan),
+              "calls_done": 0, "found": 0, "new": 0, "session": "", "error": None}
+    for p in plan:
+        session = p["session"]
+        status.update(session_n=status["session_n"] + 1, session=session["title"])
+        if not p["start"]:
+            lore.forget_session(session["id"])
+        for b in range(p["start"], len(p["batches"])):
+            progress(status | {"batch": b + 1, "batches": len(p["batches"])})
+            batch = p["batches"][b]
+            known = [n["name"] + (f" ({', '.join(n['aliases'])})" if n.get("aliases") else "") for n in lore.npcs()]
+            try:
+                raw = engine.llm.complete(system, prompts.npc_prompt(known, transcript_lines(batch)),
+                                          schema=prompts.SESSION_NPCS_SCHEMA, temperature=0.1)
+                items = json.loads(raw).get("npcs", [])
+            except LLMUnavailable as exc:
+                status["error"] = f"stopped: no language model could answer ({exc}). Run it again to carry on."
+                return status
+            except (json.JSONDecodeError, AttributeError):
+                items = []     # a garbled answer loses this batch only
+            for item in items if isinstance(items, list) else []:
+                got = lore.add_sighting(item, session, batch) if isinstance(item, dict) else None
+                status["found"] += bool(got)
+                status["new"] += got == "new"
+            status["calls_done"] += 1
+            _write_json(lore.dir / "found" / f"{session['id']}.json", {
+                "session": session["id"], "transcript_sha256": p["sha"],
+                "batch_words": engine.config.lore.session_words, "batches_done": b + 1,
+                "batches_total": len(p["batches"]),
+                "model": getattr(engine.llm, "last_used", None) or engine.llm.describe(),
+                "extracted": time.strftime("%Y-%m-%d %H:%M")})
+    progress(status | {"batch": 0, "batches": 0})
+    return status

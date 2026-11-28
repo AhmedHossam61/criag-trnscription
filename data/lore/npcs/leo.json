@@ -1,0 +1,24 @@
+{
+ "npc": "leo",
+ "id": "leo",
+ "name": "Leo",
+ "aliases": [
+  "ليو"
+ ],
+ "summary": "A little kid whose mother and aunt are taking him to the True Life Pillars to heal him. The party said goodbye to him.",
+ "details": "",
+ "seen": [
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 2026-11-21 (v3owGZBtlLQA)",
+   "at": 3.763,
+   "clock": "00:00:03",
+   "who": "A little kid whose mother and aunt are taking him to the True Life Pillars to heal him. The party said goodbye to him.",
+   "what": "The party says goodbye to him as he leaves with his mother and aunt for healing.",
+   "quote": "bye bye لـ ليو بعد ما أمه وخلته راحوا متوجهين لـ الـ True Life Pillars عشان يحاولوا يشوفوا إيه مشكلته ويعالجوه"
+  }
+ ],
+ "found": true,
+ "added": "2026-11-28",
+ "title": "NPC: Leo"
+}

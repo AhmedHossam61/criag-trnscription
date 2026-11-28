@@ -1,0 +1,24 @@
+{
+ "npc": "tiamat",
+ "id": "tiamat",
+ "name": "Tiamat",
+ "aliases": [
+  "تيامات"
+ ],
+ "summary": "A known entity or deity in Dungeons & Dragons lore.",
+ "details": "",
+ "seen": [
+  {
+   "session": "5oTKajQzwGEm",
+   "session_title": "Session 2026-10-24 (5oTKajQzwGEm)",
+   "at": 346.439,
+   "clock": "00:05:46",
+   "who": "A known entity or deity in Dungeons & Dragons lore.",
+   "what": "Vaelor recounts a hypothetical scenario where a Dungeon Master threatened players with Tiamat emerging from under a city, and the current Dungeon Master confirms Tiamat is a known entity.",
+   "quote": "قال لهم في تيامات موجود تحت المدينه دي هيطلع دلوقتي بشخكم كلكم كل roll لانشته"
+  }
+ ],
+ "found": true,
+ "added": "2026-11-28",
+ "title": "NPC: Tiamat"
+}

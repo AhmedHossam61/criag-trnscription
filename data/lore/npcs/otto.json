@@ -1,0 +1,51 @@
+{
+ "npc": "otto",
+ "id": "otto",
+ "name": "Otto",
+ "aliases": [
+  "اوتو"
+ ],
+ "summary": "One of Hareedy's employees who was traveling with Edgar, and whose form has been mimicked or transformed by a mysterious crystalline affliction.",
+ "details": "",
+ "seen": [
+  {
+   "session": "2026-06-27",
+   "session_title": "Session 2026-06-27 (2026-06-27)",
+   "at": 19866.0,
+   "clock": "05:31:06",
+   "who": "One of Hareedy's employees who was traveling with Edgar, and whose form has been mimicked or transformed by a mysterious crystalline affliction.",
+   "what": "He approaches mindlessly in a transformed state, gets spotted, and is eventually confronted, tied up, and handled by the party.",
+   "quote": "ده ده ده اوتو زميلي اللي كان معايا"
+  },
+  {
+   "session": "2026-06-27",
+   "session_title": "Session 2026-06-27 (2026-06-27)",
+   "at": 22357.0,
+   "clock": "06:12:37",
+   "who": "An employee of Hareedy who is wounded and tied up alongside Edgar.",
+   "what": "He is tended to and has his ropes cut by Edgar.",
+   "quote": "ادجر في وسط كلامكو بيقرب ناحية اوتو وابتدي انه هو يعني يحط ايده يعني على رأس زميله"
+  },
+  {
+   "session": "nzvn2MK67jmS",
+   "session_title": "Session 2026-07-04 (nzvn2MK67jmS)",
+   "at": 2860.27,
+   "clock": "00:47:40",
+   "who": "An employee of merchant Hareedy afflicted by pink crystals growing from his back.",
+   "what": "He is tied up, carried into Alfonse's house for examination, and then brought back to Kris's wagon.",
+   "quote": "احنا لازم ناخد اوتو ونلحقه"
+  },
+  {
+   "session": "nzvn2MK67jmS",
+   "session_title": "Session 2026-07-04 (nzvn2MK67jmS)",
+   "at": 8730.17,
+   "clock": "02:25:30",
+   "who": "One of Hareedy's employees. He was involved in the promise to Gil.",
+   "what": "He is mentioned alongside Edgar in the context of the promise to Gil. Thalion later recounts showing Otto to an old man to identify magic.",
+   "quote": "اه ادجر ادجر ادجر ووتو ادي فكرة كويسة"
+  }
+ ],
+ "found": true,
+ "added": "2026-11-28",
+ "title": "NPC: Otto"
+}

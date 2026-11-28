@@ -1,0 +1,33 @@
+{
+ "npc": "chris",
+ "id": "chris",
+ "name": "Chris",
+ "aliases": [
+  "كريس"
+ ],
+ "summary": "Hareedy's right-hand man and protege. The party believes he betrayed them by lying.",
+ "details": "",
+ "seen": [
+  {
+   "session": "nzvn2MK67jmS",
+   "session_title": "Session 2026-07-04 (nzvn2MK67jmS)",
+   "at": 10709.02,
+   "clock": "02:58:29",
+   "who": "Hareedy's right-hand man and protege. The party believes he betrayed them by lying.",
+   "what": "The party is arguing about whether to trust him after his perceived betrayal and lies.",
+   "quote": "نظرتك لـ Chris انه هو .. بس يا حزم برضو انا اتكلم معك بسرعة"
+  },
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 2026-11-21 (v3owGZBtlLQA)",
+   "at": 7083.383,
+   "clock": "01:58:03",
+   "who": "Hareedy's right-hand man and protege.",
+   "what": "Vaylor initially mistakes Abo el Wafa for Chris. Later, Hareedy suggests asking Abo el Wafa or Chris about contracts, noting Chris is not currently present.",
+   "quote": "بريك يا كريس في الواد ابن متنك ده"
+  }
+ ],
+ "found": true,
+ "added": "2026-11-28",
+ "title": "NPC: Chris"
+}

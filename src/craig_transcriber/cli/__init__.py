@@ -7,6 +7,7 @@
     scribe import    add an old transcript.txt as a session
     scribe rag       build the document index and ask questions from the terminal
     scribe rules     the rulebooks, and finding the rules in the session transcripts
+    scribe npcs      finding the NPCs the party has met in the session transcripts
     scribe serve     start the chat UI at http://127.0.0.1:8000
     scribe users     who can sign in to the site (needed before sharing it)
 
@@ -25,6 +26,7 @@ COMMANDS = {
     "import": "craig_transcriber.cli.importer",
     "rag": "craig_transcriber.cli.rag",
     "rules": "craig_transcriber.cli.rules",
+    "npcs": "craig_transcriber.cli.npcs",
     "serve": "craig_transcriber.cli.serve",
     "users": "craig_transcriber.cli.users",
 }

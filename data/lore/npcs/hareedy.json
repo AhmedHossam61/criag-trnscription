@@ -1,0 +1,82 @@
+{
+ "npc": "hareedy",
+ "id": "hareedy",
+ "name": "Hareedy",
+ "aliases": [
+  "المعلم",
+  "هريتي",
+  "هاريدي",
+  "Hariri",
+  "هريدي"
+ ],
+ "summary": "A prominent and influential merchant in Danafor and the master of Kris, Edgar, and Otto.",
+ "details": "",
+ "seen": [
+  {
+   "session": "nzvn2MK67jmS",
+   "session_title": "Session 2026-07-04 (nzvn2MK67jmS)",
+   "at": 2889.26,
+   "clock": "00:48:09",
+   "who": "A prominent and influential merchant in Danafor and the master of Kris, Edgar, and Otto.",
+   "what": "He is repeatedly mentioned as the party and Kris argue over the failed mission, and he sends an update message to Kris by carrier pigeon.",
+   "quote": "انت عارف هم حركاتهم دي تسببت فقد ايه ضرر للمعلم"
+  },
+  {
+   "session": "nzvn2MK67jmS",
+   "session_title": "Session 2026-07-04 (nzvn2MK67jmS)",
+   "at": 6004.9,
+   "clock": "01:40:04",
+   "who": "He is a famous trader in Danafor and the employer of Chris. He uses pigeons for trade communications.",
+   "what": "Chris receives a letter from him detailing recent events and instructions. Vaelor expresses his intention to deliver jewels directly to Hareedy.",
+   "quote": "الحمام ده المعلم بيستخدمه"
+  },
+  {
+   "session": "nzvn2MK67jmS",
+   "session_title": "Session 2026-07-04 (nzvn2MK67jmS)",
+   "at": 8295.72,
+   "clock": "02:18:15",
+   "who": "The most famous trader in Danafor, well known across all Eldathor, and the party's current employer or benefactor.",
+   "what": "His 'interest' is discussed by the party, specifically regarding the timing of entering a village and dealing with a horse. Arnok believes Hareedy will stand by them after the service they've rendered.",
+   "quote": "مصلحة المعلم. لو كان مصلحة المعلم ان احنا نخش بالليل فقالنا"
+  },
+  {
+   "session": "nzvn2MK67jmS",
+   "session_title": "Session 2026-07-04 (nzvn2MK67jmS)",
+   "at": 11832.41,
+   "clock": "03:17:12",
+   "who": "The most famous trader in Danafor.",
+   "what": "Arnok suggests going to Hareedy and refers to Alfonse's advice about taking Hareedy to their side. Thalion mentions Hareedy in the context of consequences.",
+   "quote": "سنذهب إلى معلم هريتي"
+  },
+  {
+   "session": "AqliOggnsXbo",
+   "session_title": "Session 2026-08-29 (AqliOggnsXbo)",
+   "at": 3485.844,
+   "clock": "00:58:05",
+   "who": "The most famous trader in Danafor.",
+   "what": "Kael expresses concern that Hareedy has already left, as meeting him was the main objective for Kael that day.",
+   "quote": "هو هاريدي يعني هاريدي ما كناش هنلاقيه بكره انت شفته اهو هو مشي اساسا"
+  },
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 2026-11-21 (v3owGZBtlLQA)",
+   "at": 4756.503,
+   "clock": "01:19:16",
+   "who": "The most famous trader in Danafor, known for his shop.",
+   "what": "Kael and Vaelor plan to visit Hareedy's shop upon arriving in Danafor to buy items.",
+   "quote": "أنا أول ما أوصل هروح لـ Hariri يعني اه أول وجهة ليا تكون Hariri في الـ"
+  },
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 2026-11-21 (v3owGZBtlLQA)",
+   "at": 6556.723,
+   "clock": "01:49:16",
+   "who": "The most famous trader in Danafor, well known across all Eldathor. The party visits his shop.",
+   "what": "The party visits his shop to inquire about their reputation, potential jobs, and to sell an item (an emblem of shields). He expresses concern when Klifra is mentioned and gives them information about the Temple of Tone, advising them not to go there.",
+   "quote": "ما الفكرة إن دلوقتي عايز أعرف لو يعني أنتوا هتروحوا لـ بطيخة ده هريدي كلكوا ولا"
+  }
+ ],
+ "found": true,
+ "added": "2026-11-28",
+ "title": "NPC: Hareedy"
+}

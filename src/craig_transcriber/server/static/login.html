@@ -7,7 +7,7 @@
 <!--icon-->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@400;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500&family=Marcellus+SC&display=swap">
 <link rel="stylesheet" href="/static/app.css?v={{assets}}">
 <script>
   try { const t = localStorage.getItem("lorekeeper.theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
@@ -31,7 +31,7 @@
     <h1>Sign in</h1>
     <p class="login-error" role="alert" {{error_hidden}}>{{error}}</p>
     <label>Name
-      <input name="name" autocomplete="username" autocapitalize="none" spellcheck="false" required {{name_focus}} value="{{name}}">
+      <input name="name" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required {{name_focus}} value="{{name}}">
     </label>
     <label>Password
       <input name="password" type="password" autocomplete="current-password" required {{password_focus}}>

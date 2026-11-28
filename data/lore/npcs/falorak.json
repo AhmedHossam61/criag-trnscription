@@ -1,0 +1,22 @@
+{
+ "npc": "falorak",
+ "id": "falorak",
+ "name": "Falorak",
+ "aliases": [],
+ "summary": "A powerful being that a cult is trying to revive. He is expected to become the leader of the new world.",
+ "details": "",
+ "seen": [
+  {
+   "session": "F4fL0XAStKft",
+   "session_title": "Session 2026-11-21 (F4fL0XAStKft)",
+   "at": 6.299,
+   "clock": "00:00:06",
+   "who": "A powerful being that a cult is trying to revive. He is expected to become the leader of the new world.",
+   "what": "The cult's goal is to revive him by gathering celestial shards. Vaylor expresses a strong dislike for him.",
+   "quote": "الcult مصدقين إن هما لو جمعوا الcelestial shards هيقدروا إن هما يساعدوا في الrevival بتاع Falorak"
+  }
+ ],
+ "found": true,
+ "added": "2026-11-28",
+ "title": "NPC: Falorak"
+}

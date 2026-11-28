@@ -1,0 +1,22 @@
+{
+ "npc": "karmesin-reich-gatekeeper",
+ "id": "karmesin-reich-gatekeeper",
+ "name": "Karmesin Reich Gatekeeper",
+ "aliases": [],
+ "summary": "An employee or guard of the Karmesin Reich who previously made Arnok wait and spoke to the Battle Master on his behalf. He acts as a gatekeeper to the Battle Master.",
+ "details": "",
+ "seen": [
+  {
+   "session": "5oTKajQzwGEm",
+   "session_title": "Session 2026-10-24 (5oTKajQzwGEm)",
+   "at": 4235.843,
+   "clock": "01:10:35",
+   "who": "An employee or guard of the Karmesin Reich who previously made Arnok wait and spoke to the Battle Master on his behalf. He acts as a gatekeeper to the Battle Master.",
+   "what": "He approaches Arnok and questions why he is still there, trying to prevent him from seeing the Battle Master, stating the Battle Master is busy.",
+   "quote": "الشخص اللي كان استوقى خلاك تنتظر يعني وهو اللي كلم البتل مستر عنك"
+  }
+ ],
+ "found": true,
+ "added": "2026-11-28",
+ "title": "NPC: Karmesin Reich Gatekeeper"
+}

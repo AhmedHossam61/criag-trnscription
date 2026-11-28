@@ -1,0 +1,42 @@
+{
+ "npc": "shiva",
+ "id": "shiva",
+ "name": "Shiva",
+ "aliases": [
+  "شيفا"
+ ],
+ "summary": "A human who achieved a form of ascension, mentioned as an example of someone gaining power.",
+ "details": "",
+ "seen": [
+  {
+   "session": "5oTKajQzwGEm",
+   "session_title": "Session 2026-10-24 (5oTKajQzwGEm)",
+   "at": 2585.619,
+   "clock": "00:43:05",
+   "who": "A human who achieved a form of ascension, mentioned as an example of someone gaining power.",
+   "what": "Vaelor uses Shiva as an example of someone who achieved ascension, even if not 'true ascension,' to explain his own ambition for power.",
+   "quote": "ان واحد زي شيفا كان مجرد انسان وعارف ان هو بيعمل ascension رغم ان هو مش true ascension بس"
+  },
+  {
+   "session": "5oTKajQzwGEm",
+   "session_title": "Session 2026-10-24 (5oTKajQzwGEm)",
+   "at": 4453.563,
+   "clock": "01:14:13",
+   "who": "A deity whose teachings are followed by the Karmesin Reich and embodied by the Battle Master.",
+   "what": "The Gatekeeper mentions Shiva's teachings as the foundation for the Karmesin Reich's respect for the Battle Master and for the discipline expected from their members.",
+   "quote": "تعليم شيفا"
+  },
+  {
+   "session": "5oTKajQzwGEm",
+   "session_title": "Session 2026-10-24 (5oTKajQzwGEm)",
+   "at": 14892.34,
+   "clock": "04:08:12",
+   "who": "A deity or powerful being whose teachings focus on discipline and organization, not killing. The instructor and Arnok discuss following Shiva's path.",
+   "what": "Arnok expresses a desire to become a disciple of Shiva, and the instructor explains Shiva's teachings and how they relate to training and discipline.",
+   "quote": "فانا بكلمه دلوقتي عن شيفا ان لو شيفا لو انا يعني موجود دلوقتي لو المدام لو شيفا عايزني"
+  }
+ ],
+ "found": true,
+ "added": "2026-11-28",
+ "title": "NPC: Shiva"
+}

@@ -1,0 +1,44 @@
+{
+ "npc": "regulus",
+ "id": "regulus",
+ "name": "Regulus",
+ "aliases": [
+  "ريجولس",
+  "رجلاس",
+  "ريجولاس"
+ ],
+ "summary": "The second disciple of Dharak and a scholar, part of the cult that Vaelor is interacting with.",
+ "details": "",
+ "seen": [
+  {
+   "session": "5oTKajQzwGEm",
+   "session_title": "Session 2026-10-24 (5oTKajQzwGEm)",
+   "at": 2079.684,
+   "clock": "00:34:39",
+   "who": "The second disciple of Dharak and a scholar, part of the cult that Vaelor is interacting with.",
+   "what": "Vaelor meets with Regulus to discuss his lost divine power and his interest in learning Dharak's power and necromancy. Regulus explains Dharak's philosophy and shows Vaelor a hidden library.",
+   "quote": "I'm standing in front of you, regulars"
+  },
+  {
+   "session": "5oTKajQzwGEm",
+   "session_title": "Session 2026-10-24 (5oTKajQzwGEm)",
+   "at": 3830.444,
+   "clock": "01:03:50",
+   "who": "The second disciple of Dharak, who the party is currently talking to. He offers advice and information.",
+   "what": "Vaelor concludes their current conversation, promising more valuable information next time. Regulus advises Vaelor to explore more important places than the current location.",
+   "quote": "كلمنا ما انتعش لحد هنا رجلاس بس نقدر نكتفي بالقدر ده المرة دي"
+  },
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 2026-11-21 (v3owGZBtlLQA)",
+   "at": 696.784,
+   "clock": "00:11:36",
+   "who": "A Master and the second disciple of Dharak, who personally selected Vaylor to join the cult. Vaylor views him as a rival.",
+   "what": "Ronaldo Raddis the Third mentions that Regulus personally selected Vaylor. Vaylor states his ambition to take Regulus's place as Dharak's second disciple and reads a book given by Regulus.",
+   "quote": "اه طبعاً الـ Master Regulus بنفسه اختارك وشاف فيك أمل كبير."
+  }
+ ],
+ "found": true,
+ "added": "2026-11-28",
+ "title": "NPC: Regulus"
+}

@@ -1,0 +1,43 @@
+{
+ "npc": "alfonse-von-asteria",
+ "id": "alfonse-von-asteria",
+ "name": "Alfonse von Asteria",
+ "aliases": [
+  "الفونز",
+  "الفونس"
+ ],
+ "summary": "An elderly wizard living alone in Sweet Gallows and the last surviving member of the noble von Asteria family.",
+ "details": "",
+ "seen": [
+  {
+   "session": "nzvn2MK67jmS",
+   "session_title": "Session 2026-07-04 (nzvn2MK67jmS)",
+   "at": 2731.79,
+   "clock": "00:45:31",
+   "who": "An elderly wizard living alone in Sweet Gallows and the last surviving member of the noble von Asteria family.",
+   "what": "He inspects Otto's crystal corruption, the ancient celestial book, and the cursed amulet, warning the party about dealing with Hareedy.",
+   "quote": "ايه رأيك وناخده عند الفونز"
+  },
+  {
+   "session": "nzvn2MK67jmS",
+   "session_title": "Session 2026-07-04 (nzvn2MK67jmS)",
+   "at": 8741.19,
+   "clock": "02:25:41",
+   "who": "The old man living alone in a house on the outskirts of Sweet Gallows, the 'last member alive of the von Asteria family'.",
+   "what": "The DM mentions that the party is parked next to his house.",
+   "quote": "انتو قافينا جنب بيت الفونس الراجل"
+  },
+  {
+   "session": "nzvn2MK67jmS",
+   "session_title": "Session 2026-07-04 (nzvn2MK67jmS)",
+   "at": 11856.05,
+   "clock": "03:17:36",
+   "who": "An old man, the last member alive of the von Asteria family, whom the party respects.",
+   "what": "Arnok reminds the party that Alfonse advised them to take someone like Hareedy to their side, and asks if Alfonse is not a respected character.",
+   "quote": "الفونس الفونس من خمس دقايق اقل لك شخص زي المعدل"
+  }
+ ],
+ "found": true,
+ "added": "2026-11-28",
+ "title": "NPC: Alfonse von Asteria"
+}

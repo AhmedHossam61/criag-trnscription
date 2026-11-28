@@ -144,15 +144,15 @@ class Party:
     def get(self, character_id: str) -> Character | None:
         return next((c for c in self.characters if c.id == character_id), None)
 
-    def describe(self) -> str:
-        """Who is who, for the LLM."""
+    def describe(self, titles: dict[str, str] | None = None) -> str:
+        """Who is who, for the LLM; `titles`: one-line titles the players wrote, over the roster's."""
         lines = []
         for role, label in (("main", "Player characters"), ("companion", "Companions")):
             people = []
             for c in self.characters:
                 if c.role != role:
                     continue
-                bits = [b for b in (c.full_name if c.full_name != c.name else "", c.title,
+                bits = [b for b in (c.full_name if c.full_name != c.name else "", (titles or {}).get(c.id) or c.title,
                                     f"played by {c.player}" if c.player else "") if b]
                 other = [t for t in c.terms if t not in (c.name, c.full_name)]
                 if other:
@@ -307,10 +307,12 @@ class Party:
         match = _matcher(c.terms)
         sheet_id = sheet.resolve().relative_to(self.config.root.resolve()).as_posix() \
             if sheet and sheet.resolve().is_relative_to(self.config.root.resolve()) else None
+        own = f"/lore/characters/{c.id}.json"     # what the players wrote about them is on the page already
         docs: dict[str, dict] = {}
         for p in passages:
             # rulebooks name everyone sometime ("Kael"), and they aren't the party's documents
-            if p.kind == "transcript" or p.collection == "rules" or p.doc_id == sheet_id or match is None:
+            if p.kind == "transcript" or p.collection == "rules" or p.doc_id == sheet_id or match is None \
+                    or p.doc_id.endswith(own):
                 continue
             text = normalize_arabic(p.text)
             m = match.search(text)

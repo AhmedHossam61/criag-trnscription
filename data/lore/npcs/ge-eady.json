@@ -1,0 +1,61 @@
+{
+ "npc": "ge-eady",
+ "id": "ge-eady",
+ "name": "Ge'eady",
+ "aliases": [
+  "جايدي",
+  "جعيدي"
+ ],
+ "summary": "The owner of the tavern in Klifra, also the current landlord for the party.",
+ "details": "",
+ "seen": [
+  {
+   "session": "undated-session",
+   "session_title": "Session undated-session",
+   "at": 1308.164,
+   "clock": "00:21:48",
+   "who": "The owner of the tavern in Klifra, also the current landlord for the party.",
+   "what": "He talks with Thalion about the tavern, local gossip, and points out a strange visitor sitting at a table.",
+   "quote": "على سبيل المثال اللي عرفه اعتقد جعادي عنده بيت كبير شويه وممكن ي"
+  },
+  {
+   "session": "undated-session",
+   "session_title": "Session undated-session",
+   "at": 3033.019,
+   "clock": "00:50:33",
+   "who": "The owner of the tavern in Klifra, who serves drinks and attends to patrons.",
+   "what": "He brings a cup of milk to a masked customer sitting in the tavern.",
+   "quote": "اسمه ايه ده جايدي بيسيبك ويروح يودي كوبايه اللبن للراجل اللي قاعد هناك"
+  },
+  {
+   "session": "2026-06-29",
+   "session_title": "Session 2026-06-29 (2026-06-29)",
+   "at": 5963.0,
+   "clock": "01:39:23",
+   "who": "The owner of the tavern in Klifra, also the current landlord for the party.",
+   "what": "He is mentioned by the DM in a brief explanation of stone armor.",
+   "quote": "جعفر كله بيقدر يأخذ باله منه انه هو مجرد armor صخري بيتحرك بنوع من الأنواع الماجيك"
+  },
+  {
+   "session": "AqliOggnsXbo",
+   "session_title": "Session 2026-08-29 (AqliOggnsXbo)",
+   "at": 2940.884,
+   "clock": "00:49:00",
+   "who": "The owner of the tavern in Klifra and the party's landlord.",
+   "what": "The party enters his tavern, and he greets them. He informs Thalion about a strange man who left a note for him.",
+   "quote": "رايتي انت داخل على جايدي تاورن بتاعه"
+  },
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 2026-11-21 (v3owGZBtlLQA)",
+   "at": 7683.084,
+   "clock": "02:08:03",
+   "who": "The owner of the tavern in Klifra, and the party's current landlord.",
+   "what": "Thalion informs Hareedy that the party's temporary base is at Ge'eady's house in Klifra, and asks Hareedy to direct any job requests there.",
+   "quote": "في البيت بتاع جعيدي صاحب البار اللي هناك."
+  }
+ ],
+ "found": true,
+ "added": "2026-11-28",
+ "title": "NPC: Ge'eady"
+}

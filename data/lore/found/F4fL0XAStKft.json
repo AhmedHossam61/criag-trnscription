@@ -1,0 +1,9 @@
+{
+ "session": "F4fL0XAStKft",
+ "transcript_sha256": "5045a01236d3543715842daa952caeed95063c33ab9616ba887fd2f65f66e1d1",
+ "batch_words": 6000,
+ "batches_done": 1,
+ "batches_total": 1,
+ "model": "gemini-2.5-flash (983 calls left today)",
+ "extracted": "2026-11-28 20:54"
+}

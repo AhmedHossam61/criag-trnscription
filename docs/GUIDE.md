@@ -357,6 +357,7 @@ scribe serve
 Afterwards, `scribe rag ingest` only re-reads files that are new or changed, so it takes seconds. In the UI, the **Library** tab does the same: drop files on it to upload and index them, and **Re-index** after adding files by hand or finishing a transcript.
 
 ### D.3 The chat UI
+- **Home** is the page the site opens on, and where the crest at the top left (or the **Home** button in the top bar) brings you back. It shows each part of the archive: the party, the sessions (newest number first), the rules, your recent questions, the comics and the Library. Click a session to ask about it: the question box fills in, searching only that session. The question box is at the bottom, as in the chat; asking there starts a new conversation. On a phone, the tabs (Questions, Party, Rules, Library) are behind the panel button at the top left.
 - **Story / Rules** under the question box: which chat you're asking. The story chat reads your documents and the transcripts; the rules chat reads the rulebooks and your rules first (D.12). A conversation keeps the chat it started in; switching starts a new one.
 - **Auto / One-step / Multi-step** under the question box: Auto lets the router decide; the other two force a mode.
 - **Everything** (the funnel button next to them): what the chat searches. Click it to pick some sessions or documents (story chat), or some books and rules (rules chat); only those are searched, and each answer says "Only …" above it. Use it for "what happened?" about one night, or to keep a rules answer to the 2024 books. With books picked, the rules chat still reads the sessions. A new conversation starts with what you picked last; changing it in a conversation applies to the next question. **Search everything** clears it.
@@ -450,7 +451,9 @@ scribe users add Hazem
 scribe users add Abdo
 scribe users list
 ```
-Each asks for a password (8 characters or more), stored only as a hash in `config\users.toml` (not committed). `scribe users passwd NAME` sets a new one and signs that person out everywhere; `scribe users role NAME admin|dm|member` changes what someone may do; `scribe users remove NAME` takes a login away. A running server picks up changes at once.
+Each asks for a password (8 characters or more), stored only as a hash in `config\users.toml` (not committed). `scribe users passwd NAME` sets a new one and signs that person out everywhere; `scribe users role NAME admin|dm|member` changes what someone may do; `scribe users remove NAME` takes a login away. Admins can also remove people on the site: **People** (next to **Sign out**, bottom left) lists who can sign in, with a **Remove** button (click twice) that signs that person out at once. A running server picks up changes at once.
+
+If someone can't sign in: the name ignores capitals, but the password must match exactly. Phones don't capitalise the first letter in a password box, so `Moon2525` typed as `moon2525` fails. Eight wrong tries lock that name for 15 minutes (restarting `scribe serve` clears it). When in doubt, `scribe users passwd NAME` sets a fresh one.
 
 **2. Tailscale (once).** Install it from https://tailscale.com/download and sign in (the free Personal plan is enough). Then, in PowerShell (an Administrator one if it says access is denied):
 ```powershell
@@ -478,7 +481,7 @@ To keep the site up while your PC is off, see the free-hosting plan in `docs\HOS
 ### D.12 Rules
 The **Rules** tab has two pages, and the **Rules** chat answers from both.
 
-**Books & house rules.** The rulebooks in `data\Books\`, each read rule by rule rather than page by page: a book's bookmarks (the PHB has about 900) become its contents, so "Grappling" or "Aboleth" is its own entry, cited by page. A book without bookmarks is split at its headings. Open a book to read it entry by entry; the search box finds every entry and house rule with all the words you type. Above the books are the **house rules** your table plays by. Admins and the DM add them with **Add a house rule**, and edit or delete them on their cards.
+**Books & house rules.** First the **house rules** your table plays by: the ones added on the site (admins and the DM add them with **Add a house rule**, and edit or delete them on their cards) and the ones in house-rules files. Then the rulebooks in `data\Books\`: the 2024 books ("the rules we play by"), then older editions and setting books, which the rules chat uses only for monsters, places and ideas. Each book is read section by section rather than page by page: its bookmarks (the PHB has about 900) become its contents, so "Grappling" or "Aboleth" is its own section, cited by page. A book without bookmarks is split at its headings. Open a book to read it section by section; the search box finds every section and house rule with all the words you type. A scanned book with no text shows as "Can't be searched yet" (admins see how to fix it).
 
 **From the sessions.** Rulings the DM made, house rules decided and rules explained at the table, found in the transcripts by the LLM. Each has the session, the time, and what was said (in its own language, usually Arabic); **Show the moment** opens the lines around it. Admins and the DM can add one by hand (**Add a ruling**), fix one the LLM got wrong, or delete it. To read new sessions, press **Find the rules in them** on that page (it says how many LLM calls it takes first), or:
 ```powershell
@@ -490,6 +493,37 @@ A run stopped by the daily quota carries on where it stopped the next time. Read
 **The rules chat** puts your rules first, then the 2024 books, then older editions (only for ideas, and it says so). It also reads the story, so "What do you think this monster is?" gets what the sessions say about the creature, then the likeliest monster from the books. At most half its sources come from the story (`story_share` under `[rules]` in `rag.toml`). The story chat never reads the rulebooks.
 
 **Adding books.** Put the PDF in `data\Books\`, set its title and edition in `config\books.toml` (the rules chat uses the edition), and re-index. Your own rules can sit there too as `.md`, `.txt` or `.docx` (Markdown headings become entries). Rules added on the site are saved in `data\rules\` and indexed at once. `scribe rules books` shows how each book was read; one with no text is a scan and needs OCR first (for example `ocrmypdf --skip-text in.pdf out.pdf`).
+
+### D.13 What the players write: characters, NPCs, lore notes
+The players add to the archive from the site, and an admin or the DM checks each change before it goes in.
+
+**Link each login to its character (once).** On **People**, pick who each person plays in the **Plays** column, or:
+```powershell
+scribe users character Seif vaelor     # the id from config\party.toml; "none" unlinks
+```
+That person's Home then opens with their character: how much of its page is written, what is still missing, and a **Write about …** button.
+
+**Suggesting a change.** Each form asks questions rather than giving bare labels ("Where were they born, and who raised them?…"). It also shows a "Be as detailed as you can" box and a word meter that asks for more until the text has names, places and reasons. The chats can only answer from what is written. Members can write about their own character only. They can add and change NPCs and lore notes. The DM and admins can change any character. Only what changed is sent.
+
+**Waiting, editing, answers.** A suggestion waits under **Suggestions** (bottom left). For admins and the DM, the badge counts what is waiting for review; for members, it counts new answers. Until someone decides, the sender can **Edit it** (from Suggestions, or from the waiting note on the character or NPC page) or **Take it back**. Reviewers always see the latest version, marked "changed …". Admins and the DM review the same queue. They can **Accept** a suggestion, use **Change the wording first** and then accept, or **Decline** it, with an optional word back. The sender sees who answered, on their Home and under Suggestions. Accepted text is indexed at once, so both chats can use it. An admin's or the DM's own changes go straight in. Everything is saved in `data\lore\`.
+
+**NPCs.** The **NPCs** page (Party tab, or Home) lists everyone the party has met:
+- **Stars.** Everyone stars the NPCs they care about. Stars belong to each account and show only on that person's Home.
+- **Important.** Admins and the DM mark NPCs **Important** for everyone; those come first on the page and on Home.
+- **NPC pages.** Each NPC page lists every moment from the sessions, with **Show the moment**.
+- **Merging.** Admins can merge two names for the same NPC (moments, spellings and stars move over) or delete something that isn't an NPC.
+- **One of the party.** When the table calls a player character by race or looks ("the goliath" for Arnok), the search may list it as an NPC. Open it, choose the character under **One of the party**, and press **Merge** twice. The entry goes, and reading those sessions again won't bring it back. It doesn't become another name for the character, since a goliath NPC can turn up too. Instead, the chats and the search are told the table has called Arnok that, and they judge from the context. **Delete** also remembers, for the sessions the entry came from.
+- **Give each character a one-line title** with their race and class, like "Goliath barbarian". Write it on their page or as `title` in `config\party.toml`. The chats and the NPC search read it, which is how they can tell "the goliath" is Arnok.
+
+The list fills from the transcripts with the LLM, like the rules (about one call per 6000 words): press **Find the NPCs in them** on that page (it says how many calls first), or:
+```powershell
+scribe npcs find --dry-run    # which sessions, how many calls
+scribe npcs find              # read them, then index what was found
+scribe npcs list              # what's there now
+```
+A run stopped by the quota carries on next time. `--redo` reads a session again and keeps NPCs someone edited on the site.
+
+**Lore notes.** Places, factions, legends and events, written on the **Lore notes** page and accepted the same way.
 
 ---
 
@@ -513,6 +547,9 @@ A run stopped by the daily quota carries on where it stopped the next time. Read
 | A rulebook says "No text in this PDF" | It's a scan. OCR it (`ocrmypdf --skip-text in.pdf out.pdf`), replace the file, re-index. |
 | No **Add** / **Edit** buttons on the Rules page | Only admins and the DM change rules: `scribe users role NAME dm`. |
 | "Find the rules" stopped part way | The daily quota ran out. Press it again tomorrow (or run `scribe rules extract`); it carries on. |
+| A member gets "an admin links your login to your character first" | Link them on **People** (**Plays**) or with `scribe users character NAME CHARACTER` (D.13). |
+| The same NPC is listed twice (e.g. Arabic and English spellings) | Open one, choose the other under **For admins**, press **Merge** twice. |
+| A player character is listed as an NPC ("Goliath" for Arnok) | Give the character a title with their race (D.13). Then open the entry, choose the character under **One of the party**, and press **Merge** twice. |
 | Answers miss something you know is there | `scribe rag search "..."` to see what retrieval finds. Try the other mode (One-step / Multi-step), or name the thing exactly as it's written. |
 | Friends get "This site has no logins yet" | Add logins (D.11, step 1). The site refuses tunnel traffic until there is one. |
 | The site keeps sending you back to "Sign in" | The login expired (`session_days` in `rag.toml`), the password was changed, or cookies are blocked for the site. |
@@ -547,6 +584,10 @@ scribe serve              # chat UI on http://127.0.0.1:8000
 # Rules (D.12)
 scribe rules books                # how each rulebook was read
 scribe rules extract --dry-run    # then without --dry-run: rules from new sessions
+
+# NPCs and what the players write (D.13)
+scribe npcs find --dry-run        # then without --dry-run: NPCs from new sessions
+scribe users character NAME vaelor   # who each login plays
 
 # Sharing it (D.11)
 scribe users add NAME [--admin|--dm]   # role NAME dm / passwd NAME / remove NAME / list

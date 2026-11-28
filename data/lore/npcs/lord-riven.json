@@ -1,0 +1,101 @@
+{
+ "npc": "lord-riven",
+ "id": "lord-riven",
+ "name": "Lord Riven",
+ "aliases": [
+  "لورد ريفن",
+  "اللورد ريفين بلاكفورد",
+  "اللورد ريفين",
+  "الورد ريفين",
+  "اللورد ريفن",
+  "اللورد"
+ ],
+ "summary": "A previous party member and fallen noble carrying a mysterious black ring, who enters the scene later during the fight.",
+ "details": "",
+ "seen": [
+  {
+   "session": "2026-06-27",
+   "session_title": "Session 2026-06-27 (2026-06-27)",
+   "at": 32578.0,
+   "clock": "09:02:58",
+   "who": "A previous party member and fallen noble carrying a mysterious black ring, who enters the scene later during the fight.",
+   "what": "He enters the area a bit late, interacts with the environment, and joins the discussion with the party after the battle.",
+   "quote": "افلاكو السموة ... لورد ريفن اسم الله عليه اسم الله عليه بيخش وعلى كتفه جعفر"
+  },
+  {
+   "session": "2026-06-27",
+   "session_title": "Session 2026-06-27 (2026-06-27)",
+   "at": 35064.0,
+   "clock": "09:44:24",
+   "who": "A fallen noble still clinging to his non-existent noble status, previously one of the party members.",
+   "what": "He split the treasure box in half, dropping a healing potion and gold.",
+   "quote": "بعد ما اللورد ريفين بلاكفورد قسم السندوق نصين"
+  },
+  {
+   "session": "2026-06-29",
+   "session_title": "Session 2026-06-29 (2026-06-29)",
+   "at": 8.0,
+   "clock": "00:00:08",
+   "who": "A fallen noble and previous party member who gives advice and helps the party.",
+   "what": "He helps rescue Vaelor from the mimic and gives strategic advice on how to proceed.",
+   "quote": "لورد ريفن استنتج استنتاج كبير وقال لهم وفيلور اقترح باننا نخش كلنا مع بعض"
+  },
+  {
+   "session": "2026-06-29",
+   "session_title": "Session 2026-06-29 (2026-06-29)",
+   "at": 6103.0,
+   "clock": "01:41:43",
+   "who": "One of the previous party members, a fallen noble carrying a mysterious black ring.",
+   "what": "He is joked about and mentioned in player dialogue and turn announcements.",
+   "quote": "تعرف اللورد بلاكس هورن يلا رد عليا ما متعرفوش"
+  },
+  {
+   "session": "2026-06-29",
+   "session_title": "Session 2026-06-29 (2026-06-29)",
+   "at": 9624.0,
+   "clock": "02:40:24",
+   "who": "A fallen noble and one of the previous party members who carries a mysterious black ring, also known as Lord Blackthorne.",
+   "what": "He is mentioned and commands actions in combat during the fight.",
+   "quote": "الورد ريفر اسمع الله عليه اسمع الله عليه"
+  },
+  {
+   "session": "nzvn2MK67jmS",
+   "session_title": "Session 2026-07-04 (nzvn2MK67jmS)",
+   "at": 3157.88,
+   "clock": "00:52:37",
+   "who": "A fallen noble of House Blackthorne traveling with the party.",
+   "what": "He argues fiercely with Kris over their contract and treatment, and joins the party to consult Alfonse.",
+   "quote": "اشكر اللورد ريفن بقى"
+  },
+  {
+   "session": "nzvn2MK67jmS",
+   "session_title": "Session 2026-07-04 (nzvn2MK67jmS)",
+   "at": 6822.62,
+   "clock": "01:53:42",
+   "who": "He is one of the previous party members, known for carrying a mysterious black ring and clinging to his fallen noble status. The player venom6469 is roleplaying as him.",
+   "what": "He expresses strong distrust in Chris, refusing to let him drive the carriage or handle the jewels, and accuses Chris of not caring about the party's safety.",
+   "quote": "انا كالورد ريفين بقول كده. مش قابل ان الرجل ده يسوق بيه. انا مش مش وصق فيه."
+  },
+  {
+   "session": "nzvn2MK67jmS",
+   "session_title": "Session 2026-07-04 (nzvn2MK67jmS)",
+   "at": 8461.73,
+   "clock": "02:21:01",
+   "who": "One of the previous party members, carrier of a mysterious black ring, a fallen noble still clinging to his non-existent noble status. He is currently with the party.",
+   "what": "Arnok addresses him sarcastically. The DM, speaking as Chris, wishes the party good luck, implying Lord Riven is part of the party's current group. He is also referred to as 'البلاك سورن' by Arnok.",
+   "quote": "تفضل عم اللورد"
+  },
+  {
+   "session": "nzvn2MK67jmS",
+   "session_title": "Session 2026-07-04 (nzvn2MK67jmS)",
+   "at": 10916.85,
+   "clock": "03:01:56",
+   "who": "One of the previous party members, a fallen noble. He has a personal quest to find his sister.",
+   "what": "Arnok states he benefited from knowing him. Kael addresses him during an argument. Vaelor questions if he would stay with the party after finding his sister. Thalion states he objected to the party's decision regarding Chris.",
+   "quote": "استفدت بمعرفة اللورد ومعرفة كورونا"
+  }
+ ],
+ "found": true,
+ "added": "2026-11-28",
+ "title": "NPC: Lord Riven"
+}

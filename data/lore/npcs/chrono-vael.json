@@ -1,0 +1,24 @@
+{
+ "npc": "chrono-vael",
+ "id": "chrono-vael",
+ "name": "Chrono'vael",
+ "aliases": [
+  "Cronovail"
+ ],
+ "summary": "A guardian who protects the shard of eternity, which preserves the balance of time. He is a powerful being.",
+ "details": "",
+ "seen": [
+  {
+   "session": "F4fL0XAStKft",
+   "session_title": "Session 2026-11-21 (F4fL0XAStKft)",
+   "at": 124.019,
+   "clock": "00:02:04",
+   "who": "A guardian who protects the shard of eternity, which preserves the balance of time. He is a powerful being.",
+   "what": "The Dungeon Master warns the party that if they rush, they might face a being like Chrono'vael, or even stronger.",
+   "quote": "الshard اللي أنتوا شفتوها بيحميها جار Cronovail دي، دي الshard of eternity، دي اللي بتحفظ الbalance بتاع time."
+  }
+ ],
+ "found": true,
+ "added": "2026-11-28",
+ "title": "NPC: Chrono'vael"
+}

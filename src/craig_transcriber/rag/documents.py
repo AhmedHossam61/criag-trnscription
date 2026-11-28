@@ -25,7 +25,7 @@ DOCUMENT_TYPES = {".md": "md", ".markdown": "md", ".txt": "txt", ".pdf": "pdf",
 class SourceFile:
     doc_id: str        # path relative to the project root, with forward slashes
     path: Path
-    kind: str          # md | txt | pdf | docx | html | transcript | rules (data/rules/*.json)
+    kind: str          # md | txt | pdf | docx | html | transcript | rules (data/rules/*.json) | lore (data/lore)
     title: str
     collection: str = "story"   # story: what the story chat searches; rules: rulebooks and rules
 
@@ -94,6 +94,11 @@ def scan_sources(config: RagConfig) -> list[SourceFile]:
             if path.parent.name == "sessions" and transcripts_dir and (transcripts_dir / path.stem).is_dir():
                 title = f"Rules from {session_title(transcripts_dir / path.stem)}"
             add(SourceFile(_doc_id(path, config.root), path, "rules", title, "rules"))
+    lore = config.path(config.lore.store)
+    for folder in ("characters", "notes", "npcs") if lore else ():
+        # only what an admin accepted; suggestions and stars stay out of the index
+        for path in sorted((lore / folder).glob("*.json")):
+            add(SourceFile(_doc_id(path, config.root), path, "lore", rule_store_title(path)))
     if transcripts_dir and transcripts_dir.exists():
         for path in sorted(transcripts_dir.glob("*/transcript.json")):
             found.append(SourceFile(_doc_id(path, config.root), path, "transcript",
@@ -108,7 +113,7 @@ def scan_sources(config: RagConfig) -> list[SourceFile]:
 def read_sections(src: SourceFile) -> list[Section]:
     reader = {
         "md": read_markdown, "txt": read_text, "pdf": read_pdf, "docx": read_docx,
-        "html": read_html, "transcript": read_transcript, "rules": read_rule_store,
+        "html": read_html, "transcript": read_transcript, "rules": read_rule_store, "lore": read_lore_store,
     }[src.kind]
     if src.collection == "rules" and src.kind == "pdf":
         from .books import read_book_pdf     # a rulebook: one section per rule, not per page
@@ -336,6 +341,12 @@ def read_rule_store(path: Path) -> list[Section]:
         location = " · ".join(x for x in (rule.get("clock", ""), rule.get("where", "")) if x)
         sections.append(Section(rule_text(rule), heading, location))
     return sections
+
+
+def read_lore_store(path: Path) -> list[Section]:
+    """data/lore/*/<id>.json: a character's details, a lore note or an NPC, as the archive reads them."""
+    from .lore import lore_sections     # lore.py reads files with this module's helpers
+    return [Section(text, heading) for heading, text in lore_sections(json.loads(path.read_text(encoding="utf-8")))]
 
 
 def read_transcript(path: Path) -> list[Section]:

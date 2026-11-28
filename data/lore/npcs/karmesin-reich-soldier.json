@@ -1,0 +1,22 @@
+{
+ "npc": "karmesin-reich-soldier",
+ "id": "karmesin-reich-soldier",
+ "name": "Karmesin Reich Soldier",
+ "aliases": [],
+ "summary": "A generic soldier of the Karmesin Reich, encountered by Thalion while trying to find the weapons storage.",
+ "details": "",
+ "seen": [
+  {
+   "session": "5oTKajQzwGEm",
+   "session_title": "Session 2026-10-24 (5oTKajQzwGEm)",
+   "at": 4906.003,
+   "clock": "01:21:46",
+   "who": "A generic soldier of the Karmesin Reich, encountered by Thalion while trying to find the weapons storage.",
+   "what": "Thalion tries to trick him into revealing the location of special weapons storage, but the soldier is suspicious and dismisses him, telling him to find the person who told him about it.",
+   "quote": "زميلك زميلك مين هو مش انت صاحب الواد اللي لسه مضروب هنا من شويه"
+  }
+ ],
+ "found": true,
+ "added": "2026-11-28",
+ "title": "NPC: Karmesin Reich Soldier"
+}

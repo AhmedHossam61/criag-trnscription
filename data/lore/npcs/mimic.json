@@ -1,0 +1,24 @@
+{
+ "npc": "mimic",
+ "id": "mimic",
+ "name": "Mimic",
+ "aliases": [
+  "الميميك"
+ ],
+ "summary": "A monster disguised as a chest that attacks the party and can generate pseudopods and mirror images.",
+ "details": "",
+ "seen": [
+  {
+   "session": "2026-06-27",
+   "session_title": "Session 2026-06-27 (2026-06-27)",
+   "at": 32165.0,
+   "clock": "08:56:05",
+   "who": "A monster disguised as a chest that attacks the party and can generate pseudopods and mirror images.",
+   "what": "It fights the party in a tough combat encounter, creates mirror images, takes damage from the characters, and is eventually defeated by the party.",
+   "quote": "الميميك has no interest في dead body اللي قدامه بس بيدتكت life essence بتاكو انتو دخلتو"
+  }
+ ],
+ "found": true,
+ "added": "2026-11-28",
+ "title": "NPC: Mimic"
+}

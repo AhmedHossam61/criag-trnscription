@@ -1,0 +1,33 @@
+{
+ "npc": "malachar",
+ "id": "malachar",
+ "name": "Malachar",
+ "aliases": [
+  "هلاكو"
+ ],
+ "summary": "Son of Jenkins and brother of Aurelius, a member of the guard who went missing under mysterious circumstances.",
+ "details": "",
+ "seen": [
+  {
+   "session": "undated-session",
+   "session_title": "Session undated-session",
+   "at": 4955.079,
+   "clock": "01:22:35",
+   "who": "Son of Jenkins and brother of Aurelius, a member of the guard who went missing under mysterious circumstances.",
+   "what": "He is discussed by Aurelius and the party as a missing brother who vanished during his service.",
+   "quote": "ده مش ده بنهلكه ده هلكه"
+  },
+  {
+   "session": "2026-06-27",
+   "session_title": "Session 2026-06-27 (2026-06-27)",
+   "at": 23651.4,
+   "clock": "06:34:11",
+   "who": "One of the old man Jenkins' sons.",
+   "what": "He is not present in this scene, but his name is listed among the campaign's known NPCs.",
+   "quote": ""
+  }
+ ],
+ "found": true,
+ "added": "2026-11-28",
+ "title": "NPC: Malachar"
+}

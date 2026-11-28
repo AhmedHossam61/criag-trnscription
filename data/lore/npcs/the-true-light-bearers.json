@@ -1,0 +1,22 @@
+{
+ "npc": "the-true-light-bearers",
+ "id": "the-true-light-bearers",
+ "name": "The True Light Bearers",
+ "aliases": [],
+ "summary": "A group or faction in Solonia that helped heal Kris and Edgar.",
+ "details": "",
+ "seen": [
+  {
+   "session": "undated-session",
+   "session_title": "Session undated-session",
+   "at": 13852.497,
+   "clock": "03:50:52",
+   "who": "A group or faction in Solonia that helped heal Kris and Edgar.",
+   "what": "They are mentioned as the ones who dealt with the healing and may deal with curses or strange afflictions.",
+   "quote": "ولكن احنا رحنا للمقر بتاع The True Light Bearers"
+  }
+ ],
+ "found": true,
+ "added": "2026-11-28",
+ "title": "NPC: The True Light Bearers"
+}

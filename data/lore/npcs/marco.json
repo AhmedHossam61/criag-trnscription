@@ -1,0 +1,24 @@
+{
+ "npc": "marco",
+ "id": "marco",
+ "name": "Marco",
+ "aliases": [
+  "النتاجر المسؤول الحصنة"
+ ],
+ "summary": "He is the owner of the stable of horses in the village. He was attacked and knocked out by Arnok, who stole a horse from him.",
+ "details": "",
+ "seen": [
+  {
+   "session": "nzvn2MK67jmS",
+   "session_title": "Session 2026-07-04 (nzvn2MK67jmS)",
+   "at": 6600.11,
+   "clock": "01:50:00",
+   "who": "He is the owner of the stable of horses in the village. He was attacked and knocked out by Arnok, who stole a horse from him.",
+   "what": "Hareedy's letter to Chris mentions that Marco reported Arnok for stealing a horse and identified him as the culprit. Arnok dismisses Marco's potential testimony.",
+   "quote": "النتاجر المسؤول الحصنة حد هجم عليه وفي حصانة سرق من الستابل بتاعه وحسب وحسب وحسب شهادته واضح كده ان العمل الموضوع ده هو الجتة الكبيرة اللي طالعة مع الفريق اللي معك"
+  }
+ ],
+ "found": true,
+ "added": "2026-11-28",
+ "title": "NPC: Marco"
+}

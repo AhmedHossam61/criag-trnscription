@@ -1,0 +1,61 @@
+{
+ "npc": "aurelius",
+ "id": "aurelius",
+ "name": "Aurelius",
+ "aliases": [
+  "أوريوليوس",
+  "أوريولوس"
+ ],
+ "summary": "A captain and commander at the camp, brother of Malachar, and son of Jenkins, who commands guards and investigates disappearances.",
+ "details": "",
+ "seen": [
+  {
+   "session": "undated-session",
+   "session_title": "Session undated-session",
+   "at": 4552.523,
+   "clock": "01:15:52",
+   "who": "A captain and commander at the camp, brother of Malachar, and son of Jenkins, who commands guards and investigates disappearances.",
+   "what": "He meets Vaelor and the party in his tent, recognizes the pendant from his father Jenkins, discusses his missing brother Malachar, and notices the echo shard on Arnok.",
+   "quote": "كنت حابب أقابل قائد ريليس"
+  },
+  {
+   "session": "undated-session",
+   "session_title": "Session undated-session",
+   "at": 6410.324,
+   "clock": "01:46:50",
+   "who": "An official or leader in Danafor, brother of Malachar and son of Jenkins, who is strict about security and warns the party about the dangers of asking too much.",
+   "what": "He meets with the party, discusses the history of the traitor Avarol Holdens, expresses concern about the party's safety, and eventually gives Vaelor a signed military pass allowing them to enter Avarol's guarded house.",
+   "quote": "أوريولوس وش بيتقلب اللامح وش بتتغير انا مش هسألك انت جبت الاسم ده منين ولكن لمصلحتك ان الاسم ده ما ترميهوش مين وشمال"
+  },
+  {
+   "session": "2026-06-27",
+   "session_title": "Session 2026-06-27 (2026-06-27)",
+   "at": 23651.4,
+   "clock": "06:34:11",
+   "who": "One of the old man Jenkins' sons and a member of the party's known acquaintances in Danafor.",
+   "what": "He is not present in this scene, but his name is listed among the campaign's known NPCs.",
+   "quote": ""
+  },
+  {
+   "session": "AqliOggnsXbo",
+   "session_title": "Session 2026-08-29 (AqliOggnsXbo)",
+   "at": 1198.624,
+   "clock": "00:19:58",
+   "who": "One of Jenkins' sons, he is a leader in the camp.",
+   "what": "He is alerted by an explosion and is seen running to his tent. Later, he is informed by the party and a knight about meteorites and magical activity, and orders his guards to secure the forest.",
+   "quote": "النايت اول حاجة مين هو بيجري على الخيمة بتاعة Aurelius"
+  },
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 2026-11-21 (v3owGZBtlLQA)",
+   "at": 4892.084,
+   "clock": "01:21:32",
+   "who": "One of Jenkins' sons, an NPC known to the party.",
+   "what": "Vaelor plans to visit Aurelius in Danafor to ensure \"everything is cool with this motherfucker\".",
+   "quote": "أنا محتاج أعدي على Hariri و Aurelius والـ bar"
+  }
+ ],
+ "found": true,
+ "added": "2026-11-28",
+ "title": "NPC: Aurelius"
+}

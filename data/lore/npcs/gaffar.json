@@ -1,0 +1,42 @@
+{
+ "npc": "gaffar",
+ "id": "gaffar",
+ "name": "Gaffar",
+ "aliases": [
+  "جعفر"
+ ],
+ "summary": "Thalion's owl familiar who scouts ahead for the party.",
+ "details": "",
+ "seen": [
+  {
+   "session": "2026-06-27",
+   "session_title": "Session 2026-06-27 (2026-06-27)",
+   "at": 1326.4,
+   "clock": "00:22:06",
+   "who": "Thalion's owl familiar who scouts ahead for the party.",
+   "what": "He spots a dangerous humanoid creature near the watchtower, flies back to warn Thalion by pulling his hair, and shares his senses.",
+   "quote": "وجعفر قدر يديتكت ان فيه شخص نام على الارض"
+  },
+  {
+   "session": "2026-06-27",
+   "session_title": "Session 2026-06-27 (2026-06-27)",
+   "at": 35022.95,
+   "clock": "09:43:42",
+   "who": "An NPC who is tied with a rope or sent into danger by the party.",
+   "what": "The party talks about him getting burned or dragged by a rope.",
+   "quote": "ممكن اطلع جعفر يشوف لك"
+  },
+  {
+   "session": "2026-06-29",
+   "session_title": "Session 2026-06-29 (2026-06-29)",
+   "at": 3646.0,
+   "clock": "01:00:46",
+   "who": "An NPC or summoned entity helping the party with tasks and puzzle mechanics.",
+   "what": "He moves around the altar, helps solve the stone puzzle and later joins the combat, hiding behind crystals when the Living Armor attacks.",
+   "quote": "انا عايز أسال جعفر ايه الصورة اللي انت شفتها?"
+  }
+ ],
+ "found": true,
+ "added": "2026-11-28",
+ "title": "NPC: Gaffar"
+}

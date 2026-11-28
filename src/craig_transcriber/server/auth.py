@@ -3,9 +3,10 @@ Logins for the lore site.
 
 With no user in config/users.toml the site is open, as it always was on
 127.0.0.1. With one or more, every page and API call needs a login, and only
-admins can upload, delete or re-index. A DM can change the rules (add, edit,
-delete, find them in the sessions); an admin can too. `scribe users` manages
-the file.
+admins can upload, delete or re-index, and accept what members suggest. A DM
+can change the rules (add, edit, delete, find them in the sessions); an admin
+can too. Each login may be linked to the character its player plays.
+`scribe users` manages the file.
 
 Passwords are kept as scrypt hashes, never as text. A login is a signed cookie
 that lasts `session_days`; it carries a piece of the password hash, so changing
@@ -55,6 +56,7 @@ class User:
     name: str
     role: str = "member"
     password: str = ""     # the scrypt hash
+    character: str = ""    # the id of the character they play (config/party.toml), if any
 
     @property
     def admin(self) -> bool:
@@ -76,7 +78,7 @@ def load_users(path: Path | None) -> dict[str, User]:
         raise ValueError(f"{path.name}: {exc}") from exc
     users: dict[str, User] = {}
     for i, entry in enumerate(data.get("user", []), 1):
-        unknown = set(entry) - {"name", "role", "password"}
+        unknown = set(entry) - {"name", "role", "password", "character"}
         if unknown:
             raise ValueError(f"{path.name}: user {i} has unknown setting(s) {', '.join(sorted(unknown))}")
         name = str(entry.get("name", "")).strip()
@@ -89,18 +91,20 @@ def load_users(path: Path | None) -> dict[str, User]:
             raise ValueError(f"{path.name}: {name} has no password (scribe users passwd {name})")
         if name.lower() in users:
             raise ValueError(f"{path.name}: two users are called {name}")
-        users[name.lower()] = User(name, role, entry["password"])
+        users[name.lower()] = User(name, role, entry["password"], str(entry.get("character", "")).strip())
     return users
 
 
 def save_users(path: Path, users: list[User]) -> None:
     lines = ["# Who can sign in to the lore site. Manage it with `scribe users`;",
              "# passwords are stored as hashes. role: admin (can upload, delete and",
-             "# re-index, and change the rules), dm (changes the rules) or member",
-             "# (reads and asks).", ""]
+             "# re-index, accept suggestions and change the rules), dm (changes the",
+             "# rules) or member (reads, asks and suggests). character: who they play.", ""]
     for u in users:
         lines += ["[[user]]", f"name = {json.dumps(u.name, ensure_ascii=False)}",
-                  f"role = {json.dumps(u.role)}", f"password = {json.dumps(u.password)}", ""]
+                  f"role = {json.dumps(u.role)}", f"password = {json.dumps(u.password)}"]
+        lines += [f"character = {json.dumps(u.character)}"] if u.character else []
+        lines += [""]
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(lines), encoding="utf-8")
 
@@ -135,6 +139,11 @@ class Auth:
         if self._users is None or self._users[0] != mtime:
             self._users = (mtime, load_users(path))
         return self._users[1]
+
+    def save(self, users: list[User]) -> None:
+        """Write the users file and use it at once (a removed login stops working now)."""
+        save_users(self.users_path, users)
+        self._users = None
 
     @property
     def enabled(self) -> bool:

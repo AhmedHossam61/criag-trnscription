@@ -1,0 +1,22 @@
+{
+ "npc": "helios",
+ "id": "helios",
+ "name": "Helios",
+ "aliases": [],
+ "summary": "A deity of knowledge and insight, identified by Vaylor as the entity who spoke to them (The Nameless Beyond).",
+ "details": "",
+ "seen": [
+  {
+   "session": "F4fL0XAStKft",
+   "session_title": "Session 2026-11-21 (F4fL0XAStKft)",
+   "at": 331.379,
+   "clock": "00:05:31",
+   "who": "A deity of knowledge and insight, identified by Vaylor as the entity who spoke to them (The Nameless Beyond).",
+   "what": "Vaylor identifies the speaker as Helios, confirming his identity as The Nameless Beyond, based on his name and divine sensor.",
+   "quote": "أول ما قال Helios، استنى بس، أول ما قال Helios، أنا التأكيد اللي قدامي ده اتنقل من 100% لمليون في المية، لأن الdeities Helios ده..."
+  }
+ ],
+ "found": true,
+ "added": "2026-11-28",
+ "title": "NPC: Helios"
+}
