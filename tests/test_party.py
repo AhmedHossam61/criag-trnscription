@@ -114,3 +114,99 @@ def test_party_endpoints(party):
         import os, time
         os.utime(party.root / "config" / "party.toml", (time.time() + 5, time.time() + 5))
         assert c.get("/api/party").status_code == 422
+
+
+def test_full_pictures_voices_and_the_greeting_at_sign_in(party):
+    from craig_transcriber.server.auth import User, hash_password, save_users
+
+    roster = party.root / "config" / "party.toml"
+    roster.write_text(ROSTER.replace('aliases = ["أرنوك"]', 'aliases = ["أرنوك"]\nbanner_x = 44\nbanner_y = 40'),
+                      encoding="utf-8")
+    assets = party.root / "assets"
+    (assets / "Arnok").mkdir(parents=True)
+    for name, data in [("portrait.png", b"face"), ("full.jpeg", b"still"), ("full.mp4", b"moving"), ("voice.mp3", b"hail")]:
+        (assets / "Arnok" / name).write_bytes(data)
+    (assets / "Kael").mkdir()
+    (assets / "Kael" / "portrait.png").write_bytes(b"face")
+    (assets / "Kael" / "Kael in the Celestial Library.png").write_bytes(b"library")   # the one other picture
+    (assets / "Raddis").mkdir()
+    (assets / "Raddis" / "radish.webp").write_bytes(b"radish")                         # only a portrait
+    (assets / "banner.png").write_bytes(b"all-of-us")
+
+    engine = RagEngine(party, embedder=FakeEmbedder(), reranker=FakeReranker(), llm=FakeLLM())
+    engine.reindex(progress=lambda _: None)
+    with TestClient(create_app(engine, warm_up=False)) as c:
+        cards = {ch["id"]: ch for ch in c.get("/api/party").json()["characters"]}
+        arnok, kael, raddis = cards["arnok"], cards["kael"], cards["ronaldo-raddis-the-third"]
+        # A video beside a still: the video moves on the page, the still shows while it loads
+        assert arnok["picture_video"] and arnok["banner_at"] == [44, 40]
+        r = c.get(arnok["picture"])
+        assert r.content == b"moving" and r.headers["content-type"] == "video/mp4"
+        assert c.get(arnok["picture_still"]).content == b"still"
+        r = c.get(arnok["voice"])
+        assert r.content == b"hail" and r.headers["content-type"] == "audio/mpeg"
+        assert c.get(kael["picture"]).content == b"library" and kael["picture_still"] is None
+        assert kael["voice"] is None and kael["banner_at"] is None
+        assert raddis["picture"] is None and c.get("/api/party/ronaldo-raddis-the-third/picture").status_code == 404
+        assert c.get("/api/status").json()["banner"].startswith("/banner?v=")
+
+    save_users(party.root / "config" / "users.toml",
+               [User("Abdo", "member", hash_password("goliath-axe"), "arnok"),
+                User("Seif", "member", hash_password("halo-sword"), "ronaldo-raddis-the-third")])
+    with TestClient(create_app(engine, warm_up=False)) as c:
+        # The sign-in page shows the party behind it before anyone has signed in
+        assert 'data-banner style="--banner: url(&quot;/banner?v=' in c.get("/login").text
+        assert c.get("/banner").content == b"all-of-us"
+        assert c.get(arnok["picture"]).status_code == 401
+        assert "window.greet" in c.get("/static/greeting.js").text      # the sign-in page greets with it
+
+        ask = {"Accept": "application/json"}
+        r = c.post("/login", data={"name": "abdo", "password": "wrong"}, headers=ask)
+        assert r.status_code == 401 and "don't match" in r.json()["detail"]
+        r = c.post("/login", data={"name": "abdo", "password": "goliath-axe"}, headers=ask)
+        welcome = r.json()["welcome"]
+        assert r.json()["next"] == "/" and welcome["player"] == "Abdo" and welcome["name"] == "Arnok"
+        assert welcome["voice"] == arnok["voice"] and welcome["picture_video"]
+        assert c.get(welcome["picture"]).content == b"moving"           # signed in by that answer
+        assert c.get("/api/welcome").json()["welcome"] == welcome          # Home greets them the same way later
+
+    with TestClient(create_app(engine, warm_up=False)) as c:
+        # Their character has no picture or voice: nobody greets them
+        r = c.post("/login", data={"name": "seif", "password": "halo-sword"}, headers={"Accept": "application/json"})
+        assert r.json() == {"next": "/", "welcome": None}
+        assert c.get("/api/welcome").json() == {"welcome": None}
+        # Without the page's script (no JSON asked for), the form works as before
+        r = c.post("/login", data={"name": "seif", "password": "halo-sword"}, follow_redirects=False)
+        assert r.status_code == 303 and r.headers["location"] == "/"
+
+
+def test_the_dm_plays_no_one_and_the_world_greets_them(party):
+    from craig_transcriber.server.auth import User, hash_password, save_users
+
+    (party.root / "assets").mkdir()
+    (party.root / "assets" / "banner.png").write_bytes(b"all-of-us")
+    save_users(party.root / "config" / "users.toml",
+               [User("Rica", "dm", hash_password("the-world")), User("Seif", "member", hash_password("halo-sword"))])
+    engine = RagEngine(party, embedder=FakeEmbedder(), reranker=FakeReranker(), llm=FakeLLM())
+    engine.reindex(progress=lambda _: None)
+    ask = {"Accept": "application/json"}
+    with TestClient(create_app(engine, warm_up=False)) as c:
+        # No picture of their own yet: the whole party greets them
+        welcome = c.post("/login", data={"name": "rica", "password": "the-world"}, headers=ask).json()["welcome"]
+        assert welcome["name"] == "Dungeon Master" and welcome["player"] == "Rica"
+        assert welcome["wide"] and welcome["picture"].startswith("/banner?v=") and welcome["voice"] is None
+        assert c.get("/api/status").json()["dm"] is None
+
+    (party.root / "assets" / "DM").mkdir()
+    (party.root / "assets" / "DM" / "screen.png").write_bytes(b"dm-screen")      # the folder's one picture
+    (party.root / "assets" / "DM" / "voice.mp3").write_bytes(b"the-table-is-set")
+    with TestClient(create_app(engine, warm_up=False)) as c:
+        welcome = c.post("/login", data={"name": "rica", "password": "the-world"}, headers=ask).json()["welcome"]
+        assert not welcome["wide"] and c.get(welcome["picture"]).content == b"dm-screen"
+        assert c.get(welcome["voice"]).content == b"the-table-is-set"
+        assert c.get("/api/status").json()["dm"]["picture_still"].startswith("/api/dm/picture?still=1&v=")
+        assert c.get("/api/welcome").json()["welcome"]["name"] == "Dungeon Master"
+    with TestClient(create_app(engine, warm_up=False)) as c:
+        # A player who plays no one yet isn't greeted by the DM's art
+        assert c.post("/login", data={"name": "seif", "password": "halo-sword"}, headers=ask).json()["welcome"] is None
+        assert c.get("/api/status").json()["dm"] is None

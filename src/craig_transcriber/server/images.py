@@ -12,7 +12,7 @@ import os
 import threading
 from pathlib import Path
 
-WIDTHS = (96, 192, 384, 800)   # the sizes the pages ask for; anything else snaps to the next one up
+WIDTHS = (96, 192, 384, 800, 1600)   # the sizes the pages ask for; anything else snaps to the next one up
 _lock = threading.Lock()
 
 
@@ -41,8 +41,8 @@ def sized(path: Path, width: int | None, cache_dir: Path) -> Path:
             return out
         try:
             with Image.open(path) as im:
-                if im.width <= width and st.st_size < 200_000:
-                    return path
+                if (im.width <= width and st.st_size < 200_000) or getattr(im, "is_animated", False):
+                    return path          # a smaller copy would stop a moving picture
                 im = ImageOps.exif_transpose(im)
                 if im.width > width:
                     im = im.resize((width, max(1, round(im.height * width / im.width))), Image.LANCZOS)

@@ -14,6 +14,8 @@ class PartyConfig:
     name: str = ""             # the players' party; shown in the UI and told to the LLM
     tagline: str = "Lore of the party"
     emblem: str = "assets/emblem"
+    banner: str = "assets/banner"      # the whole party in one picture: Home and the sign-in page
+    dm: str = "assets/DM"              # the DM's picture and voice, for their greeting at sign-in
     roster: str = "config/party.toml"  # the characters: a page each, and who is who for the LLM
     comics: str = "assets/comics"      # a folder per comic, pages in name order
     glossary: str = "config/glossary.txt"  # campaign names: background for answers, other spellings for search

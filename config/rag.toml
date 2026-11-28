@@ -10,6 +10,13 @@ tagline = "Lore of the party"
 # The party's emblem, shown in the page header and as the browser-tab icon.
 # Without an extension, emblem.png / .svg / .webp / .jpg is looked for.
 emblem = "assets/VAKT_Arcane_Heraldic_Crest.png"
+# The whole party in one picture, behind Home and the sign-in page. Where each
+# character stands in it is `banner_x` in config/party.toml.
+banner = "assets/VAKT_ Twilight Guardians Assemble.png"
+# The DM plays no one: this folder holds their own picture (full.png, or a
+# full.mp4 that moves) and voice.mp3, for their greeting at sign-in. Without
+# a picture, the party picture greets them.
+dm = "assets/DM"
 # The characters: a page for each in the site, and who is who for the LLM.
 roster = "config/party.toml"
 # The party's comics: a folder per comic (assets/comics/<title>/01.png, 02.png, ...),

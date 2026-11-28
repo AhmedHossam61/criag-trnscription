@@ -9,9 +9,18 @@
 #   summary    a few sentences for the top of their page
 #   sheet      their PDF (or .md / .docx), shown on their page. Leave it out and a
 #              file in data/documents/characters named after them is used
-#              (Hasaneen.pdf, Raddis.pdf, "Ronaldo Raddis the Third.pdf", ...)
+#              (Hasaneen.pdf, Raddish.pdf, "Ronald Raddish.pdf", ...)
 #   portrait   an image; leave it out and assets/<name>/portrait.png (.jpg /
 #              .webp) is used, or else the first image in that folder
+#   full       a full-body picture for their page; leave it out and
+#              assets/<name>/full.* is used, or else the folder's one other
+#              picture. A video (full.mp4 / .webm) or an animated GIF moves, and
+#              is used before a still one beside it
+#              Put assets/<name>/voice.mp3 (.m4a / .ogg / .wav) in the folder
+#              too, and they greet their player at sign-in with it.
+#   banner_x   where they stand in the party picture (rag.toml's `banner`), in
+#   banner_y   percent from its left and top: Home lights them up there when
+#              someone points at their portrait
 #   aliases    other spellings, above all how the transcripts write the name in
 #              Arabic. Their page lists where any of these come up in the
 #              sessions, and questions using one name also search for the others.
@@ -26,6 +35,8 @@ player = "ahmedhoss61"
 title = "Bladesinger of House Veyron"
 sheet = "data/documents/characters/Kael.pdf"
 aliases = ["كايل"]
+banner_x = 77
+banner_y = 48
 
 [[character]]
 name = "Vaelor"
@@ -36,6 +47,8 @@ sheet = ""
 # "Modmen" (مدمن) is the player's nickname at the table.
 # Older transcripts label his lines "Vaylor".
 aliases = ["فيلور", "Vaylor", "Velor", "Modmen", "مدمن"]
+banner_x = 25
+banner_y = 50
 
 [[character]]
 name = "Thalion"
@@ -44,6 +57,8 @@ player = "hazemonsif"
 title = ""
 sheet = ""
 aliases = ["ثاليون"]
+banner_x = 59
+banner_y = 55
 
 [[character]]
 name = "Arnok"
@@ -53,6 +68,8 @@ title = ""
 sheet = ""
 # "Noob" (نوب) is the player's nickname at the table.
 aliases = ["أرنوك", "Noob", "نوب"]
+banner_x = 44
+banner_y = 40
 
 # ---- companions ------------------------------------------------------------
 
@@ -64,9 +81,12 @@ summary = """A small, bespectacled kobold the party met while investigating the 
 Arnok meant to kill him but spared him, and he became the party's cook: gathering herbs, making \
 food and drinks, and carrying the supplies. Innocent, eager to help, quick to hide, and very fond of gold."""
 aliases = ["حسنين", "حسانين", "Hassaneen"]
+banner_x = 94
+banner_y = 68
 
 [[character]]
-name = "Ronaldo Raddis the Third"
+name = "Ronald Raddish"
+full_name = "Ronald Raddish the Third"
 role = "companion"
 title = "Follower of Dahrak and scholar-adventurer"
 summary = """A young follower of Dahrak under Master Regulus, who joined the party on the road from Solenya \
@@ -74,4 +94,6 @@ to Danafor because Regulus saw promise in Vaylor. Curious and ambitious, he cast
 a hollow-eyed emblem and carries a rapier he is still learning to use. Shy, earnest and eager to earn \
 the trust Thalion isn't ready to give him yet."""
 # "مخلل" (pickle) is the party's nickname for him.
-aliases = ["Ronaldo", "Raddis", "Raddish", "Ronald Radish", "Ronald Radish III", "Radish", "رونالدو", "رونالد", "راديش", "رادش", "مخلل"]
+aliases = ["Raddish", "Ronald Raddish III", "Ronald Radish", "Ronald Radish III", "Radish", "Ronaldo", "Raddis", "رونالدو", "رونالد", "راديش", "رادش", "مخلل"]
+banner_x = 10
+banner_y = 50

@@ -425,6 +425,18 @@ The **Party** tab in the site has a page for each character in `config\party.tom
 
 To fill in a character, edit their entry in `config\party.toml` (title, summary, sheet, aliases) and reload the page; no restart needed. Each character has a folder in `assets\` named after them (`assets\Kael\`, `assets\Hasaneen\`, ...): their page shows `portrait.png` from it (`.jpg` and `.webp` work too), or the first image in the folder. Other art can live there as well.
 
+**Full-body pictures.** Next to the portrait, a character's page shows a full-body picture in an arch: `full.png` (or `.jpg`, `.webp`) from their folder, or the folder's one other picture (Kael's "Kael Veyron in the Celestial Library.png"). A folder with several other pictures needs one of them named `full`, or `full = "assets/Thalion/battle.png"` in their entry. Clicking the arch opens the whole picture.
+
+**Moving pictures and a voice.** Put a short looping video in the folder as `full.mp4` (or `.webm`), or an animated GIF, and it moves instead of the still. The still stays as what shows while the video loads, and for anyone whose device asks for less motion. A video is far smaller and sharper than a GIF of the same picture. Turn a GIF, or any clip, into one with:
+```powershell
+ffmpeg -i kael.gif -movflags +faststart -pix_fmt yuv420p -vf "scale=trunc(iw/2)*2:trunc(ih/2)*2" -an -crf 24 assets\Kael\full.mp4
+```
+Put `voice.mp3` (or `.m4a`, `.ogg`, `.wav`) in the folder too. The player linked to that character (`scribe users character NAME kael`, D.13) is greeted by them: the picture moves in the arch, the voice plays once, and the greeting goes a moment after it ends (or at **Continue**). It happens when they sign in, and since a login lasts weeks, also on Home whenever they come back after 6 hours or more away. Their page gets a **Hear Kael** button too. Keep the voice short: a line or two.
+
+Browsers only play sound after someone clicks or types on the page. At sign-in, pressing **Sign in** is that click, so the voice plays at once. On Home the browser often holds it back. Then **Hear Kael** is the greeting's main button, already selected, so one tap or Enter plays it. The moving picture always plays, since a silent video may start by itself. (The 6 hours is `GREET_AFTER_MS` in `app.js`.)
+
+**The party picture.** `banner` under `[party]` in `config\rag.toml` is a picture of the whole party. It sits at the top of Home, waking with the crest the first time Home opens, and behind the sign-in card. Unlike the rest of the site, it is visible before signing in, like the crest. `banner_x` and `banner_y` in each character's entry say where they stand in it, in percent from its left and top. Pointing at a portrait in Home's party list lights that character up in the picture, and clicking someone in the picture opens their page. Change the picture and re-measure: open it, find each character's middle, and divide by the width and height.
+
 **Comics.** The Party tab ends with **Comics**: a cover for each comic, and a reader with the pages one under another. Each comic is a folder in `assets\comics\` (`assets\comics\Two Minutes\`). Name the pages so they sort in reading order: `01.jpeg`, `02.jpeg`, ... (WhatsApp names don't). An optional `comic.toml` next to them sets the title, a summary, the date and who is in it (`characters = ["Kael", "Arnok"]`, which link to their pages). A new folder shows up on the next page reload.
 
 **Aliases matter.** The transcripts write names in Arabic (كايل, حسنين) or misheard (رادش for Raddis). Every spelling in `aliases` is found on the page, and a question that uses one spelling also searches for the others. If a page says someone never comes up, look for how the transcripts spell them and add it.
@@ -503,9 +515,18 @@ scribe users character Seif vaelor     # the id from config\party.toml; "none" u
 ```
 That person's Home then opens with their character: how much of its page is written, what is still missing, and a **Write about …** button.
 
+**The DM plays no one.** Leave their **Plays** as **Runs the world**. Their Home has a Dungeon Master room instead of a character:
+- the sessions not numbered yet, which opens the Library to number them;
+- the NPCs met in the latest session, to mark the ones who matter as important;
+- the suggestions waiting for review.
+
+It also reminds them that the players read everything on the site, so the world's secrets stay off it. At sign-in and on Home, as in D.9, the DM is greeted with their own picture and voice from `assets\DM\` (`full.png` or a moving `full.mp4`, and `voice.mp3`; `dm` under `[party]` in `rag.toml`), or else with the whole party picture.
+
 **Suggesting a change.** Each form asks questions rather than giving bare labels ("Where were they born, and who raised them?…"). It also shows a "Be as detailed as you can" box and a word meter that asks for more until the text has names, places and reasons. The chats can only answer from what is written. Members can write about their own character only. They can add and change NPCs and lore notes. The DM and admins can change any character. Only what changed is sent.
 
-**Waiting, editing, answers.** A suggestion waits under **Suggestions** (bottom left). For admins and the DM, the badge counts what is waiting for review; for members, it counts new answers. Until someone decides, the sender can **Edit it** (from Suggestions, or from the waiting note on the character or NPC page) or **Take it back**. Reviewers always see the latest version, marked "changed …". Admins and the DM review the same queue. They can **Accept** a suggestion, use **Change the wording first** and then accept, or **Decline** it, with an optional word back. The sender sees who answered, on their Home and under Suggestions. Accepted text is indexed at once, so both chats can use it. An admin's or the DM's own changes go straight in. Everything is saved in `data\lore\`.
+**Waiting, editing, answers.** A suggestion waits under **Suggestions** (bottom left). For admins and the DM, the badge counts what is waiting for review; for members, it counts new answers. Until someone decides, the sender can **Edit it** (from Suggestions, or from the waiting note on the character or NPC page) or **Take it back**. Reviewers always see the latest version, marked "changed …". Admins and the DM review the same queue. They can **Accept** a suggestion, use **Change the wording first** and then accept, or **Decline** it, with an optional word back. The sender sees who answered, on their Home and under Suggestions. An admin's or the DM's own changes go straight in. Everything is saved in `data\lore\`.
+
+**How it reaches the chats.** Accepted text is indexed at once; only that file is re-embedded, and an edit replaces the old version. If a re-index is already running, the change goes in as soon as it ends. In the sources the chats read, this text is marked as written by the players and checked by an admin or the DM. The chats trust it for who someone is, names and spellings and backstories, and use the transcripts for what happened at the table, pointing out where the two disagree. For NPC entries, only "What we know" counts as checked; their session lines are the language model's summaries of the transcripts.
 
 **NPCs.** The **NPCs** page (Party tab, or Home) lists everyone the party has met:
 - **Stars.** Everyone stars the NPCs they care about. Stars belong to each account and show only on that person's Home.
@@ -540,6 +561,10 @@ A run stopped by the quota carries on next time. `--redo` reads a session again 
 | Invented lines ("web development", "بحبك ... بحبني") | Raise `--min-peak-db` (e.g. `-35`) in a new folder. New filter patterns can be applied to old folders with `--rewrite-outputs`. |
 | `scribe correct`: "out of quota" on every key | The free daily limit is used up. Run the same command tomorrow; finished windows are kept. |
 | `scribe correct`: a window "failed" | Usually temporary (server busy). Run the same command again; only unfinished windows are sent. |
+| A character's voice didn't play | The browser held the sound back; the greeting's **Hear** button plays it. It plays only when the login is linked to that character (`scribe users character NAME kael`) and their folder has `voice.mp3`. |
+| The greeting doesn't show on Home | It shows once every 6 hours per browser, and only when the site opens on Home (not a link to another page). Signing in counts as one. |
+| The moving picture doesn't move | Some phones don't start videos in power-saving mode; the still shows instead. Otherwise check the file plays in a browser: an `.mp4` made with the `ffmpeg` line in D.9 always does. |
+| The spotlight on Home lights the wrong person | Fix their `banner_x` / `banner_y` in `config\party.toml` (percent from the picture's left and top). |
 | Wrong name on a phone speaker | Listen to `speaker_samples\`, then fix it with B.3. Enrolling more Craig sessions (B.1) improves future matches. |
 | UI says "No language model could answer" | Gemini is out of calls and Ollama isn't running. Start Ollama (D.5), or wait for the daily reset. The sources are still shown. |
 | UI says "The archive is empty" | Add files to `data\documents\` and press **Re-index** (or `scribe rag ingest`). |

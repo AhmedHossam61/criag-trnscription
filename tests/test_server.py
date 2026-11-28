@@ -25,7 +25,8 @@ def sse(response) -> list[dict]:
 def test_ui_and_status(client):
     page = client.get("/").text
     assert "{{party}}" not in page and "{{assets}}" not in page
-    script = page.split('<script src="')[1].split('"')[0]
+    script = page.split('<script src="/static/app.js')[1].split('"')[0]
+    script = "/static/app.js" + script
     assert script.startswith("/static/app.js?v=")
     assert "immutable" in client.get(script).headers["cache-control"]          # the linked version is kept
     assert client.get("/static/app.js").headers["cache-control"] == "no-cache"

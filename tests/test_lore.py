@@ -1,10 +1,12 @@
 import json
+import time
 
 import pytest
 from fastapi.testclient import TestClient
 
 from craig_transcriber.cli import users as users_cli
 from craig_transcriber.llm.base import LLMUnavailable
+from craig_transcriber.rag import prompts
 from craig_transcriber.rag.engine import RagEngine
 from craig_transcriber.rag.lore import find_npcs, plan_npc_search
 from craig_transcriber.server.app import create_app
@@ -166,6 +168,33 @@ def test_notes_and_npcs_are_suggested_starred_and_merged(engine):
     assert seif.get("/api/npcs").json()["npcs"] == []
     assert ahmed.delete("/api/lore/notes/the-silver-order").json()["indexed"]
     assert "Knights who guard" not in lore_text(engine)
+
+
+def test_answers_know_what_the_players_wrote_and_busy_changes_wait(engine):
+    npc = {"n": 1, "title": "NPC: Thorin", "heading": "NPCs > Thorin", "location": "", "text": "Thorin, an NPC.",
+           "kind": "lore", "doc_id": "data/lore/npcs/thorin.json"}
+    note = npc | {"n": 2, "title": "The Silver Order", "heading": "Faction > The Silver Order",
+                  "doc_id": "data/lore/notes/the-silver-order.json"}
+    talk = npc | {"n": 3, "title": "Session 3", "heading": "", "kind": "transcript", "doc_id": "data/transcripts/x"}
+    text = prompts.format_sources([npc, note, talk])
+    assert "[1] NPC: Thorin — NPCs > Thorin (NPC record on the site: the session lines are summaries" in text
+    assert "[2] The Silver Order — Faction > The Silver Order (written on the site by the players" in text
+    assert "[3] Session 3\n" in text                                                # transcripts as before
+    assert '"written on the site"' in prompts.ANSWER_SYSTEM and '"written on the site"' in prompts.RULES_ANSWER_SYSTEM
+
+    # a change saved while someone else's re-index runs goes in when it ends
+    ahmed = client(engine, "Ahmed")
+    engine.ingesting = True
+    r = ahmed.post("/api/lore/suggestions", json={"kind": "note", "fields": {
+        "title": "The Ashen Gate", "text": "A gate of black stone north of Brennoch."}}).json()
+    assert r["suggestion"]["status"] == "accepted" and r["indexed"] is False and "as soon as it ends" in r["note"]
+    assert "black stone" not in lore_text(engine)
+    engine.ingesting = False
+    for _ in range(100):
+        if "black stone" in lore_text(engine):
+            break
+        time.sleep(0.1)
+    assert "black stone" in lore_text(engine)
 
 
 class NpcLLM(FakeLLM):

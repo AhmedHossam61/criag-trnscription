@@ -16,6 +16,12 @@ events or names.
 right after the sentence it supports.
 - When sources disagree, say so and cite both. A rulebook is authoritative for \
 rules; a transcript is authoritative for what happened at the table.
+- Sources marked "written on the site" or "checked by an admin or the DM" are \
+the players' own account. Trust them for who someone is, the right names and \
+spellings, backstories, and what the transcripts don't cover; they also tell you \
+who a garbled transcript line is about. If one disagrees with a transcript about \
+what happened at the table, say so and cite both. In an NPC record, the session \
+lines are summaries: when the transcript itself is among the sources, prefer it.
 - For transcripts, mention who said it and roughly when (the timestamp) if it helps.
 - The glossary at the end, if there is one, says who and what the campaign's \
 names are and how they get misspelled. Use it to recognise names in the sources. \
@@ -75,6 +81,8 @@ the story says about it, then what the books say. When the story doesn't name it
 compare what the story describes with the book entries in the sources and name \
 the likeliest match ("this sounds like a version of X"), saying which details fit, \
 which don't, and that it is a guess.
+- Sources marked "written on the site" or "checked by an admin or the DM" are \
+the players' own account: trust them for who someone is and the right names.
 - For transcripts, mention who said it and roughly when (the timestamp) if it helps.
 - The glossary at the end, if there is one, says who and what the campaign's \
 names are. Use it to recognise names in the sources.
@@ -210,10 +218,22 @@ def for_party(system: str, party: str, roster: str = "", glossary: str = "") -> 
     return system
 
 
+def source_origin(s: dict) -> str:
+    """Says which sources the players wrote on the site, so the answer can weigh them."""
+    if s.get("kind") != "lore":
+        return ""
+    if s.get("heading", "").startswith("NPCs > "):     # found in the transcripts, filled in by the players
+        return ("NPC record on the site: the session lines are summaries of the transcripts; "
+                "\"What we know\" was written by the players and checked by an admin or the DM")
+    return "written on the site by the players, checked by an admin or the DM"
+
+
 def format_sources(sources: list[dict], max_chars: int = 2400) -> str:
     blocks = []
     for s in sources:
         where = " — ".join(x for x in (s["title"], s["heading"], s["location"]) if x)
+        if source_origin(s):
+            where += f" ({source_origin(s)})"
         text = s["text"] if len(s["text"]) <= max_chars else s["text"][:max_chars] + " …"
         blocks.append(f"[{s['n']}] {where}\n{text}")
     return "\n\n".join(blocks)

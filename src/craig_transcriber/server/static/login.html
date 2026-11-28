@@ -13,7 +13,7 @@
   try { const t = localStorage.getItem("lorekeeper.theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
 </head>
-<body class="login-page">
+<body class="login-page" {{banner_style}}>
 <main class="login">
   <div class="brand">
     <!--sigil-->
@@ -40,5 +40,48 @@
     <p class="muted small">No login yet? Ask the party's archivist for one.</p>
   </form>
 </main>
+<script src="/static/greeting.js?v={{assets}}"></script>
+<script>
+(() => {
+  // Browsers only let a page play sound after someone has clicked or typed on it.
+  // So the form signs in from here instead of loading a new page: pressing
+  // "Sign in" is that click, a moment of silence played right then lets the
+  // voice play afterwards, and the character greets them before the site opens.
+  const SILENCE = "data:audio/wav;base64,UklGRnQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YVAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==";
+  const form = document.querySelector(".login-card"), button = form.querySelector("button[type=submit]");
+  const error = form.querySelector(".login-error");
+  if (!window.fetch || !window.greet) return;
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const voice = new Audio(SILENCE);
+    voice.play().catch(() => {});
+    button.disabled = true;
+    let res, data;
+    try {
+      res = await fetch("/login", { method: "POST", body: new URLSearchParams(new FormData(form)),
+                                    headers: { Accept: "application/json" } });
+      data = await res.json();
+    } catch (e) {
+      form.submit();          // the ordinary way, page and all
+      return;
+    }
+    if (!res.ok) {
+      error.textContent = data.detail || "Signing in didn't work. Try again.";
+      error.hidden = false;
+      button.disabled = false;
+      form.password.value = "";
+      form.password.focus();
+      return;
+    }
+    const next = data.next || "/";
+    if (!data.welcome) return location.replace(next);
+    // so Home doesn't greet them again straight away (app.js reads it)
+    try { localStorage.setItem("lorekeeper.greeted", String(Date.now())); } catch (e) {}
+    document.querySelector("main.login").hidden = true;
+    greet(data.welcome, { voice, done: () => location.replace(next) });
+  });
+})();
+</script>
 </body>
 </html>

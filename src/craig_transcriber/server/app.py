@@ -2,13 +2,14 @@
 The HTTP API behind the chat UI. Bound to 127.0.0.1 by default. To share it
 through a tunnel, add logins first (scribe users add): with any user in
 config/users.toml every route but the login page needs one, only admins can
-change the library, remove people and accept what members suggest, and admins
-and DMs can change the rules, number the sessions and mark NPCs important.
-Without users,
-requests that come through a proxy (an X-Forwarded-For header) are refused.
+change the library and remove people, and admins and DMs can change the rules,
+number the sessions, accept what members suggest and mark NPCs important.
+Without users, requests that come through a proxy (an X-Forwarded-For header)
+are refused.
 
     GET    /                      the UI
-    GET    /login, POST /login    sign in;  POST /logout
+    GET    /login, POST /login    sign in (asked for as JSON: who greets them);  POST /logout
+    GET    /emblem, /banner       the party's crest and its picture of the whole party (?w= for smaller)
     GET    /api/status            index size, models, LLM quota
     GET    /api/documents         indexed files
     POST   /api/documents         upload files (multipart), then index them
@@ -22,9 +23,12 @@ requests that come through a proxy (an X-Forwarded-For header) are refused.
     PUT    /api/users/{name}/character  {"character": "kael"} links a login to who they play ("" unlinks)
     GET    /api/party            the characters in config/party.toml
     GET    /api/party/{id}        one character's page: sheet, sessions, mentions, what the players wrote
+    GET    /api/party/{id}/portrait, /picture, /voice   their portrait, full-body picture (or video), voice
+    GET    /api/dm/picture, /api/dm/voice   the DM's own (assets/DM/): they play no one
+    GET    /api/welcome           who greets you (as at sign-in): Home shows it when you come back after a while
     GET    /api/lore              lore notes, the fields each kind of suggestion has
-    POST   /api/lore/suggestions  {"kind", "target", "fields", "source"}: waits for an admin (an admin's goes in)
-    GET    /api/lore/suggestions  an admin's queue, or your own;  POST .../seen marks your answers read
+    POST   /api/lore/suggestions  {"kind", "target", "fields", "source"}: waits for review (an admin's or DM's goes in)
+    GET    /api/lore/suggestions  the queue (admins and DMs), or your own;  POST .../seen marks your answers read
     PUT    /api/lore/suggestions/{id}  {"fields", "source"}: change yours while it waits
     POST   /api/lore/suggestions/{id}/accept  {"fields"?, "reply"};  .../decline {"reply"};  DELETE takes yours back
     DELETE /api/lore/notes/{id}   an admin removes a note
@@ -65,7 +69,7 @@ from ..rag import prompts
 from ..rag.documents import DOCUMENT_TYPES
 from ..rag.engine import SCOPES, RagEngine
 from ..rag.lore import CHARACTER_FIELDS, FIELDS, TOPICS, find_npcs, plan_npc_search
-from ..rag.party import image_version
+from ..rag.party import VIDEO_TYPES, image_version, pick_picture, pick_voice
 from ..rag.rules import extract_sessions, plan_extraction
 from ..sessions import parse_number, session_number, session_title, set_session_number
 from .auth import Auth, TooManyAttempts
@@ -76,7 +80,11 @@ STATIC = Path(__file__).with_name("static")
 EMBLEM_TYPES = (".png", ".svg", ".webp", ".jpg", ".jpeg")
 COOKIE = "lore_session"
 # What the login page itself needs before anyone has signed in.
-OPEN_PATHS = {"/login", "/logout", "/static/app.css", "/emblem"}
+OPEN_PATHS = {"/login", "/logout", "/static/app.css", "/static/greeting.js", "/emblem", "/banner"}
+# Types Windows often doesn't know, which browsers need to play the file.
+MEDIA_TYPES = {".webp": "image/webp", ".gif": "image/gif", ".mp4": "video/mp4", ".webm": "video/webm",
+               ".mp3": "audio/mpeg", ".m4a": "audio/mp4", ".ogg": "audio/ogg", ".opus": "audio/ogg",
+               ".wav": "audio/wav", ".aac": "audio/aac"}
 
 
 class ChatMessage(BaseModel):
@@ -172,8 +180,8 @@ class VersionedStatic(StaticFiles):
 
 
 def assets_version() -> str:
-    """Changes whenever app.js or app.css does (checked per page load, so no restart is needed)."""
-    return format(max((STATIC / name).stat().st_mtime_ns for name in ("app.js", "app.css")), "x")
+    """Changes whenever app.js, app.css or greeting.js does (checked per page load, so no restart is needed)."""
+    return format(max((STATIC / name).stat().st_mtime_ns for name in ("app.js", "app.css", "greeting.js")), "x")
 
 
 def find_emblem(configured: Path | None) -> Path | None:
@@ -204,7 +212,9 @@ def create_app(engine: RagEngine, *, warm_up: bool = True) -> FastAPI:
             engine.party.warm(engine.index.passages)
             engine.rules.books(engine.index)        # each rulebook's contents, read from the index
             portraits = [p for p in map(engine.party.portrait, engine.party.characters) if p]
+            pictures = [p for c in engine.party.characters if (p := engine.party.full_picture(c, still=True))]
             for path, widths in ([(p, (96, 192, 384)) for p in portraits] + [(emblem, (96, 384))] * bool(emblem)
+                                 + [(banner, (800, 1600))] * bool(banner) + [(p, (800,)) for p in pictures]
                                  + [(m.pages[0], (96, 800)) for m in load_comics(config.path(config.party.comics))]):
                 for w in widths:
                     sized(path, w, image_cache)
@@ -221,6 +231,19 @@ def create_app(engine: RagEngine, *, warm_up: bool = True) -> FastAPI:
     party = config.party.name or "The party"
     emblem = find_emblem(config.path(config.party.emblem))
     emblem_url = f"/emblem?v={image_version(emblem)}" if emblem else None
+    banner = find_emblem(config.path(config.party.banner))
+    banner_url = f"/banner?v={image_version(banner)}" if banner else None
+    dm_folder = config.path(config.party.dm)
+
+    def dm_art() -> dict | None:
+        """The DM's own picture and voice (assets/DM/): they play no one, so these greet them."""
+        picture, still, voice = pick_picture(dm_folder), pick_picture(dm_folder, still=True), pick_voice(dm_folder)
+        if not (picture or voice):
+            return None
+        return {"picture": f"/api/dm/picture?v={image_version(picture)}" if picture else None,
+                "picture_video": bool(picture and picture.suffix.lower() in VIDEO_TYPES),
+                "picture_still": f"/api/dm/picture?still=1&v={image_version(still)}" if still else None,
+                "voice": f"/api/dm/voice?v={image_version(voice)}" if voice else None}
 
     def branded(name: str) -> str:
         page = (STATIC / name).read_text(encoding="utf-8")
@@ -231,7 +254,9 @@ def create_app(engine: RagEngine, *, warm_up: bool = True) -> FastAPI:
             start, end = page.index("<!--sigil-->"), page.index("<!--/sigil-->") + len("<!--/sigil-->")
             page = (page[:start] + f'<img class="sigil" src="{emblem_url}&amp;w=96" alt="">' + page[end:])
             page = page.replace("<!--icon-->", f'<link rel="icon" href="{emblem_url}&amp;w=96">')
-        return page
+        # The whole party behind the sign-in card
+        return page.replace("{{banner_style}}", f'data-banner style="--banner: url(&quot;{banner_url}&amp;w=1600&quot;)"'
+                            if banner else "")
 
     page, login_page = branded("index.html"), branded("login.html")
     auth = Auth(config.path(config.server.users), config.root / "data" / ".session_secret",
@@ -280,10 +305,10 @@ def create_app(engine: RagEngine, *, warm_up: bool = True) -> FastAPI:
         it instead of downloading it again on every page.
         """
         keep = "private, max-age=31536000, immutable" if v and v == image_version(original) else "no-cache"
-        path = sized(original, w, image_cache)
+        moving = original.suffix.lower() in MEDIA_TYPES and original.suffix.lower() not in (".webp", ".gif")
+        path = original if moving else sized(original, w, image_cache)    # videos and voices as they are
         response = FileResponse(path, stat_result=os.stat(path), headers={"Cache-Control": keep},
-                                # Windows often doesn't know .webp, and would send it untyped
-                                media_type="image/webp" if path.suffix.lower() == ".webp" else None)
+                                media_type=MEDIA_TYPES.get(path.suffix.lower()))
         if response.headers["etag"] in request.headers.get("if-none-match", ""):
             return Response(status_code=304, headers={"ETag": response.headers["etag"], "Cache-Control": keep})
         return response
@@ -311,17 +336,52 @@ def create_app(engine: RagEngine, *, warm_up: bool = True) -> FastAPI:
     def login_post(request: Request, name: str = Form(""), password: str = Form("")):
         if not auth.enabled:
             return RedirectResponse("/", 303)
+        wants_json = "application/json" in request.headers.get("accept", "")
         try:
             user = auth.login(name, password)
         except TooManyAttempts as exc:
-            return login_form(str(exc).capitalize() + ".", name, 429)
+            user, error, status = None, str(exc).capitalize() + ".", 429
+        else:
+            error, status = "That name and password don't match. Capital letters in the password count.", 401
         if user is None:
-            return login_form("That name and password don't match. Capital letters in the password count.", name, 401)
-        response = RedirectResponse("/", 303)
+            return JSONResponse({"detail": error}, status) if wants_json else login_form(error, name, status)
+        # The sign-in page's script asks for JSON, and greets them with their character
+        # before opening the site: sound may only start on the page they clicked on.
+        response = JSONResponse({"next": "/", "welcome": welcome(user)}) if wants_json else RedirectResponse("/", 303)
         https = request.url.scheme == "https" or request.headers.get("x-forwarded-proto") == "https"
         response.set_cookie(COOKIE, auth.token(user), max_age=auth.session_s, httponly=True,
                             samesite="lax", secure=https)
         return response
+
+    def welcome(user) -> dict | None:
+        """
+        Who greets them after signing in: their character's picture and voice, if
+        it has either. A DM who plays no one gets their own (assets/DM/), or else
+        the whole party.
+        """
+        try:
+            c = engine.party.get(user.character) if user.character else None
+        except ValueError:
+            c = None
+        if c is None and user.role == "dm" and not user.character:
+            art = dm_art() or {}
+            if art.get("picture"):
+                shown = {k: art[k] for k in ("picture", "picture_video", "picture_still")} | {"wide": False}
+            elif banner:
+                shown = {"picture": banner_url, "picture_video": False, "picture_still": None, "wide": True}
+            elif art.get("voice"):
+                shown = {"picture": None, "picture_video": False, "picture_still": None, "wide": False}
+            else:
+                return None
+            return {"player": user.name, "name": "Dungeon Master", "title": "", "portrait": None,
+                    "voice": art.get("voice")} | shown
+        if c is None:
+            return None
+        card = engine.party.card(c)
+        if not (card["picture"] or card["voice"]):
+            return None
+        return {"player": user.name} | {k: card[k] for k in
+                ("id", "name", "title", "portrait", "picture", "picture_video", "picture_still", "voice")}
 
     @app.post("/logout", include_in_schema=False)
     def logout():
@@ -414,6 +474,46 @@ def create_app(engine: RagEngine, *, warm_up: bool = True) -> FastAPI:
             raise HTTPException(404, "no such page")
         return send_image(request, comic.pages[number - 1], w, v)
 
+    @app.get("/api/party/{character_id}/picture", include_in_schema=False)
+    def party_picture(request: Request, character_id: str, w: int | None = None, v: str = "", still: bool = False):
+        path = engine.party.full_picture(_character(character_id), still=still)
+        if path is None:
+            raise HTTPException(404, "no full picture")
+        return send_image(request, path, w, v)
+
+    @app.get("/api/party/{character_id}/voice", include_in_schema=False)
+    def party_voice(request: Request, character_id: str, v: str = ""):
+        path = engine.party.voice(_character(character_id))
+        if path is None:
+            raise HTTPException(404, "no voice")
+        return send_image(request, path, None, v)
+
+    @app.get("/api/welcome")
+    def welcome_back(request: Request):
+        """The greeting Home shows a player who comes back after a while: as at sign-in."""
+        user = request.state.user
+        return {"welcome": welcome(user) if user else None}
+
+    @app.get("/api/dm/picture", include_in_schema=False)
+    def dm_picture(request: Request, w: int | None = None, v: str = "", still: bool = False):
+        path = pick_picture(dm_folder, still=still)
+        if path is None:
+            raise HTTPException(404, "no picture for the DM")
+        return send_image(request, path, w, v)
+
+    @app.get("/api/dm/voice", include_in_schema=False)
+    def dm_voice(request: Request, v: str = ""):
+        path = pick_voice(dm_folder)
+        if path is None:
+            raise HTTPException(404, "no voice for the DM")
+        return send_image(request, path, None, v)
+
+    @app.get("/banner", include_in_schema=False)
+    def banner_file(request: Request, w: int | None = None, v: str = ""):
+        if not banner:
+            raise HTTPException(404, "no party picture")
+        return send_image(request, banner, w, v)
+
     @app.get("/emblem", include_in_schema=False)
     def emblem_file(request: Request, w: int | None = None, v: str = ""):
         if not emblem:
@@ -424,7 +524,8 @@ def create_app(engine: RagEngine, *, warm_up: bool = True) -> FastAPI:
     def status(request: Request):
         user = request.state.user
         return engine.status() | {"warmup_error": state["warmup_error"],
-                                  "upload_types": sorted(DOCUMENT_TYPES), "emblem": emblem_url,
+                                  "upload_types": sorted(DOCUMENT_TYPES), "emblem": emblem_url, "banner": banner_url,
+                                  "dm": dm_art() if user and user.role == "dm" else None,
                                   "login": auth.enabled,
                                   "user": {"name": user.name, "admin": user.admin, "role": user.role,
                                            "character": user.character or None} if user else None,
@@ -559,12 +660,46 @@ def create_app(engine: RagEngine, *, warm_up: bool = True) -> FastAPI:
             raise HTTPException(404, "no such rulebook in the index (re-index after adding one)")
         return found
 
+    # A change saved while a re-index runs waits for it to end, then goes in. One
+    # waiter covers every change saved meanwhile.
+    waiting = {"dirty": False, "thread": None}
+    waiting_lock = threading.Lock()
+
+    def _reindex_soon() -> None:
+        with waiting_lock:
+            waiting["dirty"] = True
+            if waiting["thread"] is None:
+                waiting["thread"] = threading.Thread(target=_reindex_waiter, daemon=True)
+                waiting["thread"].start()
+
+    def _reindex_waiter() -> None:
+        deadline = time.monotonic() + 3 * 3600     # a full re-index of every file can take a while
+        while time.monotonic() < deadline:
+            with waiting_lock:
+                if not waiting["dirty"]:
+                    waiting["thread"] = None
+                    return
+                waiting["dirty"] = False
+            try:
+                engine.reindex(progress=lambda _msg: None)
+            except RuntimeError:                   # still busy
+                with waiting_lock:
+                    waiting["dirty"] = True
+                time.sleep(2.0)
+            except Exception:  # noqa: BLE001 -- the next change or re-index tries again
+                traceback.print_exc()
+                break
+        with waiting_lock:
+            waiting["thread"] = None
+
     def _after_change(result: dict) -> dict:
         """Embed the change, so the chats' search finds it at once."""
         try:
             report = engine.reindex(progress=lambda _msg: None)
-        except RuntimeError:          # indexing already: the change is saved and goes in next time
-            return result | {"indexed": False, "note": "Saved. The index is busy, so it goes in on the next re-index."}
+        except RuntimeError:          # indexing already: the change goes in when that ends
+            _reindex_soon()
+            return result | {"indexed": False,
+                             "note": "Saved. Another re-index is running; this goes in as soon as it ends."}
         return result | {"indexed": True, "summary": report.summary()}
 
     @app.get("/api/rules")
@@ -658,12 +793,10 @@ def create_app(engine: RagEngine, *, warm_up: bool = True) -> FastAPI:
             result = extract_sessions(engine, sessions or None, redo,
                                       lambda s: rules.extraction.update(s, running=True))
             rules.extraction.update(result)
-            for _ in range(120):               # wait out a re-index someone else started
-                try:
-                    engine.reindex(progress=lambda _msg: None)
-                    break
-                except RuntimeError:
-                    time.sleep(1.0)
+            try:
+                engine.reindex(progress=lambda _msg: None)
+            except RuntimeError:               # someone else's re-index: go in after it
+                _reindex_soon()
         except Exception as exc:  # noqa: BLE001 -- shown on the page
             traceback.print_exc()
             rules.extraction["error"] = f"{type(exc).__name__}: {exc}"
@@ -887,12 +1020,10 @@ def create_app(engine: RagEngine, *, warm_up: bool = True) -> FastAPI:
         try:
             result = find_npcs(engine, sessions or None, redo, lambda s: lore.extraction.update(s, running=True))
             lore.extraction.update(result)
-            for _ in range(120):               # wait out a re-index someone else started
-                try:
-                    engine.reindex(progress=lambda _msg: None)
-                    break
-                except RuntimeError:
-                    time.sleep(1.0)
+            try:
+                engine.reindex(progress=lambda _msg: None)
+            except RuntimeError:               # someone else's re-index: go in after it
+                _reindex_soon()
         except Exception as exc:  # noqa: BLE001 -- shown on the page
             traceback.print_exc()
             lore.extraction["error"] = f"{type(exc).__name__}: {exc}"

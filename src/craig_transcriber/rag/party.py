@@ -32,7 +32,36 @@ def image_version(path: Path) -> str:
 
 
 PORTRAIT_TYPES = (".png", ".jpg", ".jpeg", ".webp")
+# A full-body picture may move: an animated GIF or WebP, or a short video.
+VIDEO_TYPES = (".mp4", ".webm")
+PICTURE_TYPES = (*PORTRAIT_TYPES, ".gif", *VIDEO_TYPES)
+VOICE_TYPES = (".mp3", ".m4a", ".ogg", ".opus", ".wav", ".aac")
 MAX_MENTIONS_PER_SESSION = 120
+
+
+def pick_picture(folder: Path | None, still: bool = False, skip: Path | None = None) -> Path | None:
+    """
+    A folder's big picture: full.* (a video before a still, so a moving one can
+    sit next to the old picture), or else any video or GIF, or else its one
+    picture besides `skip` (the portrait). `still` leaves out videos and GIFs.
+    """
+    if folder is None or not folder.is_dir():
+        return None
+    types = PORTRAIT_TYPES if still else PICTURE_TYPES
+    pictures = sorted((p for p in folder.iterdir() if p.is_file() and p.suffix.lower() in types and p != skip),
+                      key=lambda p: (p.suffix.lower() not in VIDEO_TYPES, p.suffix.lower() != ".gif", p.name))
+    named = next((p for p in pictures if p.stem.lower() == "full"), None)
+    moving = next((p for p in pictures if p.suffix.lower() in (*VIDEO_TYPES, ".gif")), None)
+    stills = [p for p in pictures if p.suffix.lower() in PORTRAIT_TYPES]
+    return named or moving or (stills[0] if len(stills) == 1 else None)
+
+
+def pick_voice(folder: Path | None) -> Path | None:
+    """A folder's voice.*: what is said when someone signs in."""
+    if folder is None or not folder.is_dir():
+        return None
+    return next((p for p in sorted(folder.iterdir())
+                 if p.is_file() and p.stem.lower() == "voice" and p.suffix.lower() in VOICE_TYPES), None)
 
 
 def slug(name: str) -> str:
@@ -49,7 +78,10 @@ class Character:
     summary: str = ""
     sheet: str = ""
     portrait: str = ""
+    full: str = ""            # a full-body picture; default assets/<character>/full.*
     aliases: list[str] = field(default_factory=list)
+    banner_x: float | None = None   # where they stand in the party picture: percent from its left
+    banner_y: float = 50.0          # and from its top
     id: str = ""
 
     @property
@@ -196,6 +228,18 @@ class Party:
         images = sorted(p for p in folder.iterdir() if p.is_file() and p.suffix.lower() in PORTRAIT_TYPES)
         return next((p for p in images if p.stem.lower() == "portrait"), images[0] if images else None)
 
+    def full_picture(self, c: Character, still: bool = False) -> Path | None:
+        """The `full` setting, or else the big picture in assets/<character>/ (pick_picture)."""
+        if c.full:
+            p = self.config.path(c.full)
+            if p and p.is_file() and p.suffix.lower() in (PORTRAIT_TYPES if still else PICTURE_TYPES):
+                return p
+        return pick_picture(self.asset_folder(c), still, skip=self.portrait(c))
+
+    def voice(self, c: Character) -> Path | None:
+        """assets/<character>/voice.*: what they say when their player signs in."""
+        return pick_voice(self.asset_folder(c))
+
     def sheet_path(self, c: Character) -> Path | None:
         """The `sheet` setting, or else a file in data/documents/characters named after them."""
         if c.sheet:
@@ -333,12 +377,18 @@ class Party:
 
     def card(self, c: Character) -> dict:
         sessions = self.appearances(c)
-        portrait = self.portrait(c)
+        portrait, picture, voice = self.portrait(c), self.full_picture(c), self.voice(c)
         return {
             "id": c.id, "name": c.name, "full_name": c.full_name, "role": c.role, "player": c.player,
             "title": c.title, "summary": c.summary, "aliases": c.aliases,
             # The version changes with the file, so browsers may keep the image.
             "portrait": f"/api/party/{c.id}/portrait?v={image_version(portrait)}" if portrait else None,
+            "picture": f"/api/party/{c.id}/picture?v={image_version(picture)}" if picture else None,
+            "picture_video": bool(picture and picture.suffix.lower() in VIDEO_TYPES),
+            "picture_still": f"/api/party/{c.id}/picture?still=1&v={image_version(still)}"
+                             if (still := self.full_picture(c, still=True)) and still != picture else None,
+            "voice": f"/api/party/{c.id}/voice?v={image_version(voice)}" if voice else None,
+            "banner_at": [c.banner_x, c.banner_y] if c.banner_x is not None else None,
             "has_sheet": self.sheet_path(c) is not None,
             "sessions": len(sessions), "mentions": sum(s["mention_count"] for s in sessions),
             "spoken_lines": sum(s["spoken_lines"] for s in sessions),
