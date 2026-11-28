@@ -88,6 +88,7 @@ const state = {
   loreNote: null,     // a note about the last suggestion, shown once
   openWriting: null,  // a character whose page should open with the writing form (from Home)
   openNote: false,    // open the Lore notes page with a new note's form
+  suggKind: "",       // the kind of suggestion the review queue shows ("" = all of them)
 };
 
 function loadState() {
@@ -2204,11 +2205,15 @@ function detailMeter(form) {
   return el("div", { class: "detail-meter", role: "status" }, bar, text);
 }
 
-// One suggestion's form. The boxes start with what is there now (or, changing one of yours
-// that is still waiting, with what you sent); only what differs from what is there now is sent.
-async function suggestForm({ kind, target = "", now = {}, title, onDone, onCancel, suggestion = null }) {
+// One suggestion's form. Changing something that is there, only the parts in
+// `only` open (the rest wait as buttons under them), so changing one thing means
+// one box; something new opens every box. Boxes start with what is there now (or,
+// changing one of yours that still waits, with what you sent); only what differs
+// from what is there now is sent.
+async function suggestForm({ kind, target = "", now = {}, title, onDone, onCancel, suggestion = null, only = null }) {
   const lore = await loadLore();
-  const labels = lore.fields[kind];
+  const labels = lore.fields[kind], keys = Object.keys(labels);
+  const open = new Set(suggestion ? Object.keys(suggestion.fields) : only || keys);
   const note = el("span", { class: "form-note", role: "status" });
   const control = (key) => {
     const before = now[key] || "", placeholder = PROMPTS[`${kind}.${key}`] || PROMPTS[key] || "";
@@ -2221,27 +2226,51 @@ async function suggestForm({ kind, target = "", now = {}, title, onDone, onCance
       ? el("textarea", { name: key, rows: ROWS[key] || 4, dir: "auto", maxlength: 8000, placeholder, "data-before": before, text: value })
       : el("input", { name: key, value, dir: "auto", maxlength: key === "aliases" ? 300 : 140, placeholder, "data-before": before });
   };
+  const made = {};
+  const field = (key) => made[key] || (made[key] = el("label", { class: "field" }, el("span", { text: labels[key] }), control(key)));
+  const boxes = el("div", { class: "form-fields" }), parts = el("div", { class: "part-chips" });
+  const send = el("button", { class: "btn btn-primary", type: "submit" });
   const source = el("input", { name: "source", dir: "auto", maxlength: 300, value: suggestion ? suggestion.source : "",
     placeholder: "Session 12, my backstory notes, what the DM told us…" });
   const form = el("form", { class: "rule-form suggest-form" },
     el("h3", { text: title }),
-    detailTips(kind),
-    Object.keys(labels).map((key) => el("label", { class: "field" }, el("span", { text: labels[key] }), control(key))),
-    el("label", { class: "field" }, el("span", { text: "Where this comes from (optional)" }), source),
-    el("div", { class: "form-actions" },
-      el("button", { class: "btn btn-primary", type: "submit" }, suggestion ? "Save the changes" : reviewer() ? "Save" : "Send for review"),
-      el("button", { class: "btn", type: "button", onclick: onCancel }, "Cancel"),
-      note));
+    open.size === keys.length && !suggestion ? detailTips(kind) : el("p", { class: "form-hint", text: reviewer()
+      ? "Change only what needs it. It goes in as soon as you save."
+      : "Change only what's wrong or missing. Whoever reviews it sees your words next to what's there now." }),
+    boxes, parts,
+    el("label", { class: "field" }, el("span", { text: "Why, or where it comes from (optional)" }), source),
+    el("div", { class: "form-actions" }, send, el("button", { class: "btn", type: "button", onclick: onCancel }, "Cancel"), note));
   form.querySelector(".form-actions").before(detailMeter(form));
+  const changedBoxes = () => [...form.querySelectorAll("[data-before]")].filter((b) => b.value.trim() !== b.dataset.before.trim());
+  const relabel = () => {
+    const n = changedBoxes().length;
+    send.textContent = suggestion ? "Save the changes" : reviewer() ? (n > 1 ? `Save ${n} changes` : "Save")
+      : n > 1 ? `Send ${n} changes for review` : "Send for review";
+  };
+  // More parts open from the buttons under the boxes, or from the pencil beside a part while the form is open.
+  form.openParts = (more) => {
+    more.forEach((k) => open.add(k));
+    draw();
+    const box = made[more[0]] && made[more[0]].querySelector("textarea, input, select");
+    if (box) toEnd(box);
+  };
+  function draw() {
+    boxes.replaceChildren(...keys.filter((k) => open.has(k)).map(field));
+    const closed = keys.filter((k) => !open.has(k));
+    parts.hidden = !closed.length;
+    parts.replaceChildren(el("span", { class: "part-chips-label", text: open.size ? "Also change:" : "What would you like to change?" }),
+      ...closed.map((k) => el("button", { class: "cat-chip", type: "button", onclick: () => form.openParts([k]) }, labels[k])));
+    relabel();
+  }
+  draw();
+  form.addEventListener("input", relabel);
   const busy = (yes) => form.querySelectorAll("button").forEach((b) => { b.disabled = yes; });
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const changed = {};
-    for (const box of form.querySelectorAll("[data-before]")) {
-      if (box.value.trim() !== box.dataset.before.trim()) changed[box.name] = box.value;
-    }
+    const changed = Object.fromEntries(changedBoxes().map((box) => [box.name, box.value]));
     if (!Object.keys(changed).length) {
-      note.textContent = suggestion ? "That is the same as what is there now: take it back instead." : "Change something first.";
+      note.textContent = suggestion ? "That is the same as what is there now: take it back instead."
+        : open.size ? "Change something first." : "Choose what to change first.";
       note.classList.add("error");
       return;
     }
@@ -2267,9 +2296,17 @@ async function suggestForm({ kind, target = "", now = {}, title, onDone, onCance
   form.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); onCancel(); } });
   requestAnimationFrame(() => {
     form.scrollIntoView({ block: "start", behavior: "smooth" });
-    form.querySelector("textarea, input, select").focus({ preventScroll: true });
+    const first = boxes.querySelector("textarea, input, select");
+    if (first) toEnd(first);
+    else parts.querySelector("button").focus({ preventScroll: true });
   });
   return form;
+}
+
+// Focus a box with the cursor after what is already in it, ready to add to it.
+function toEnd(box) {
+  box.focus({ preventScroll: true });
+  if (box.setSelectionRange && box.value) box.setSelectionRange(box.value.length, box.value.length);
 }
 
 // One of yours, still waiting: it can be changed until an admin or the DM decides.
@@ -2285,14 +2322,22 @@ function waitingNote(s, where, now, redraw) {
     el("button", { class: "inline-btn", type: "button", onclick: edit }, "Edit it"));
 }
 
-// On a character's page: what the players wrote, and the way to write more.
+const PENCIL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
+// The parts of a character's page start folded to a line each, unless this browser chose "Open all".
+const PARTS_OPEN = "lorekeeper.parts-open";
+const partsOpen = () => { try { return localStorage.getItem(PARTS_OPEN) === "1"; } catch (e) { return false; } };
+
+// On a character's page: what the players wrote, and the way to write more. Each
+// part has its own pencil, so changing the looks opens just the looks.
 function renderWritten(c) {
   const section = el("section", { class: "written", id: "written" });
   const fields = c.written.fields, by = c.written.by;
   const label = c.yours ? `Write about ${c.name}` : reviewer() ? "Change it" : "Suggest a change";
-  const open = () => openWriting(c, section);
-  section.append(el("h3", { class: "section-label" }, "From the players",
-    c.can_suggest ? el("button", { class: "btn label-btn", type: "button", onclick: open }, label) : null));
+  const write = (only) => openWriting(c, section, only);
+  const shown = DETAIL_KEYS.filter((k) => fields[k]);
+  const fold = shown.length > 1 ? el("button", { class: "btn label-btn", type: "button" }) : null;
+  section.append(el("h3", { class: "section-label" }, "From the players", fold,
+    c.can_suggest ? el("button", { class: "btn label-btn", type: "button", onclick: () => write() }, label) : null));
   const note = takeLoreNote();
   if (note) section.append(note);
   const now = { title: c.title, summary: c.summary, ...c.written.fields };
@@ -2302,21 +2347,43 @@ function renderWritten(c) {
     section.append(el("p", { class: "note waiting" }, `${plural(others, "suggestion")} about ${c.name} ${others === 1 ? "is" : "are"} waiting for you. `,
       el("a", { href: "#suggestions" }, "Review them")));
   }
-  const shown = DETAIL_KEYS.filter((k) => fields[k]);
   if (shown.length) {
-    section.append(el("dl", { class: "written-list" }, shown.flatMap((k) => [
-      el("dt", {}, c.fields[k], by[k] ? el("span", { class: "by", text: `from ${by[k]}` }) : null),
-      el("dd", { dir: "auto", text: fields[k] })])));
+    const rows = shown.map((k) => {
+      const part = el("details", { class: "part" },
+        el("summary", {},
+          el("span", { class: "part-name" }, c.fields[k], by[k] ? el("span", { class: "by", text: `from ${by[k]}` }) : null),
+          el("span", { class: "part-peek", dir: "auto", text: fields[k] })),
+        el("div", { class: "part-text", dir: "auto", text: fields[k] }));
+      part.open = partsOpen();
+      const what = `Edit ${c.fields[k].toLowerCase()}`;
+      return el("div", { class: "part-row" }, part, c.can_suggest
+        ? el("button", { class: "part-edit", type: "button", html: PENCIL, title: what, "aria-label": what, onclick: () => write([k]) }) : null);
+    });
+    if (fold) {
+      const all = rows.map((r) => r.querySelector("details"));
+      const relabel = () => { fold.textContent = all.every((d) => d.open) ? "Close all" : "Open all"; };
+      fold.addEventListener("click", () => {
+        const opening = !all.every((d) => d.open);
+        all.forEach((d) => { d.open = opening; });
+        try { localStorage.setItem(PARTS_OPEN, opening ? "1" : "0"); } catch (e) {}
+        relabel();
+      });
+      all.forEach((d) => d.addEventListener("toggle", relabel));
+      relabel();
+    }
+    section.append(el("div", { class: "parts" }, rows));
     const missing = DETAIL_KEYS.filter((k) => !fields[k]);
     if (c.can_suggest && missing.length) {
-      section.append(el("p", { class: "muted note", text: `Not written yet: ${listOf(missing.map((k) => c.fields[k].toLowerCase()))}.` }));
+      section.append(el("p", { class: "muted note" }, "Not written yet: ",
+        missing.flatMap((k, i) => [i ? (i === missing.length - 1 ? " and " : ", ") : null,
+          el("button", { class: "inline-btn", type: "button", onclick: () => write([k]) }, c.fields[k].toLowerCase())]), "."));
     }
   } else if (c.yours && c.your_waiting.length) {
     section.append(el("p", { class: "muted note", text: "Nothing is in yet: once an admin or the DM accepts what you sent, it shows here." }));
   } else if (c.yours) {
     section.append(el("div", { class: "nudge" },
       el("p", { text: `Nobody has written about ${c.name} yet, and you know them best. Tell the archive how they look, where they come from and what they want. The more detail you give, the better the chats can answer about them.` }),
-      el("button", { class: "btn btn-primary", type: "button", onclick: open }, label)));
+      el("button", { class: "btn btn-primary", type: "button", onclick: () => write() }, label)));
   } else {
     section.append(el("p", { class: "muted note", text: c.can_suggest
       ? `Nothing is written about ${c.name} yet.`
@@ -2325,13 +2392,22 @@ function renderWritten(c) {
   return section;
 }
 
-async function openWriting(c, section) {
-  if (section.querySelector(".suggest-form")) return;
+// `only`: the parts to open. Without it, your own character opens what's still
+// unwritten (every part, the first time); anyone else's lets you choose.
+async function openWriting(c, section, only) {
+  const open = section.querySelector(".suggest-form");
+  if (open) { if (only) open.openParts(only); return; }
+  if (section.dataset.opening) return;
+  const fields = c.written.fields;
+  if (!only) only = !DETAIL_KEYS.some((k) => fields[k]) && c.yours ? null : c.yours ? DETAIL_KEYS.filter((k) => !fields[k]) : [];
+  section.dataset.opening = "1";
   let form = null;
-  form = await suggestForm({ kind: "character", target: c.id, now: { title: c.title, summary: c.summary, ...c.written.fields },
-    title: c.yours ? `Write about ${c.name}` : `${reviewer() ? "Change" : "Suggest a change to"} ${c.name}`,
-    onCancel: () => form.remove(),
-    onDone: (note) => { state.loreNote = note; renderProfile(c.id); } });
+  try {
+    form = await suggestForm({ kind: "character", target: c.id, now: { title: c.title, summary: c.summary, ...fields }, only,
+      title: c.yours ? `Write about ${c.name}` : `${reviewer() ? "Change" : "Suggest a change to"} ${c.name}`,
+      onCancel: () => form.remove(),
+      onDone: (note) => { state.loreNote = note; renderProfile(c.id); } });
+  } finally { delete section.dataset.opening; }
   section.append(form);
 }
 
@@ -2524,17 +2600,18 @@ async function renderNpc(id) {
   if (n.edited_by) facts.push(`Last changed by ${n.edited_by}`);
 
   const known = el("section", { class: "written" });
-  const suggest = async () => {
-    if (known.querySelector(".suggest-form")) return;
+  const suggest = async (only = ["details"]) => {
+    const open = known.querySelector(".suggest-form");
+    if (open) { open.openParts(only); return; }
     let form = null;
-    form = await suggestForm({ kind: "npc", target: n.id, now,
+    form = await suggestForm({ kind: "npc", target: n.id, now, only,
       title: `${reviewer() ? "Change" : "Suggest a change to"} ${n.name}`,
       onCancel: () => form.remove(),
       onDone: (note) => { state.loreNote = note; renderNpc(id); } });
     known.append(form);
   };
   known.append(el("h3", { class: "section-label" }, "What we know",
-    el("button", { class: "btn label-btn", type: "button", onclick: suggest }, reviewer() ? "Change it" : "Suggest a change")));
+    el("button", { class: "btn label-btn", type: "button", onclick: () => suggest() }, reviewer() ? "Change it" : "Suggest a change")));
   const now = { name: n.name, aliases: n.aliases.join(", "), summary: n.summary, details: n.details };
   for (const s of n.your_waiting) known.append(waitingNote(s, known, now, redraw));
   if (n.waiting > n.your_waiting.length && reviewer()) {
@@ -2662,7 +2739,7 @@ function noteCard(note) {
     el("button", { type: "button", onclick: async () => {
       if (card.querySelector(".suggest-form")) return;
       let form = null;
-      form = await suggestForm({ kind: "note", target: note.note, now: note, title: `${reviewer() ? "Change" : "Suggest a change to"} this note`,
+      form = await suggestForm({ kind: "note", target: note.note, now: note, only: ["text"], title: `${reviewer() ? "Change" : "Suggest a change to"} this note`,
         onCancel: () => form.remove(), onDone: (n) => { state.loreNote = n; renderLoreNotes(); } });
       card.append(form);
     } }, reviewer() ? "Change it" : "Suggest a change")];
@@ -2684,6 +2761,8 @@ function noteCard(note) {
 
 /* ------------------------------------------------------------ suggestions */
 
+const KIND_PLURAL = { character: "Characters", npc: "NPCs", note: "Lore notes" };
+
 // #suggestions: the queue for admins and the DM, or what you've sent and the answers.
 async function renderSuggestions() {
   pageTitle("Suggestions");
@@ -2692,70 +2771,257 @@ async function renderSuggestions() {
   try { data = await api("/api/lore/suggestions"); }
   catch (e) { box.replaceChildren(el("div", { class: "profile-inner" }, el("div", { class: "error-box", role: "alert", text: e.message }))); return; }
   if (state.view.kind !== "suggestions") return;
-  const review = data.can_review;
-  const pending = data.suggestions.filter((s) => s.status === "pending");
-  const decided = data.suggestions.filter((s) => s.status !== "pending");
-  const section = (title, items, empty) => el("section", { class: "sugg-section" },
+  const review = data.can_review, all = data.suggestions;
+  const pending = all.filter((s) => s.status === "pending");
+  const decided = all.filter((s) => s.status !== "pending");
+  const kinds = Object.keys(KIND_PLURAL).filter((k) => pending.some((s) => s.kind === k));
+  if (!kinds.includes(state.suggKind)) state.suggKind = "";
+  const filter = review && kinds.length > 1 ? el("div", { class: "cat-row" }, ["", ...kinds].map((k) => {
+    const n = k ? pending.filter((s) => s.kind === k).length : pending.length;
+    return el("button", { class: "cat-chip" + (state.suggKind === k ? " on" : ""), type: "button", "aria-pressed": String(state.suggKind === k),
+      onclick: () => { state.suggKind = k; renderSuggestions(); } }, `${k ? KIND_PLURAL[k] : "Everything"} (${n})`);
+  })) : null;
+  const section = (title, items, empty, tools = null) => el("section", { class: "sugg-section" },
     el("h3", { class: "section-label" }, title, items.length ? el("span", { class: "label-meta", text: String(items.length) }) : null),
-    items.length ? el("div", { class: "rule-list" }, items.map((s) => suggestionCard(s, data.fields, review)))
+    tools,
+    items.length ? el("div", { class: "rule-list" }, items.map((s) => suggestionCard(s, data.fields, review, all)))
       : el("p", { class: "muted note", text: empty }));
   box.replaceChildren(el("div", { class: "profile-inner" },
     el("header", { class: "page-head" },
       el("div", { class: "eyebrow", text: partyName() }),
       el("h2", { text: "Suggestions" }),
       el("p", { class: "muted", text: review
-        ? "What the players want to add or change. Nothing reaches the archive until you accept it, and then the chats can find it at once. You can change the wording before you accept."
+        ? "What the players want to add or change, next to what is there now. Nothing reaches the archive until you accept it, and then the chats can find it at once. You can change the wording, take only some parts, or merge two that change the same thing."
         : "What you've sent, and what an admin or the DM answered. Accepted changes are in the archive, and the chats can find them." })),
     takeLoreNote(),
-    section(review ? "Waiting for you" : "Waiting for review", pending, review
+    section(review ? "Waiting for you" : "Waiting for review", pending.filter((s) => !state.suggKind || s.kind === state.suggKind), review
       ? "Nothing is waiting. When someone suggests a change, it shows here and on Home."
-      : "Nothing of yours is waiting."),
+      : "Nothing of yours is waiting.", filter),
     section(review ? "Decided" : "Answered", decided.slice(0, 60), review
       ? "Nothing decided yet."
       : "No answers yet. When an admin or the DM accepts or declines something you sent, it shows here and on Home."),
-    review ? null : el("p", { class: "muted small", text: "Write about your character on their page, add NPCs or suggest changes to them on the NPCs page, and write lore notes on the Lore notes page." })));
+    review ? null : el("p", { class: "muted small", text: "To suggest a change, use the pencil beside any part of a character's page, “Suggest a change” on an NPC's page, or a note's own button under Lore notes." })));
   if (!review && decided.some((s) => !s.seen)) api("/api/lore/suggestions/seen", { method: "POST" }).then(refreshStatus, () => {});
 }
 
-function suggestionCard(s, fields, review) {
+// --- before and after, word by word
+
+const WORD = /\s+|[\p{L}\p{M}\p{N}_'’-]+|[^\s\p{L}\p{M}\p{N}_'’-]/gu;
+const wordTokens = (text) => (text || "").match(WORD) || [];
+
+// [op, token] pairs: "=" kept, "-" taken out of a, "+" put into b. What both
+// start and end with is set aside first, so an edit to one sentence of a long
+// backstory compares only the middle.
+function diffTokens(a, b) {
+  let lo = 0, endA = a.length, endB = b.length;
+  while (lo < endA && lo < endB && a[lo] === b[lo]) lo++;
+  while (endA > lo && endB > lo && a[endA - 1] === b[endB - 1]) { endA--; endB--; }
+  const n = endA - lo, m = endB - lo, middle = [];
+  if (n * m > 2_000_000) {        // too long to compare word by word: the middle all changed
+    for (let i = lo; i < endA; i++) middle.push(["-", a[i]]);
+    for (let j = lo; j < endB; j++) middle.push(["+", b[j]]);
+  } else {
+    const w = m + 1, common = new Uint32Array((n + 1) * w);
+    for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) {
+      common[i * w + j] = a[lo + i] === b[lo + j] ? common[(i + 1) * w + j + 1] + 1 : Math.max(common[(i + 1) * w + j], common[i * w + j + 1]);
+    }
+    let i = 0, j = 0;
+    while (i < n && j < m) {
+      if (a[lo + i] === b[lo + j]) { middle.push(["=", a[lo + i]]); i++; j++; }
+      else if (common[(i + 1) * w + j] >= common[i * w + j + 1]) middle.push(["-", a[lo + i++]]);
+      else middle.push(["+", b[lo + j++]]);
+    }
+    while (i < n) middle.push(["-", a[lo + i++]]);
+    while (j < m) middle.push(["+", b[lo + j++]]);
+  }
+  return [...a.slice(0, lo).map((t) => ["=", t]), ...middle, ...a.slice(endA).map((t) => ["=", t])];
+}
+
+// Runs of kept, taken-out and put-in text. A lone space between two changes counts
+// as changed, so "the red cloak" -> "a blue hood" reads as one change, not three.
+function diffRuns(before, after) {
+  const ops = diffTokens(wordTokens(before), wordTokens(after)), runs = [];
+  const push = (op, text) => {
+    const last = runs[runs.length - 1], prev = runs[runs.length - 2];
+    if (last && last.op === op) last.text += text;
+    else if (op === "-" && last && last.op === "+" && prev && prev.op === "-") prev.text += text;
+    else runs.push({ op, text });
+  };
+  ops.forEach(([op, t], i) => {
+    if (op === "=" && !t.trim() && i && ops[i - 1][0] !== "=" && ops[i + 1] && ops[i + 1][0] !== "=") { push("-", t); push("+", t); }
+    else push(op, t);
+  });
+  return runs;
+}
+
+// Kept text, shortened when long: a dozen words either side of a change, and a
+// button for the rest (it opens the rest everywhere in `box`).
+const LONG_SAME = 40, KEEP = 12;
+function sameText(text, first, last, box) {
+  const bits = text.split(/(\s+)/);
+  const head = first ? 0 : KEEP * 2, tail = last ? bits.length : bits.length - KEEP * 2;
+  if (bits.length / 2 <= LONG_SAME || tail - head < 12) return () => [text];
+  const middle = bits.slice(head, tail).join(""), hidden = middle.split(/\s+/).filter(Boolean).length;
+  return () => [bits.slice(0, head).join(""),
+    el("button", { class: "diff-gap", type: "button", title: "Show the whole text", onclick: () => box.classList.add("full") }, `… ${plural(hidden, "word")} the same …`),
+    el("span", { class: "diff-same", text: middle }), bits.slice(tail).join("")];
+}
+
+const countWords = (text) => (text.match(/[\p{L}\p{N}]+/gu) || []).length;
+
+// One part of a suggestion: Before and After side by side (one above the other
+// when narrow); what went out struck through, what came in marked.
+function diffView(before, after, key) {
+  const box = el("div", { class: "diff" });
+  const beforeText = el("div", { class: "diff-text", dir: "auto" }), afterText = el("div", { class: "diff-text", dir: "auto" });
+  let put = 0, out = 0;
+  if (!before) { beforeText.append(el("em", { class: "diff-none", text: "Nothing written yet" })); afterText.append(after); put = countWords(after); }
+  else if (!after) { beforeText.append(before); afterText.append(el("em", { class: "diff-none", text: "Taken out" })); out = countWords(before); }
+  else {
+    const runs = diffRuns(before, after);
+    runs.forEach((r, i) => {
+      if (r.op === "-") { beforeText.append(el("del", { text: r.text })); out += countWords(r.text); }
+      else if (r.op === "+") { afterText.append(el("ins", { text: r.text })); put += countWords(r.text); }
+      else { const same = sameText(r.text, i === 0, i === runs.length - 1, box); beforeText.append(...same()); afterText.append(...same()); }
+    });
+  }
+  box.append(el("div", { class: "diff-side diff-before" }, el("span", { class: "diff-tag", text: "Before" }), beforeText),
+    el("div", { class: "diff-side diff-after", "data-key": key }, el("span", { class: "diff-tag", text: "After" }), afterText));
+  box.size = [put && `${plural(put, "word")} in`, out && `${plural(out, "word")} out`].filter(Boolean).join(", ");
+  return box;
+}
+
+// The same in one column, for comparing versions while merging.
+function inlineDiff(before, after, box) {
+  const text = el("div", { class: "diff-text", dir: "auto" });
+  if (before === after) { text.append(el("em", { class: "diff-none", text: "No change" })); return text; }
+  const runs = diffRuns(before, after);
+  runs.forEach((r, i) => text.append(...(r.op === "-" ? [el("del", { text: r.text })] : r.op === "+" ? [el("ins", { text: r.text })]
+    : sameText(r.text, i === 0, i === runs.length - 1, box)())));
+  return text;
+}
+
+// Two changes to the same text put together, when they change different words;
+// null when they change the same ones and someone has to choose.
+function merge3(base, a, b) {
+  const words = wordTokens(base);
+  const changes = (text) => {
+    const found = [];
+    let at = 0, cur = null;
+    for (const [op, t] of diffTokens(words, wordTokens(text))) {
+      if (op === "=") { if (cur) found.push(cur); cur = null; at++; continue; }
+      if (!cur) cur = { start: at, end: at, text: "" };
+      if (op === "-") cur.end = ++at;
+      else cur.text += t;
+    }
+    if (cur) found.push(cur);
+    return found;
+  };
+  const all = [...changes(a), ...changes(b)].sort((x, y) => x.start - y.start || x.end - y.end);
+  let out = "", at = 0, prev = null;
+  for (const c of all) {
+    if (prev && c.start === prev.start && c.end === prev.end && c.text === prev.text) continue;   // both made the same change
+    if (c.start < at || (prev && c.start === prev.start)) return null;
+    out += words.slice(at, c.start).join("") + c.text;
+    at = c.end;
+    prev = c;
+  }
+  return out + words.slice(at).join("");
+}
+
+// What accepting it changes, and what to check first.
+function effectsBox(effects) {
+  const group = (title, items, warn) => items.length ? el("div", { class: "effects-group" + (warn ? " warn" : "") },
+    el("h4", { text: title }), el("ul", {}, items.map((e) => el("li", { dir: "auto", text: e.text })))) : null;
+  return el("div", { class: "effects" },
+    group("This will affect", effects.filter((e) => !e.warn), false),
+    group("Check first", effects.filter((e) => e.warn), true));
+}
+
+function suggestionCard(s, fields, review, all) {
   const labels = fields[s.kind] || {};
+  const pending = s.status === "pending";
   const link = s.kind === "character" ? `#${s.target}` : s.kind === "npc" ? (s.target ? `#npcs/${s.target}` : "#npcs") : "#lore";
   const name = s.target ? s.target_name : `New ${KIND_NAME[s.kind].toLowerCase()}: ${s.target_name}`;
-  const after = s.accepted_fields || {};
-  const changes = el("div", { class: "changes" }, Object.keys(s.fields).map((k) => el("div", { class: "change" },
-    el("div", { class: "change-label", text: labels[k] || k }),
-    s.before[k] ? el("div", { class: "was", dir: "auto" }, el("span", { class: "tag", text: "Before" }), s.before[k]) : null,
-    el("div", { class: "now", dir: "auto", "data-key": k }, el("span", { class: "tag", text: s.before[k] ? "Suggested" : "New" }),
-      s.fields[k] || el("em", { text: "(left empty)" })),
-    k in after && after[k] !== s.fields[k] ? el("div", { class: "now edited", dir: "auto" }, el("span", { class: "tag", text: "As accepted" }), after[k]) : null)));
+  const final = s.accepted_fields || null;          // what went in, when it isn't what was sent
+  const keys = Object.keys(labels).filter((k) => k in s.fields || (final && k in final));
+  const changes = el("div", { class: "changes" }, keys.map((k) => {
+    const sent = k in s.fields, left = Boolean(final) && !(k in final);
+    const after = final && k in final ? final[k] : s.fields[k];
+    // waiting, it is compared with what is there now: that is what accepting replaces
+    const before = pending ? (s.now || {})[k] || "" : s.before[k] || "";
+    const tags = [];
+    if (left) tags.push("Left out");
+    else if (!sent) tags.push(`From ${(s.merged_with && s.merged_with.by) || "the other"}'s suggestion`);
+    else if (final && after !== s.fields[k]) tags.push(s.merged_with ? "Merged" : "Reworded when accepted");
+    if (pending && (s.stale || []).includes(k)) tags.push("Changed since it was sent");
+    const diff = diffView(before, left ? s.fields[k] : after, k);
+    return el("section", { class: "change" + (left ? " left-out" : ""), "data-key": k },
+      el("div", { class: "change-head" },
+        el("h4", { class: "change-label", text: labels[k] || k }),
+        tags.map((t) => el("span", { class: "change-tag" + (t.startsWith("Changed") ? " warn" : ""), text: t })),
+        diff.size ? el("span", { class: "change-size", text: diff.size }) : null),
+      diff);
+  }));
   const status = { pending: "Waiting", accepted: "Accepted", declined: "Declined" }[s.status];
-  const card = el("article", { class: `rule-card sugg ${s.status}` + (!review && s.status !== "pending" && !s.seen ? " fresh" : "") },
+  const fresh = !review && !pending && !s.seen;
+  const card = el("article", { class: `rule-card sugg ${s.status}` + (fresh ? " fresh" : "") },
     el("div", { class: "rule-head" },
       el("span", { class: `rule-kind ${s.kind === "character" ? "ruling" : "house"}`, text: KIND_NAME[s.kind] }),
       el("a", { class: "sugg-target", href: link, dir: "auto", text: name }),
       el("span", { class: `sugg-status ${s.status}`, text: status })),
-    el("div", { class: "rule-meta", text: `${s.by ? `From ${s.by}` : "From this computer"}, ${s.created}`
-      + `${s.revised ? `, changed ${s.revised}` : ""}${s.source ? `. Where it comes from: ${s.source}` : ""}` }),
-    changes,
-    s.status !== "pending" ? el("p", { class: "sugg-reply", dir: "auto",
-      text: `${status} by ${s.decided_by || "a reviewer"} on ${s.decided.slice(0, 10)}${s.reply ? `: “${s.reply}”` : "."}` }) : null);
-  if (s.status === "pending") card.append(review ? reviewActions(s, card) : yourActions(s, card));
+    el("div", { class: "rule-meta", text: `${s.by ? `From ${s.by}` : "From this computer"}, ${s.created}${s.revised ? ` (changed ${s.revised})` : ""}` }),
+    s.source ? el("p", { class: "sugg-why", dir: "auto" }, el("span", { class: "sugg-why-label", text: "Why: " }), s.source) : null,
+    pending ? changes : el("details", { class: "sugg-more", open: fresh }, el("summary", {}, `See the change (${plural(keys.length, "part")})`), changes),
+    pending && s.effects && s.effects.length ? effectsBox(s.effects) : null,
+    pending ? null : el("p", { class: "sugg-reply", dir: "auto", text: `${status} by ${s.decided_by || "a reviewer"} on ${s.decided.slice(0, 10)}`
+      + `${s.merged_with ? `, merged with ${s.merged_with.by || "another"}'s suggestion` : ""}${s.reply ? `: “${s.reply}”` : "."}` }));
+  if (pending) card.append(review ? reviewActions(s, card, labels, all) : yourActions(s, card));
   return card;
 }
 
-function reviewActions(s, card) {
+function reviewActions(s, card, labels, all) {
   const note = el("span", { class: "form-note", role: "status" });
   const reply = el("input", { class: "reply-input", dir: "auto", maxlength: 500, "aria-label": `A word back to ${s.by || "them"}`,
     placeholder: `A word back to ${s.by || "them"} (optional): why, or what you changed` });
-  const busy = (yes) => card.querySelectorAll("button").forEach((b) => { b.disabled = yes; });
-  const decide = async (how, fields = null) => {
+  const changes = card.querySelector(".changes"), parts = [...changes.querySelectorAll(".change")];
+  const busy = (yes) => card.querySelectorAll("button, textarea, input:not(.reply-input)").forEach((b) => { b.disabled = yes; });
+  let rewording = false;
+  const kept = () => parts.filter((p) => !p.classList.contains("left-out"));
+  const accept = el("button", { class: "btn btn-primary", type: "button", onclick: () => decide("accept") });
+  const relabel = () => {
+    const n = kept().length;
+    accept.textContent = (rewording ? "Accept this version" : "Accept") + (n < parts.length ? ` (${n} of ${parts.length} parts)` : "");
+    accept.disabled = !n;
+  };
+  // Something already there can be taken in part: the parts left out stay as they are.
+  if (s.target && parts.length > 1) for (const p of parts) {
+    const leave = el("button", { class: "inline-btn leave-btn", type: "button", "aria-pressed": "false" }, "Leave this out");
+    leave.addEventListener("click", () => {
+      const out = p.classList.toggle("left-out");
+      leave.textContent = out ? "Put it back" : "Leave this out";
+      leave.setAttribute("aria-pressed", String(out));
+      relabel();
+    });
+    p.querySelector(".change-head").append(leave);
+  }
+  // The parts kept, in the reviewer's words where they changed them; null when that's just what was sent.
+  const chosen = () => {
+    const out = {};
+    for (const p of kept()) { const box = p.querySelector("[data-field]"); out[p.dataset.key] = box ? box.value : s.fields[p.dataset.key]; }
+    const same = Object.keys(out).length === parts.length && Object.entries(out).every(([k, v]) => v === s.fields[k]);
+    return same ? null : out;
+  };
+  const decide = async (how, fields = how === "accept" ? chosen() : null, merge = "") => {
     busy(true);
     note.textContent = how === "accept" ? "Accepting and indexing…" : "Declining…";
     note.classList.remove("error");
     try {
-      const res = await api(`/api/lore/suggestions/${encodeURIComponent(s.id)}/${how}`, jsonBody("POST", { reply: reply.value, fields }));
+      const res = await api(`/api/lore/suggestions/${encodeURIComponent(s.id)}/${how}`, jsonBody("POST", { reply: reply.value, fields, merge }));
+      const other = merge && all.find((x) => x.id === merge);
       state.loreNote = how === "decline" ? { text: `Declined. ${s.by || "They"} will see your answer on their Home.` }
         : res.indexed === false ? { text: res.note }
+        : other ? { text: `Merged and accepted. ${s.by || "One"} and ${other.by || "the other"} both see it on their Home, and the chats can find it now.` }
         : { text: `Accepted. It's on ${s.target_name ? `${s.target_name}'s page` : "its page"}, and the chats can find it now.` };
       loadParty.reset(); loadNpcs.reset(); loadLore.reset(); loadFocusOptions.reset();
       refreshStatus();
@@ -2763,28 +3029,106 @@ function reviewActions(s, card) {
     } catch (err) { note.textContent = err.message; note.classList.add("error"); busy(false); }
   };
   const row = el("div", { class: "form-actions" });
-  const plain = () => row.replaceChildren(
-    el("button", { class: "btn btn-primary", type: "button", onclick: () => decide("accept") }, "Accept"),
-    el("button", { class: "btn", type: "button", onclick: reword }, "Change the wording first"),
-    el("button", { class: "btn", type: "button", onclick: () => decide("decline") }, "Decline"),
-    note);
-  // The suggested text turns into boxes; what's in them when accepted is what goes in.
+  const plain = () => {
+    rewording = false;
+    relabel();
+    row.replaceChildren(accept,
+      el("button", { class: "btn", type: "button", onclick: reword }, "Change the wording first"),
+      el("button", { class: "btn", type: "button", onclick: () => decide("decline") }, "Decline"),
+      note);
+  };
+  // After turns into boxes; what's in them when accepted is what goes in.
   function reword() {
-    for (const box of card.querySelectorAll(".now[data-key]")) {
-      const k = box.dataset.key, value = s.fields[k];
-      box.replaceChildren(el("span", { class: "tag", text: "As you accept it" }), LONG_FIELDS.has(k)
+    rewording = true;
+    for (const p of parts) {
+      const k = p.dataset.key, value = s.fields[k];
+      p.querySelector(".diff-after").replaceChildren(el("span", { class: "diff-tag", text: "As you accept it" }), LONG_FIELDS.has(k)
         ? el("textarea", { "data-field": k, dir: "auto", rows: Math.min(12, Math.max(3, Math.ceil(value.length / 70))), text: value })
         : el("input", { "data-field": k, dir: "auto", value }));
     }
-    row.replaceChildren(
-      el("button", { class: "btn btn-primary", type: "button", onclick: () => decide("accept",
-        Object.fromEntries([...card.querySelectorAll("[data-field]")].map((x) => [x.dataset.field, x.value]))) }, "Accept this version"),
-      el("button", { class: "btn", type: "button", onclick: () => renderSuggestions() }, "Cancel"),
-      note);
-    card.querySelector("[data-field]").focus();
+    relabel();
+    row.replaceChildren(accept, el("button", { class: "btn", type: "button", onclick: () => renderSuggestions() }, "Cancel"), note);
+    toEnd(card.querySelector("[data-field]"));
   }
+
+  // Two suggestions that change the same thing, or one whose text changed on the
+  // site after it was sent: one text that keeps both. The AI drafts it, or you
+  // write it, starting from both changes put together where they touch different words.
+  const clashes = s.clashes || [], stale = s.stale || [];
+  let offer = null;
+  if (clashes.length || stale.length) {
+    const pick = clashes.length > 1 ? el("select", { class: "merge-pick", "aria-label": "Merge it with" },
+      clashes.map((o) => el("option", { value: o.id }, `${o.by || "Someone"}'s, ${o.created.slice(0, 10)}`))) : null;
+    const other = () => (clashes.length ? (pick ? pick.value : clashes[0].id) : "");
+    const llm = state.status && state.status.llm;
+    offer = el("div", { class: "merge-offer" },
+      el("p", { text: clashes.length > 1 ? "Merge it with one of the others, so no one's change is lost:"
+        : clashes.length ? `Merge it with ${clashes[0].by || "the other"}'s, so neither change is lost:`
+        : "Merge it with the change made since, so neither is lost:" }),
+      el("div", { class: "form-actions" }, pick,
+        el("button", { class: "btn", type: "button", title: llm ? `Asks ${llm}; you check it before accepting` : null, onclick: () => openMerge(other(), true) }, "Merge with AI"),
+        el("button", { class: "btn", type: "button", onclick: () => openMerge(other(), false) }, "Merge by hand")));
+  }
+
+  async function openMerge(otherId, ai) {
+    const o = otherId ? all.find((x) => x.id === otherId) : null;
+    if (otherId && !o) return;
+    const now = s.now || {};
+    const keys = Object.keys(labels).filter((k) => k in s.fields || (o && k in o.fields));
+    const status = el("div", { class: "merge-status", role: "status" });
+    const editor = el("div", { class: "merge" },
+      el("h4", { class: "merge-title", text: o ? `Merging with ${o.by || "the other"}'s suggestion` : "Merging with the change made since" }),
+      status);
+    for (const k of keys) {
+      // each version as a change to what it started from
+      const versions = o
+        ? [o, s].sort((x, y) => x.created.localeCompare(y.created)).filter((v) => k in v.fields).map((v) => [`${v.by || "Someone"}'s version`, now[k] || "", v.fields[k]])
+        : [["Changed on the site since", s.before[k] || "", now[k] || ""], [`${s.by || "This"} suggestion`, s.before[k] || "", s.fields[k]]];
+      let start = versions.length > 1 ? merge3(versions[0][1], versions[0][2], versions[1][2]) : versions[0][2];
+      const clean = start !== null;
+      if (!clean) start = versions[versions.length - 1][2];
+      const part = el("section", { class: "merge-part" }, el("h4", { class: "change-label", text: labels[k] }));
+      const box = LONG_FIELDS.has(k)
+        ? el("textarea", { "data-merge": k, dir: "auto", rows: Math.min(14, Math.max(3, Math.ceil(start.length / 70))), text: start })
+        : el("input", { "data-merge": k, dir: "auto", value: start });
+      part.append(el("div", { class: "merge-versions" }, versions.map(([who, from, text]) => el("div", { class: "merge-version" },
+          el("span", { class: "diff-tag", text: who }), inlineDiff(from, text, part)))),
+        el("label", { class: "merge-result" }, el("span", { class: "diff-tag", text: "Merged" }), box,
+          versions.length > 1 ? el("span", { class: "merge-hint" + (clean ? "" : " warn"), text: clean
+            ? "Both changes, put together: they touch different words. Check it reads right."
+            : "Both changed the same words, so this starts from the later version. Bring in what you want from the other." }) : null));
+      editor.append(part);
+    }
+    const boxes = [...editor.querySelectorAll("[data-merge]")];
+    const go = el("button", { class: "btn btn-primary", type: "button", onclick: () => decide("accept",
+      Object.fromEntries(boxes.map((x) => [x.dataset.merge, x.value])), o ? o.id : "") }, o ? "Accept the merge" : "Accept the merged text");
+    changes.hidden = true;
+    offer.hidden = true;
+    changes.after(editor);
+    row.replaceChildren(go, el("button", { class: "btn", type: "button", onclick: () => {
+      editor.remove(); changes.hidden = false; offer.hidden = false; plain();
+    } }, "Cancel"), note);
+    if (!ai) { toEnd(boxes[0]); return; }
+    boxes.forEach((x) => { x.disabled = true; });
+    go.disabled = true;
+    status.textContent = "Asking the AI to merge them…";
+    try {
+      const res = await api(`/api/lore/suggestions/${encodeURIComponent(s.id)}/merge`, jsonBody("POST", { other: o ? o.id : "" }));
+      for (const x of boxes) if (x.dataset.merge in res.fields) x.value = res.fields[x.dataset.merge];
+      editor.querySelectorAll(".merge-hint").forEach((h) => h.remove());
+      status.replaceChildren(el("span", { class: "merge-model", text: `Merged by ${res.model}. Check it before accepting.` }),
+        res.note ? el("p", { dir: "auto", text: res.note }) : null);
+    } catch (err) {
+      status.textContent = err.message;
+      status.classList.add("error");
+    }
+    boxes.forEach((x) => { x.disabled = false; });
+    go.disabled = false;
+    if (editor.isConnected) toEnd(boxes[0]);
+  }
+
   plain();
-  return el("div", { class: "sugg-actions" }, reply, row);
+  return el("div", { class: "sugg-actions" }, offer, reply, row);
 }
 
 // Yours, still waiting: change it, or take it back.
