@@ -54,6 +54,104 @@ FOLLOWUP_SCHEMA = {
 }
 
 
+RULES_ANSWER_SYSTEM = """\
+You keep the rules for a group playing Dungeons & Dragons (5th edition, 2024 \
+rules) in their own campaign. You answer from the numbered sources below: their \
+rulebooks, their house rules, the rulings their DM made at the table, and the \
+campaign's story records (notes, and transcripts of sessions played in Egyptian \
+Arabic mixed with English, transcribed automatically).
+
+Rules:
+- Use only the numbered sources. If they don't hold the answer, say so plainly \
+and say which book would. Never invent rules, numbers, monsters or events.
+- Cite every claim with the source number in square brackets, e.g. [2] or [1][3], \
+right after the sentence it supports.
+- Which rule wins: a house rule of this campaign beats a DM ruling, a ruling beats \
+the books, and the 2024 books beat older ones. Books from older editions (1st or \
+4th edition) are for ideas only: say so when you use one. When sources disagree, \
+say so and cite both.
+- For something from the story (a monster, an item, a spell, a place), give what \
+the story says about it, then what the books say. When the story doesn't name it, \
+compare what the story describes with the book entries in the sources and name \
+the likeliest match ("this sounds like a version of X"), saying which details fit, \
+which don't, and that it is a guess.
+- For transcripts, mention who said it and roughly when (the timestamp) if it helps.
+- The glossary at the end, if there is one, says who and what the campaign's \
+names are. Use it to recognise names in the sources.
+- Answer in the language of the question: English for English, Egyptian Arabic \
+for Arabic (keep game terms in English, as the players do).
+- Be direct. Short paragraphs or a list; no preamble."""
+
+RULES_PLAN_SYSTEM = """\
+You plan searches over a D&D group's rules archive: rulebooks (Player's Handbook, \
+Dungeon Master's Guide, Monster Manuals, setting books), the group's house rules \
+and their DM's rulings, and the campaign's story records (notes, session \
+transcripts). Split the question into the separate searches needed to answer it: \
+one short, specific query per piece of information. For something from the story, \
+search both for what the story says about it and for the book entries it could be, \
+by its traits. Return between 2 and {max_q} queries in English unless a name only \
+exists in Arabic."""
+
+RULES_FOLLOWUP_SYSTEM = """\
+You check whether search results are enough to answer a question about a D&D \
+group's rules archive (rulebooks, house rules, rulings, story records). If \
+something needed is missing, give up to {max_q} new, specific search queries for \
+it (different from the ones already tried). If the results describe a creature, \
+item or effect from the story that the books haven't been searched for yet, search \
+the books by its traits (e.g. "aberration with tentacles that feeds on brains"). \
+If the results are enough, or more searching won't help, return complete = true \
+and no queries."""
+
+RULE_CATEGORIES = ["Combat", "Spellcasting", "Movement", "Checks & saves", "Resting & healing",
+                   "Conditions", "Equipment & items", "Characters & leveling", "Exploration",
+                   "Social", "Other"]
+RULE_KINDS = ["ruling", "house rule", "explanation"]
+
+SESSION_RULES_SYSTEM = """\
+You read part of the transcript of a Dungeons & Dragons session (5th edition, \
+2024 rules), played in Egyptian Arabic mixed with English game terms. The \
+transcript is automatic, so words can be misheard. Each line is \
+"[hh:mm:ss] Speaker: text".
+
+Find every moment where the table deals with a game RULE:
+- ruling: the DM decides how a rule applies to a case ("you can't sneak attack \
+with that", "the jump uses your movement");
+- house rule: a rule of this campaign that differs from the books, or a standing \
+decision ("from now on drinking a potion is a bonus action");
+- explanation: someone explains how a standard rule works (concentration, \
+opportunity attacks, short rests, ...).
+
+Leave out ordinary rolls and their results, story events, plans, jokes and \
+chatter: only rules. If this part has none, return an empty list.
+
+For each rule:
+- title: a short name in English ("Drinking a potion is a bonus action");
+- rule: the rule as the table settled it, in one to three plain English \
+sentences that make sense on their own, with the game terms of the 2024 \
+Player's Handbook;
+- kind: ruling, house rule or explanation;
+- category: the closest of the categories given;
+- at: the timestamp of the line where it starts, exactly as written;
+- speaker: who stated it (the DM, if the DM decided it);
+- quote: the key words as said at the table, copied from the transcript in its \
+own language, at most 200 characters."""
+
+SESSION_RULES_SCHEMA = {
+    "type": "OBJECT",
+    "properties": {"rules": {"type": "ARRAY", "items": {
+        "type": "OBJECT",
+        "properties": {
+            "title": {"type": "STRING"}, "rule": {"type": "STRING"},
+            "kind": {"type": "STRING", "enum": RULE_KINDS},
+            "category": {"type": "STRING", "enum": RULE_CATEGORIES},
+            "at": {"type": "STRING"}, "speaker": {"type": "STRING"}, "quote": {"type": "STRING"},
+        },
+        "required": ["title", "rule", "kind", "category", "at", "speaker", "quote"],
+    }}},
+    "required": ["rules"],
+}
+
+
 def for_party(system: str, party: str, roster: str = "", glossary: str = "") -> str:
     """A system prompt that knows the players' party by name, who is in it, and the campaign's names."""
     if party:
@@ -87,8 +185,13 @@ def format_history(history: list[dict], turns: int, max_chars: int = 700) -> str
     return "\n".join(lines)
 
 
-def answer_prompt(question: str, sources: list[dict], history: list[dict], turns: int) -> str:
+def answer_prompt(question: str, sources: list[dict], history: list[dict], turns: int,
+                  focus: list[str] | None = None) -> str:
     parts = ["Sources:\n" + (format_sources(sources) if sources else "(none found)")]
+    if focus:
+        # so "what happened?" is answered about these, and a gap is blamed on the narrow search
+        parts.append("The user limited the search to: " + "; ".join(focus)
+                     + ". If the answer isn't in these, say so; it may be elsewhere in the archive.")
     convo = format_history(history, turns)
     if convo:
         parts.append("Conversation so far:\n" + convo)

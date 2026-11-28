@@ -55,7 +55,7 @@ def test_members_read_and_ask_admins_change_the_library(engine, archive):
         assert r.status_code == 401 and "don&#x27;t match" in r.text
         assert sign_in(c, "SEIF", "modmen-rules").headers["location"] == "/"   # names ignore case
         status = c.get("/api/status").json()
-        assert status["user"] == {"name": "Seif", "admin": False}
+        assert status["user"] == {"name": "Seif", "admin": False, "role": "member"}
         assert c.post("/api/chat", json={"question": "What does Ritual Adept do?"}).status_code == 200
         assert c.post("/api/reindex").status_code == 403
         assert c.delete("/api/documents", params={"path": "data/documents/rules.txt"}).status_code == 403
@@ -84,7 +84,7 @@ def test_new_password_ends_sessions_and_wrong_guesses_lock(engine, archive, monk
 
 def test_broken_users_file_keeps_the_site_shut(engine, archive):
     (archive.root / "config").mkdir()
-    (archive.root / "config" / "users.toml").write_text('[[user]]\nname = "X"\nrole = "dm"\npassword = "x"\n',
+    (archive.root / "config" / "users.toml").write_text('[[user]]\nname = "X"\nrole = "wizard"\npassword = "x"\n',
                                                         encoding="utf-8")
     with TestClient(create_app(engine, warm_up=False)) as c:
         r = c.get("/api/status")
@@ -105,3 +105,12 @@ def test_users_command(archive, tmp_path, monkeypatch, capsys):
     assert check_password("a-long-password", users["ahmed"].password)
     users_cli.main(["--config", str(config), "list"])
     assert "Ahmed                admin" in capsys.readouterr().out
+
+    users_cli.main(["--config", str(config), "add", "Hazem", "--dm"])
+    users_cli.main(["--config", str(config), "role", "ahmed", "member"])
+    assert "Ahmed is now a member" in capsys.readouterr().out
+    users = load_users(tmp_path / "users.toml")
+    assert users["hazem"].role == "dm" and users["hazem"].rules_editor and not users["hazem"].admin
+    assert not users["ahmed"].rules_editor
+    with pytest.raises(SystemExit):
+        users_cli.main(["--config", str(config), "role", "nobody", "dm"])

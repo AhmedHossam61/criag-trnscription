@@ -1,9 +1,10 @@
 """
 The HTTP API behind the chat UI. Bound to 127.0.0.1 by default. To share it
 through a tunnel, add logins first (scribe users add): with any user in
-config/users.toml every route but the login page needs one, and only admins
-can change the library. Without users, requests that come through a proxy
-(an X-Forwarded-For header) are refused.
+config/users.toml every route but the login page needs one, only admins can
+change the library, and admins and DMs can change the rules and number the
+sessions. Without users,
+requests that come through a proxy (an X-Forwarded-For header) are refused.
 
     GET    /                      the UI
     GET    /login, POST /login    sign in;  POST /logout
@@ -14,10 +15,18 @@ can change the library. Without users, requests that come through a proxy
     POST   /api/reindex           index new / changed files  {"rebuild": false}
     GET    /api/passages/{id}     one passage with its neighbours
     POST   /api/classify          {"question"} -> one-step or multi-step
-    GET    /api/party             the characters in config/party.toml
+    GET    /api/focus             what each chat can be focused on: sessions, documents, books
+    PUT    /api/sessions/{id}/number  {"number": 19} (null takes it away), then re-index
+    GET    /api/party            the characters in config/party.toml
     GET    /api/party/{id}        one character's page: sheet, sessions, mentions
     GET    /api/comics            the comics in assets/comics;  /api/comics/{id}/pages/{n}
-    POST   /api/chat              {"question", "history", "mode"} -> server-sent events
+    GET    /api/rules             the rulebooks, house rules and sessions;  POST adds a rule
+    PUT    /api/rules/{id}        edit a rule;  DELETE removes it
+    GET    /api/rules/sessions    the rules found in each session
+    GET    /api/rules/books/{id}  a rulebook's contents;  /api/rules/books/{id}/{n} one of its rules
+    GET    /api/rules/search?q=   rules with those words;  /api/rules/moment?session=&at= the lines around one
+    POST   /api/rules/extract     find the rules in new sessions (LLM);  GET: how far it has got
+    POST   /api/chat              {"question", "history", "mode", "scope", "focus"} -> server-sent events
 """
 
 from __future__ import annotations
@@ -27,6 +36,7 @@ import json
 import re
 import os
 import threading
+import time
 import traceback
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -37,9 +47,12 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Redirect
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from ..rag import prompts
 from ..rag.documents import DOCUMENT_TYPES
-from ..rag.engine import RagEngine
+from ..rag.engine import SCOPES, RagEngine
 from ..rag.party import image_version
+from ..rag.rules import extract_sessions, plan_extraction
+from ..sessions import parse_number, session_number, session_title, set_session_number
 from .auth import Auth, TooManyAttempts
 from .comics import cast, load_comics
 from .images import sized
@@ -60,6 +73,29 @@ class ChatRequest(BaseModel):
     question: str
     history: list[ChatMessage] = Field(default_factory=list)
     mode: str = "auto"
+    scope: str = "story"       # story | rules: which chat
+    focus: list[str] = Field(default_factory=list, max_length=500)   # files to search instead of all
+
+
+class SessionNumberRequest(BaseModel):
+    number: int | None = None  # None takes the number away
+
+
+class RuleRequest(BaseModel):
+    page: str = "books"        # books (house rules) | sessions (rulings)
+    title: str = ""
+    text: str = ""
+    kind: str = "house rule"
+    category: str = ""
+    where: str = ""
+    session: str = ""
+    at: str = ""
+
+
+class ExtractRequest(BaseModel):
+    redo: bool = False
+    sessions: list[str] = Field(default_factory=list)
+    dry_run: bool = False      # only say how many sessions and calls it would take
 
 
 class ClassifyRequest(BaseModel):
@@ -122,6 +158,7 @@ def create_app(engine: RagEngine, *, warm_up: bool = True) -> FastAPI:
         """Scan the transcripts and shrink the images now, not on someone's first visit."""
         try:
             engine.party.warm(engine.index.passages)
+            engine.rules.books(engine.index)        # each rulebook's contents, read from the index
             portraits = [p for p in map(engine.party.portrait, engine.party.characters) if p]
             for path, widths in ([(p, (96, 192, 384)) for p in portraits] + [(emblem, (96, 384))] * bool(emblem)
                                  + [(m.pages[0], (96, 800)) for m in load_comics(config.path(config.party.comics))]):
@@ -184,6 +221,13 @@ def create_app(engine: RagEngine, *, warm_up: bool = True) -> FastAPI:
         user = request.state.user
         if auth.enabled and not (user and user.admin):
             raise HTTPException(403, "only an admin can change the library")
+
+    def require_rules_editor(request: Request, what: str = "change the rules") -> str:
+        """Admins and DMs change the rules (and number the sessions). Returns who, for the record."""
+        user = request.state.user
+        if auth.enabled and not (user and user.rules_editor):
+            raise HTTPException(403, f"only the DM or an admin can {what}")
+        return user.name if user else ""
 
     def send_image(request: Request, original: Path, w: int | None, v: str) -> Response:
         """
@@ -309,7 +353,8 @@ def create_app(engine: RagEngine, *, warm_up: bool = True) -> FastAPI:
         return engine.status() | {"warmup_error": state["warmup_error"],
                                   "upload_types": sorted(DOCUMENT_TYPES), "emblem": emblem_url,
                                   "login": auth.enabled,
-                                  "user": {"name": user.name, "admin": user.admin} if user else None}
+                                  "user": {"name": user.name, "admin": user.admin, "role": user.role}
+                                  if user else None}
 
     @app.get("/api/documents")
     def documents():
@@ -374,15 +419,177 @@ def create_app(engine: RagEngine, *, warm_up: bool = True) -> FastAPI:
     def classify(req: ClassifyRequest):
         return engine.classify(req.question).as_dict()
 
+    @app.get("/api/focus")
+    def focus_options():
+        return engine.focus_options()
+
+    @app.put("/api/sessions/{session_id}/number")
+    def number_session(request: Request, session_id: str, req: SessionNumberRequest):
+        """Admins and the DM number the sessions; the archive renames it without re-embedding."""
+        require_rules_editor(request, "number the sessions")
+        root = config.path(config.sources.transcripts)
+        folder = (root / session_id).resolve() if root else None
+        if folder is None or folder.parent != root.resolve() or not (folder / "transcript.json").is_file():
+            raise HTTPException(404, "no such session")
+        try:
+            info = set_session_number(folder, parse_number(req.number))
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+        return _after_change({"session": session_id, "number": session_number(info),
+                              "title": session_title(folder, info)})
+
+    # -- rules ----------------------------------------------------------------
+
+    rules = engine.rules
+
+    def _book(book_id: str):
+        found = rules.book(engine.index, book_id)
+        if found is None:
+            raise HTTPException(404, "no such rulebook in the index (re-index after adding one)")
+        return found
+
+    def _after_change(result: dict) -> dict:
+        """Embed the change, so the chats' search finds it at once."""
+        try:
+            report = engine.reindex(progress=lambda _msg: None)
+        except RuntimeError:          # indexing already: the change is saved and goes in next time
+            return result | {"indexed": False, "note": "Saved. The index is busy, so it goes in on the next re-index."}
+        return result | {"indexed": True, "summary": report.summary()}
+
+    @app.get("/api/rules")
+    def rules_overview(request: Request):
+        user = request.state.user
+        stored = rules.stored()
+        sessions = [{k: v for k, v in s.items() if k not in ("path", "transcript_sha256")}
+                    for s in rules.sessions()]
+        return {"books": rules.books(engine.index),
+                "house": [r for r in stored if r.get("page", "books") == "books"],
+                "rulings": sum(r.get("page") == "sessions" for r in stored),
+                "sessions": sessions, "categories": prompts.RULE_CATEGORIES, "kinds": prompts.RULE_KINDS,
+                "can_edit": not auth.enabled or bool(user and user.rules_editor),
+                "extraction": rules.extraction}
+
+    @app.get("/api/rules/sessions")
+    def rules_by_session():
+        stored = [r for r in rules.stored() if r.get("page") == "sessions"]
+        groups = []
+        for s in rules.sessions():
+            found = sorted((r for r in stored if r.get("session") == s["id"]), key=lambda r: r.get("at") or 0)
+            groups.append({"id": s["id"], "title": s["title"], "date": s["date"], "extracted": s["extracted"],
+                           "model": s["model"], "done": s["batches_done"], "total": s["batches_total"],
+                           "rules": found})
+        loose = [r for r in stored if not r.get("session")]
+        if loose:
+            groups.append({"id": "", "title": "Not tied to a session", "date": "", "rules": loose})
+        return {"sessions": groups}
+
+    @app.get("/api/rules/books/{book_id}")
+    def rulebook(book_id: str):
+        doc, entries = _book(book_id)
+        return {"id": book_id, "title": doc["title"], "path": doc["path"], "kind": doc["kind"],
+                "entries": [{"n": e["n"], "heading": e["heading"], "location": e["location"],
+                             "words": len(e["text"].split())} for e in entries]}
+
+    @app.get("/api/rules/books/{book_id}/{n}")
+    def rulebook_entry(book_id: str, n: int):
+        doc, entries = _book(book_id)
+        if not 0 <= n < len(entries):
+            raise HTTPException(404, "no such rule in this book")
+
+        def side(i: int) -> dict | None:
+            return {"n": i, "heading": entries[i]["heading"]} if 0 <= i < len(entries) else None
+        e = entries[n]
+        return {"book": book_id, "book_title": doc["title"], "n": n, "heading": e["heading"],
+                "location": e["location"], "text": e["text"], "prev": side(n - 1), "next": side(n + 1)}
+
+    @app.get("/api/rules/search")
+    def rules_search(q: str = "", page: str = "books"):
+        return {"q": q, "results": rules.search(engine.index, q, page)}
+
+    @app.get("/api/rules/moment")
+    def rules_moment(session: str, at: float):
+        found = rules.moment(session, at)
+        if found is None:
+            raise HTTPException(404, "no such session")
+        return found
+
+    @app.post("/api/rules")
+    def rules_add(request: Request, req: RuleRequest):
+        by = require_rules_editor(request)
+        try:
+            rule = rules.add(req.model_dump(), by)
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+        return _after_change({"rule": rule})
+
+    @app.put("/api/rules/{rule_id}")
+    def rules_edit(request: Request, rule_id: str, req: RuleRequest):
+        by = require_rules_editor(request)
+        try:
+            rule = rules.update(rule_id, req.model_dump(exclude_unset=True), by)
+        except KeyError as exc:
+            raise HTTPException(404, "no such rule") from exc
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+        return _after_change({"rule": rule})
+
+    @app.delete("/api/rules/{rule_id}")
+    def rules_delete(request: Request, rule_id: str):
+        require_rules_editor(request)
+        try:
+            rule = rules.delete(rule_id)
+        except KeyError as exc:
+            raise HTTPException(404, "no such rule") from exc
+        return _after_change({"deleted": rule["id"]})
+
+    def _extract(redo: bool, sessions: list[str]) -> None:
+        try:
+            result = extract_sessions(engine, sessions or None, redo,
+                                      lambda s: rules.extraction.update(s, running=True))
+            rules.extraction.update(result)
+            for _ in range(120):               # wait out a re-index someone else started
+                try:
+                    engine.reindex(progress=lambda _msg: None)
+                    break
+                except RuntimeError:
+                    time.sleep(1.0)
+        except Exception as exc:  # noqa: BLE001 -- shown on the page
+            traceback.print_exc()
+            rules.extraction["error"] = f"{type(exc).__name__}: {exc}"
+        finally:
+            rules.extraction.update(running=False, finished=time.strftime("%H:%M"))
+
+    @app.post("/api/rules/extract")
+    def rules_extract(request: Request, req: ExtractRequest | None = None):
+        require_rules_editor(request)
+        req = req or ExtractRequest()
+        if rules.extraction.get("running"):
+            raise HTTPException(409, "already finding rules in the sessions")
+        plan = plan_extraction(rules, req.sessions or None, req.redo)
+        calls = sum(len(p["batches"]) - p["start"] for p in plan)
+        if not calls or req.dry_run:
+            return {"started": False, "sessions": len(plan) if calls else 0, "calls": calls}
+        rules.extraction.clear()
+        rules.extraction.update(running=True, sessions=len(plan), calls=calls, calls_done=0, found=0,
+                                session="", error=None, started=time.strftime("%H:%M"))
+        threading.Thread(target=_extract, args=(req.redo, req.sessions), daemon=True).start()
+        return {"started": True, "sessions": len(plan), "calls": calls}
+
+    @app.get("/api/rules/extract")
+    def rules_extract_status():
+        return rules.extraction
+
     @app.post("/api/chat")
     def chat(req: ChatRequest):
         if req.mode not in ("auto", "single", "multi"):
             raise HTTPException(400, "mode must be auto, single or multi")
+        if req.scope not in SCOPES:
+            raise HTTPException(400, f"scope must be {' or '.join(SCOPES)}")
         history = [m.model_dump() for m in req.history]
 
         def events():
             try:
-                for event in engine.ask(req.question, history, req.mode):
+                for event in engine.ask(req.question, history, req.mode, req.scope, req.focus):
                     yield f"data: {json.dumps(event, ensure_ascii=False)}\n\n"
             except Exception as exc:  # noqa: BLE001 -- report instead of cutting the stream
                 traceback.print_exc()

@@ -1,0 +1,28 @@
+{
+ "title": "Rules from Session 2026-08-29 (AqliOggnsXbo)",
+ "session": "AqliOggnsXbo",
+ "session_title": "Session 2026-08-29 (AqliOggnsXbo)",
+ "date": "2026-08-29",
+ "transcript_sha256": "0a1dd626e92cb03a8d236b15fd02c0a74dfda4e39e0652d4e51dcd3b3429ddbd",
+ "batch_words": 6000,
+ "batches_done": 2,
+ "batches_total": 2,
+ "model": "gemini-flash-latest (986 calls left today)",
+ "extracted": "2026-11-28 17:30",
+ "rules": [
+  {
+   "id": "s-fa8a684d",
+   "page": "sessions",
+   "kind": "explanation",
+   "title": "Advantage on Concentration Saves vs General Constitution Saves",
+   "text": "The advantage granted by the War Caster feat applies only to Constitution saving throws made to maintain concentration on a spell, not to general Constitution saving throws.",
+   "category": "Checks & saves",
+   "session": "AqliOggnsXbo",
+   "session_title": "Session 2026-08-29 (AqliOggnsXbo)",
+   "at": 1862.624,
+   "clock": "00:31:02",
+   "speaker": "Dungeon Master",
+   "quote": "أه ده عشان الconcentration لا بس دي الconcentration مش الconstitution عامة"
+  }
+ ]
+}

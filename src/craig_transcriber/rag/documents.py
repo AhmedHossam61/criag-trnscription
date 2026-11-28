@@ -14,6 +14,7 @@ from dataclasses import dataclass
 from html.parser import HTMLParser
 from pathlib import Path
 
+from ..sessions import session_title
 from .config import RagConfig
 
 DOCUMENT_TYPES = {".md": "md", ".markdown": "md", ".txt": "txt", ".pdf": "pdf",
@@ -24,8 +25,9 @@ DOCUMENT_TYPES = {".md": "md", ".markdown": "md", ".txt": "txt", ".pdf": "pdf",
 class SourceFile:
     doc_id: str        # path relative to the project root, with forward slashes
     path: Path
-    kind: str          # md | txt | pdf | docx | html | transcript
+    kind: str          # md | txt | pdf | docx | html | transcript | rules (data/rules/*.json)
     title: str
+    collection: str = "story"   # story: what the story chat searches; rules: rulebooks and rules
 
 
 @dataclass
@@ -49,16 +51,49 @@ def _title_from_name(path: Path) -> str:
     return re.sub(r"[_-]+", " ", path.stem).strip() or path.name
 
 
+def _readable(folder: Path | None) -> list[tuple[Path, str]]:
+    if folder is None or not folder.exists():
+        return []
+    return [(p, DOCUMENT_TYPES[p.suffix.lower()]) for p in sorted(folder.rglob("*"))
+            if p.suffix.lower() in DOCUMENT_TYPES and p.is_file() and not p.name.startswith((".", "~$"))]
+
+
+def rule_store_title(path: Path) -> str:
+    try:
+        return json.loads(path.read_text(encoding="utf-8")).get("title") or _title_from_name(path)
+    except (OSError, json.JSONDecodeError):
+        return _title_from_name(path)
+
+
 def scan_sources(config: RagConfig) -> list[SourceFile]:
     """Every file the index should contain, in a stable order."""
+    from .books import book_title, load_titles
+
     found: list[SourceFile] = []
-    docs_dir = config.path(config.sources.documents)
-    if docs_dir and docs_dir.exists():
-        for path in sorted(docs_dir.rglob("*")):
-            kind = DOCUMENT_TYPES.get(path.suffix.lower())
-            if kind and path.is_file() and not path.name.startswith((".", "~$")):
-                found.append(SourceFile(_doc_id(path, config.root), path, kind, _title_from_name(path)))
+    rules_dirs = [d.resolve() for d in config.rules_folders()]
+    seen: set[str] = set()
+
+    def add(src: SourceFile) -> None:
+        if src.doc_id not in seen:
+            seen.add(src.doc_id)
+            found.append(src)
+
+    for path, kind in _readable(config.path(config.sources.documents)):
+        if not any(path.resolve().is_relative_to(d) for d in rules_dirs):   # a rules folder inside it
+            add(SourceFile(_doc_id(path, config.root), path, kind, _title_from_name(path)))
+    titles = load_titles(config.path(config.rules.titles))
+    for folder in config.rules_folders():
+        for path, kind in _readable(folder):
+            add(SourceFile(_doc_id(path, config.root), path, kind, book_title(path, titles), "rules"))
+    store = config.path(config.rules.store)
     transcripts_dir = config.path(config.sources.transcripts)
+    if store and store.exists():
+        for path in sorted(store.rglob("*.json")):
+            title = rule_store_title(path)
+            # rules found in a session follow its current name, number included
+            if path.parent.name == "sessions" and transcripts_dir and (transcripts_dir / path.stem).is_dir():
+                title = f"Rules from {session_title(transcripts_dir / path.stem)}"
+            add(SourceFile(_doc_id(path, config.root), path, "rules", title, "rules"))
     if transcripts_dir and transcripts_dir.exists():
         for path in sorted(transcripts_dir.glob("*/transcript.json")):
             found.append(SourceFile(_doc_id(path, config.root), path, "transcript",
@@ -73,8 +108,11 @@ def scan_sources(config: RagConfig) -> list[SourceFile]:
 def read_sections(src: SourceFile) -> list[Section]:
     reader = {
         "md": read_markdown, "txt": read_text, "pdf": read_pdf, "docx": read_docx,
-        "html": read_html, "transcript": read_transcript,
+        "html": read_html, "transcript": read_transcript, "rules": read_rule_store,
     }[src.kind]
+    if src.collection == "rules" and src.kind == "pdf":
+        from .books import read_book_pdf     # a rulebook: one section per rule, not per page
+        reader = read_book_pdf
     sections = reader(src.path)
     if src.kind != "transcript":
         for s in sections:
@@ -278,19 +316,26 @@ def fmt_clock(seconds: float) -> str:
 
 
 def transcript_title(path: Path) -> str:
-    """'Session 2026-08-29 (v3owGZBtlLQA)' from the folder's recording.json."""
-    folder = path.parent
-    info = {}
-    for name in ("recording.json",):
-        p = folder / name
-        if p.exists():
-            try:
-                info = json.loads(p.read_text(encoding="utf-8"))
-            except json.JSONDecodeError:
-                pass
-    rec = info.get("Recording") or folder.name
-    date = (info.get("Start time") or "")[:10]
-    return f"Session {date} ({rec})" if date else f"Session {rec}"
+    """'Session 19 (2026-11-21)', or 'Session 2026-11-21 (v3owGZBtlLQA)' before it has a number."""
+    return session_title(path.parent)
+
+
+def rule_text(rule: dict) -> str:
+    """A rule as the archive embeds it and the LLM reads it."""
+    quote = rule.get("quote", "").strip()
+    said = f'Said at the table{" by " + rule["speaker"] if rule.get("speaker") else ""}: "{quote}"' if quote else ""
+    return "\n".join(x for x in (rule.get("title", "").strip(), rule.get("text", "").strip(), said) if x)
+
+
+def read_rule_store(path: Path) -> list[Section]:
+    """data/rules/*.json: rules added on the site or found in a session, one section each."""
+    data = json.loads(path.read_text(encoding="utf-8"))
+    sections = []
+    for rule in data.get("rules", []):
+        heading = " > ".join(x for x in (rule.get("kind", "").capitalize(), rule.get("category", "")) if x)
+        location = " · ".join(x for x in (rule.get("clock", ""), rule.get("where", "")) if x)
+        sections.append(Section(rule_text(rule), heading, location))
+    return sections
 
 
 def read_transcript(path: Path) -> list[Section]:

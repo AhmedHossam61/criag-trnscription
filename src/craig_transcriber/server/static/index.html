@@ -38,6 +38,7 @@
     <div class="tabs" role="tablist">
       <button role="tab" id="tab-chats" aria-selected="true" aria-controls="panel-chats" type="button">Questions</button>
       <button role="tab" id="tab-party" aria-selected="false" aria-controls="panel-party" type="button">Party</button>
+      <button role="tab" id="tab-rules" aria-selected="false" aria-controls="panel-rules" type="button">Rules</button>
       <button role="tab" id="tab-library" aria-selected="false" aria-controls="panel-library" type="button">Library</button>
     </div>
 
@@ -47,6 +48,10 @@
 
     <section class="panel" id="panel-party" role="tabpanel" aria-labelledby="tab-party" hidden>
       <nav aria-label="Characters"><ul class="party-list" id="party-list"></ul></nav>
+    </section>
+
+    <section class="panel" id="panel-rules" role="tabpanel" aria-labelledby="tab-rules" hidden>
+      <nav aria-label="Rules"><ul class="party-list" id="rules-list"></ul></nav>
     </section>
 
     <section class="panel" id="panel-library" role="tabpanel" aria-labelledby="tab-library" hidden>
@@ -91,15 +96,24 @@
     <div class="profile" id="profile" hidden></div>
 
     <form class="composer" id="composer" autocomplete="off">
+      <div class="focus-pop" id="focus-pop" role="group" aria-label="Search only in" hidden></div>
       <label class="visually-hidden" for="question">Your question</label>
       <textarea id="question" rows="1" dir="auto"
-        placeholder="Ask about the lore, the rules or what happened in a session…"></textarea>
+        placeholder="Ask about the lore or what happened in a session…"></textarea>
       <div class="composer-row">
+        <fieldset class="segmented scope" id="scope" aria-label="Which chat">
+          <label title="The story: your notes, sheets and sessions"><input type="radio" name="scope" value="story" checked><span>Story</span></label>
+          <label title="The rules: rulebooks, house rules and rulings, with the story when it helps"><input type="radio" name="scope" value="rules"><span>Rules</span></label>
+        </fieldset>
         <fieldset class="segmented" id="mode" aria-label="Search mode">
           <label title="The router decides"><input type="radio" name="mode" value="auto" checked><span>Auto</span></label>
           <label title="One search"><input type="radio" name="mode" value="single"><span>One-step</span></label>
           <label title="Plan several searches"><input type="radio" name="mode" value="multi"><span>Multi-step</span></label>
         </fieldset>
+        <button class="focus-btn" id="focus-btn" type="button" aria-expanded="false" aria-controls="focus-pop">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16l-6 7.5V19l-4-2v-4.5z"/></svg>
+          <span id="focus-label">Everything</span>
+        </button>
         <span class="hint small muted">Enter to send · Shift+Enter for a new line</span>
         <button class="btn btn-primary send" id="send" type="submit">Ask</button>
       </div>

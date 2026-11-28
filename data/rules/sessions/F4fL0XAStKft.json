@@ -1,0 +1,42 @@
+{
+ "title": "Rules from Session 2026-11-21 (F4fL0XAStKft)",
+ "session": "F4fL0XAStKft",
+ "session_title": "Session 2026-11-21 (F4fL0XAStKft)",
+ "date": "2026-11-21",
+ "transcript_sha256": "5045a01236d3543715842daa952caeed95063c33ab9616ba887fd2f65f66e1d1",
+ "batch_words": 6000,
+ "batches_done": 1,
+ "batches_total": 1,
+ "model": "gemini-flash-latest (496 calls left today)",
+ "extracted": "2026-11-28 17:32",
+ "rules": [
+  {
+   "id": "s-6f170f90",
+   "page": "sessions",
+   "kind": "explanation",
+   "title": "Attuning to a magic item",
+   "text": "A creature attunes to an attunement-requiring magic item only once; the process does not need to be repeated for the same item.",
+   "category": "Equipment & items",
+   "session": "F4fL0XAStKft",
+   "session_title": "Session 2026-11-21 (F4fL0XAStKft)",
+   "at": 424.179,
+   "clock": "00:07:04",
+   "speaker": "Dungeon Master",
+   "quote": "لا هي مرة واحدة بس بتتعمل. أنت بتعمله attunement مرتين ليه؟"
+  },
+  {
+   "id": "s-53ce9b83",
+   "page": "sessions",
+   "kind": "explanation",
+   "title": "Understanding Challenge Rating",
+   "text": "A monster's Challenge Rating (CR) is benchmarked against a party of four adventurers of an equivalent level.",
+   "category": "Combat",
+   "session": "F4fL0XAStKft",
+   "session_title": "Session 2026-11-21 (F4fL0XAStKft)",
+   "at": 581.739,
+   "clock": "00:09:41",
+   "speaker": "Vaylor",
+   "quote": "أعلى من CR10 يا حازم يعني على الأقل محتاج أربعة... لو CR10 فهو محتاج أربعة level 10"
+  }
+ ]
+}

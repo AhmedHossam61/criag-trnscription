@@ -29,6 +29,7 @@ class Passage:
     location: str = ""
     start_s: float | None = None
     end_s: float | None = None
+    collection: str = "story"       # story | rules: which chat searches it
 
     def embed_text(self) -> str:
         """What the embedder and the keyword index see: the text with its context."""
@@ -36,8 +37,13 @@ class Passage:
         return f"{head}\n{self.text}" if head else self.text
 
 
+def doc_key(doc_id: str) -> str:
+    """A short id for a file, the start of its passages' ids."""
+    return hashlib.sha1(doc_id.encode()).hexdigest()[:10]
+
+
 def passage_id(doc_id: str, ord: int) -> str:
-    return f"{hashlib.sha1(doc_id.encode()).hexdigest()[:10]}-{ord:04d}"
+    return f"{doc_key(doc_id)}-{ord:04d}"
 
 
 def chunk_text(text: str, size: int, overlap: int) -> list[str]:
@@ -75,7 +81,7 @@ def chunk_document(src: SourceFile, sections: list[Section], cfg: ChunkingConfig
             passages.append(Passage(
                 id=passage_id(src.doc_id, len(passages)), doc_id=src.doc_id, ord=len(passages),
                 text=text, title=src.title, kind=src.kind,
-                heading=section.heading, location=section.location,
+                heading=section.heading, location=section.location, collection=src.collection,
             ))
     return passages
 
@@ -95,6 +101,7 @@ def chunk_transcript(src: SourceFile, lines: list[Section], cfg: ChunkingConfig)
             id=passage_id(src.doc_id, len(passages)), doc_id=src.doc_id, ord=len(passages),
             text=text, title=src.title, kind=src.kind,
             location=f"{fmt_clock(start)}–{fmt_clock(end)}", start_s=start, end_s=end,
+            collection=src.collection,
         ))
         window, words = [], 0
 

@@ -4,6 +4,7 @@ The index on disk (data/index/) and keeping it in step with the files.
     manifest.json   one entry per file: its hash, title, kind, passage count
     passages.jsonl  every passage, in the same order as the vectors
     vectors.npy     passage embeddings, float16
+    sections/       each rulebook's text by heading, for the Rules page
 
 Re-indexing only embeds files that are new or changed; passages of unchanged
 files keep their vectors. Changing the embedding model or the chunking
@@ -15,13 +16,13 @@ from __future__ import annotations
 import hashlib
 import json
 import time
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
 from typing import Callable
 
 import numpy as np
 
-from .chunking import Passage, chunk_document
+from .chunking import Passage, chunk_document, doc_key
 from .config import RagConfig
 from .documents import READER_VERSION, SourceFile, read_sections, scan_sources
 from .keyword import BM25
@@ -71,6 +72,7 @@ class Index:
         self.vectors = np.zeros((0, 0), dtype=np.float32)
         self.by_id: dict[str, int] = {}
         self.keyword = BM25([])
+        self.rules = np.zeros(0, dtype=bool)   # which passages are rulebooks and rules
 
     # -- disk ---------------------------------------------------------------
 
@@ -107,6 +109,18 @@ class Index:
     def _refresh(self) -> None:
         self.by_id = {p.id: i for i, p in enumerate(self.passages)}
         self.keyword = BM25([p.embed_text() for p in self.passages])
+        self.rules = np.array([p.collection == "rules" for p in self.passages], dtype=bool)
+
+    def among(self, collection: str | None) -> np.ndarray | None:
+        """A mask of the passages in one collection (story or rules); None is all of them."""
+        if collection is None:
+            return None
+        return self.rules if collection == "rules" else ~self.rules
+
+    def of_docs(self, doc_ids) -> np.ndarray:
+        """A mask of the passages from these files."""
+        wanted = set(doc_ids)
+        return np.fromiter((p.doc_id in wanted for p in self.passages), dtype=bool, count=len(self.passages))
 
     # -- queries ------------------------------------------------------------
 
@@ -114,12 +128,16 @@ class Index:
     def docs(self) -> dict[str, dict]:
         return self.manifest.get("docs", {})
 
-    def dense_top(self, query_vec: np.ndarray, k: int) -> list[tuple[int, float]]:
+    def dense_top(self, query_vec: np.ndarray, k: int,
+                  among: np.ndarray | None = None) -> list[tuple[int, float]]:
         if not len(self.passages):
             return []
         sims = self.vectors @ query_vec
-        k = min(k, len(sims))
-        best = np.argpartition(-sims, k - 1)[:k]
+        rows = np.flatnonzero(among) if among is not None else np.arange(len(sims))
+        k = min(k, len(rows))
+        if not k:
+            return []
+        best = rows[np.argpartition(-sims[rows], k - 1)[:k]]
         best = best[np.argsort(-sims[best])]
         return [(int(i), float(sims[i])) for i in best]
 
@@ -133,6 +151,21 @@ class Index:
         after = (self.passages[i + 1] if i + 1 < len(self.passages)
                  and self.passages[i + 1].doc_id == p.doc_id else None)
         return before, after
+
+
+def save_sections(directory: Path, doc_id: str, sections) -> None:
+    directory.mkdir(parents=True, exist_ok=True)
+    rows = [{"heading": s.heading, "location": s.location, "text": s.text} for s in sections]
+    tmp = directory / f"{doc_key(doc_id)}.tmp"
+    tmp.write_text(json.dumps({"doc_id": doc_id, "sections": rows}, ensure_ascii=False), encoding="utf-8")
+    tmp.replace(directory / f"{doc_key(doc_id)}.json")
+
+
+def load_sections(directory: Path, doc_id: str) -> list[dict] | None:
+    path = directory / f"{doc_key(doc_id)}.json"
+    if not path.exists():
+        return None
+    return json.loads(path.read_text(encoding="utf-8")).get("sections", [])
 
 
 def settings_signature(config: RagConfig) -> dict:
@@ -155,6 +188,7 @@ def ingest(config: RagConfig, embedder: Embedder, *, rebuild: bool = False,
 
     sources = scan_sources(config)
     old_docs = old.docs
+    sections_dir = config.index_dir / "sections"
     old_rows: dict[str, list[int]] = {}
     for i, p in enumerate(old.passages):
         old_rows.setdefault(p.doc_id, []).append(i)
@@ -165,13 +199,18 @@ def ingest(config: RagConfig, embedder: Embedder, *, rebuild: bool = False,
     to_embed: list[tuple[SourceFile, str]] = []
 
     for src in sources:
-        digest = file_hash(src.path)
         prev = old_docs.get(src.doc_id)
+        st = src.path.stat()
+        # Hashing 400 MB of rulebooks on every re-index adds up: same size and time, same file.
+        same_stamp = prev and prev.get("size") == st.st_size and prev.get("mtime_ns") == st.st_mtime_ns
+        digest = prev["sha256"] if same_stamp else file_hash(src.path)
         if prev and prev.get("sha256") == digest and src.doc_id in old_rows:
             rows = old_rows[src.doc_id]
-            passages += [old.passages[i] for i in rows]
+            # a new title in config/books.toml, or a folder now counted as rules, needs no re-embedding
+            passages += [replace(old.passages[i], title=src.title, collection=src.collection) for i in rows]
             vectors.append(old.vectors[rows])
-            new_docs[src.doc_id] = prev | {"title": src.title}
+            new_docs[src.doc_id] = prev | {"title": src.title, "collection": src.collection,
+                                           "mtime_ns": st.st_mtime_ns}
             report.unchanged += 1
         else:
             to_embed.append((src, digest))
@@ -179,7 +218,10 @@ def ingest(config: RagConfig, embedder: Embedder, *, rebuild: bool = False,
     for n, (src, digest) in enumerate(to_embed, start=1):
         progress(f"  [{n}/{len(to_embed)}] {src.doc_id}")
         try:
-            doc_passages = chunk_document(src, read_sections(src), config.chunking)
+            sections = read_sections(src)
+            doc_passages = chunk_document(src, sections, config.chunking)
+            if src.collection == "rules" and src.kind != "rules":
+                save_sections(sections_dir, src.doc_id, sections)
         except Exception as exc:  # noqa: BLE001 -- one bad file must not stop the rest
             report.failed[src.doc_id] = f"{type(exc).__name__}: {exc}"
             progress(f"      failed: {report.failed[src.doc_id]}")
@@ -193,14 +235,17 @@ def ingest(config: RagConfig, embedder: Embedder, *, rebuild: bool = False,
             vecs = embedder.encode([p.embed_text() for p in doc_passages])
             passages += doc_passages
             vectors.append(vecs)
+        st = src.path.stat()
         new_docs[src.doc_id] = {
-            "path": src.doc_id, "title": src.title, "kind": src.kind, "sha256": digest,
-            "size": src.path.stat().st_size, "passages": len(doc_passages),
+            "path": src.doc_id, "title": src.title, "kind": src.kind, "collection": src.collection,
+            "sha256": digest, "size": st.st_size, "mtime_ns": st.st_mtime_ns, "passages": len(doc_passages),
             "indexed": time.strftime("%Y-%m-%d %H:%M"),
         }
         (report.updated if src.doc_id in old_docs else report.added).append(src.doc_id)
 
     report.removed = [d for d in old_docs if d not in new_docs and d not in report.failed]
+    for doc_id in report.removed:
+        (sections_dir / f"{doc_key(doc_id)}.json").unlink(missing_ok=True)
 
     index = Index(config.index_dir)
     index.passages = passages

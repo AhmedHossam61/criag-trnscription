@@ -21,11 +21,22 @@ comics = "assets/comics"
 glossary = "config/glossary.txt"
 
 [sources]
-# Your files: rulebooks, campaign notes, character sheets, ...
+# Your files: campaign notes, character sheets, lore, ... (rulebooks go in [rules])
 # .md .txt .pdf .docx .html are read; anything else is ignored.
 documents = "data/documents"
 # Session transcripts (each folder with a transcript.json). "" leaves them out.
 transcripts = "data/transcripts"
+
+[rules]
+# The rules chat and the Rules page. These folders are its books: PDFs are read
+# rule by rule (by their bookmarks, else by their headings), and your own rules
+# can sit beside them as .md / .txt / .docx. The story chat never reads them.
+books = ["data/Books", "data/documents/rules"]
+titles = "config/books.toml"   # each book's title and edition
+# Rules added on the site and those found in the sessions (JSON, one file each).
+store = "data/rules"
+story_share = 0.5          # at most this share of a rules answer's sources come from the story
+session_words = 6000       # transcript words per LLM call in `scribe rules extract`
 
 [chunking]
 # A passage is about this many words; neighbours share `overlap_words`.

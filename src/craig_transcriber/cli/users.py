@@ -3,7 +3,9 @@
 
 Usage:
     scribe users add Ahmed --admin     # asks for a password; admins can upload, delete, re-index
+    scribe users add Hazem --dm        # the DM: adds, edits and deletes rules
     scribe users add Seif              # a member: reads and asks
+    scribe users role Hazem dm         # change someone's role: admin, dm or member
     scribe users passwd Seif           # a new password (signs Seif out everywhere)
     scribe users remove Seif
     scribe users list
@@ -21,7 +23,7 @@ import sys
 from pathlib import Path
 
 from ..rag.config import DEFAULT_CONFIG, load_config
-from ..server.auth import User, hash_password, load_users, save_users
+from ..server.auth import ROLES, User, hash_password, load_users, save_users
 
 MIN_PASSWORD = 8
 
@@ -43,7 +45,12 @@ def main(argv: list[str] | None = None) -> None:
     sub = parser.add_subparsers(dest="action", required=True)
     add = sub.add_parser("add", help="add someone (asks for their password)")
     add.add_argument("name")
-    add.add_argument("--admin", action="store_true", help="may upload, delete and re-index")
+    kind = add.add_mutually_exclusive_group()
+    kind.add_argument("--admin", action="store_true", help="may upload, delete and re-index, and change the rules")
+    kind.add_argument("--dm", action="store_true", help="may add, edit and delete rules")
+    role = sub.add_parser("role", help="make someone an admin, the DM or a member")
+    role.add_argument("name")
+    role.add_argument("role", choices=ROLES)
     sub.add_parser("passwd", help="set a new password").add_argument("name")
     sub.add_parser("remove", help="take someone's login away").add_argument("name")
     sub.add_parser("list", help="who can sign in")
@@ -70,13 +77,19 @@ def main(argv: list[str] | None = None) -> None:
     if args.action == "add":
         if key in users:
             sys.exit(f"error: {users[key].name} already has a login (scribe users passwd {name})")
-        users[key] = User(name, "admin" if args.admin else "member", hash_password(ask_password(name)))
+        users[key] = User(name, "admin" if args.admin else "dm" if args.dm else "member",
+                          hash_password(ask_password(name)))
         if not any(u.admin for u in users.values()):
             print("Note: nobody is an admin yet, so nobody can change the library from the site.\n"
                   "      Add yourself with --admin.")
         done = f"Added {name} ({users[key].role})."
     elif key not in users:
         sys.exit(f"error: no login called {name} (scribe users list)")
+    elif args.action == "role":
+        users[key].role = args.role
+        done = f"{users[key].name} is now {({'admin': 'an admin', 'dm': 'a DM'}).get(args.role, 'a member')}."
+        if not any(u.admin for u in users.values()):
+            print("Note: nobody is an admin now, so nobody can change the library from the site.")
     elif args.action == "passwd":
         users[key].password = hash_password(ask_password(users[key].name))
         done = f"New password set for {users[key].name}; their other sign-ins are ended."

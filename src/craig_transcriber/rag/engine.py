@@ -9,6 +9,10 @@ The archive's question answering, end to end.
 
 `RagEngine.ask()` yields events as it goes (route, plan, sources, tokens,
 done), which the chat UI streams and the terminal prints.
+
+There are two chats over one index: the story chat (notes, sheets,
+transcripts; no rulebooks) and the rules chat (rulebooks, house rules and
+rulings first, with some story so it can tie them to the campaign).
 """
 
 from __future__ import annotations
@@ -20,6 +24,7 @@ import time
 from typing import Callable, Iterator
 
 from ..llm.base import RESTART, LLMProvider, LLMUnavailable, ProviderChain
+from ..sessions import read_info, session_number, session_title
 from . import prompts
 from .config import RagConfig
 from .glossary import GlossaryFile
@@ -28,6 +33,7 @@ from .models import CrossEncoderReranker, Embedder, Reranker, TransformerEmbedde
 from .party import Party
 from .retriever import Hit, Retriever
 from .router import QueryRouter, Route
+from .rules import Rules
 
 # Words that mean the question leans on the previous one ("what about him?").
 _FOLLOW_UP = re.compile(
@@ -52,6 +58,13 @@ def build_llm(config: RagConfig) -> LLMProvider:
         else:
             raise ValueError(f"unknown LLM provider '{name}' in rag.toml (gemini or ollama)")
     return ProviderChain(providers)
+
+
+SCOPES = ("story", "rules")
+_PROMPTS = {
+    "story": (prompts.ANSWER_SYSTEM, prompts.PLAN_SYSTEM, prompts.FOLLOWUP_SYSTEM),
+    "rules": (prompts.RULES_ANSWER_SYSTEM, prompts.RULES_PLAN_SYSTEM, prompts.RULES_FOLLOWUP_SYSTEM),
+}
 
 
 def heuristic_split(question: str, limit: int) -> list[str]:
@@ -79,6 +92,7 @@ class RagEngine:
         )
         self.party = Party(config)
         self.glossary = GlossaryFile(config.path(config.party.glossary))
+        self.rules = Rules(config, self.party)
         self._lock = threading.RLock()   # guards index swaps
         self._index: Index | None = None
         self.ingesting = False
@@ -115,19 +129,22 @@ class RagEngine:
         finally:
             self.ingesting = False
 
-    def retriever(self) -> Retriever:
-        return Retriever(self.config.retrieval, self.index, self.embedder, self.reranker, self._expand)
+    def retriever(self, index: Index | None = None, focus: list[str] | None = None) -> Retriever:
+        return Retriever(self.config.retrieval, index or self.index, self.embedder, self.reranker,
+                         self._expand, self.config.rules.story_share, focus)
 
     def status(self) -> dict:
         index = self.index
         kinds: dict[str, int] = {}
         for doc in index.docs.values():
             kinds[doc["kind"]] = kinds.get(doc["kind"], 0) + 1
+        rules_passages = int(index.rules.sum())
         indexed_model = index.manifest.get("embedding_model")
         return {
             "party": {"name": self.config.party.name, "tagline": self.config.party.tagline},
             "documents": len(index.docs),
             "passages": len(index.passages),
+            "rules_passages": rules_passages,
             "kinds": kinds,
             "embedding_model": self.embedder.name,
             "index_model": indexed_model,
@@ -140,7 +157,45 @@ class RagEngine:
         }
 
     def documents(self) -> list[dict]:
-        return sorted(self.index.docs.values(), key=lambda d: (d["kind"] == "transcript", d["path"]))
+        docs = [d | {"collection": d.get("collection", "story")} | self._session_of(d) for d in self.index.docs.values()]
+        return sorted(docs, key=lambda d: (d["kind"] == "transcript", d["collection"] == "rules", d["path"]))
+
+    def _session_of(self, doc: dict) -> dict:
+        """A transcript's session: its folder name, number and date (read fresh, so a new number shows at once)."""
+        if doc.get("kind") != "transcript":
+            return {}
+        folder = (self.config.root / doc["path"]).parent
+        info = read_info(folder)
+        return {"session": folder.name, "number": session_number(info),
+                "date": (info.get("Start time") or "")[:10], "title": session_title(folder, info)}
+
+    def focus_options(self) -> dict:
+        """What each chat can be focused on: {scope: [{group, items: [{ids, title, detail}]}]}."""
+        docs = [d for d in self.documents() if d.get("passages")]
+
+        def item(d: dict, detail: str = "") -> dict:
+            return {"ids": [d["path"]], "title": d["title"], "detail": detail}
+
+        sessions = sorted((d for d in docs if d["kind"] == "transcript"),
+                          key=lambda d: (d["number"] is None, d["number"] or 0, d["date"], d["session"]))
+        notes = [d for d in docs if d["collection"] != "rules" and d["kind"] != "transcript"]
+        books = [d for d in docs if d["collection"] == "rules" and d["kind"] == "pdf"]
+        house = [d for d in docs if d["collection"] == "rules" and d["kind"] not in ("pdf", "rules")]
+        stored = [d for d in docs if d["kind"] == "rules"]          # data/rules: added.json, sessions/<id>.json
+        found = [d for d in stored if d["path"].split("/")[-2] == "sessions"]
+        added = [d for d in stored if d not in found]
+
+        story = [{"group": "Sessions", "items": [
+                    item(d, " · ".join(x for x in (d["date"] if d["number"] is not None else "",
+                                                     d["session"]) if x)) for d in sessions]},
+                 {"group": "Documents", "items": [item(d, d["path"].split("/", 2)[-1]) for d in notes]}]
+        yours = [item(d, "house rules") for d in house] + [item(d) for d in added]
+        if found:
+            yours.append({"ids": [d["path"] for d in found], "title": "Rules found in the sessions",
+                          "detail": f"{len(found)} session{'s' if len(found) != 1 else ''}"})
+        rules = [{"group": "Rulebooks", "items": [item(d) for d in books]},
+                 {"group": "Your rules", "items": yours}]
+        return {scope: [g for g in groups if g["items"]] for scope, groups in (("story", story), ("rules", rules))}
 
     def passage(self, passage_id: str) -> dict | None:
         index = self.index
@@ -189,10 +244,13 @@ class RagEngine:
         return question
 
     def ask(self, question: str, history: list[dict] | None = None,
-            mode: str = "auto") -> Iterator[dict]:
+            mode: str = "auto", scope: str = "story", focus: list[str] | None = None) -> Iterator[dict]:
+        """focus: files (doc ids) to search instead of the whole collection; see Retriever."""
         history = history or []
         t0 = time.time()
         question = question.strip()
+        if scope not in SCOPES:
+            raise ValueError(f"scope must be one of {', '.join(SCOPES)}")
         if not question:
             yield {"type": "error", "message": "Ask a question first."}
             return
@@ -201,6 +259,10 @@ class RagEngine:
             yield {"type": "error",
                    "message": "The archive is empty. Add files to data/documents and run Re-index."}
             return
+        answer_system = _PROMPTS[scope][0]
+        # files deleted or renamed since they were picked drop out; none left searches everything
+        focus = [d for d in dict.fromkeys(focus or []) if d in index.docs]
+        focus_titles = list(dict.fromkeys(index.docs[d]["title"] for d in focus))
 
         query = self.search_query(question, history)
         query_vec = self.embedder.encode([query], query=True)[0]
@@ -208,25 +270,25 @@ class RagEngine:
             route = Route(mode, 1.0 if mode == "multi" else 0.0, "you")
         else:
             route = self.router.decide(question, query_vec)
-        yield {"type": "route", **route.as_dict(), "query": query}
+        yield {"type": "route", **route.as_dict(), "query": query, "scope": scope, "focus": focus_titles}
 
-        retriever = Retriever(self.config.retrieval, index, self.embedder, self.reranker, self._expand)
+        retriever = self.retriever(index, focus)
         t_search = time.time()
         if route.mode == "single":
-            hits = retriever.search(query, self.config.retrieval.final_k, query_vec)
+            hits = retriever.search(query, self.config.retrieval.final_k, query_vec, scope)
             yield {"type": "plan", "hop": 1, "queries": [query], "planner": "none"}
         else:
-            hits = yield from self._multi_step(question, query, query_vec, retriever)
+            hits = yield from self._multi_step(question, query, query_vec, retriever, scope)
         search_s = time.time() - t_search
 
         sources = [h.as_source(n) for n, h in enumerate(hits, start=1)]
         yield {"type": "sources", "sources": sources}
 
-        prompt = prompts.answer_prompt(question, sources, history, self.config.llm.history_turns)
+        prompt = prompts.answer_prompt(question, sources, history, self.config.llm.history_turns, focus_titles)
         t_answer = time.time()
         answer = []
         try:
-            for piece in self.llm.stream(self._system(prompts.ANSWER_SYSTEM), prompt,
+            for piece in self.llm.stream(self._system(answer_system), prompt,
                                          temperature=self.config.llm.temperature):
                 if piece is RESTART:        # that model broke off; the next one starts over
                     answer.clear()
@@ -245,10 +307,10 @@ class RagEngine:
                        "total_s": round(time.time() - t0, 2)},
         }
 
-    def _plan(self, question: str) -> tuple[list[str], str]:
+    def _plan(self, question: str, scope: str = "story") -> tuple[list[str], str]:
         limit = self.config.multistep.max_subqueries
         try:
-            raw = self.llm.complete(self._system(prompts.PLAN_SYSTEM.format(max_q=limit)), question,
+            raw = self.llm.complete(self._system(_PROMPTS[scope][1].format(max_q=limit)), question,
                                     schema=prompts.PLAN_SCHEMA, temperature=0.0)
             queries = [q.strip() for q in json.loads(raw).get("queries", []) if q.strip()]
             if queries:
@@ -257,11 +319,11 @@ class RagEngine:
             pass
         return heuristic_split(question, limit), "rules"
 
-    def _follow_up(self, question: str, tried: list[str], hits: list[Hit]) -> list[str]:
+    def _follow_up(self, question: str, tried: list[str], hits: list[Hit], scope: str = "story") -> list[str]:
         limit = self.config.multistep.max_subqueries
         sample = [h.as_source(0) for h in hits[:12]]
         try:
-            raw = self.llm.complete(self._system(prompts.FOLLOWUP_SYSTEM.format(max_q=limit)),
+            raw = self.llm.complete(self._system(_PROMPTS[scope][2].format(max_q=limit)),
                                     prompts.followup_prompt(question, tried, sample),
                                     schema=prompts.FOLLOWUP_SCHEMA, temperature=0.0)
             data = json.loads(raw)
@@ -272,9 +334,9 @@ class RagEngine:
         seen = {q.lower() for q in tried}
         return [q.strip() for q in data.get("queries", []) if q.strip() and q.strip().lower() not in seen][:limit]
 
-    def _multi_step(self, question: str, query: str, query_vec, retriever: Retriever):
+    def _multi_step(self, question: str, query: str, query_vec, retriever: Retriever, scope: str = "story"):
         ms = self.config.multistep
-        subqueries, planner = self._plan(question)
+        subqueries, planner = self._plan(question, scope)
         queries = [query] + [q for q in subqueries if q.lower() != query.lower()]
         yield {"type": "plan", "hop": 1, "queries": queries, "planner": planner}
 
@@ -283,12 +345,12 @@ class RagEngine:
         for hop in range(1, ms.max_hops + 1):
             for q in queries:
                 vec = query_vec if q == query else None
-                per_query.append(retriever.search(q, ms.per_query_k, vec))
+                per_query.append(retriever.search(q, ms.per_query_k, vec, scope))
                 tried.append(q)
             if hop == ms.max_hops or planner != "llm":
                 break
             found = [h for hits in per_query for h in hits]
-            queries = self._follow_up(question, tried, found)
+            queries = self._follow_up(question, tried, found, scope)
             if not queries:
                 break
             yield {"type": "plan", "hop": hop + 1, "queries": queries, "planner": "llm"}

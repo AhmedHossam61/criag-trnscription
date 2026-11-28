@@ -26,6 +26,16 @@ class SourcesConfig:
 
 
 @dataclass
+class RulesConfig:
+    # Rulebooks and house-rule files: the Rules chat and the Rules page read them, the story chat doesn't.
+    books: list[str] = field(default_factory=lambda: ["data/Books", "data/documents/rules"])
+    titles: str = "config/books.toml"  # a title (and edition) for each book file
+    store: str = "data/rules"          # rules added on the site, and those found in the sessions
+    story_share: float = 0.5           # at most this share of a rules answer's sources from the story
+    session_words: int = 6000          # transcript words per LLM call when finding rules in sessions
+
+
+@dataclass
 class ChunkingConfig:
     chunk_words: int = 220
     overlap_words: int = 40
@@ -112,6 +122,7 @@ class ServerConfig:
 class RagConfig:
     party: PartyConfig = field(default_factory=PartyConfig)
     sources: SourcesConfig = field(default_factory=SourcesConfig)
+    rules: RulesConfig = field(default_factory=RulesConfig)
     chunking: ChunkingConfig = field(default_factory=ChunkingConfig)
     embedding: EmbeddingConfig = field(default_factory=EmbeddingConfig)
     retrieval: RetrievalConfig = field(default_factory=RetrievalConfig)
@@ -129,6 +140,10 @@ class RagConfig:
             return None
         p = Path(value)
         return p if p.is_absolute() else self.root / p
+
+    def rules_folders(self) -> list[Path]:
+        books = self.rules.books
+        return [p for p in map(self.path, [books] if isinstance(books, str) else books) if p]
 
 
 DEFAULT_CONFIG = CONFIG_DIR / "rag.toml"

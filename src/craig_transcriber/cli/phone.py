@@ -16,10 +16,10 @@ Usage:
     # once: learn everyone's voice from Craig recordings you already have
     scribe phone --enroll data/recordings/craig-*.zip --speaker-map config/speaker_map.txt
 
-    # every session
-    scribe phone data/recordings/session.m4a -o data/transcripts/phone-session --num-speakers 5
+    # every session (--session: the campaign's session number)
+    scribe phone data/recordings/session.m4a -o data/transcripts/phone-session --num-speakers 5 --session 19
 
-    # rename speakers without re-transcribing
+    # rename speakers (or --session: number it) without re-transcribing
     scribe phone --rewrite-outputs -o data/transcripts/phone-session --speaker-map phone_names.txt
 
 Resume is automatic, as in scribe craig. The diarization is cached in
@@ -41,6 +41,7 @@ from pathlib import Path
 import numpy as np
 
 from ..paths import TRANSCRIPTS_DIR
+from ..sessions import number_arg, with_number
 from ..transcription.audio import (
     chunk_peak_db, close_pcm, decode_to_pcm, open_pcm, read_chunk_audio, write_wav,
 )
@@ -70,6 +71,9 @@ def main(argv: list[str] | None = None) -> None:
                         help="the recording (any format ffmpeg reads); with --enroll, Craig zips")
     parser.add_argument("-o", "--outdir", type=Path, default=None,
                         help="output folder (default: data/transcripts/phone-<file name>)")
+    parser.add_argument("--session", type=number_arg, default=None, metavar="N",
+                        help=("the campaign's session number, e.g. 19, as in scribe craig; "
+                              "can also be set later on the site's Library tab"))
     parser.add_argument("--enroll", action="store_true",
                         help="build voice profiles from Craig recordings instead of transcribing")
     parser.add_argument("--enroll-minutes", type=float, default=5.0, metavar="MIN",
@@ -129,6 +133,11 @@ def main(argv: list[str] | None = None) -> None:
             sys.exit(f"error: {jsonl} not found; nothing to rewrite")
         speakers = json.loads((args.outdir / "speakers.json").read_text(encoding="utf-8"))
         info = json.loads((args.outdir / "recording.json").read_text(encoding="utf-8"))
+        if args.session is not None:
+            info = with_number(info, args.session)
+            (args.outdir / "recording.json").write_text(json.dumps(info, ensure_ascii=False, indent=2),
+                                                        encoding="utf-8")
+            print(f"Numbered it Session {args.session}")
         write_named_outputs(list(load_done(jsonl).values()), args.outdir, info, speakers, user_map)
         names = display_names(speakers, user_map)
         print("\n".join(f"  {lab} -> {names[lab]}" for lab in sorted(names)))
@@ -158,7 +167,9 @@ def main(argv: list[str] | None = None) -> None:
         }
         if args.limit is not None:
             info["Limit s"] = f"{args.limit:g}"
-        check_source(args.outdir, info)
+        if args.session is not None:
+            info = with_number(info, args.session)
+        check_source(args.outdir, info)          # keeps a number set before unless --session gives one
 
         print(f"Decoding {src.name}...")
         pcm_path = decode_to_pcm(src, scratch / "mix.wav")

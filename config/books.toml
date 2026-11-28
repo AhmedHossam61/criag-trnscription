@@ -1,0 +1,12 @@
+# The title (and edition) of each rulebook in data/Books, as the Rules page and
+# the rules chat name it. The rules chat follows the newest edition and uses
+# older ones for ideas, so say which edition a book is.
+# A file not listed here is named after its file name.
+
+[titles]
+"_OceanofPDF.com_Dungeons_and_Dragons_Players_Handbook_2024_-_Wizards_of_the_Coast.pdf" = "Player's Handbook (2024)"
+"_OceanofPDF.com_2024_Dungeon_Masters_Guide_-_Wizards_of_the_Coast.pdf" = "Dungeon Master's Guide (2024)"
+"Monster Manual.pdf" = "Monster Manual (2014)"
+"_OceanofPDF.com_Monster_Manual_-_Mike_Mearls.pdf" = "Monster Manual 3 (4th edition)"
+"_OceanofPDF.com_Monster_manual_1st_edition_-_Gary_Gygax.pdf" = "Monster Manual (1st edition, AD&D)"
+"raps_compress.pdf" = "Tal'Dorei Campaign Setting Reborn"

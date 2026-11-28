@@ -12,8 +12,10 @@ Designed for an 8 GB VRAM GPU (RTX 3050) and 8-hour recordings.
 
 Usage:
     scribe craig data/recordings/recording.zip            # -> data/transcripts/<recording id>
+    scribe craig data/recordings/recording.zip --session 19   # the campaign's session number
     scribe craig recording.zip -o data/experiments/cohere --backend cohere --limit 300
     scribe craig --rewrite-outputs -o data/transcripts/<recording id>
+    scribe craig --rewrite-outputs -o data/transcripts/<recording id> --session 19   # number it later
     scribe craig --check-env
 
 Resume is automatic: re-running skips segments already in segments.jsonl.
@@ -32,6 +34,7 @@ from pathlib import Path
 import numpy as np
 
 from ..paths import TRANSCRIPTS_DIR
+from ..sessions import number_arg, with_number
 from ..transcription.audio import close_pcm, open_pcm, read_chunk_audio
 from ..transcription.backends import BACKENDS
 from ..transcription.craig import extract_archive, read_recording_info
@@ -58,6 +61,14 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument(
         "-o", "--outdir", type=Path, default=None,
         help="output folder (default: data/transcripts/<recording id>)",
+    )
+    parser.add_argument(
+        "--session", type=number_arg, default=None, metavar="N",
+        help=(
+            "the campaign's session number, e.g. 19: the archive calls it "
+            "'Session 19'. Saved in recording.json; kept when resuming. It can "
+            "also be set or changed later on the site's Library tab."
+        ),
     )
     parser.add_argument(
         "--backend", default="qwencleo", choices=sorted(BACKENDS),
@@ -195,6 +206,10 @@ def main(argv: list[str] | None = None) -> None:
                     seg.speaker = renamed
         marker = args.outdir / "recording.json"
         info = json.loads(marker.read_text(encoding="utf-8")) if marker.exists() else {}
+        if args.session is not None:
+            info = with_number(info, args.session)
+            marker.write_text(json.dumps(info, ensure_ascii=False, indent=2), encoding="utf-8")
+            print(f"Numbered it Session {args.session}")
         write_outputs(list(done.values()), args.outdir, info)
         print(f"Wrote transcript.txt / .srt / .json under {args.outdir}")
         return
@@ -209,6 +224,8 @@ def main(argv: list[str] | None = None) -> None:
     try:
         root = extract_archive(args.input, scratch)
         info = read_recording_info(root)
+        if args.session is not None:
+            info = with_number(info, args.session)
         if info:
             print("Recording:")
             for key, value in info.items():

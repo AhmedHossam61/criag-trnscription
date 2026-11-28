@@ -225,6 +225,8 @@ data/recordings/
 data/voices.npz
 # The archive's index is rebuilt from the files with `scribe rag ingest`.
 data/index/
+# Rulebook PDFs: big and not ours to share. House rules written as .md/.txt there are kept.
+data/Books/*.pdf
 # Gemini calls per key per day (fingerprints only, no keys)
 data/.gemini_usage.json
 # Logins for the lore site (password hashes) and the key that signs sign-in cookies

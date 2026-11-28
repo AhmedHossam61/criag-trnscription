@@ -60,10 +60,11 @@ scribe craig --check-env
 Put the Craig `.zip` in `data\recordings\` (no need to extract it) and run:
 
 ```powershell
-scribe craig "data\recordings\craig-v3owGZBtlLQA-kLUAHXQ8yB5gQu8PPAhxF3gfZdDmYF.sesx.zip"
+scribe craig "data\recordings\craig-v3owGZBtlLQA-kLUAHXQ8yB5gQu8PPAhxF3gfZdDmYF.sesx.zip" --session 19
 ```
 
 - The output goes to `data\transcripts\<recording id>\`, here `data\transcripts\v3owGZBtlLQA\`. Use `-o FOLDER` to choose another.
+- `--session 19` is the campaign's session number: the archive and the site call it **Session 19 (2026-11-21)**, so "what happened in session 19?" finds it and you can pick it by number in the chat (D.3). It's optional; you can number a session later, or change its number, on the site's **Library** tab or with `--rewrite-outputs --session 19` (A.5). A resumed run keeps the number.
 - Speaker names come from `config\speaker_map.txt` automatically (see A.3).
 
 The output folder will contain:
@@ -75,7 +76,7 @@ The output folder will contain:
 | `transcript.json` | Everything, for scripts. The archive (Part D) reads this. |
 | `dropped.txt` | Lines the filters threw away as likely hallucinations. Check it if something seems missing. |
 | `segments.jsonl` | Raw progress log used for resume. Don't edit it. |
-| `recording.json` | Which recording and settings this folder belongs to. |
+| `recording.json` | Which recording and settings this folder belongs to, and its session number (`"Session": "19"`). |
 
 ### A.2 Stop and resume
 Press `Ctrl+C` any time. To continue, run **the exact same command** again; finished parts are skipped. The command refuses to mix a different recording into the same folder.
@@ -114,6 +115,7 @@ Use this after editing `config\speaker_map.txt`, or after the hallucination filt
 
 ```powershell
 scribe craig --rewrite-outputs -o data\transcripts\v3owGZBtlLQA
+scribe craig --rewrite-outputs -o data\transcripts\v3owGZBtlLQA --session 19   # and number it
 ```
 
 It takes seconds and doesn't use the GPU.
@@ -166,10 +168,10 @@ scribe phone --enroll "data\recordings\craig-F4fL0XAStKft-NbceN5GheS_qljB8l0sFIn
 Any audio or video format ffmpeg reads works (m4a, mp3, wav, ogg, mp4, ...):
 
 ```powershell
-scribe phone "data\recordings\session.m4a" --num-speakers 5
+scribe phone "data\recordings\session.m4a" --num-speakers 5 --session 19
 ```
 
-The output goes to `data\transcripts\phone-session\` (or `-o FOLDER`). Always pass `--num-speakers` with the number of people who talk; it matters a lot for accuracy.
+The output goes to `data\transcripts\phone-session\` (or `-o FOLDER`). `--session` is the campaign's session number, as in A.1. Always pass `--num-speakers` with the number of people who talk; it matters a lot for accuracy.
 
 The console shows the speakers it found and how sure it is about each:
 
@@ -323,9 +325,10 @@ After correcting, run `scribe rag ingest` (or **Re-index** in the UI) so the arc
 
 ## Part D: the archive (ask questions about your files)
 
-A small RAG system over two kinds of files:
+A small RAG system over three kinds of files:
 
-- **Your documents** in `data\documents\`: rulebooks, campaign notes, character sheets, homebrew. PDF, Markdown, Word (`.docx`), text and HTML are read, in any subfolder. It starts with `lore\`, `characters\`, `sessions\` (hand-written recaps) and `rules\`; the folders are only for you to keep things tidy, and you can add more.
+- **Your documents** in `data\documents\`: campaign notes, character sheets, lore, homebrew. PDF, Markdown, Word (`.docx`), text and HTML are read, in any subfolder. It starts with `lore\`, `characters\`, `sessions\` (hand-written recaps) and `rules\`; the folders are only for you to keep things tidy, and you can add more.
+- **Rulebooks** in `data\Books\` (and your own rules in `data\documents\rules\`). They have their own chat and their own pages; see D.12.
 
 The page is named after your party, set under `[party]` in `config\rag.toml` (`name = "VAKT"`). The LLM is told the name too, so "What has VAKT done so far?" is understood as a question about your group. Put the party's emblem at `assets\emblem.png` (or `.svg`, `.webp`, `.jpg`) and restart `scribe serve`: it replaces the built-in sigil in the header and becomes the browser-tab icon.
 - **Session transcripts** in `data\transcripts\*\transcript.json`, added automatically.
@@ -341,7 +344,8 @@ The page is named after your party, set under `[party]` in `config\rag.toml` (`n
 
 ```powershell
 # 1. Add your files
-copy "C:\path\to\Players Handbook.pdf" data\documents\
+copy "C:\path\to\Campaign notes.md" data\documents\lore\
+copy "C:\path\to\Players Handbook.pdf" data\Books\
 
 # 2. Build the index. The first time downloads the two models (about 4.5 GB)
 scribe rag ingest
@@ -353,7 +357,10 @@ scribe serve
 Afterwards, `scribe rag ingest` only re-reads files that are new or changed, so it takes seconds. In the UI, the **Library** tab does the same: drop files on it to upload and index them, and **Re-index** after adding files by hand or finishing a transcript.
 
 ### D.3 The chat UI
+- **Story / Rules** under the question box: which chat you're asking. The story chat reads your documents and the transcripts; the rules chat reads the rulebooks and your rules first (D.12). A conversation keeps the chat it started in; switching starts a new one.
 - **Auto / One-step / Multi-step** under the question box: Auto lets the router decide; the other two force a mode.
+- **Everything** (the funnel button next to them): what the chat searches. Click it to pick some sessions or documents (story chat), or some books and rules (rules chat); only those are searched, and each answer says "Only …" above it. Use it for "what happened?" about one night, or to keep a rules answer to the 2024 books. With books picked, the rules chat still reads the sessions. A new conversation starts with what you picked last; changing it in a conversation applies to the next question. **Search everything** clears it.
+- **Session numbers.** In the **Library** tab, admins and the DM number each session (the **Add number** button under its name). It's saved in that session's `recording.json` (and the header of its `transcript.txt`). The session is then called "Session 19 (2026-11-21)" everywhere: in answers, on the Rules page and in the list above. Renumbering takes seconds; nothing is embedded again.
 - Each answer shows how it was routed (and the router's probability), and how many searches it ran.
 - **Sources** (right side): the passages the answer used, numbered like the citations. Click a `[2]` in the answer to jump to that passage. **Show context** loads the passages just before and after it. The scores are the reranker's relevance (`rel`), the meaning similarity (`sim`) and the keyword score (`kw`).
 - Conversations are kept in your browser. A follow-up like "and what about him?" is searched together with your previous question.
@@ -425,7 +432,7 @@ To fill in a character, edit their entry in `config\party.toml` (title, summary,
 - **Only the `transcript.txt` from an earlier run** (lines like `[00:00:06.299] Dungeon Master:`): import it, from wherever it is:
   ```powershell
   scribe import "C:\old\transcript.txt"
-  scribe import "C:\old\session5.txt" --id session-05 --date 2026-03-14   # no '# Recording' / '# Start time' header
+  scribe import "C:\old\session5.txt" --id session-05 --date 2026-03-14 --session 5   # no '# Recording' / '# Start time' header
   ```
   It becomes `data\transcripts\<recording id>\` with a `transcript.json`, so it counts as a real session (character pages included). Speaker names go through `config\speaker_map.txt`, so Discord names and the old "Vaylor" come out right. Times inside a turn are estimated; turn starts are exact. If the same recording was already transcribed properly, the import refuses, since that version is better.
 - **Folders from this tool** (with a `transcript.json` inside, e.g. an old `out-AqliOggnsXbo`): copy the folder into `data\transcripts\`, then re-index. They count like any other session, including on the character pages. If the old folder used the 0.45 s setting, refresh its speaker names and filters with `scribe craig --rewrite-outputs -o data\transcripts\FOLDER --min-gap 0.45`. If you still have the Craig zip, transcribing it again gives a much better transcript.
@@ -437,12 +444,13 @@ The site runs on your PC and Tailscale Funnel gives it a fixed `https://….ts.n
 **1. Logins (once).** Without any, the site refuses everything that comes through the tunnel.
 ```powershell
 scribe users add Ahmed --admin     # you: can upload, delete and re-index
+scribe users add Hazem --dm        # the DM: can add, edit and delete rules (D.12) and number sessions (D.3)
 scribe users add Seif              # members: read, browse the party, ask questions
 scribe users add Hazem
 scribe users add Abdo
 scribe users list
 ```
-Each asks for a password (8 characters or more), stored only as a hash in `config\users.toml` (not committed). `scribe users passwd NAME` sets a new one and signs that person out everywhere; `scribe users remove NAME` takes a login away. A running server picks up changes at once.
+Each asks for a password (8 characters or more), stored only as a hash in `config\users.toml` (not committed). `scribe users passwd NAME` sets a new one and signs that person out everywhere; `scribe users role NAME admin|dm|member` changes what someone may do; `scribe users remove NAME` takes a login away. A running server picks up changes at once.
 
 **2. Tailscale (once).** Install it from https://tailscale.com/download and sign in (the free Personal plan is enough). Then, in PowerShell (an Administrator one if it says access is denied):
 ```powershell
@@ -458,7 +466,7 @@ scribe serve
 
 **After a new session:** transcribe and correct as usual, then press **Re-index** in the site's Library tab (signed in as admin). Re-indexing from the site uses the models the server already has loaded; `scribe rag ingest` in a second terminal would load a second copy, and the server keeps answering from the old index until it restarts.
 
-**What a member sees:** the chat, the Party pages and the list of files. Uploading, deleting and Re-index are admin only, in the page and in the API. Conversations stay in each person's own browser.
+**What a member sees:** both chats, the Party and Rules pages and the list of files. Uploading, deleting and Re-index are admin only; adding, editing and deleting rules is for admins and the DM. Both are checked in the page and in the API. Conversations stay in each person's own browser.
 
 **Good to know:**
 - Every question uses your Gemini quota. If it runs out, answers come from Ollama on your GPU (D.5), or the site shows the sources without an answer.
@@ -466,6 +474,22 @@ scribe serve
 - Transcribing on the GPU while the site is up is slow (see Troubleshooting). Stop `scribe serve` for long transcriptions.
 
 To keep the site up while your PC is off, see the free-hosting plan in `docs\HOSTING-PLAN.md` (Option B).
+
+### D.12 Rules
+The **Rules** tab has two pages, and the **Rules** chat answers from both.
+
+**Books & house rules.** The rulebooks in `data\Books\`, each read rule by rule rather than page by page: a book's bookmarks (the PHB has about 900) become its contents, so "Grappling" or "Aboleth" is its own entry, cited by page. A book without bookmarks is split at its headings. Open a book to read it entry by entry; the search box finds every entry and house rule with all the words you type. Above the books are the **house rules** your table plays by. Admins and the DM add them with **Add a house rule**, and edit or delete them on their cards.
+
+**From the sessions.** Rulings the DM made, house rules decided and rules explained at the table, found in the transcripts by the LLM. Each has the session, the time, and what was said (in its own language, usually Arabic); **Show the moment** opens the lines around it. Admins and the DM can add one by hand (**Add a ruling**), fix one the LLM got wrong, or delete it. To read new sessions, press **Find the rules in them** on that page (it says how many LLM calls it takes first), or:
+```powershell
+scribe rules extract --dry-run      # which sessions, how many calls (about one per 6000 words)
+scribe rules extract                # read them, then index what was found
+```
+A run stopped by the daily quota carries on where it stopped the next time. Reading a session again (`--redo`) keeps the rules someone edited on the site.
+
+**The rules chat** puts your rules first, then the 2024 books, then older editions (only for ideas, and it says so). It also reads the story, so "What do you think this monster is?" gets what the sessions say about the creature, then the likeliest monster from the books. At most half its sources come from the story (`story_share` under `[rules]` in `rag.toml`). The story chat never reads the rulebooks.
+
+**Adding books.** Put the PDF in `data\Books\`, set its title and edition in `config\books.toml` (the rules chat uses the edition), and re-index. Your own rules can sit there too as `.md`, `.txt` or `.docx` (Markdown headings become entries). Rules added on the site are saved in `data\rules\` and indexed at once. `scribe rules books` shows how each book was read; one with no text is a scan and needs OCR first (for example `ocrmypdf --skip-text in.pdf out.pdf`).
 
 ---
 
@@ -486,6 +510,9 @@ To keep the site up while your PC is off, see the free-hosting plan in `docs\HOS
 | UI says "No language model could answer" | Gemini is out of calls and Ollama isn't running. Start Ollama (D.5), or wait for the daily reset. The sources are still shown. |
 | UI says "The archive is empty" | Add files to `data\documents\` and press **Re-index** (or `scribe rag ingest`). |
 | A PDF gives 0 passages | It's scanned; see D.8. |
+| A rulebook says "No text in this PDF" | It's a scan. OCR it (`ocrmypdf --skip-text in.pdf out.pdf`), replace the file, re-index. |
+| No **Add** / **Edit** buttons on the Rules page | Only admins and the DM change rules: `scribe users role NAME dm`. |
+| "Find the rules" stopped part way | The daily quota ran out. Press it again tomorrow (or run `scribe rules extract`); it carries on. |
 | Answers miss something you know is there | `scribe rag search "..."` to see what retrieval finds. Try the other mode (One-step / Multi-step), or name the thing exactly as it's written. |
 | Friends get "This site has no logins yet" | Add logins (D.11, step 1). The site refuses tunnel traffic until there is one. |
 | The site keeps sending you back to "Sign in" | The login expired (`session_days` in `rag.toml`), the password was changed, or cookies are blocked for the site. |
@@ -500,9 +527,9 @@ To keep the site up while your PC is off, see the free-hosting plan in `docs\HOS
 ```powershell
 .\.venv-qwencleo\Scripts\Activate.ps1
 
-# Craig zip (put it in data\recordings first)
-scribe craig "data\recordings\SESSION.zip"
-scribe craig --rewrite-outputs -o data\transcripts\SESSION_ID
+# Craig zip (put it in data\recordings first); --session: the campaign's session number
+scribe craig "data\recordings\SESSION.zip" --session 19
+scribe craig --rewrite-outputs -o data\transcripts\SESSION_ID [--session 19]
 
 # Phone recording
 scribe phone --enroll "data\recordings\CRAIG.zip" --speaker-map config\speaker_map.txt   # add voices (optional)
@@ -514,10 +541,14 @@ scribe correct -o data\transcripts\SESSION_ID --audio "data\recordings\SESSION.z
 
 # Archive
 scribe import "OLD\transcript.txt"   # an old transcript as a session
-scribe rag ingest         # after adding documents or transcripts
+scribe rag ingest         # after adding documents, books or transcripts
 scribe serve              # chat UI on http://127.0.0.1:8000
 
+# Rules (D.12)
+scribe rules books                # how each rulebook was read
+scribe rules extract --dry-run    # then without --dry-run: rules from new sessions
+
 # Sharing it (D.11)
-scribe users add NAME [--admin]   # passwd NAME / remove NAME / list
+scribe users add NAME [--admin|--dm]   # role NAME dm / passwd NAME / remove NAME / list
 tailscale funnel --bg 8000        # once; tailscale funnel reset turns it off
 ```

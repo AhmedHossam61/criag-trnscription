@@ -17,9 +17,10 @@ import tomllib
 from dataclasses import dataclass, field, fields
 from pathlib import Path
 
+from ..sessions import read_info, session_number, session_title
 from ..transcription.filters import normalize_arabic
 from .config import RagConfig
-from .documents import DOCUMENT_TYPES, SourceFile, fmt_clock, read_sections, transcript_title
+from .documents import DOCUMENT_TYPES, SourceFile, fmt_clock, read_sections
 
 ROLES = ("main", "companion")
 
@@ -244,9 +245,9 @@ class Party:
         for path in paths:
             data = json.loads(path.read_text(encoding="utf-8"))
             segments = [s for s in data.get("segments", []) if not s.get("dropped")]
-            info_file = path.parent / "recording.json"
-            info = json.loads(info_file.read_text(encoding="utf-8")) if info_file.exists() else {}
-            sessions.append({"id": path.parent.name, "title": transcript_title(path),
+            info = read_info(path.parent)
+            sessions.append({"id": path.parent.name, "title": session_title(path.parent, info),
+                             "number": session_number(info),
                              "date": (info.get("Start time") or "")[:10], "segments": segments,
                              # normalized once here, not once per character per page view
                              "norm": [normalize_arabic(s.get("text", "")) for s in segments]})
@@ -254,6 +255,11 @@ class Party:
         self._sessions_cache = (stamp, sessions)
         self._appearances.clear()
         return sessions
+
+    def sessions(self) -> list[dict]:
+        """Every session: id, title, date and its spoken lines."""
+        with self._lock:
+            return self._sessions()
 
     # -- what a page shows --------------------------------------------------
 
@@ -303,7 +309,8 @@ class Party:
             if sheet and sheet.resolve().is_relative_to(self.config.root.resolve()) else None
         docs: dict[str, dict] = {}
         for p in passages:
-            if p.kind == "transcript" or p.doc_id == sheet_id or match is None:
+            # rulebooks name everyone sometime ("Kael"), and they aren't the party's documents
+            if p.kind == "transcript" or p.collection == "rules" or p.doc_id == sheet_id or match is None:
                 continue
             text = normalize_arabic(p.text)
             m = match.search(text)

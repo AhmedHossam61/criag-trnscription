@@ -14,6 +14,7 @@ from pathlib import Path
 
 import numpy as np
 
+from ..sessions import SESSION_KEY
 from .audio import (
     SpeechCheck, build_chunks, chunk_peak_db, close_pcm, decode_to_pcm, open_pcm,
     read_chunk_audio,
@@ -190,6 +191,9 @@ def check_recording_match(outdir: Path, info: dict[str, str], min_gap_s: float) 
                 f"  To finish or rewrite that folder: add --min-gap {saved_gap:g}\n"
                 f"  To transcribe with the new setting: use a different -o directory."
             )
+        # A number given earlier (--session, or the site) stays unless this run gives another.
+        if SESSION_KEY in saved:
+            info.setdefault(SESSION_KEY, saved[SESSION_KEY])
     elif has_segments:
         sys.exit(
             f"error: {outdir} has a segments.jsonl from an unknown recording. "

@@ -67,9 +67,10 @@ class BM25:
             out[docs] += idf * tf * (self.k1 + 1) / (tf + norm[docs])
         return out
 
-    def top(self, query: str, k: int) -> list[tuple[int, float]]:
+    def top(self, query: str, k: int, among: np.ndarray | None = None) -> list[tuple[int, float]]:
+        """The k best passages; with `among` (a mask), only from those."""
         s = self.scores(query)
-        hits = np.flatnonzero(s > 0)
+        hits = np.flatnonzero((s > 0) if among is None else (s > 0) & among)
         if not len(hits):
             return []
         best = hits[np.argsort(-s[hits])[:k]]

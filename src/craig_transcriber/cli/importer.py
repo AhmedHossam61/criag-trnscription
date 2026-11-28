@@ -4,7 +4,7 @@
 Usage:
     scribe import "old\\transcript.txt"                 # -> data/transcripts/<recording id>/
     scribe import old\\*.txt                            # several at once
-    scribe import notes.txt --id session-05 --date 2026-03-14
+    scribe import notes.txt --id session-05 --date 2026-03-14 --session 5
 
 For transcripts made by an earlier version of this tool when only the text is
 left (no segments.jsonl): lines like
@@ -33,6 +33,7 @@ import time
 from pathlib import Path
 
 from ..paths import DOCUMENTS_DIR, TRANSCRIPTS_DIR
+from ..sessions import SESSION_KEY, number_arg, with_number
 from ..transcription.speakers import default_speaker_map, is_skipped, load_speaker_map, map_speaker
 
 HEADER = re.compile(r"^#(?!#)\s*([^:`]+?)\s*:\s*(.*)$")       # "# Start time: ...", not "### name `0:01`"
@@ -133,6 +134,8 @@ def import_file(path: Path, args, speaker_map: dict[str, str]) -> bool:
         return False
     if args.date:
         info["Start time"] = args.date
+    if args.session is not None:
+        info = with_number(info, args.session)
     folder_id = args.id or info.get("Recording") or re.sub(r"[^\w.-]+", "-", path.stem).strip("-")
     info.setdefault("Recording", folder_id)
     out = args.output_root / folder_id
@@ -164,7 +167,8 @@ def import_file(path: Path, args, speaker_map: dict[str, str]) -> bool:
     for seg in segments:
         speakers[seg["speaker"]] = speakers.get(seg["speaker"], 0) + 1
     date = (info.get("Start time") or "no date")[:10]
-    print(f"{path.name} -> {out}  ({date}, {len(segments)} lines)")
+    number = f"Session {info[SESSION_KEY]}, " if info.get(SESSION_KEY) else ""
+    print(f"{path.name} -> {out}  ({number}{date}, {len(segments)} lines)")
     print("  " + ", ".join(f"{name} {n}" for name, n in sorted(speakers.items(), key=lambda kv: -kv[1])))
     if moved:
         print(f"  moved the original out of data/documents to {original.name} in that folder")
@@ -182,13 +186,15 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("files", nargs="+", type=Path, help="transcript .txt files")
     parser.add_argument("--id", help="folder name (default: the '# Recording:' line, else the file name)")
     parser.add_argument("--date", help="session date, YYYY-MM-DD, when the file has no '# Start time:' line")
+    parser.add_argument("--session", type=number_arg, default=None, metavar="N",
+                        help="the campaign's session number, e.g. 13 (or a '# Session: 13' line in the file)")
     parser.add_argument("--speaker-map", type=Path, default=default_speaker_map(),
                         help="Discord username -> name (default config/speaker_map.txt)")
     parser.add_argument("--output-root", type=Path, default=TRANSCRIPTS_DIR, help=argparse.SUPPRESS)
     parser.add_argument("--force", action="store_true", help="replace an earlier import of the same session")
     args = parser.parse_args(argv)
-    if args.id and len(args.files) > 1:
-        parser.error("--id names one session; import the files one at a time")
+    if (args.id or args.session) and len(args.files) > 1:
+        parser.error("--id and --session name one session; import the files one at a time")
 
     speaker_map = load_speaker_map(args.speaker_map) if args.speaker_map else {}
     done = sum(import_file(p, args, speaker_map) for p in args.files)
