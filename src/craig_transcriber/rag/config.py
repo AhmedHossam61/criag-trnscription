@@ -52,6 +52,15 @@ class StoriesConfig:
 
 
 @dataclass
+class VoicesConfig:
+    # Voice clones (ElevenLabs), made from the samples on each Picture and voice page.
+    # The keys go in .env: ELEVEN_API_KEY_<character>, or ELEVEN_API_KEY for everyone;
+    # one out of credits hands over to the next (server/voice_clone.py).
+    model: str = "eleven_multilingual_v2"   # eleven_v3 speaks with more feeling
+    max_phrase: int = 500                    # characters per phrase: each one costs that much of the quota
+
+
+@dataclass
 class ChunkingConfig:
     chunk_words: int = 220
     overlap_words: int = 40
@@ -141,6 +150,7 @@ class RagConfig:
     rules: RulesConfig = field(default_factory=RulesConfig)
     lore: LoreConfig = field(default_factory=LoreConfig)
     stories: StoriesConfig = field(default_factory=StoriesConfig)
+    voices: VoicesConfig = field(default_factory=VoicesConfig)
     chunking: ChunkingConfig = field(default_factory=ChunkingConfig)
     embedding: EmbeddingConfig = field(default_factory=EmbeddingConfig)
     retrieval: RetrievalConfig = field(default_factory=RetrievalConfig)

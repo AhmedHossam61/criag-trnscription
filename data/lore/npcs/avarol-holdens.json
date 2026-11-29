@@ -8,7 +8,7 @@
   "Averol Holdings"
  ],
  "summary": "A historical figure from around 100 years ago connected to the kingdom's history and echo shards.",
- "details": "",
+ "details": "the body that was found by Vaelor inside the house is for a test subject for Avarol Holdens, not Avarol's body.\n\nAvarol's body is buried outside of Danafor in a place now one knows.",
  "seen": [
   {
    "session": "undated-session",
@@ -58,5 +58,7 @@
  ],
  "found": true,
  "added": "2026-11-28",
- "title": "NPC: Avarol Holdens"
+ "title": "NPC: Avarol Holdens",
+ "edited_by": "Seif",
+ "edited": "2026-11-29"
 }

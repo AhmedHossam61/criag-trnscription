@@ -1,0 +1,258 @@
+"""
+Pictures and voices put up on the site: a character's full-body picture and
+the voice that greets their player, and the DM's own (kept under "dm").
+
+    data/art/<who>/art.json    what was put up, which picture and voice are in use, their voice clone
+    data/art/<who>/<id>.<ext>  each file, as it came
+
+Nothing in assets/ is touched: until something here is chosen, the picture and
+voice there are used, as before, and choosing the original goes back to them.
+
+Every voice put up is a sample for their voice clone (ElevenLabs makes it:
+server/voice_clone.py), and what the clone says is kept beside the samples, to
+hear again, download or greet with. Deleting puts a file aside; Restore brings
+it back.
+"""
+
+from __future__ import annotations
+
+import re
+import secrets
+import threading
+import time
+from pathlib import Path
+
+from .rules import _read_json, _write_json
+
+# What can be put up: a picture moves if it's a GIF or a video. A phrase is what the clone said.
+TYPES = {"picture": (".png", ".jpg", ".jpeg", ".webp", ".gif", ".mp4", ".webm"),
+         "sample": (".mp3", ".m4a", ".ogg", ".opus", ".wav", ".aac"),
+         "phrase": (".mp3",)}
+WHAT = {"picture": "picture", "sample": "voice sample", "phrase": "phrase"}
+MAX_SAMPLES = 25        # the newest ones go to the clone
+
+
+def looks_like(suffix: str, head: bytes) -> bool:
+    """Whether a file starts the way its type does, so a renamed one is caught."""
+    frame = len(head) > 1 and head[0] == 0xFF and head[1] & 0xE0 == 0xE0      # an MPEG or ADTS audio frame
+    riff = head[:4] == b"RIFF"
+    return {".png": head.startswith(b"\x89PNG\r\n\x1a\n"), ".gif": head[:6] in (b"GIF87a", b"GIF89a"),
+            ".jpg": head.startswith(b"\xff\xd8\xff"), ".jpeg": head.startswith(b"\xff\xd8\xff"),
+            ".webp": riff and head[8:12] == b"WEBP", ".wav": riff and head[8:12] == b"WAVE",
+            ".mp4": head[4:8] == b"ftyp", ".m4a": head[4:8] == b"ftyp", ".webm": head.startswith(b"\x1a\x45\xdf\xa3"),
+            ".ogg": head.startswith(b"OggS"), ".opus": head.startswith(b"OggS"),
+            ".mp3": head.startswith(b"ID3") or frame, ".aac": head.startswith(b"ADIF") or frame}[suffix]
+
+
+def _now() -> str:
+    return time.strftime("%Y-%m-%d %H:%M:%S")
+
+
+def _clean(text: str, limit: int) -> str:
+    return str(text or "").strip()[:limit]
+
+
+class Art:
+    def __init__(self, folder: Path):
+        self.dir = folder
+        self._lock = threading.RLock()
+
+    # -- storage ---------------------------------------------------------------
+
+    def _folder(self, who: str) -> Path:
+        if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", who):
+            raise KeyError(who)
+        return self.dir / who
+
+    def _data(self, who: str) -> dict:
+        return {"picture": "", "voice": "", "items": [], "clone": None} | _read_json(self._folder(who) / "art.json")
+
+    def _save(self, who: str, data: dict) -> None:
+        _write_json(self._folder(who) / "art.json", data)
+
+    @staticmethod
+    def _find(data: dict, item_id: str, deleted: bool = False) -> dict:
+        item = next((i for i in data["items"] if i["id"] == item_id), None)
+        if item is None or bool(item.get("deleted")) != deleted:
+            raise KeyError(item_id)
+        return item
+
+    def path(self, who: str, item: dict) -> Path:
+        return self._folder(who) / item["file"]
+
+    def file(self, who: str, item_id: str) -> Path:
+        """An item's file, deleted ones too (to hear before bringing one back)."""
+        item = next((i for i in self._data(who)["items"] if i["id"] == item_id), None)
+        if item is None or not self.path(who, item).is_file():
+            raise KeyError(item_id)
+        return self.path(who, item)
+
+    # -- what is shown -----------------------------------------------------------
+
+    def chosen(self, who: str, kind: str) -> Path | None:
+        """The picture or voice chosen here; None for the original in assets/."""
+        if not (self.dir / who / "art.json").is_file():
+            return None
+        data = self._data(who)
+        try:
+            path = self.path(who, self._find(data, data[kind])) if data[kind] else None
+        except KeyError:
+            return None
+        return path if path and path.is_file() else None
+
+    def view(self, who: str) -> dict:
+        """Everything put up for them, the newest first, and their clone (whether the samples changed since)."""
+        data = self._data(who)
+        live = [i for i in data["items"] if not i.get("deleted")]
+        of = lambda kind: [i for i in reversed(live) if i["kind"] == kind]   # noqa: E731
+        clone = data["clone"]
+        if clone:
+            used = set(clone["samples"])
+            clone = {k: clone.get(k, "") for k in ("made", "by", "verify", "key")} | {
+                "samples": len(used), "stale": used != {i["id"] for i in of("sample")[:MAX_SAMPLES]}}
+        return {"picture": data["picture"], "voice": data["voice"], "pictures": of("picture"),
+                "samples": of("sample"), "phrases": of("phrase"), "clone": clone,
+                "deleted": sorted((i for i in data["items"] if i.get("deleted")), key=lambda i: i["deleted"], reverse=True)}
+
+    # -- changing it ---------------------------------------------------------------
+
+    def add(self, who: str, kind: str, name: str, content: bytes, by: str, text: str = "", use: bool = False,
+            key: str = "") -> dict:
+        """
+        A new picture, sample or phrase; `use` shows it (a picture) or greets with
+        it (a voice) from now on. `key`: which ElevenLabs key said a phrase.
+        """
+        suffix = Path(name).suffix.lower()
+        if suffix not in TYPES[kind]:
+            raise ValueError(f"{name or 'that file'}: a {WHAT[kind]} must be {', '.join(TYPES[kind])}")
+        if not looks_like(suffix, content[:16]):
+            raise ValueError(f"{name} isn't really a {suffix[1:].upper()} file")
+        item = {"id": "a-" + secrets.token_hex(4), "kind": kind, "file": "", "name": _clean(name, 150),
+                "text": _clean(text, 2000), "by": by, "added": _now()} | ({"key": key} if key else {})
+        item["file"] = item["id"] + suffix
+        with self._lock:
+            folder = self._folder(who)
+            folder.mkdir(parents=True, exist_ok=True)
+            (folder / item["file"]).write_bytes(content)
+            data = self._data(who)
+            data["items"].append(item)
+            if use:
+                data["picture" if kind == "picture" else "voice"] = item["id"]
+            self._save(who, data)
+        return item
+
+    def choose(self, who: str, kind: str, item_id: str) -> None:
+        """The picture or voice to use: one put up here, or "" for the original."""
+        with self._lock:
+            data = self._data(who)
+            if item_id and (self._find(data, item_id)["kind"] == "picture") != (kind == "picture"):
+                raise ValueError(f"that isn't a {kind}")
+            data[kind] = item_id
+            self._save(who, data)
+
+    def describe(self, who: str, item_id: str, text: str) -> dict:
+        """What a sample says: the clone learns better with it."""
+        with self._lock:
+            data = self._data(who)
+            item = self._find(data, item_id)
+            if item["kind"] != "sample":
+                raise ValueError("only a voice sample's words can change")
+            item["text"] = _clean(text, 2000)
+            self._save(who, data)
+            return item
+
+    def delete(self, who: str, item_id: str, by: str) -> dict:
+        with self._lock:
+            data = self._data(who)
+            item = self._find(data, item_id)
+            if item_id in (data["picture"], data["voice"]):
+                raise ValueError("it's in use: choose another one first")
+            item["deleted"], item["deleted_by"] = _now(), by
+            self._save(who, data)
+            return item
+
+    def restore(self, who: str, item_id: str) -> dict:
+        with self._lock:
+            data = self._data(who)
+            item = self._find(data, item_id, deleted=True)
+            item.pop("deleted")
+            item.pop("deleted_by", None)
+            self._save(who, data)
+            return item
+
+    # -- their voice clone -----------------------------------------------------------
+    # `accounts` are ElevenLabs keys in the order to try them (server/voice_clone.py).
+    # A voice lives in the account that made it: "voices" keeps its id in each account
+    # (by the key's fingerprint), and another account learns it from the same samples.
+
+    @staticmethod
+    def _voices(clone: dict, accounts) -> dict:
+        """The voice's id in each account. One made before keys were tried in turn lives in the first key's."""
+        if "voices" in clone:
+            return dict(clone["voices"])
+        return {accounts[0].fingerprint: clone["voice_id"]} if clone.get("voice_id") and accounts else {}
+
+    @staticmethod
+    def _first(accounts, call):
+        """The first account that does it, and the ones before it that said no (out of credits, say)."""
+        skipped = []
+        for account in accounts:
+            try:
+                return call(account), account, skipped
+            except Exception as exc:          # VoiceCloneError; others, and refusals not about the account, stop
+                if not getattr(exc, "account", False):
+                    raise
+                skipped.append(f"{account.label}: {exc}")
+        raise ValueError("no ElevenLabs key could do it. " + "; ".join(skipped) if skipped else "no ElevenLabs key")
+
+    def make_clone(self, who: str, accounts, name: str, by: str, clean: bool = False) -> tuple[dict, list[str]]:
+        """
+        The first account that can makes their voice from the newest samples. A
+        clone made before is let go in every account that has it.
+        """
+        samples = [i for i in self._data(who)["items"] if i["kind"] == "sample" and not i.get("deleted")][-MAX_SAMPLES:]
+        if not samples:
+            raise ValueError("put up a voice sample first")
+        paths = [self.path(who, i) for i in samples]
+        made, account, skipped = self._first(accounts, lambda a: a.clone(name, paths, clean=clean))
+        with self._lock:
+            data = self._data(who)
+            old = data["clone"]
+            data["clone"] = {"voices": {account.fingerprint: made["voice_id"]}, "samples": [i["id"] for i in samples],
+                             "clean": clean, "made": _now(), "by": by, "key": account.label,
+                             "verify": bool(made.get("requires_verification"))}
+            self._save(who, data)
+        before = self._voices(old, accounts) if old else {}
+        for a in accounts:
+            if (voice_id := before.get(a.fingerprint)) and voice_id != made["voice_id"]:
+                a.forget(voice_id)
+        return data["clone"], skipped
+
+    def say(self, who: str, accounts, text: str, by: str, name: str) -> tuple[dict, list[str]]:
+        """Their clone says it, in the first account with credits left; kept as a phrase."""
+        data = self._data(who)
+        clone = data["clone"]
+        if not clone:
+            raise ValueError("make the voice first")
+        voices = self._voices(clone, accounts)
+
+        def speak(account):
+            if account.fingerprint not in voices:     # this account doesn't know the voice yet: it learns it
+                made = [i for i in data["items"] if i["id"] in clone["samples"] and self.path(who, i).is_file()]
+                if not made:
+                    raise ValueError("the samples it was made from are gone: make it again")
+                voices[account.fingerprint] = account.clone(name, [self.path(who, i) for i in made],
+                                                             clean=clone.get("clean", False))["voice_id"]
+                self._keep_voices(who, voices)
+            return account.say(voices[account.fingerprint], text)
+
+        audio, account, skipped = self._first(accounts, speak)
+        return self.add(who, "phrase", "phrase.mp3", audio, by, text=text, key=account.label), skipped
+
+    def _keep_voices(self, who: str, voices: dict) -> None:
+        with self._lock:
+            data = self._data(who)
+            if data["clone"]:
+                data["clone"]["voices"] = data["clone"].get("voices", {}) | voices
+                data["clone"].pop("voice_id", None)      # now in "voices"
+                self._save(who, data)

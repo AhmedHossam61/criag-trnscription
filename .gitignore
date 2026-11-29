@@ -234,3 +234,5 @@ config/users.toml
 data/.session_secret
 # The players' plans: kept from the DM, so not in a repository they may read
 data/plans/
+# Pictures and voices put up on the lore site: the voice samples are the players' own
+data/art/

@@ -132,3 +132,13 @@ max_upload_mb = 50
 # tunnel until a login exists.
 users = "config/users.toml"
 session_days = 30          # how long a login lasts before signing in again
+
+[voices]
+# Voice clones: on each character's Picture and voice page, their player puts
+# up samples, ElevenLabs makes the voice from them, and it says what they type.
+# The keys go in .env as ELEVEN_API_KEY_<character> (ELEVEN_API_KEY_vaelor,
+# ELEVEN_API_KEY_vaelor_2; ELEVEN_API_KEY_dm for the DM), or ELEVEN_API_KEY for
+# everyone. One out of credits hands over to the next: theirs, everyone's, then
+# the other characters'. Instant cloning needs a paid ElevenLabs plan.
+model = "eleven_multilingual_v2"   # or "eleven_v3": more feeling, more languages
+max_phrase = 500                   # characters per phrase; each costs that much of the quota

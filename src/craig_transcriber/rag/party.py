@@ -19,6 +19,7 @@ from pathlib import Path
 
 from ..sessions import read_info, session_number, session_title
 from ..transcription.filters import normalize_arabic
+from .art import Art
 from .config import RagConfig
 from .documents import DOCUMENT_TYPES, SourceFile, fmt_clock, read_sections
 
@@ -153,6 +154,7 @@ class Party:
     def __init__(self, config: RagConfig):
         self.config = config
         self.roster_path = config.path(config.party.roster)
+        self.art = Art(config.root / "data" / "art")      # pictures and voices put up on the site
         self._roster: tuple[float, list[Character]] = (-1.0, [])
         self._files: dict[Path, tuple[float, object]] = {}
         # Scanning every session for a character takes a while, so results are
@@ -228,17 +230,25 @@ class Party:
         images = sorted(p for p in folder.iterdir() if p.is_file() and p.suffix.lower() in PORTRAIT_TYPES)
         return next((p for p in images if p.stem.lower() == "portrait"), images[0] if images else None)
 
-    def full_picture(self, c: Character, still: bool = False) -> Path | None:
-        """The `full` setting, or else the big picture in assets/<character>/ (pick_picture)."""
+    def full_picture(self, c: Character, still: bool = False, uploaded: bool = True) -> Path | None:
+        """
+        The picture chosen on their Picture and voice page, or else the `full`
+        setting, or else the big picture in assets/<character>/ (pick_picture).
+        """
+        if uploaded and (up := self.art.chosen(c.id, "picture")):
+            return None if still and up.suffix.lower() not in PORTRAIT_TYPES else up   # nothing still beside it
         if c.full:
             p = self.config.path(c.full)
             if p and p.is_file() and p.suffix.lower() in (PORTRAIT_TYPES if still else PICTURE_TYPES):
                 return p
         return pick_picture(self.asset_folder(c), still, skip=self.portrait(c))
 
-    def voice(self, c: Character) -> Path | None:
-        """assets/<character>/voice.*: what they say when their player signs in."""
-        return pick_voice(self.asset_folder(c))
+    def voice(self, c: Character, uploaded: bool = True) -> Path | None:
+        """
+        What they say when their player signs in: the voice chosen on their
+        Picture and voice page, or else assets/<character>/voice.*.
+        """
+        return (uploaded and self.art.chosen(c.id, "voice")) or pick_voice(self.asset_folder(c))
 
     def sheet_path(self, c: Character) -> Path | None:
         """The `sheet` setting, or else a file in data/documents/characters named after them."""

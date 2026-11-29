@@ -27,6 +27,12 @@ are refused.
     GET    /api/party/{id}/story  their timeline and the people in their story (the AI's reading)
     POST   /api/party/{id}/story  read their story again (LLM; their player, the DM or an admin)
     GET    /api/dm/picture, /api/dm/voice   the DM's own (assets/DM/): they play no one
+    GET    /api/art/{who}         the pictures, voice samples and clone's phrases put up for a character (or "dm"),
+                                   for their player, the DM and admins;  .../items/{id} one file, .../original/{kind}
+    POST   /api/art/{who}/pictures  one file, shown from then on;  POST .../voices samples ("greet": the first greets)
+    PUT    /api/art/{who}         {"picture"?, "voice"?}: which is used ("" the original in assets/)
+    PUT    /api/art/{who}/items/{id}  {"text"}: what a sample says;  DELETE puts one aside, POST .../restore
+    POST   /api/art/{who}/clone   {"clean"}: ElevenLabs makes their voice from the samples;  .../say {"text"}
     GET    /api/welcome           who greets you (as at sign-in): Home shows it when you come back after a while
     GET    /api/lore              lore notes, the fields each kind of suggestion has
     POST   /api/lore/suggestions  {"kind", "target", "fields", "source"}: waits for review (an admin's or DM's goes in)
@@ -91,7 +97,8 @@ from ..rag.engine import SCOPES, RagEngine
 from ..rag.glossary import add_line, add_spelling, glossary_sections, write_glossary
 from ..llm.base import LLMUnavailable
 from ..rag.lore import CHARACTER_FIELDS, FIELDS, TOPICS, check_suggestion, draft_merge, find_npcs, plan_npc_search
-from ..rag.party import VIDEO_TYPES, image_version, pick_picture, pick_voice
+from ..rag.art import TYPES as ART_TYPES
+from ..rag.party import PORTRAIT_TYPES, VIDEO_TYPES, image_version, pick_picture, pick_voice
 from ..rag.rules import _read_json, _write_json, extract_sessions, plan_extraction
 from ..rag.stories import Stories, read_story, story_status, with_links
 from ..sessions import parse_number, session_number, session_title, set_session_number
@@ -99,6 +106,7 @@ from .auth import Auth, TooManyAttempts
 from .comics import cast, load_comics
 from .plans import FIELDS as PLAN_FIELDS, STATUSES as PLAN_STATUSES, Plans, Viewer
 from .images import sized
+from .voice_clone import ElevenLabs, VoiceCloneError, find_keys
 
 STATIC = Path(__file__).with_name("static")
 EMBLEM_TYPES = (".png", ".svg", ".webp", ".jpg", ".jpeg")
@@ -260,6 +268,23 @@ class GlossaryRename(BaseModel):
     skip: bool = False                        # it isn't them: stop offering it
 
 
+class ArtChoice(BaseModel):
+    picture: str | None = None                # one put up on the site, or "" for the original
+    voice: str | None = None
+
+
+class ArtText(BaseModel):
+    text: str = Field(default="", max_length=2000)   # what a voice sample says
+
+
+class CloneRequest(BaseModel):
+    clean: bool = False                       # ElevenLabs takes the background noise out first
+
+
+class SayRequest(BaseModel):
+    text: str
+
+
 def safe_name(name: str) -> str:
     """Keep a file name readable but harmless: no folders, no odd characters."""
     stem = Path(name or "upload").name
@@ -295,7 +320,7 @@ def find_emblem(configured: Path | None) -> Path | None:
     return next((p for p in candidates if p.is_file()), None)
 
 
-def create_app(engine: RagEngine, *, warm_up: bool = True) -> FastAPI:
+def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> FastAPI:
     config = engine.config
     docs_dir = config.path(config.sources.documents)
     image_cache = config.root / "data" / ".cache" / "images"
@@ -336,10 +361,17 @@ def create_app(engine: RagEngine, *, warm_up: bool = True) -> FastAPI:
     banner = find_emblem(config.path(config.party.banner))
     banner_url = f"/banner?v={image_version(banner)}" if banner else None
     dm_folder = config.path(config.party.dm)
+    art = engine.party.art
+
+    def dm_file(kind: str, still: bool = False, uploaded: bool = True) -> Path | None:
+        """The DM's picture or voice: chosen on the site, or else in assets/DM/."""
+        if uploaded and (up := art.chosen("dm", kind)):
+            return None if still and up.suffix.lower() not in PORTRAIT_TYPES else up   # nothing still beside it
+        return pick_voice(dm_folder) if kind == "voice" else pick_picture(dm_folder, still=still)
 
     def dm_art() -> dict | None:
-        """The DM's own picture and voice (assets/DM/): they play no one, so these greet them."""
-        picture, still, voice = pick_picture(dm_folder), pick_picture(dm_folder, still=True), pick_voice(dm_folder)
+        """The DM's own picture and voice (assets/DM/, or put up on the site): they play no one, so these greet them."""
+        picture, still, voice = dm_file("picture"), dm_file("picture", still=True), dm_file("voice")
         if not (picture or voice):
             return None
         return {"picture": f"/api/dm/picture?v={image_version(picture)}" if picture else None,
@@ -541,6 +573,7 @@ def create_app(engine: RagEngine, *, warm_up: bool = True) -> FastAPI:
             "story": story_view(request, c),
             "written": lore.character(c.id), "fields": CHARACTER_FIELDS,
             "can_suggest": may_write_about(request, c.id), "yours": bool(user and user.character == c.id),
+            "can_change_art": may_write_about(request, c.id),
             "waiting": len(waiting), "your_waiting": [s for s in waiting if s["by"].lower() == me]}
 
     # -- their story: the AI reads each character's sheet once ------------------
@@ -639,17 +672,188 @@ def create_app(engine: RagEngine, *, warm_up: bool = True) -> FastAPI:
 
     @app.get("/api/dm/picture", include_in_schema=False)
     def dm_picture(request: Request, w: int | None = None, v: str = "", still: bool = False):
-        path = pick_picture(dm_folder, still=still)
+        path = dm_file("picture", still=still)
         if path is None:
             raise HTTPException(404, "no picture for the DM")
         return send_image(request, path, w, v)
 
     @app.get("/api/dm/voice", include_in_schema=False)
     def dm_voice(request: Request, v: str = ""):
-        path = pick_voice(dm_folder)
+        path = dm_file("voice")
         if path is None:
             raise HTTPException(404, "no voice for the DM")
         return send_image(request, path, None, v)
+
+    # -- pictures and voices put up on the site, and the voice clone ----------------
+    # A character's: their player, the DM or an admin. The DM's own ("dm"): the DM or an admin.
+
+    def elevenlabs(names: list[str]) -> list:
+        """Every ElevenLabs key's account, in the order to try them: theirs, everyone's, then the others'."""
+        return [ElevenLabs(key, config.voices.model, label=label) for label, key in find_keys(names)]
+
+    make_voice = voice_maker or elevenlabs        # tests bring their own
+    cloning, cloning_lock = set(), threading.Lock()   # whose voice ElevenLabs is making now
+
+    def art_owner(request: Request, owner: str) -> dict:
+        """Whose picture and voice, if they may change them, and the originals in assets/."""
+        if owner == "dm":
+            user = request.state.user
+            if auth.enabled and not (user and user.rules_editor):
+                raise HTTPException(403, "only the DM or an admin can change the DM's picture and voice")
+            return {"key": "dm", "name": "Dungeon Master", "names": ["dm"],
+                    "picture": dm_file("picture", uploaded=False), "voice": dm_file("voice", uploaded=False)}
+        c = _character(owner)
+        if not may_write_about(request, c.id):
+            raise HTTPException(403, f"only {c.name}'s player, the DM or an admin can change their picture and voice")
+        return {"key": c.id, "name": c.name, "names": [c.id, c.name],
+                "picture": engine.party.full_picture(c, uploaded=False), "voice": engine.party.voice(c, uploaded=False)}
+
+    def art_call(action):
+        """A change to someone's pictures and voices; its errors as HTTP ones."""
+        try:
+            return action()
+        except KeyError as exc:
+            raise HTTPException(404, "no such file") from exc
+        except (ValueError, VoiceCloneError) as exc:
+            raise HTTPException(422, sentence(str(exc))) from exc
+
+    def env_name(o: dict) -> str:
+        return "ELEVEN_API_KEY_" + o["key"].replace("-", "_")
+
+    def voice_for(o: dict) -> list:
+        accounts = make_voice(o["names"])
+        if not accounts:
+            raise HTTPException(422, f"No ElevenLabs key for {o['name']} yet: whoever runs the site adds "
+                                     f"{env_name(o)} (or ELEVEN_API_KEY, for everyone) to .env.")
+        return accounts
+
+    def switched(skipped: list[str], used: str) -> str:
+        """The keys that said no (out of credits, say) before one did it, for the page."""
+        return f"{' '.join(sentence(s) for s in skipped)} So {used} did it." if skipped else ""
+
+    def art_page(o: dict, **extra) -> dict:
+        """Everything on their Picture and voice page; `extra` names what was just put up or said."""
+        key = o["key"]
+        view = art.view(key)
+        for item in (*view["pictures"], *view["samples"], *view["phrases"], *view["deleted"]):
+            path = art.path(key, item)
+            item["url"] = f"/api/art/{key}/items/{item['id']}?v={image_version(path)}" if path.is_file() else None
+            item["video"] = path.suffix.lower() in VIDEO_TYPES
+        return view | extra | {
+            "owner": key, "name": o["name"],
+            "original": {k: f"/api/art/{key}/original/{k}?v={image_version(o[k])}" if o[k] else None
+                         for k in ("picture", "voice")},
+            "original_video": bool(o["picture"] and o["picture"].suffix.lower() in VIDEO_TYPES),
+            "types": {k: ART_TYPES[k] for k in ("picture", "sample")}, "max_mb": config.server.max_upload_mb,
+            "keys": [a.label for a in make_voice(o["names"])], "clone_key": env_name(o),
+            "cloning": key in cloning, "max_phrase": config.voices.max_phrase}
+
+    def read_upload(upload_file: UploadFile) -> tuple[str, bytes]:
+        name = safe_name(upload_file.filename or "")
+        limit = config.server.max_upload_mb * 1024 * 1024
+        content = upload_file.file.read(limit + 1)
+        if len(content) > limit:
+            raise ValueError(f"{name} is larger than {config.server.max_upload_mb} MB")
+        return name, content
+
+    @app.get("/api/art/{owner}")
+    def art_get(request: Request, owner: str):
+        return art_page(art_owner(request, owner))
+
+    @app.post("/api/art/{owner}/pictures")
+    def art_add_picture(request: Request, owner: str, file: UploadFile = File(...)):
+        """A new picture, shown from then on; the earlier ones stay, to go back to."""
+        o = art_owner(request, owner)
+        item = art_call(lambda: art.add(o["key"], "picture", *read_upload(file), who(request), use=True))
+        return art_page(o, added=[item["id"]])
+
+    @app.post("/api/art/{owner}/voices")
+    def art_add_voices(request: Request, owner: str, files: list[UploadFile] = File(...), greet: bool = Form(False)):
+        """Voice samples for the clone; with "greet", the first one greets them from now on."""
+        o = art_owner(request, owner)
+        added, rejected = [], {}
+        for upload_file in files:
+            try:
+                added.append(art.add(o["key"], "sample", *read_upload(upload_file), who(request),
+                                     use=greet and not added))
+            except ValueError as exc:
+                rejected[safe_name(upload_file.filename or "")] = sentence(str(exc))
+        return art_page(o, added=[i["id"] for i in added], rejected=rejected)
+
+    @app.put("/api/art/{owner}")
+    def art_choose(request: Request, owner: str, req: ArtChoice):
+        o = art_owner(request, owner)
+        for kind, item_id in (("picture", req.picture), ("voice", req.voice)):
+            if item_id is not None:
+                art_call(lambda: art.choose(o["key"], kind, item_id))
+        return art_page(o)
+
+    @app.put("/api/art/{owner}/items/{item_id}")
+    def art_describe(request: Request, owner: str, item_id: str, req: ArtText):
+        o = art_owner(request, owner)
+        art_call(lambda: art.describe(o["key"], item_id, req.text))
+        return art_page(o)
+
+    @app.delete("/api/art/{owner}/items/{item_id}")
+    def art_delete(request: Request, owner: str, item_id: str):
+        o = art_owner(request, owner)
+        art_call(lambda: art.delete(o["key"], item_id, who(request)))
+        return art_page(o)
+
+    @app.post("/api/art/{owner}/items/{item_id}/restore")
+    def art_restore(request: Request, owner: str, item_id: str):
+        o = art_owner(request, owner)
+        art_call(lambda: art.restore(o["key"], item_id))
+        return art_page(o)
+
+    @app.get("/api/art/{owner}/items/{item_id}", include_in_schema=False)
+    def art_file(request: Request, owner: str, item_id: str, w: int | None = None, v: str = ""):
+        o = art_owner(request, owner)
+        return send_image(request, art_call(lambda: art.file(o["key"], item_id)), w, v)
+
+    @app.get("/api/art/{owner}/original/{kind}", include_in_schema=False)
+    def art_original(request: Request, owner: str, kind: str, w: int | None = None, v: str = ""):
+        path = art_owner(request, owner).get(kind) if kind in ("picture", "voice") else None
+        if path is None:
+            raise HTTPException(404, f"no original {kind}")
+        return send_image(request, path, w, v)
+
+    @app.post("/api/art/{owner}/clone")
+    def art_clone(request: Request, owner: str, req: CloneRequest | None = None):
+        """
+        ElevenLabs makes their voice from the newest samples (a few seconds), with the
+        first key that has credits left; one made before is let go.
+        """
+        o = art_owner(request, owner)
+        accounts = voice_for(o)
+        with cloning_lock:
+            if o["key"] in cloning:
+                raise HTTPException(409, f"{o['name']}'s voice is being made already")
+            cloning.add(o["key"])
+        try:
+            clone, skipped = art_call(lambda: art.make_clone(o["key"], accounts, f"{party} · {o['name']}", who(request),
+                                                             clean=bool(req and req.clean)))
+        finally:
+            cloning.discard(o["key"])
+        return art_page(o, switched=switched(skipped, clone["key"]))
+
+    @app.post("/api/art/{owner}/say")
+    def art_say(request: Request, owner: str, req: SayRequest):
+        """
+        Their clone says it, with the first key that has credits left (whose account
+        learns the voice first, if it hasn't yet); the phrase is kept, to hear again,
+        download or greet with.
+        """
+        o = art_owner(request, owner)
+        text = req.text.strip()
+        if not text:
+            raise HTTPException(422, "Write what they should say.")
+        if len(text) > config.voices.max_phrase:
+            raise HTTPException(422, f"At most {config.voices.max_phrase} characters at a time: "
+                                     "each one costs a character of the ElevenLabs quota.")
+        accounts = voice_for(o)
+        item, skipped = art_call(lambda: art.say(o["key"], accounts, text, who(request), f"{party} · {o['name']}"))
+        return art_page(o, said=item["id"], switched=switched(skipped, item["key"]))
 
     @app.get("/banner", include_in_schema=False)
     def banner_file(request: Request, w: int | None = None, v: str = ""):

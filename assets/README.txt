@@ -30,4 +30,9 @@ comics/ -- one folder per comic, named after it (comics/Two Minutes/):
     01.jpeg, 02.jpeg, ...   its pages, read in number order (2 before 10)
     comic.toml              optional: title, summary, date, characters
 
+Players (and the DM, or an admin) can also change a character's full picture
+and voice on the site: "Change picture or voice" on their page. What they put
+up is kept in data/art/<character>/ and leaves the files here alone; choosing
+"The original" there goes back to them.
+
 Changes show on the next page reload; no restart needed.

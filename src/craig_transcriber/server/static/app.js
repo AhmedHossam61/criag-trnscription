@@ -560,6 +560,7 @@ function navKey(v) {
     const c = state.party && state.party.characters.find((x) => x.id === v.id);
     return c && c.role === "companion" ? "#companions" : `#${v.id}`;
   }
+  if (v.kind === "art") return v.id === "dm" ? "#" : navKey({ kind: "character", id: v.id });
   if (v.kind === "npc") return "#npcs";
   if (v.kind === "comic") return "#comics";
   if (v.kind === "book") return `#rules/book/${v.id}`;
@@ -1009,7 +1010,8 @@ function dmSeat() {
       el("span", { class: "you-label", text: "You run the world" }),
       el("span", { class: "you-name", text: "Dungeon Master" }),
       jobs.length ? el("ul", { class: "dm-jobs" }, jobs) : el("p", { class: "you-progress", text: "Nothing is waiting on you." }),
-      el("p", { class: "you-nudge", text: "The players read everything here, and the chats answer them from it: keep the world's secrets off the site." })));
+      el("p", { class: "you-nudge", text: "The players read everything here, and the chats answer them from it: keep the world's secrets off the site." }),
+      el("a", { class: "art-link", href: "#art/dm" }, "Your picture and voice")));
 }
 
 function npcRoom() {
@@ -1912,7 +1914,8 @@ function profileHero(c, face) {
       // Each spelling isolated, so a mix of Arabic and Latin names keeps its order.
       c.aliases.length ? el("div", { class: "aliases" }, "Also written ",
         ...c.aliases.flatMap((a, i) => [i ? " · " : "", el("bdi", { text: a })])) : null,
-      c.voice && !c.picture ? voiceButton(c) : null));
+      c.voice && !c.picture ? voiceButton(c) : null,
+      c.can_change_art ? el("a", { class: "art-link", href: `#art/${c.id}` }, "Change picture or voice") : null));
 }
 
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1937,24 +1940,257 @@ function figureMedia(c) {
 
 const SPEAKER = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="wave" d="M15.5 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg>';
 
-// What they say when their player signs in, to hear again here.
-function voiceButton(c) {
-  const audio = el("audio", { src: c.voice, preload: "none" });
-  const label = el("span", { text: `Hear ${c.name}` });
+// A voice to hear, and stop again. With `timed`, how long it is shows once known.
+function hearButton(src, label, { timed = false } = {}) {
+  const audio = el("audio", { src, preload: timed ? "metadata" : "none" });
+  const text = el("span", { class: "voice-label", text: label });
+  const time = timed ? el("span", { class: "voice-time" }) : null;
   const button = el("button", { class: "voice-btn", type: "button", "aria-pressed": "false" },
-    el("span", { class: "voice-icon", html: SPEAKER }), label, audio);
+    el("span", { class: "voice-icon", html: SPEAKER }), text, time, audio);
+  if (time) audio.addEventListener("loadedmetadata", () => { if (isFinite(audio.duration)) time.textContent = mmss(audio.duration); });
   const playing = (on) => {
     button.setAttribute("aria-pressed", String(on));
     button.classList.toggle("playing", on);
-    label.textContent = on ? "Stop" : `Hear ${c.name}`;
+    text.textContent = on ? "Stop" : label;
   };
   audio.addEventListener("pause", () => playing(false));
   button.addEventListener("click", () => {
     if (!audio.paused) return audio.pause();
+    for (const other of document.querySelectorAll(".voice-btn audio")) if (other !== audio) other.pause();
     audio.currentTime = 0;
     audio.play().then(() => playing(true), () => playing(false));
   });
   return button;
+}
+
+const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+
+// What they say when their player signs in, to hear again here.
+function voiceButton(c) {
+  return hearButton(c.voice, `Hear ${c.name}`);
+}
+
+/* ---------------------------------------------------- pictures and voices */
+// A character's full-body picture and the voice that greets their player, or the
+// DM's own (#art/dm): their player, the DM or an admin changes them here. Nothing
+// in assets/ changes, so the original stays a click away. Every voice put up is a
+// sample for the voice clone (ElevenLabs), which says whatever they type.
+
+async function renderArt(owner) {
+  const c = state.party && state.party.characters.find((x) => x.id === owner);
+  pageTitle(`${owner === "dm" ? "Dungeon Master" : c ? c.name : owner}: picture and voice`);
+  let a;
+  try { a = await api(`/api/art/${encodeURIComponent(owner)}`); }
+  catch (e) {
+    $("#profile").replaceChildren(el("div", { class: "profile-inner" }, el("div", { class: "error-box", role: "alert", text: e.message })));
+    return;
+  }
+  if (state.view.kind === "art" && state.view.id === owner) drawArt(a);
+}
+
+function drawArt(a, note = null) {
+  const base = `/api/art/${encodeURIComponent(a.owner)}`;
+  const dm = a.owner === "dm", whose = dm ? "the DM's" : `${a.name}'s`, greeted = dm ? "the DM" : `${a.name}'s player`;
+  const clip = (s, n = 40) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
+  const named = (item) => `“${item.kind === "phrase" ? clip(item.text) : item.name}”`;
+  const status = el("p", { class: "form-note art-note", role: "status" });
+  const tell = (text, error = false) => { status.textContent = text; status.classList.toggle("error", error); };
+  if (note) tell(note.text, note.error);
+
+  // Each change answers with the whole page, drawn again with what happened. True when it went in.
+  const act = async (request, said, changed = true) => {
+    let next;
+    try { next = await request(); }
+    catch (e) { tell(e.message, true); return false; }
+    if (changed) { loadParty.reset(); refreshStatus(); }      // the roster, Home and the greeting show it
+    if (state.view.kind === "art" && state.view.id === a.owner) drawArt(next, typeof said === "function" ? said(next) : { text: said });
+    return true;
+  };
+  const choose = (body, said) => act(() => api(base, jsonBody("PUT", body)), said);
+  const remove = (item) => act(() => api(`${base}/items/${item.id}`, { method: "DELETE" }),
+    `${named(item)} is put aside: Restore brings it back, under Deleted at the bottom.`, false);
+  const upload = (what, files, said, greet = false) => {
+    const big = files.find((f) => f.size > a.max_mb * 1024 * 1024);
+    if (big) return tell(`${big.name} is larger than ${a.max_mb} MB.`, true);
+    const form = new FormData();
+    files.forEach((f) => form.append(what === "pictures" ? "file" : "files", f, f.name));
+    if (greet) form.append("greet", "true");
+    tell(`Putting up ${files.length === 1 ? files[0].name : plural(files.length, "file")}…`);
+    act(() => api(`${base}/${what}`, { method: "POST", body: form }), said, what === "pictures" || greet);
+  };
+  const uploaded = (greet) => (next) => {
+    const n = next.added.length;
+    const done = !n ? "" : greet ? `${greeted[0].toUpperCase()}${greeted.slice(1)} hears it at sign-in now. It's a sample for the clone too.`
+      : `${plural(n, "sample")} added.`;
+    return { text: [done, ...Object.values(next.rejected || {})].filter(Boolean).join(" "), error: !n };
+  };
+
+  // -- the picture
+  const tiles = [];
+  if (a.original.picture) {
+    tiles.push(artTile(a.original.picture, a.original_video, "The original", "in assets/", !a.picture,
+      () => choose({ picture: "" }, "Back to the original picture.")));
+  }
+  for (const p of a.pictures) {
+    tiles.push(artTile(p.url, p.video, p.name, `${p.by} · ${p.added.slice(0, 10)}`, a.picture === p.id,
+      () => choose({ picture: p.id }, `${named(p)} is the picture now.`), () => remove(p)));
+  }
+  const picture = el("section", { class: "art-section" },
+    el("h3", { text: "Picture" }),
+    el("p", { class: "form-hint", text: `${dm ? "What greets the DM at sign-in" : `On ${a.name}'s page, and what greets their player at sign-in`}: a picture, an animated GIF, or a short MP4 or WebM video that moves without sound, up to ${a.max_mb} MB. A new one is used at once; the earlier ones stay here.` }),
+    tiles.length ? el("div", { class: "art-grid" }, tiles) : el("p", { class: "muted", text: "No picture yet." }),
+    el("div", { class: "art-buttons" }, filePicker(tiles.length ? "Change the picture…" : "Put up a picture…",
+      a.types.picture.join(","), false, (files) => upload("pictures", files, `${named(files[0])} is the picture now.`))));
+
+  // -- the greeting, and the samples the clone learns from
+  const sampleTypes = a.types.sample.join(",");
+  const greeting = [...a.samples, ...a.phrases].find((v) => v.id === a.voice);
+  const voiceActions = (item) => el("span", { class: "art-actions" },
+    a.voice === item.id ? el("span", { class: "change-tag", text: "Greets" })
+      : el("button", { class: "btn", type: "button", onclick: () => choose({ voice: item.id }, `${named(item)} greets ${greeted} now.`) }, "Greet with this"),
+    item.kind === "phrase" ? el("a", { class: "link-btn", href: item.url,
+      download: `${a.name} - ${clip(item.text)}.mp3`.replace(/[\\/:*?"<>|]+/g, "") }, "Download") : null,
+    a.voice === item.id ? null : el("button", { class: "link-btn", type: "button", onclick: () => remove(item) }, "Delete"));
+  const voice = el("section", { class: "art-section" },
+    el("h3", { text: "Greeting" }),
+    el("p", { class: "form-hint", text: `What ${greeted} hears on signing in${dm ? "" : `, and the voice on ${a.name}'s page`}: MP3, M4A, OGG, Opus, WAV or AAC.` }),
+    el("div", { class: "art-greeting" },
+      greeting ? hearButton(greeting.url, greeting.kind === "phrase" ? named(greeting) : greeting.name, { timed: true })
+        : a.original.voice ? hearButton(a.original.voice, "The original", { timed: true })
+        : el("span", { class: "muted", text: "No voice yet: nobody speaks at sign-in." }),
+      greeting && a.original.voice ? el("button", { class: "link-btn", type: "button",
+        onclick: () => choose({ voice: "" }, "Back to the original greeting.") }, "Back to the original") : null),
+    el("div", { class: "art-buttons" },
+      filePicker("Change the greeting…", sampleTypes, false, (files) => upload("voices", files, uploaded(true), true))));
+
+  const sampleRow = (s) => {
+    const words = el("input", { type: "text", class: "art-words", dir: "auto", value: s.text, maxlength: 2000,
+      placeholder: "What it says (optional)", "aria-label": `What ${s.name} says` });
+    words.addEventListener("change", async () => {
+      try { await api(`${base}/items/${s.id}`, jsonBody("PUT", { text: words.value })); tell(`Saved what ${named(s)} says.`); }
+      catch (e) { tell(e.message, true); }
+    });
+    return el("li", { class: "art-row" + (a.voice === s.id ? " in-use" : "") },
+      hearButton(s.url, s.name, { timed: true }), words,
+      el("span", { class: "art-sub", text: `${s.by} · ${s.added.slice(0, 10)}` }), voiceActions(s));
+  };
+  const samples = el("section", { class: "art-section" },
+    el("h3", { text: "Voice samples" }),
+    el("p", { class: "form-hint", text: `Every voice put up here, greetings too, is a sample the voice clone learns ${whose} voice from. One voice only, with no music or anyone talking over it; clips of 10 to 30 seconds, a minute or two in all, are plenty.` }),
+    a.samples.length ? el("ul", { class: "art-list" }, a.samples.map(sampleRow)) : el("p", { class: "muted", text: "No samples yet." }),
+    el("div", { class: "art-buttons" }, filePicker("Add samples…", sampleTypes, true, (files) => upload("voices", files, uploaded(false)))));
+
+  // -- the voice clone, and what it said
+  const clone = el("section", { class: "art-section" }, el("h3", { text: "Voice clone" }));
+  const made = a.clone;
+  if (!a.keys.length) {
+    clone.append(el("p", { class: "form-hint", text: `No ElevenLabs key for ${dm ? "the DM" : a.name} yet. Whoever runs the site adds ${a.clone_key} (or ELEVEN_API_KEY, for everyone) to .env, and then ${whose} voice can be made here from the samples.` }));
+  } else {
+    const clean = el("input", { type: "checkbox" });
+    const make = el("button", { class: made ? "btn" : "btn btn-primary", type: "button" }, made ? "Make it again" : "Make the voice");
+    make.disabled = !a.samples.length || a.cloning;
+    make.addEventListener("click", async () => {
+      make.disabled = true;
+      make.textContent = "Making the voice…";
+      tell("ElevenLabs is learning the voice: a few seconds.");
+      const ok = await act(() => api(`${base}/clone`, jsonBody("POST", { clean: clean.checked })), (next) => ({ text: [next.switched,
+        next.clone.verify ? "Made, but ElevenLabs wants to verify the voice before it speaks: do that under Voices on elevenlabs.io."
+          : "The voice is ready: write something for it to say."].filter(Boolean).join(" ") }), false);
+      if (!ok) { make.disabled = false; make.textContent = made ? "Make it again" : "Make the voice"; }
+    });
+    const n = a.samples.length;
+    clone.append(...[
+      el("p", { class: "form-hint" + (made && made.stale ? " warn" : ""), text: made
+        ? `Made by ${made.by} on ${made.made.slice(0, 10)} from ${plural(made.samples, "sample")}${made.key ? `, with ${made.key}` : ""}.${made.stale ? " The samples have changed since: make it again to learn from them." : ""}`
+        : n ? `ElevenLabs learns it from ${n > 25 ? "the 25 newest samples" : n === 1 ? "the sample" : `the ${n} samples`}, in a few seconds.`
+        : "Put up a voice sample first." }),
+      made && made.verify ? el("p", { class: "form-hint warn", text: "ElevenLabs wants to verify this voice before it speaks: do that under Voices on elevenlabs.io." }) : null,
+      a.keys.length > 1 ? el("p", { class: "form-hint", text: `Keys, in the order they're tried: ${a.keys.join(", ")}. When one is out of credits the next takes over, and learns the voice from the same samples first.` }) : null,
+      el("div", { class: "art-buttons" }, make,
+        el("label", { class: "art-check" }, clean, "Take out background noise first (only for noisy samples: it can spoil clean ones)")),
+    ].filter(Boolean));
+    if (made) {
+      const text = el("textarea", { dir: "auto", rows: 3, maxlength: a.max_phrase, placeholder: `What should ${dm ? "the DM" : a.name} say?` });
+      const count = el("span", { class: "art-sub" });
+      const counted = () => { count.textContent = `${text.value.length} / ${a.max_phrase} · each character comes off the ElevenLabs quota`; };
+      counted();
+      text.addEventListener("input", counted);
+      const go = el("button", { class: "btn btn-primary", type: "submit" }, "Say it");
+      const form = el("form", { class: "art-say" }, el("label", { class: "field" }, el("span", { text: "Say something" }), text),
+        el("div", { class: "art-buttons" }, go, count));
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!text.value.trim()) return text.focus();
+        go.disabled = true;
+        go.textContent = "Saying it…";
+        const ok = await act(() => api(`${base}/say`, jsonBody("POST", { text: text.value })), (next) => {
+          requestAnimationFrame(() => { const hear = $(`[data-art="${next.said}"] .voice-btn`); if (hear) hear.click(); });
+          return { text: [next.switched, "Said, and kept below: hear it again, download it or greet with it."].filter(Boolean).join(" ") };
+        }, false);
+        if (!ok) { go.disabled = false; go.textContent = "Say it"; }
+      });
+      clone.append(form);
+    }
+  }
+  if (a.phrases.length) {
+    clone.append(el("h4", { text: "What it said" }), el("ul", { class: "art-list" }, a.phrases.map((p) =>
+      el("li", { class: "art-row" + (a.voice === p.id ? " in-use" : ""), "data-art": p.id },
+        hearButton(p.url, "Hear it", { timed: true }),
+        el("p", { class: "art-said", dir: "auto", text: p.text }),
+        el("span", { class: "art-sub", text: `${p.by} · ${p.added.slice(0, 10)}${p.key ? ` · ${p.key}` : ""}` }), voiceActions(p)))));
+  }
+
+  // -- put aside, to bring back
+  const KIND = { picture: "Picture", sample: "Sample", phrase: "Said by the clone" };
+  const deleted = a.deleted.length ? el("details", { class: "sugg-more art-deleted" },
+    el("summary", {}, `Deleted (${a.deleted.length})`),
+    el("ul", { class: "art-list" }, a.deleted.map((d) => el("li", { class: "art-row" },
+      !d.url ? el("span") : d.kind !== "picture" ? hearButton(d.url, "Hear it", { timed: true })
+        : el("a", { class: "art-mini", href: d.url, target: "_blank", rel: "noopener", "aria-label": `${d.name}: the whole picture` },
+          d.video ? el("span", { class: "change-tag", text: "Video" }) : el("img", { src: sizedImage(d.url, 96), alt: "" })),
+      el("span", { class: "art-said", dir: "auto", text: d.kind === "phrase" ? d.text : d.name }),
+      el("span", { class: "art-sub", text: `${KIND[d.kind]} · deleted by ${d.deleted_by} on ${d.deleted.slice(0, 10)}` }),
+      el("span", { class: "art-actions" }, el("button", { class: "btn", type: "button",
+        onclick: () => act(() => api(`${base}/items/${d.id}/restore`, jsonBody("POST", {})), `${named(d)} is back.`, false) }, "Restore")))))) : null;
+
+  $("#profile").replaceChildren(el("div", { class: "profile-inner art-page" },
+    el("header", { class: "page-head" },
+      el("div", { class: "eyebrow" }, dm ? "Dungeon Master" : el("a", { href: `#${a.owner}` }, a.name)),
+      el("h2", { text: "Picture and voice" }),
+      el("p", { class: "muted", text: `Change ${whose} picture and the voice that greets ${greeted}, and have a clone of the voice say whatever you type. The originals, and everything put up here, stay to go back to.` })),
+    status, picture, voice, samples, clone, deleted));
+}
+
+function artTile(url, video, label, sub, used, use, remove = null) {
+  let media;
+  if (video) {
+    // it moves while pointed at, without sound
+    media = el("video", { src: url, loop: true, playsinline: true, preload: "metadata", "aria-hidden": "true" });
+    media.muted = true;
+    media.addEventListener("mouseenter", () => media.play().catch(() => {}));
+    media.addEventListener("mouseleave", () => media.pause());
+  } else {
+    media = el("img", { src: sizedImage(url, 384), alt: "", loading: "lazy" });
+  }
+  return el("figure", { class: "art-tile" + (used ? " in-use" : "") },
+    el("a", { class: "art-thumb", href: url, target: "_blank", rel: "noopener", "aria-label": `${label}: the whole picture` }, media),
+    el("figcaption", {},
+      el("span", { class: "art-name", dir: "auto", text: label }),
+      el("span", { class: "art-sub", text: sub }),
+      el("span", { class: "art-actions" },
+        used ? el("span", { class: "change-tag", text: "In use" }) : el("button", { class: "btn", type: "button", onclick: use }, "Use this"),
+        remove && !used ? el("button", { class: "link-btn", type: "button", onclick: remove }, "Delete") : null)));
+}
+
+// A button that opens the file chooser.
+function filePicker(label, accept, multiple, onFiles) {
+  const input = el("input", { type: "file", accept, multiple });
+  input.addEventListener("change", () => {
+    const files = [...input.files];
+    input.value = "";
+    if (files.length) onFiles(files);
+  });
+  return el("label", { class: "btn file-btn" }, input, label);
 }
 
 function renderCompanions() {
@@ -4364,7 +4600,7 @@ function applyView() {
   // the question box stays under the sessions, where clicking one fills it in
   $("#thread").hidden = !chat; $("#composer").hidden = !chat && !home && v.kind !== "sessions"; $("#profile").hidden = chat;
   // Home and the shelf of books have nothing for the side panel
-  const bare = home || ["people", "suggestions", "npcs", "lore", "plans", "library", "glossary", "sessions"].includes(v.kind) || (v.kind === "rules" && v.page === "books");
+  const bare = home || ["people", "suggestions", "npcs", "lore", "plans", "library", "glossary", "sessions", "art"].includes(v.kind) || (v.kind === "rules" && v.page === "books");
   app.classList.toggle("bare", bare);
   $("#open-catalog").hidden = bare;
   $("#go-home").hidden = home;
@@ -4434,6 +4670,7 @@ async function route() {
     : hash === "rules" || hash === "rules/books" ? { kind: "rules", page: "books" }
     : hash === "rules/sessions" ? { kind: "rules", page: "sessions" }
     : hash.startsWith("rules/book/") ? bookView(hash.slice(11))
+    : hash.startsWith("art/") ? { kind: "art", id: hash.slice(4) }
     : { kind: "character", id: hash };
   state.cameFrom = before && before.kind === "character" ? before.id : null;
   applyView();
@@ -4458,6 +4695,7 @@ async function route() {
   }
   $("#profile").scrollTop = 0;
   await loadParty();
+  if (state.view.kind === "art") return renderArt(state.view.id);
   if (state.view.kind === "comics" || state.view.kind === "comic") {
     await loadComics();
     if (state.view.kind === "comics") renderComics(); else renderComic(state.view.id);
