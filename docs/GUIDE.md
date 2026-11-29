@@ -602,7 +602,7 @@ Changes accepted before this list existed have no Undo.
 - **Stars.** Everyone stars the NPCs they care about. Stars belong to each account and show only on that person's Home.
 - **Important.** Admins and the DM mark NPCs **Important** for everyone; those come first on the page and on Home.
 - **NPC pages.** Each NPC page lists every moment from the sessions, with **Show the moment**.
-- **Merging.** Admins can merge two names for the same NPC (moments, spellings and stars move over) or delete something that isn't an NPC.
+- **Merging.** Admins and the DM can merge two names for the same NPC (moments, spellings and stars move over) or delete something that isn't an NPC.
 - **One of the party.** When the table calls a player character by race or looks ("the goliath" for Arnok), the search may list it as an NPC. Open it, choose the character under **One of the party**, and press **Merge** twice. The entry goes, and reading those sessions again won't bring it back. It doesn't become another name for the character, since a goliath NPC can turn up too. Instead, the chats and the search are told the table has called Arnok that, and they judge from the context. **Delete** also remembers, for the sessions the entry came from.
 - **Give each character a one-line title** with their race and class, like "Goliath barbarian". Write it on their page or as `title` in `config\party.toml`. The chats and the NPC search read it, which is how they can tell "the goliath" is Arnok.
 
@@ -641,7 +641,7 @@ Everything is kept in `data\plans\` (`plans.json`, `changes.json`, and `seen.jso
 **Glossary** (under **Reference**) shows `config\glossary.txt` by section: the campaign's names and what they are, and their other spellings. Only the DM and admins see it.
 - **Add to the glossary**: pick a section, write the name first and then what it is or how it gets misheard (`Valthoraak -- the BBEG; misheard as Falorak`), and press **Add**. It goes at the end of that section. Under **Other spellings**, write every way the name gets written, separated by `/`, the one to use first.
 - **Edit as text** opens the whole file, its `#` notes too, to change or delete anything. If someone else saved it while you were editing, saving says so instead of overwriting their change.
-- **Spelled another way on the NPC pages** lists NPCs whose name sounds like one in the glossary, with **Rename**, or **Not the same** to stop offering it (D.13). Merging into an NPC who already has a page is for admins.
+- **Spelled another way on the NPC pages** lists NPCs whose name sounds like one in the glossary, with **Rename**, or **Not the same** to stop offering it (D.13). If they already have a page, **Merge them** makes the two one NPC.
 
 Changes reach the chats from the next question, and `scribe correct` uses them the next time it corrects a transcript. The site keeps the last 30 versions it replaced in `data\lore\glossary-versions\`.
 
@@ -676,7 +676,7 @@ Changes reach the chats from the next question, and `scribe correct` uses them t
 | No **Add** / **Edit** buttons on the Rules page | Only admins and the DM change rules: `scribe users role NAME dm`. |
 | "Find the rules" stopped part way | The daily quota ran out. Press it again tomorrow (or run `scribe rules extract`); it carries on. |
 | A member gets "an admin links your login to your character first" | Link them on **People** (**Plays**) or with `scribe users character NAME CHARACTER` (D.13). |
-| The same NPC is listed twice (e.g. Arabic and English spellings) | Open one, choose the other under **For admins**, press **Merge** twice. |
+| The same NPC is listed twice (e.g. Arabic and English spellings) | Open one, choose the other under **For the DM and admins**, press **Merge** twice. |
 | A player character is listed as an NPC ("Goliath" for Arnok) | Give the character a title with their race (D.13). Then open the entry, choose the character under **One of the party**, and press **Merge** twice. |
 | Answers miss something you know is there | `scribe rag search "..."` to see what retrieval finds. Try the other mode (One-step / Multi-step), or name the thing exactly as it's written. |
 | Friends get "This site has no logins yet" | Add logins (D.11, step 1). The site refuses tunnel traffic until there is one. |

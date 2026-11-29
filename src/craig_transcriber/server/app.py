@@ -1273,8 +1273,6 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
                 meta["skipped"] = [*meta.get("skipped", []), [change["npc"], change["to"]]]
                 _write_json(glossary_meta, meta)
             return glossary_view()
-        if change["into"]:
-            require_admin(request, f"merge {change['name']} into {change['to']}")
         lore.rename_to_glossary(change, by)
         if not change["sure"]:             # so `scribe correct` and the search know that spelling too
             with glossary_lock:
@@ -1583,7 +1581,7 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
         order = session_order()
         read = lore.sessions_read()
         return {"npcs": [npc_card(n, starred, important, order) for n in lore.npcs()],
-                "can_mark": not auth.enabled or bool(user and user.rules_editor), "can_edit": not auth.enabled or bool(user and user.admin),
+                "can_mark": not auth.enabled or bool(user and user.rules_editor), "can_edit": not auth.enabled or bool(user and user.rules_editor),
                 "sessions": len(read), "sessions_read": sum(bool(s["total"]) and s["done"] >= s["total"] for s in read),
                 "extraction": lore.extraction}
 
@@ -1620,7 +1618,7 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
 
     @app.post("/api/npcs/{npc_id}/merge")
     def npc_merge(request: Request, npc_id: str, req: MergeRequest):
-        require_admin(request, "merge NPCs")
+        require_rules_editor(request, "merge NPCs")
         try:
             kept = lore.merge_npcs(npc_id, req.into)
         except KeyError as exc:
@@ -1631,7 +1629,7 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
 
     @app.post("/api/npcs/{npc_id}/party")
     def npc_party(request: Request, npc_id: str, req: LinkRequest):
-        require_admin(request, "say an NPC is one of the party")
+        require_rules_editor(request, "say an NPC is one of the party")
         try:
             lore.delete_npc(npc_id, req.character)
         except KeyError as exc:
@@ -1640,7 +1638,7 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
 
     @app.delete("/api/npcs/{npc_id}")
     def npc_delete(request: Request, npc_id: str):
-        require_admin(request, "delete NPCs")
+        require_rules_editor(request, "delete NPCs")
         try:
             lore.delete_npc(npc_id)
         except KeyError as exc:

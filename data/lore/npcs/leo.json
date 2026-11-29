@@ -6,7 +6,7 @@
   "ليو"
  ],
  "summary": "A little kid whose mother and aunt are taking him to the True Life Pillars to heal him. The party said goodbye to him.",
- "details": "",
+ "details": "A little kid whose mother and aunt are taking him to the Truelight bearers to heal him. The party said goodbye to him.",
  "seen": [
   {
    "session": "v3owGZBtlLQA",
@@ -20,5 +20,7 @@
  ],
  "found": true,
  "added": "2026-11-28",
- "title": "NPC: Leo"
+ "title": "NPC: Leo",
+ "edited_by": "gnedy",
+ "edited": "2026-11-29"
 }

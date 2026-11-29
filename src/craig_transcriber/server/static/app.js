@@ -1283,7 +1283,6 @@ function drawGlossary(page, g, note = null, lit = "") {
 // NPCs found under a name that sounds like one of the glossary's ("Falorak" for Valthoraak)
 function glossaryRenames(g, redraw, fail) {
   if (!g.renames.length) return null;
-  const s = state.status || {}, admin = s.user ? s.user.admin : !s.login;   // the server says no to anyone else
   const row = (x) => {
     const act = async (skip, button) => {
       button.disabled = true;
@@ -1302,9 +1301,7 @@ function glossaryRenames(g, redraw, fail) {
         x.into ? el("span", { class: "muted small", text: `has a page already: they'd be one NPC` }) : null),
       x.line ? el("p", { class: "rename-line", dir: "auto", text: x.line }) : null,
       el("div", { class: "rename-actions" },
-        !x.into || admin
-          ? el("button", { class: "btn", type: "button", onclick: (e) => act(false, e.currentTarget) }, x.into ? "Merge them" : "Rename")
-          : el("span", { class: "muted small", text: "Only an admin can merge NPCs" }),
+        el("button", { class: "btn", type: "button", onclick: (e) => act(false, e.currentTarget) }, x.into ? "Merge them" : "Rename"),
         el("button", { class: "inline-btn", type: "button", onclick: (e) => act(true, e.currentTarget) }, "Not the same")));
   };
   return el("section", { class: "glossary-renames" },
@@ -3513,7 +3510,7 @@ async function renderNpc(id) {
       navigate("npcs");
     });
     tools = el("section", { class: "npc-tools" },
-      el("h3", { class: "section-label" }, "For admins"),
+      el("h3", { class: "section-label" }, "For the DM and admins"),
       el("p", { class: "muted small", text: "The same NPC found under two names? Merge them into one. One of the party, called by race or looks, like “the goliath” for Arnok? Choose them. Not an NPC at all? Delete it. Either way, reading those sessions again won't bring it back." }),
       el("div", { class: "form-actions" }, into, merge, del));
   }

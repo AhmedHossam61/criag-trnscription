@@ -160,9 +160,8 @@ def test_notes_and_npcs_are_suggested_starred_and_merged(engine):
     assert page["name"] == "Thorin Ironhand" and "Thorin" in page["aliases"]       # the old name still finds him
 
     assert seif.post("/api/npcs/mira/merge", json={"into": "thorin"}).status_code == 403
-    assert rica.post("/api/npcs/mira/merge", json={"into": "thorin"}).status_code == 403   # merging stays with admins
-    assert not rica.get("/api/npcs").json()["can_edit"] and ahmed.get("/api/npcs").json()["can_edit"]
-    assert ahmed.post("/api/npcs/mira/merge", json={"into": "thorin"}).json()["into"] == "thorin"
+    assert not seif.get("/api/npcs").json()["can_edit"] and rica.get("/api/npcs").json()["can_edit"]
+    assert rica.post("/api/npcs/mira/merge", json={"into": "thorin"}).json()["into"] == "thorin"   # the DM merges too
     page = seif.get("/api/npcs/thorin").json()
     assert "Mira" in page["aliases"] and page["important"]                         # the mark moved with her
     assert ahmed.delete("/api/npcs/thorin").json()["deleted"] == "thorin"
@@ -551,11 +550,13 @@ def test_the_dm_reads_and_adds_to_the_glossary_on_the_site(lore_archive):
     g = rica.get("/api/glossary").json()
     assert {(x["name"], x["to"]) for x in g["renames"]} == {("Falorak", "Valthoraak"), ("Kris", "Chris")}
     assert seif.post("/api/glossary/renames", json={"npc": "falorak", "to": "Valthoraak"}).status_code == 403
-    assert rica.post("/api/glossary/renames", json={"npc": "kris", "to": "Chris"}).status_code == 403  # merging: admins
     r = rica.post("/api/glossary/renames", json={"npc": "falorak", "to": "Valthoraak"}).json()
     assert r["indexed"] and lore.npc("falorak")["name"] == "Valthoraak" and [x["name"] for x in r["renames"]] == ["Kris"]
     assert "Hareedy / Haridy / هريدي\r\nValthoraak / Falorak\r\n" in path.read_bytes().decode("utf-8")
     assert rica.post("/api/glossary/renames", json={"npc": "falorak", "to": "Valthoraak"}).status_code == 404
-    g = rica.post("/api/glossary/renames", json={"npc": "kris", "to": "Chris", "skip": True}).json()
-    assert not g["renames"] and lore.npc("kris")["name"] == "Kris"                      # not the same, they said
+    r = rica.post("/api/glossary/renames", json={"npc": "kris", "to": "Chris"}).json()   # the DM merges them too
+    assert r["renamed"]["into"] == "chris" and "Kris" in lore.npc("chris")["aliases"] and not r["renames"]
+    lore.add_sighting({"name": "Khris", "who": "Khris is here."}, earlier, [{"start_s": 1.0}])
+    g = rica.post("/api/glossary/renames", json={"npc": "khris", "to": "Chris", "skip": True}).json()
+    assert not g["renames"] and lore.npc("khris")["name"] == "Khris"                    # not the same, they said
 

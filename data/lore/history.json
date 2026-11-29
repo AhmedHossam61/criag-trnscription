@@ -227,6 +227,24 @@
    "when": "2026-11-29 20:11",
    "new": false,
    "why": ""
+  },
+  {
+   "id": "h-aca8e531",
+   "suggestion": "s-aac9a39c",
+   "kind": "npc",
+   "target": "leo",
+   "target_name": "Leo",
+   "fields": {
+    "details": {
+     "before": "",
+     "after": "A little kid whose mother and aunt are taking him to the Truelight bearers to heal him. The party said goodbye to him."
+    }
+   },
+   "by": "gnedy",
+   "accepted_by": "gnedy",
+   "when": "2026-11-29 23:14",
+   "new": false,
+   "why": ""
   }
  ]
 }
