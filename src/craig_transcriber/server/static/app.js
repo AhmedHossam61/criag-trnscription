@@ -790,7 +790,8 @@ function fillHome() {
   if (state.view.kind !== "home" || !rooms) return;
   $("#census").textContent = census();
   bannerFigures();
-  rooms.replaceChildren(...[partyRoom(), youRoom(), sessionsRoom(), npcRoom(), rulesRoom(), loreRoom(), questionsRoom(),
+  if (planOpen() && !state.plansAsked) { state.plansAsked = true; loadPlans().then(fillHome, () => {}); }
+  rooms.replaceChildren(...[partyRoom(), youRoom(), plansRoom(), sessionsRoom(), npcRoom(), rulesRoom(), loreRoom(), questionsRoom(),
     comicsRoom(), libraryRoom()].filter(Boolean));
 }
 
@@ -1280,6 +1281,13 @@ function renderPartyList() {
     el("a", { class: "party-row" + (view.kind === "lore" ? " active" : ""), href: "#lore" },
       el("span", { class: "who-text" }, el("span", { class: "n", text: "Lore notes" }),
         el("span", { class: "s", text: !notes ? "" : notes.length ? plural(notes.length, "note") : "none yet" })))));
+  if (planOpen()) {
+    const news = state.status.plans.news;
+    items.push(el("li", { class: "party-sep" },
+      el("a", { class: "party-row" + (view.kind === "plans" ? " active" : ""), href: "#plans" },
+        el("span", { class: "who-text" }, el("span", { class: "n", text: "Plans" }),
+          el("span", { class: "s", text: news ? `${news} with something new` : state.status.plans.player ? "the guild's, and yours" : "shared with you" })))));
+  }
   $("#party-list").replaceChildren(...items);
 }
 
@@ -2911,6 +2919,381 @@ function noteCard(note) {
   return card;
 }
 
+/* ------------------------------------------------------------------ plans */
+// The guild's plans: every player sees them, the DM never does. Each player's own
+// plans are theirs, seen by whom they choose (the DM too, if they like). An admin
+// accepts changes to guild plans. The chats never read any of it.
+
+const loadPlans = once(async () => (state.plans = await api("/api/plans")));
+const PLAN_STATUS = { idea: "Idea", underway: "Underway", done: "Done", dropped: "Dropped" };
+const PLAN_FILTERS = [["active", "Ideas and underway"], ["done", "Done"], ["dropped", "Dropped"]];
+const planOpen = () => Boolean(state.status && state.status.plans && state.status.plans.open);
+const sameName = (a, b) => (a || "").toLowerCase() === (b || "").toLowerCase();
+const planActive = (p) => p.status === "idea" || p.status === "underway";
+const stepsText = (steps) => (steps || []).map((st) => `- ${st.text}${st.who ? ` (${st.who})` : ""}`).join("\n");
+
+function planProgress(p) {
+  const done = p.steps.filter((st) => st.done).length;
+  return p.steps.length ? `${done} of ${plural(p.steps.length, "step")} done` : "";
+}
+
+// "Rica (DM)", and "you" for whoever is looking.
+function personLabel(name, data) {
+  if (sameName(name, data.me)) return "you";
+  const p = data.people.find((x) => sameName(x.name, name));
+  return p && p.dm ? `${p.name} (DM)` : name;
+}
+
+function seenBy(p, data) {
+  if (p.guild) return "Every player sees it, never the DM";
+  if (!p.share.length) return "Only you see it";
+  return `Seen by ${listOf([p.by, ...p.share].map((n) => personLabel(n, data)))}`;
+}
+
+async function renderPlans(first = false) {
+  pageTitle("Plans");
+  const box = $("#profile");
+  loadPlans.reset();
+  let data;
+  try { data = await loadPlans(); }
+  catch (e) { box.replaceChildren(el("div", { class: "profile-inner" }, el("div", { class: "error-box", role: "alert", text: e.message }))); return; }
+  if (state.view.kind !== "plans") return;
+  const target = first && state.view.id ? data.plans.find((p) => p.id === state.view.id) : null;
+  if (first) {
+    // what's new since the last visit stays marked while they're here
+    state.planNew = new Set(data.plans.filter((p) => p.new).map((p) => p.id));
+    if (target && target.guild) state.planFilter = planActive(target) ? "active" : target.status;
+    api("/api/plans/seen", { method: "POST" }).then(refreshStatus).catch(() => {});
+  }
+  const fresh = state.planNew || new Set();
+  const redraw = () => renderPlans();
+  const guild = data.plans.filter((p) => p.guild), mine = data.plans.filter((p) => !p.guild && p.mine);
+  const shared = data.plans.filter((p) => !p.guild && !p.mine);
+  const waiting = data.admin ? guild.flatMap((p) => p.waiting.map((c) => ({ c, p }))) : [];
+  const filter = state.planFilter || "active";
+  const shows = (p, k) => (k === "active" ? planActive(p) : p.status === k);
+  const chips = guild.length ? el("div", { class: "cat-row" }, PLAN_FILTERS.map(([k, label]) =>
+    el("button", { class: "cat-chip" + (filter === k ? " on" : ""), type: "button", "aria-pressed": String(filter === k),
+      onclick: () => { state.planFilter = k; redraw(); } }, `${label} (${guild.filter((p) => shows(p, k)).length})`))) : null;
+
+  const slot = el("div");
+  const write = () => {
+    if (slot.firstChild) return;
+    slot.append(planForm({ data, onCancel: () => slot.replaceChildren(), onDone: redraw }));
+  };
+  const card = (p) => planCard(p, data, fresh.has(p.id), redraw);
+  const section = (title, items, empty, tools = null) => el("section", { class: "sugg-section" },
+    el("h3", { class: "section-label" }, title, items.length ? el("span", { class: "label-meta", text: String(items.length) }) : null),
+    tools,
+    items.length ? el("div", { class: "rule-list" }, items) : el("p", { class: "cards-empty", text: empty }));
+  box.replaceChildren(el("div", { class: "profile-inner" },
+    el("header", { class: "page-head" },
+      el("div", { class: "eyebrow", text: partyName() }),
+      el("h2", { text: "Plans" }),
+      el("p", { class: "muted", text: data.player
+        ? "The guild's plans are seen by every player and never by the DM; an admin accepts changes to them. Your own plans are yours: you choose who sees each one. The chats never read any of it."
+        : "Plans the players chose to share with you. The guild's own plans stay with them." })),
+    takeLoreNote(),
+    data.player ? el("div", { class: "plan-new" }, el("button", { class: "btn btn-primary", type: "button", onclick: write }, "New plan"), slot) : null,
+    waiting.length ? section("Changes waiting for you", waiting.map(({ c, p }) => changeCard(c, p, data, redraw, true)), "") : null,
+    data.player ? section("Guild plans", guild.filter((p) => shows(p, filter)).map(card), guild.length
+      ? `No ${filter === "active" ? "ideas or plans underway" : `${filter} plans`} right now.`
+      : "No guild plans yet. Post one: every player sees it, never the DM.", chips) : null,
+    data.player ? section("Your plans", mine.map(card),
+      "Plans only you see, or the people you choose. Write one with New plan and pick who sees it.") : null,
+    shared.length || !data.player ? section("Shared with you", shared.map(card), "Nothing has been shared with you yet.") : null,
+    data.answered.length ? el("details", { class: "sugg-more plans-answered" },
+      el("summary", {}, data.admin ? `Decided changes (${data.answered.length})` : `Your changes, answered (${data.answered.length})`),
+      el("div", { class: "rule-list" }, data.answered.map((c) => answeredCard(c, data)))) : null));
+  if (state.newPlan) { state.newPlan = false; write(); }
+  const at = target && document.getElementById(`plan-${target.id}`);
+  if (at) { at.classList.add("current"); at.scrollIntoView({ block: "start" }); }
+}
+
+function planCard(p, data, fresh, redraw) {
+  const card = el("article", { class: `rule-card plan-card ${p.status}` + (fresh ? " fresh" : ""), id: `plan-${p.id}` });
+  const note = el("span", { class: "form-note", role: "status" });
+  const call = async (url, opts) => {
+    try { await api(url, opts); redraw(); }
+    catch (e) { note.textContent = e.message; note.classList.add("error"); }
+  };
+  const editSlot = el("div", { class: "plan-slot" });
+  const progress = planProgress(p);
+  const meta = [`${p.guild ? "Posted" : "Written"} by ${p.mine ? "you" : p.by}, ${p.created.slice(0, 10)}`];
+  if (p.edited_by) {
+    meta.push(`changed by ${sameName(p.edited_by, data.me) ? "you" : p.edited_by}`
+      + (p.accepted_by && !sameName(p.accepted_by, p.edited_by) ? `, accepted by ${p.accepted_by}` : ""));
+  }
+
+  const steps = p.steps.length ? el("ol", { class: "plan-steps" }, p.steps.map((st) => el("li", { class: st.done ? "done" : null },
+    el("label", { title: st.done && st.done_by ? `Ticked by ${st.done_by}` : null },
+      el("input", { type: "checkbox", checked: st.done,
+        onchange: (e) => call(`/api/plans/${p.id}/steps/${st.id}`, jsonBody("PUT", { done: e.target.checked })) }),
+      el("span", { class: "step-text", dir: "auto", text: st.text })),
+    st.who ? el("span", { class: "step-who", dir: "auto", text: st.who }) : null))) : null;
+
+  const votes = Object.values(p.votes || {});
+  const backers = votes.filter((v) => v.in), against = votes.filter((v) => !v.in);
+  const vote = (backing, label, n) => {
+    const on = Boolean(p.your_vote && p.your_vote.in === backing);
+    return el("button", { class: "btn vote-btn", type: "button", "aria-pressed": String(on),
+      onclick: () => call(`/api/plans/${p.id}/vote`, jsonBody("PUT", { backing: on ? null : backing })) },
+    label, n ? el("span", { class: "vote-n", text: String(n) }) : null);
+  };
+  const names = (vs) => listOf(vs.map((v) => personLabel(v.by, data)));
+  const sides = [backers.length ? `In: ${names(backers)}` : "", against.length ? `Against: ${names(against)}` : ""].filter(Boolean).join(" · ");
+
+  const yours = p.waiting.find((c) => sameName(c.by, data.me));
+  const openEdit = () => {
+    if (editSlot.firstChild) { editSlot.replaceChildren(); return; }
+    editSlot.append(planForm({ data, plan: p, onCancel: () => editSlot.replaceChildren(), onDone: redraw }));
+  };
+  const openShare = () => {
+    if (editSlot.firstChild) { editSlot.replaceChildren(); return; }
+    const chooser = shareChooser(data, { guild: false, share: p.share }, true);
+    const said = el("span", { class: "form-note", role: "status" });
+    const save = async () => {
+      const v = chooser.value();
+      try {
+        await api(`/api/plans/${p.id}/share`, jsonBody("PUT", v));
+        state.loreNote = { text: v.guild ? `“${p.title}” is the guild's now: every player sees it.`
+          : v.share.length ? `Saved: you and ${listOf(v.share.map((n) => personLabel(n, data)))} see it.` : "Saved: only you see it." };
+        redraw();
+      } catch (e) { said.textContent = e.message; said.classList.add("error"); }
+    };
+    editSlot.append(el("div", { class: "rule-form plan-share" }, chooser.node,
+      el("div", { class: "form-actions" }, el("button", { class: "btn btn-primary", type: "button", onclick: save }, "Save"),
+        el("button", { class: "btn", type: "button", onclick: () => editSlot.replaceChildren() }, "Cancel"), said)));
+  };
+  const actions = [];
+  if (p.can_edit || p.can_suggest) {
+    actions.push(el("button", { type: "button", onclick: openEdit }, p.can_edit ? "Change it" : yours ? "Change your suggestion" : "Suggest a change"));
+  }
+  if (p.can_share) actions.push(el("button", { type: "button", onclick: openShare }, "Who sees it"));
+  if (p.can_edit) {
+    actions.push(confirmButton(el("button", { type: "button", text: "Delete" }), "Delete it", async () => {
+      try { await api(`/api/plans/${p.id}`, { method: "DELETE" }); state.loreNote = { text: `“${p.title}” is deleted.` }; }
+      catch (e) { state.loreNote = { text: e.message, error: true }; }
+      refreshStatus();
+      redraw();
+    }));
+  }
+
+  const drop = (c) => sameName(c.by, data.me) || (p.guild ? data.admin : p.mine);
+  const said = el("textarea", { rows: 2, dir: "auto", maxlength: 2000, placeholder: "Say something about it…", "aria-label": "Your comment" });
+  const talk = el("details", { class: "plan-talk", open: p.comments.length > 0 && p.comments.length <= 3 },
+    el("summary", {}, p.comments.length ? `Comments (${p.comments.length})` : "Comment"),
+    p.comments.length ? el("ul", { class: "plan-comments" }, p.comments.map((c) => el("li", {},
+      el("div", { class: "rule-meta" }, `${sameName(c.by, data.me) ? "You" : personLabel(c.by, data)}, ${c.when.slice(0, 16)}`,
+        drop(c) ? el("button", { class: "inline-btn", type: "button", onclick: () => call(`/api/plans/${p.id}/comments/${c.id}`, { method: "DELETE" }) }, "Delete") : null),
+      el("p", { dir: "auto", text: c.text })))) : null,
+    el("div", { class: "plan-say" }, said,
+      el("button", { class: "btn", type: "button", onclick: () => {
+        if (!said.value.trim()) { said.focus(); return; }
+        call(`/api/plans/${p.id}/comments`, jsonBody("POST", { text: said.value }));
+      } }, "Comment")));
+
+  card.append(...[
+    el("div", { class: "rule-head" },
+      el("span", { class: `plan-status ${p.status}`, text: PLAN_STATUS[p.status] }),
+      fresh ? el("span", { class: "change-tag", text: "New for you" }) : null,
+      progress ? el("span", { class: "plan-progress", text: progress }) : null),
+    el("h3", { class: "plan-title", dir: "auto", text: p.title }),
+    p.text ? el("p", { class: "rule-text", dir: "auto", text: p.text }) : null,
+    steps,
+    el("div", { class: "plan-votes" }, vote(true, "I'm in", backers.length), vote(false, "I'm against", against.length),
+      sides ? el("span", { class: "plan-sides", text: sides }) : null),
+    p.waiting.length ? el("div", { class: "plan-waiting" }, p.waiting.map((c) => data.admin
+      ? el("p", { class: "note waiting", text: `${c.by}'s change to this is waiting for you, at the top of the page.` })
+      : changeCard(c, p, data, redraw, false))) : null,
+    el("div", { class: "rule-foot" }, el("span", { class: "rule-meta", text: `${meta.join(", ")}. ${seenBy(p, data)}.` }),
+      el("span", { class: "rule-actions" }, actions), note),
+    editSlot,
+    talk].filter(Boolean));
+  return card;
+}
+
+// A change to a guild plan, as Before and After: for an admin to decide, or for
+// the players to see waiting (and its sender to take back).
+function changeCard(c, p, data, redraw, review) {
+  const note = el("span", { class: "form-note", role: "status" });
+  const parts = Object.keys(c.fields).map((k) => {
+    const before = c.before[k], after = c.fields[k];
+    const view = k === "status"
+      ? el("p", { class: "status-change" }, el("span", { class: `plan-status ${before}`, text: PLAN_STATUS[before] }), " → ",
+        el("span", { class: `plan-status ${after}`, text: PLAN_STATUS[after] }))
+      : k === "steps" ? diffView(stepsText(before), stepsText(after), "text") : diffView(before || "", after || "", k);
+    return el("section", { class: "change" },
+      el("div", { class: "change-head" }, el("h4", { class: "change-label", text: data.fields[k] || k }),
+        (c.stale || []).includes(k) ? el("span", { class: "change-tag warn", text: "Changed since this was sent" }) : null,
+        view.size ? el("span", { class: "change-size", text: view.size }) : null),
+      view);
+  });
+  const body = [
+    el("div", { class: "rule-meta", text: `From ${sameName(c.by, data.me) ? "you" : c.by}, ${c.created.slice(0, 16)}${c.revised ? ` (changed ${c.revised.slice(0, 16)})` : ""}` }),
+    c.why ? el("p", { class: "sugg-why", dir: "auto" }, el("span", { class: "sugg-why-label", text: "Why: " }), c.why) : null,
+    el("div", { class: "changes" }, parts)];
+  if (review) {
+    const reply = el("input", { class: "reply-input", dir: "auto", maxlength: 300, placeholder: `A word back to ${c.by} (optional)`, "aria-label": "Your answer" });
+    const decide = async (how) => {
+      try {
+        await api(`/api/plans/changes/${c.id}/${how}`, jsonBody("POST", { reply: reply.value }));
+        state.loreNote = { text: how === "accept" ? `Accepted: “${p.title}” is changed for every player.` : `Declined. ${c.by} sees your answer under Plans.` };
+        refreshStatus();
+        redraw();
+      } catch (e) { note.textContent = e.message; note.classList.add("error"); }
+    };
+    return el("article", { class: "rule-card sugg pending" },
+      el("div", { class: "rule-head" }, el("a", { class: "sugg-target", href: `#plans/${p.id}`, dir: "auto", text: p.title }),
+        el("span", { class: "sugg-status pending", text: "Waiting" })),
+      ...body,
+      (c.stale || []).length ? el("p", { class: "note waiting", text: "The plan changed after this was sent: “Before” is the plan as it is now, so check this doesn't undo that." }) : null,
+      el("div", { class: "sugg-actions" }, reply, el("div", { class: "form-actions" },
+        el("button", { class: "btn btn-primary", type: "button", onclick: () => decide("accept") }, "Accept"),
+        el("button", { class: "btn", type: "button", onclick: () => decide("decline") }, "Decline"), note)));
+  }
+  const mine = sameName(c.by, data.me);
+  const withdraw = async () => {
+    try { await api(`/api/plans/changes/${c.id}`, { method: "DELETE" }); state.loreNote = { text: "Taken back." }; redraw(); }
+    catch (e) { note.textContent = e.message; note.classList.add("error"); }
+  };
+  return el("details", { class: "plan-change", open: mine },
+    el("summary", {}, `${mine ? "Your change" : `${c.by}'s change`} is waiting for an admin`),
+    ...body,
+    mine ? el("div", { class: "form-actions" }, el("button", { class: "btn", type: "button", onclick: withdraw }, "Take it back"), note) : null);
+}
+
+function answeredCard(c, data) {
+  const status = c.status === "accepted" ? "Accepted" : "Declined";
+  const what = listOf(Object.keys(c.fields).map((k) => (data.fields[k] || k).toLowerCase()));
+  return el("article", { class: `rule-card sugg ${c.status}` },
+    el("div", { class: "rule-head" }, el("a", { class: "sugg-target", href: `#plans/${c.plan}`, dir: "auto", text: c.title }),
+      el("span", { class: `sugg-status ${c.status}`, text: status })),
+    el("div", { class: "rule-meta", text: `${sameName(c.by, data.me) ? "Your" : `${c.by}'s`} change to ${what}, ${c.created.slice(0, 10)}` }),
+    el("p", { class: "sugg-reply", dir: "auto", text: `${status} by ${c.decided_by} on ${c.decided.slice(0, 10)}${c.reply ? `: “${c.reply}”` : "."}` }));
+}
+
+// Who sees a plan: the whole guild (never the DM), only its author, or the people they pick (the DM too).
+function shareChooser(data, { guild, share }, existing = false) {
+  const group = "share-" + Math.random().toString(36).slice(2, 8);
+  const chooser = { onchange: null };
+  const picked = new Set(share.map((n) => n.toLowerCase()));
+  const start = guild ? "guild" : share.length ? "some" : "me";
+  const radio = (value, label, hint) => el("label", { class: "share-option" },
+    el("input", { type: "radio", name: group, value, checked: start === value, onchange: () => update() }),
+    el("span", {}, el("span", { class: "share-name", text: label }), hint ? el("span", { class: "share-hint", text: hint }) : null));
+  const boxes = el("div", { class: "share-people" }, data.people.map((x) => el("label", { class: "share-person" },
+    el("input", { type: "checkbox", value: x.name, checked: picked.has(x.name.toLowerCase()), onchange: () => update() }),
+    el("span", { text: x.dm ? `${x.name} (DM)` : x.name }))));
+  const warn = el("p", { class: "form-hint warn" });
+  const node = el("fieldset", { class: "share-chooser" }, el("legend", { text: "Who sees it" }),
+    radio("guild", "The whole guild", existing
+      ? "Every player, never the DM. For good: an admin accepts changes to it, and it can't be private again."
+      : "Every player, never the DM. An admin accepts changes to it after it's posted."),
+    radio("me", "Only me"),
+    data.people.length ? radio("some", "Me and people I choose", "The DM too, if you pick them.") : null,
+    boxes, warn);
+  const mode = () => node.querySelector(`input[name="${group}"]:checked`).value;
+  const chosen = () => [...boxes.querySelectorAll("input:checked")].map((b) => b.value);
+  function update() {
+    boxes.hidden = mode() !== "some";
+    const dm = mode() === "some" && chosen().some((n) => data.people.find((x) => x.name === n && x.dm));
+    warn.textContent = dm ? "The DM is one of them: they'll see this plan, its steps and its comments." : "";
+    warn.hidden = !dm;
+    if (chooser.onchange) chooser.onchange();
+  }
+  chooser.node = node;
+  chooser.value = () => ({ guild: mode() === "guild", share: mode() === "some" ? chosen() : [] });
+  update();
+  return chooser;
+}
+
+// A new plan, or a change to one: straight in for its author (private) or an
+// admin (guild); from any other player, a change for an admin to accept.
+function planForm({ data, plan = null, onCancel, onDone }) {
+  const pending = plan && plan.waiting.find((c) => sameName(c.by, data.me));
+  const start = plan ? { ...plan, ...(pending ? pending.fields : {}) } : { title: "", text: "", status: "idea", steps: [] };
+  const review = Boolean(plan && plan.can_suggest);
+  const note = el("span", { class: "form-note", role: "status" });
+  const title = el("input", { name: "title", maxlength: 120, dir: "auto", value: start.title, placeholder: "Raid the cult's temple" });
+  const text = el("textarea", { name: "text", rows: 5, dir: "auto", maxlength: 8000,
+    placeholder: "What's the plan? Where and when, who does what, and what could go wrong." });
+  text.value = start.text;
+  const status = el("select", { name: "status" },
+    Object.entries(PLAN_STATUS).map(([k, label]) => el("option", { value: k, selected: k === start.status }, label)));
+  const list = "plan-people-" + Math.random().toString(36).slice(2, 8);
+  const people = [...data.people.filter((x) => !x.dm).map((x) => x.name), ...(data.me ? [data.me] : [])];
+  const rows = el("ol", { class: "step-rows" });
+  const addRow = (st = { text: "", who: "" }) => {
+    const t = el("input", { class: "step-input", dir: "auto", maxlength: 300, value: st.text, placeholder: "A step", "aria-label": "Step" });
+    const li = el("li", { "data-id": st.id || "" }, t,
+      el("input", { class: "step-who-input", dir: "auto", maxlength: 40, value: st.who, list, placeholder: "Who", "aria-label": "Who does it" }),
+      el("button", { class: "step-remove", type: "button", title: "Remove this step", "aria-label": "Remove this step", onclick: () => li.remove() }, xIcon()));
+    rows.append(li);
+    return t;
+  };
+  start.steps.forEach((st) => addRow(st));
+  const steps = () => [...rows.children].map((li) => ({ id: li.dataset.id || undefined,
+    text: li.querySelector(".step-input").value, who: li.querySelector(".step-who-input").value })).filter((st) => st.text.trim());
+  const share = plan ? null : shareChooser(data, { guild: true, share: [] });
+  const why = review ? el("input", { name: "why", dir: "auto", maxlength: 300, value: pending ? pending.why : "",
+    placeholder: "So the admin knows what changed and why" }) : null;
+  const send = el("button", { class: "btn btn-primary", type: "submit" },
+    !plan ? "Post it to the guild" : review ? (pending ? "Update your suggestion" : "Send to an admin") : "Save");
+  const form = el("form", { class: "rule-form plan-form", onsubmit: async (e) => {
+    e.preventDefault();
+    if (!title.value.trim()) { title.focus(); note.textContent = "Give it a title."; return; }
+    send.disabled = true;
+    const body = { title: title.value, text: text.value, status: status.value, steps: steps() };
+    try {
+      if (!plan) {
+        const r = await api("/api/plans", jsonBody("POST", { ...body, ...share.value() }));
+        state.loreNote = { text: r.plan.guild ? "Posted: every player sees it now." : "Saved under Your plans." };
+        if (r.plan.guild) state.planFilter = planActive(r.plan) ? "active" : r.plan.status;
+      } else {
+        const r = await api(`/api/plans/${plan.id}`, jsonBody("PUT", { ...body, why: why ? why.value : "" }));
+        state.loreNote = { text: r.change ? "Sent: it goes in once an admin accepts it. Until then everyone sees it waiting under the plan." : "Saved." };
+      }
+      refreshStatus();
+      onDone();
+    } catch (err) { note.textContent = err.message; note.classList.add("error"); send.disabled = false; }
+  } },
+  el("h3", { text: !plan ? "A new plan" : review ? `Suggest a change to “${plan.title}”` : `Change “${plan.title}”` }),
+  review ? el("p", { class: "form-hint", text: pending
+    ? "This replaces the change you already sent. An admin accepts it before it changes for everyone."
+    : "An admin accepts it before it changes for everyone. Until then, everyone sees it waiting under the plan." }) : null,
+  el("label", { class: "field" }, el("span", { text: "Title" }), title),
+  el("label", { class: "field" }, el("span", { text: "The plan" }), text),
+  el("div", { class: "field" }, el("span", { text: "Steps" }), rows,
+    el("button", { class: "btn step-add", type: "button", onclick: () => addRow().focus() }, "Add a step"),
+    el("datalist", { id: list }, people.map((n) => el("option", { value: n })))),
+  el("label", { class: "field field-short" }, el("span", { text: "Status" }), status),
+  share ? share.node : null,
+  why ? el("label", { class: "field" }, el("span", { text: "Why (optional)" }), why) : null,
+  el("div", { class: "form-actions" }, send, el("button", { class: "btn", type: "button", onclick: onCancel }, "Cancel"), note));
+  if (share) share.onchange = () => { send.textContent = share.value().guild ? "Post it to the guild" : "Save it"; };
+  requestAnimationFrame(() => title.focus());
+  return form;
+}
+
+function plansRoom() {
+  const d = state.plans;
+  if (!d || !planOpen()) return null;
+  const item = (p) => el("li", {}, el("a", { href: `#plans/${p.id}` },
+    el("span", { class: "shelf-title", dir: "auto", text: p.title }),
+    el("span", { class: "shelf-sub", text: [PLAN_STATUS[p.status], planProgress(p)].filter(Boolean).join(" · ") })));
+  if (!d.player) {
+    return d.plans.length ? room("Plans shared with you", el("a", { class: "room-link", href: "#plans" }, "Open"),
+      el("div", { class: "room-body" }, el("ul", { class: "shelf-list" }, d.plans.slice(0, 4).map(item)))) : null;
+  }
+  const guild = d.plans.filter((p) => p.guild), active = guild.filter(planActive);
+  return room("Guild plans", guild.length ? el("a", { class: "room-link", href: "#plans" }, `All ${guild.length}`) : null,
+    el("div", { class: "room-body" },
+      active.length ? el("ul", { class: "shelf-list" }, active.slice(0, 4).map(item))
+        : el("p", { class: "room-empty", text: "Nothing planned yet. Every player sees the guild's plans; the DM never does." }),
+      el("button", { class: "btn", type: "button", onclick: () => { state.newPlan = true; navigate("plans"); } }, "New plan")));
+}
+
 /* ------------------------------------------------------------ suggestions */
 
 const KIND_PLURAL = { character: "Characters", npc: "NPCs", note: "Lore notes" };
@@ -3464,7 +3847,7 @@ function applyView() {
   const v = state.view, chat = v.kind === "chat", home = v.kind === "home";
   $("#thread").hidden = !chat; $("#composer").hidden = !chat && !home; $("#profile").hidden = chat;
   // Home and the shelf of books have nothing for the side panel
-  const bare = home || ["people", "suggestions", "npcs", "lore"].includes(v.kind) || (v.kind === "rules" && v.page === "books");
+  const bare = home || ["people", "suggestions", "npcs", "lore", "plans"].includes(v.kind) || (v.kind === "rules" && v.page === "books");
   app.classList.toggle("bare", bare);
   $("#open-catalog").hidden = bare;
   $("#go-home").hidden = home;
@@ -3520,6 +3903,8 @@ async function route() {
     : hash === "chat" ? { kind: "chat" }
     : hash === "people" ? { kind: "people" }
     : hash === "suggestions" ? { kind: "suggestions" }
+    : hash === "plans" ? { kind: "plans" }
+    : hash.startsWith("plans/") ? { kind: "plans", id: hash.slice(6) }
     : hash === "npcs" ? { kind: "npcs" }
     : hash.startsWith("npcs/") ? { kind: "npc", id: hash.slice(5) }
     : hash === "lore" ? { kind: "lore" }
@@ -3537,6 +3922,7 @@ async function route() {
   if (state.view.kind === "home") { syncScope(); renderChatList(); renderHome(); renderPartyList(); return; }
   if (state.view.kind === "people") { $("#profile").scrollTop = 0; renderPeople(); return; }
   if (state.view.kind === "suggestions") { $("#profile").scrollTop = 0; renderSuggestions(); return; }
+  if (state.view.kind === "plans") { $("#profile").scrollTop = 0; renderPartyList(); renderPlans(true); return; }
   if (state.view.kind === "rules" || state.view.kind === "book") {
     if (before.kind !== state.view.kind || before.page !== state.view.page) { state.ruleQuery = ""; state.ruleCategory = ""; }
     state.editing = null;
@@ -3598,7 +3984,13 @@ async function refreshStatus() {
     $("#suggest-badge").textContent = waiting || "";
     $("#suggest-link").title = lore.review ? `${plural(lore.pending || 0, "suggestion")} waiting for you`
       : waiting ? `${plural(waiting, "new answer")} to what you sent` : "What you've suggested";
-    const mine = JSON.stringify([s.user, lore]);
+    const plans = s.plans || {}, planNews = (plans.news || 0) + (plans.waiting || 0);
+    $("#plans-link").hidden = !plans.open;
+    $("#plans-badge").hidden = !planNews;
+    $("#plans-badge").textContent = planNews || "";
+    $("#plans-link").title = [plans.waiting ? `${plural(plans.waiting, "change")} waiting for you` : "",
+      plans.news ? `${plural(plans.news, "plan")} with something new` : ""].filter(Boolean).join(", ") || "The guild's plans, and yours";
+    const mine = JSON.stringify([s.user, lore, plans]);
     if (state.mine !== undefined && state.mine !== mine && state.view.kind === "home") fillHome();
     state.mine = mine;
     if (s.user) $("#account-name").textContent = `Signed in as ${s.user.name}${({ admin: " · admin", dm: " · DM" })[s.user.role] || ""}`;

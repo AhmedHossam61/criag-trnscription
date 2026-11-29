@@ -577,6 +577,18 @@ A run stopped by the quota carries on next time. `--redo` reads a session again 
 
 **Lore notes.** Places, factions, legends and events, written on the **Lore notes** page and accepted the same way.
 
+### D.14 Plans: the guild's, and your own
+
+**Plans** (bottom left, in the Party panel, and the **Guild plans** room on Home) is where the players plan. The DM is kept out of it, and so are the chats: plans are never indexed, so no answer can quote one.
+
+- **Guild plans** are seen by every player: every login but the DM's. Any player can post one, and it shows at once. After that, an admin changes it directly; anyone else's change (**Suggest a change**) waits for an admin. Until then, every player sees it under the plan as Before and After, and its sender can change it again or **Take it back**. Admins find the waiting ones at the top of Plans, with **Accept** or **Decline** and an optional word back. The sender sees the answer under **Your changes, answered**. Only an admin can delete a guild plan.
+- **Your plans** are yours. When you write one, **Who sees it** offers **The whole guild**, **Only me**, or **Me and people I choose**: any login, the DM too (the form warns you when the DM is one of them). You change it without asking anyone. **Who sees it** on the card changes the choice later. Giving a plan to the guild is for good: it can't be made private again. Admins don't see your private plans unless you pick them.
+- **On every plan:** a status (**Idea**, **Underway**, **Done**, **Dropped**), steps with who does each, **I'm in** / **I'm against**, and comments. Anyone who sees a plan can tick its steps, comment and say where they stand. Ticks go in at once, even on guild plans; an accepted change keeps them.
+- **What's new.** The Plans link counts plans with something new since you last opened the page (a new plan, a change, a tick, a comment), plus, for admins, changes waiting. Those plans are marked **New for you** until you leave the page.
+- Guild plans show **Ideas and underway** first; **Done** and **Dropped** are a click away.
+
+Everything is kept in `data\plans\` (`plans.json`, `changes.json`, and `seen.json` for what's new). It isn't in the lore folders, so re-indexing never reads it. It is also left out of git (`.gitignore`), since the DM might read the repository: back it up some other way.
+
 ---
 
 ## Troubleshooting
@@ -595,6 +607,7 @@ A run stopped by the quota carries on next time. `--redo` reads a session again 
 | **Merge with AI** says no language model could merge them | The Gemini keys are out of quota (or missing) and Ollama isn't running. Press **Merge by hand** instead, or try again later. |
 | **Check against the sessions** says no language model could check it | As for merging: Gemini out of quota or missing, and Ollama not running. Try again later; nothing was saved. |
 | **Undo** says a part "changed after this" | Someone changed that part again after the change you want to undo. Undoing would lose theirs too, so change it by hand. |
+| The DM says they can't see Plans | That's by design: the DM sees the Plans link only when a player has shared a private plan with them, and never the guild's plans. |
 | A character's voice didn't play | The browser held the sound back; the greeting's **Hear** button plays it. It plays only when the login is linked to that character (`scribe users character NAME kael`) and their folder has `voice.mp3`. |
 | The greeting doesn't show on Home | It shows once every 6 hours per browser, and only when the site opens on Home (not a link to another page). Signing in counts as one. |
 | The moving picture doesn't move | Some phones don't start videos in power-saving mode; the still shows instead. Otherwise check the file plays in a browser: an `.mp4` made with the `ffmpeg` line in D.9 always does. |

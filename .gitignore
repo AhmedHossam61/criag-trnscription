@@ -232,3 +232,5 @@ data/.gemini_usage.json
 # Logins for the lore site (password hashes) and the key that signs sign-in cookies
 config/users.toml
 data/.session_secret
+# The players' plans: kept from the DM, so not in a repository they may read
+data/plans/

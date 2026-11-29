@@ -1,0 +1,330 @@
+"""
+The guild's plans, kept from the DM and from the chats.
+
+    data/plans/plans.json     every plan, with its steps, comments and who is in or against
+    data/plans/changes.json   changes to guild plans for an admin to accept, and the decided ones
+    data/plans/seen.json      when each person last opened Plans (what's new since)
+
+A guild plan is seen by every player: any login but the DM's. Any of them can
+post one; after that an admin changes it directly, and the others send a change
+for an admin to accept. A private plan is its author's: they choose who sees it
+(the DM too, if they like), and only they change it. Whoever sees a plan can tick
+its steps, comment, and say they're in or against.
+
+Nothing here is indexed: the chats and their search never read plans.
+"""
+
+from __future__ import annotations
+
+import secrets
+import threading
+import time
+from dataclasses import dataclass
+from pathlib import Path
+
+from ..rag.rules import _read_json, _write_json
+
+STATUSES = {"idea": "Idea", "underway": "Underway", "done": "Done", "dropped": "Dropped"}
+FIELDS = {"title": "Title", "text": "The plan", "status": "Status", "steps": "Steps"}
+MAX_STEPS = 40
+
+
+@dataclass(frozen=True)
+class Viewer:
+    name: str               # "" without logins
+    player: bool            # any login but the DM's: sees the guild's plans
+    admin: bool             # accepts changes to guild plans, and changes them directly
+
+
+def _now() -> str:
+    return time.strftime("%Y-%m-%d %H:%M:%S")
+
+
+def _clean(text: str, limit: int) -> str:
+    return str(text or "").strip()[:limit]
+
+
+def _same(a: str, b: str) -> bool:
+    return a.lower() == b.lower()
+
+
+class Plans:
+    def __init__(self, folder: Path):
+        self.dir = folder
+        self._lock = threading.RLock()
+
+    # -- storage ---------------------------------------------------------------
+
+    def _plans(self) -> list[dict]:
+        return _read_json(self.dir / "plans.json").get("plans", [])
+
+    def _save(self, plans: list[dict]) -> None:
+        _write_json(self.dir / "plans.json", {"plans": plans})
+
+    def _changes(self) -> list[dict]:
+        return _read_json(self.dir / "changes.json").get("changes", [])
+
+    def _save_changes(self, changes: list[dict]) -> None:
+        _write_json(self.dir / "changes.json", {"changes": changes[-2000:]})
+
+    def _find(self, plans: list[dict], plan_id: str, me: Viewer) -> dict:
+        """The plan, if they may see it: KeyError otherwise, so the DM can't even tell a guild plan exists."""
+        plan = next((p for p in plans if p["id"] == plan_id), None)
+        if plan is None or not self.can_see(plan, me):
+            raise KeyError(plan_id)
+        return plan
+
+    # -- who sees what ------------------------------------------------------------
+
+    @staticmethod
+    def can_see(plan: dict, me: Viewer) -> bool:
+        if plan["guild"]:
+            return me.player
+        return _same(plan["by"], me.name) or any(_same(n, me.name) for n in plan["share"])
+
+    def visible(self, me: Viewer) -> list[dict]:
+        return [p for p in self._plans() if self.can_see(p, me)]
+
+    def shared_with(self, share: list[str], people: list[str], me: Viewer) -> list[str]:
+        """Their names as the logins spell them; ValueError for someone who can't sign in."""
+        known = {n.lower(): n for n in people}
+        out = []
+        for name in share:
+            key = str(name).strip().lower()
+            if not key or key == me.name.lower():
+                continue
+            if key not in known:
+                raise ValueError(f"no one called {name} can sign in")
+            if known[key] not in out:
+                out.append(known[key])
+        return out
+
+    # -- writing a plan -------------------------------------------------------------
+
+    @staticmethod
+    def _steps(steps: list, current: list[dict]) -> list[dict]:
+        """The steps as written; one already there keeps whether it's done (editing never unticks)."""
+        old = {s["id"]: s for s in current}
+        out = []
+        for s in steps[:MAX_STEPS]:
+            if not isinstance(s, dict):
+                continue
+            text = _clean(s.get("text"), 300)
+            if not text:
+                continue
+            sid = str(s.get("id") or "")
+            kept = old.get(sid)
+            out.append({"id": sid if kept else "s-" + secrets.token_hex(3), "text": text, "who": _clean(s.get("who"), 40),
+                        "done": kept["done"] if kept else False, "done_by": kept.get("done_by", "") if kept else ""})
+        return out
+
+    def _fields(self, fields: dict, plan: dict | None) -> dict:
+        """What can be written: title, text, status and steps, cleaned. ValueError on a bad one."""
+        out = {}
+        if "title" in fields:
+            out["title"] = _clean(fields["title"], 120)
+            if not out["title"]:
+                raise ValueError("give it a title")
+        if "text" in fields:
+            out["text"] = _clean(fields["text"], 8000)
+        if "status" in fields:
+            if fields["status"] not in STATUSES:
+                raise ValueError(f"the status is one of {', '.join(STATUSES)}")
+            out["status"] = fields["status"]
+        if "steps" in fields:
+            out["steps"] = self._steps(fields["steps"] or [], plan["steps"] if plan else [])
+        return out
+
+    def create(self, fields: dict, me: Viewer, guild: bool, share: list[str]) -> dict:
+        if not me.player:
+            raise PermissionError("plans are the players'")
+        data = self._fields({"title": "", "text": "", "status": "idea", "steps": [], **fields}, None)
+        now = _now()
+        plan = {"id": "p-" + secrets.token_hex(4), **data, "guild": guild, "share": [] if guild else share,
+                "by": me.name, "created": now, "edited": "", "edited_by": "", "updated": now, "updated_by": me.name,
+                "comments": [], "votes": {}}
+        with self._lock:
+            plans = self._plans()
+            plans.append(plan)
+            self._save(plans)
+        return plan
+
+    def edit(self, plan_id: str, fields: dict, me: Viewer, why: str = "") -> dict:
+        """
+        Change it: {"plan"} when it went in, {"change"} when it waits for an admin
+        (a guild plan changed by someone who isn't one). Sending again replaces
+        your waiting change to that plan.
+        """
+        with self._lock:
+            plans = self._plans()
+            plan = self._find(plans, plan_id, me)
+            data = self._fields(fields, plan)
+            changed = {k: v for k, v in data.items() if v != plan.get(k)}
+            if plan["guild"] and not me.admin:
+                if not changed:
+                    raise ValueError("nothing changed")
+                return {"change": self._propose(plan, changed, me, why)}
+            if not plan["guild"] and not _same(plan["by"], me.name):
+                raise PermissionError(f"only {plan['by']} can change it")
+            if changed:
+                self._apply(plan, changed, me.name)
+                self._save(plans)
+            return {"plan": plan}
+
+    def _apply(self, plan: dict, fields: dict, by: str) -> None:
+        if "steps" in fields:          # ticked meanwhile: stays ticked
+            fields = {**fields, "steps": self._steps(fields["steps"], plan["steps"])}
+        plan.update(fields)
+        plan["edited"] = plan["updated"] = _now()
+        plan["edited_by"] = plan["updated_by"] = by
+
+    def share(self, plan_id: str, me: Viewer, guild: bool, share: list[str]) -> dict:
+        """Who sees a private plan; or give it to the guild (for good: it's theirs then)."""
+        with self._lock:
+            plans = self._plans()
+            plan = self._find(plans, plan_id, me)
+            if plan["guild"]:
+                raise ValueError("it's the guild's: an admin can delete it, but it can't go back to being private")
+            if not _same(plan["by"], me.name):
+                raise PermissionError(f"only {plan['by']} chooses who sees it")
+            plan["guild"], plan["share"] = guild, [] if guild else share
+            plan["updated"], plan["updated_by"] = _now(), me.name
+            self._save(plans)
+            return plan
+
+    def delete(self, plan_id: str, me: Viewer) -> None:
+        with self._lock:
+            plans = self._plans()
+            plan = self._find(plans, plan_id, me)
+            if plan["guild"] and not me.admin:
+                raise PermissionError("only an admin can delete a guild plan")
+            if not plan["guild"] and not _same(plan["by"], me.name):
+                raise PermissionError(f"only {plan['by']} can delete it")
+            self._save([p for p in plans if p["id"] != plan_id])
+            self._save_changes([c for c in self._changes() if c["plan"] != plan_id])
+
+    # -- what anyone who sees it can do -----------------------------------------------
+
+    def _touch(self, plans: list[dict], plan: dict, me: Viewer) -> dict:
+        plan["updated"], plan["updated_by"] = _now(), me.name
+        self._save(plans)
+        return plan
+
+    def tick(self, plan_id: str, step_id: str, done: bool, me: Viewer) -> dict:
+        with self._lock:
+            plans = self._plans()
+            plan = self._find(plans, plan_id, me)
+            step = next((s for s in plan["steps"] if s["id"] == step_id), None)
+            if step is None:
+                raise KeyError(step_id)
+            step["done"], step["done_by"] = bool(done), me.name if done else ""
+            return self._touch(plans, plan, me)
+
+    def vote(self, plan_id: str, me: Viewer, backing: bool | None) -> dict:
+        with self._lock:
+            plans = self._plans()
+            plan = self._find(plans, plan_id, me)
+            if backing is None:
+                plan["votes"].pop(me.name.lower(), None)
+            else:
+                plan["votes"][me.name.lower()] = {"by": me.name, "in": bool(backing), "when": _now()}
+            return self._touch(plans, plan, me)
+
+    def comment(self, plan_id: str, text: str, me: Viewer) -> dict:
+        text = _clean(text, 2000)
+        if not text:
+            raise ValueError("write something first")
+        with self._lock:
+            plans = self._plans()
+            plan = self._find(plans, plan_id, me)
+            plan["comments"].append({"id": "m-" + secrets.token_hex(3), "by": me.name, "text": text, "when": _now()})
+            return self._touch(plans, plan, me)
+
+    def uncomment(self, plan_id: str, comment_id: str, me: Viewer) -> dict:
+        """Your own comment; an admin, any on a guild plan; the author, any on their private plan."""
+        with self._lock:
+            plans = self._plans()
+            plan = self._find(plans, plan_id, me)
+            c = next((c for c in plan["comments"] if c["id"] == comment_id), None)
+            if c is None:
+                raise KeyError(comment_id)
+            if not (_same(c["by"], me.name) or (plan["guild"] and me.admin) or (not plan["guild"] and _same(plan["by"], me.name))):
+                raise PermissionError("only who wrote it can take it away")
+            plan["comments"].remove(c)
+            self._save(plans)
+            return plan
+
+    # -- changes to guild plans, for an admin ---------------------------------------------
+
+    def _propose(self, plan: dict, fields: dict, me: Viewer, why: str) -> dict:
+        changes = self._changes()
+        before = {k: plan.get(k) for k in fields}
+        mine = next((c for c in changes if c["plan"] == plan["id"] and c["status"] == "pending" and _same(c["by"], me.name)), None)
+        if mine:
+            mine.update(fields=fields, before=before, why=_clean(why, 300), revised=_now())
+        else:
+            mine = {"id": "c-" + secrets.token_hex(4), "plan": plan["id"], "by": me.name, "fields": fields, "before": before,
+                    "why": _clean(why, 300), "created": _now(), "status": "pending"}
+            changes.append(mine)
+        self._save_changes(changes)
+        return mine
+
+    def changes(self, me: Viewer) -> list[dict]:
+        """For players: every change waiting, and their own decided ones; an admin, the decided ones too."""
+        if not me.player:
+            return []
+        return [c for c in self._changes()
+                if c["status"] == "pending" or me.admin or _same(c["by"], me.name)]
+
+    def decide(self, change_id: str, me: Viewer, accept: bool, reply: str = "") -> dict:
+        if not me.admin:
+            raise PermissionError("only an admin can accept or decline a change to a guild plan")
+        with self._lock:
+            changes = self._changes()
+            c = next((c for c in changes if c["id"] == change_id), None)
+            if c is None:
+                raise KeyError(change_id)
+            if c["status"] != "pending":
+                raise ValueError(f"already {c['status']}")
+            plans = self._plans()
+            plan = self._find(plans, c["plan"], me)
+            if accept:
+                self._apply(plan, dict(c["fields"]), c["by"])
+                plan["accepted_by"] = me.name
+            plan["updated"], plan["updated_by"] = _now(), me.name
+            c.update(status="accepted" if accept else "declined", decided=_now(), decided_by=me.name, reply=_clean(reply, 300))
+            self._save(plans)
+            self._save_changes(changes)
+            return c
+
+    def withdraw(self, change_id: str, me: Viewer) -> None:
+        with self._lock:
+            changes = self._changes()
+            c = next((c for c in changes if c["id"] == change_id and c["status"] == "pending"), None)
+            if c is None or not _same(c["by"], me.name):
+                raise KeyError(change_id)
+            self._save_changes([x for x in changes if x is not c])
+
+    # -- what's new -----------------------------------------------------------------------
+
+    def _seen(self) -> dict:
+        return _read_json(self.dir / "seen.json")
+
+    def seen(self, me: Viewer) -> str:
+        return self._seen().get(me.name.lower(), "")
+
+    def mark_seen(self, me: Viewer) -> None:
+        with self._lock:
+            seen = self._seen()
+            seen[me.name.lower()] = _now()
+            _write_json(self.dir / "seen.json", seen)
+
+    def news(self, plan: dict, me: Viewer, since: str) -> bool:
+        return plan["updated"] > since and not _same(plan["updated_by"], me.name)
+
+    def counts(self, me: Viewer) -> dict:
+        """For the status line: whether they have a Plans page at all, what's new, what waits for them."""
+        plans, since = self.visible(me), self.seen(me)
+        return {"open": me.player or bool(plans), "player": me.player,
+                "news": sum(self.news(p, me, since) for p in plans),
+                "waiting": sum(c["status"] == "pending" for c in self._changes()) if me.admin else 0}
