@@ -14,6 +14,7 @@ other file, so both chats answer from it:
 Kept beside them, not indexed:
 
     suggestions.json       every suggestion, waiting or decided
+    history.json           every accepted change, with what it replaced (to undo it)
     marks.json             the NPCs each account starred, and the ones marked important for everyone ("*")
     found/<session>.json   how far finding the NPCs in a session has got (`scribe npcs find`)
 """
@@ -25,7 +26,7 @@ import re
 import secrets
 import threading
 import time
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Callable
 
 from ..llm.base import LLMUnavailable
@@ -439,7 +440,9 @@ class Lore:
             if not s["target"] and not set(s["fields"]) <= set(final):
                 raise ValueError("something new goes in whole: change its wording instead of leaving parts out")
             now = self.current(s["kind"], s["target"])
+            was_new = not s["target"]
             s["target"] = self._apply(s, final, by, other)
+            s["change"], s["new"] = self._record(s, final, now, by, other, was_new), was_new
             decided = {"status": "accepted", "decided_by": by, "decided": time.strftime("%Y-%m-%d %H:%M"),
                        "reply": " ".join(reply.split())[:500]}
             before = {k: now.get(k, "") for k in final}          # what accepting replaced
@@ -448,10 +451,124 @@ class Lore:
             s.update(decided, before=before, seen=s["by"].lower() == by.lower())
             if other:
                 s["merged_with"] = {"id": other["id"], "by": other["by"]}
-                other.update(decided, target=s["target"], before=before, accepted_fields=final,
+                other.update(decided, target=s["target"], before=before, accepted_fields=final, change=s["change"], new=was_new,
                              merged_with={"id": s["id"], "by": s["by"]}, seen=other["by"].lower() == by.lower())
             self._save_suggestions(items)
             return s
+
+    # -- history: every accepted change, and undoing one --------------------------
+
+    def changes(self) -> list[dict]:
+        return _read_json(self.dir / "history.json").get("changes", [])
+
+    def history(self, kind: str, target: str, limit: int = 50) -> list[dict]:
+        """The accepted changes to one character, NPC or note, newest first."""
+        return [c for c in self.changes() if c["kind"] == kind and c["target"] == target][::-1][:limit]
+
+    def _record(self, s: dict, final: dict, now: dict, by: str, other: dict | None, new: bool) -> str:
+        after = self.current(s["kind"], s["target"])
+        names = s["by"] if not other or other["by"].lower() == s["by"].lower() else f"{s['by']} and {other['by']}"
+        change = {"id": "h-" + secrets.token_hex(4), "suggestion": s["id"], "kind": s["kind"], "target": s["target"],
+                  "target_name": self._target_name(s["kind"], s["target"], final),
+                  "fields": {k: {"before": now.get(k, ""), "after": after.get(k, "")} for k in final
+                             if now.get(k, "") != after.get(k, "")},
+                  "by": names, "accepted_by": by, "when": time.strftime("%Y-%m-%d %H:%M"), "new": new,
+                  "why": s.get("source", "")}
+        changes = self.changes()
+        changes.append(change)
+        _write_json(self.dir / "history.json", {"changes": changes[-3000:]})
+        return change["id"]
+
+    def undo(self, change_id: str, by: str) -> dict:
+        """
+        Put back what an accepted change replaced, as a change of its own (so it can
+        be undone too). Refused when those parts changed again since, as undoing
+        would lose that as well, and for something new (delete it instead).
+        """
+        with self._lock:
+            change = next((c for c in self.changes() if c["id"] == change_id), None)
+            if change is None:
+                raise KeyError(change_id)
+            if change.get("undone"):
+                raise ValueError(f"already undone by {change['undone_by']}")
+            if change["new"]:
+                raise ValueError("it was new, so there is nothing to go back to: delete it from its page instead")
+            if not change["fields"]:
+                raise ValueError("it changed nothing")
+            now = self.current(change["kind"], change["target"])
+            moved = [k for k, v in change["fields"].items() if now.get(k, "") != v["after"]]
+            if moved:
+                raise ValueError(f"{_quoted([FIELDS[change['kind']][k] for k in moved])} changed after this, so "
+                                 "undoing it would lose that too. Change it by hand instead")
+            item = self.suggest(change["kind"], change["target"], {k: v["before"] for k, v in change["fields"].items()},
+                                by, f"Undoing the change of {change['when'][:10]} by {change['by'] or 'someone'}")
+            item = self.accept(item["id"], by)
+            stamp = {"by": by, "when": time.strftime("%Y-%m-%d %H:%M")}
+            changes = self.changes()
+            for c in changes:
+                if c["id"] == change_id:
+                    c.update(undone=stamp["when"], undone_by=by)
+            _write_json(self.dir / "history.json", {"changes": changes})
+            items = self.suggestions()
+            for s in items:
+                if s.get("change") == change_id:
+                    s["undone"] = stamp
+                if s["id"] == item["id"]:
+                    s["undo_of"] = change_id
+                    item = s
+            self._save_suggestions(items)
+            return item
+
+    # -- what the others think, and taking a player's lot at once -----------------
+
+    def react(self, suggestion_id: str, who: str, agree: bool | None, note: str = "") -> dict:
+        """Someone else says they remember it the same way (agree) or differently; None takes that back."""
+        with self._lock:
+            items, s = self._locate(suggestion_id)
+            if s["status"] != "pending":
+                raise ValueError(f"already {s['status']}")
+            if s["by"].lower() == who.lower():
+                raise PermissionError("it's yours: change it instead")
+            reactions = s.setdefault("reactions", {})
+            if agree is None:
+                reactions.pop(who.lower(), None)
+            else:
+                reactions[who.lower()] = {"by": who, "agree": bool(agree), "note": " ".join(note.split())[:300],
+                                          "when": time.strftime("%Y-%m-%d %H:%M")}
+            self._save_suggestions(items)
+            return s
+
+    def needs_a_look(self, s: dict, items: list[dict]) -> str:
+        """Why a waiting suggestion shouldn't go in unread ("" when nothing stands out)."""
+        try:
+            now = self.current(s["kind"], s["target"])
+        except KeyError:
+            return "what it changes is gone"
+        if self.overlaps(s, items):
+            return "someone else changes the same thing"
+        if s["target"] and any(s["before"].get(k, "") != now.get(k, "") for k in s["fields"]):
+            return "it changed after this was sent"
+        if any(not r["agree"] for r in s.get("reactions", {}).values()):
+            return "someone remembers it differently"
+        return ""
+
+    def accept_all(self, author: str, by: str, reply: str = "") -> dict:
+        """Accept every waiting suggestion of one person that needs no second look; the rest stay."""
+        accepted, skipped = [], []
+        with self._lock:
+            mine = [s["id"] for s in self.suggestions() if s["status"] == "pending" and s["by"].lower() == author.lower()]
+            for sid in mine:
+                items = self.suggestions()            # again each time: accepting one changes the rest
+                s = next(x for x in items if x["id"] == sid)
+                if self.needs_a_look(s, items):
+                    skipped.append(sid)
+                    continue
+                try:
+                    self.accept(sid, by, reply=reply)
+                    accepted.append(sid)
+                except (KeyError, ValueError):
+                    skipped.append(sid)
+        return {"accepted": accepted, "skipped": skipped}
 
     def overlaps(self, s: dict, items: list[dict]) -> list[dict]:
         """The other waiting suggestions that change the same parts of the same thing, or add the same new one."""
@@ -533,7 +650,7 @@ class Lore:
         except KeyError:
             return [{"text": "What it changes isn't on the site any more, so it can only be declined.", "warn": True}]
         name = s["target_name"] or fields.get("name") or fields.get("title") or ""
-        parts = lambda keys: _listed([labels[k].lower() for k in keys])   # noqa: E731
+        parts = lambda keys: _quoted([labels[k] for k in keys])   # noqa: E731
 
         if kind == "character":
             if "title" in fields:
@@ -547,7 +664,7 @@ class Lore:
             wrote = self.character(target)["by"]
             for k in fields:
                 if now.get(k) and wrote.get(k) and wrote[k].lower() != (s["by"] or "").lower():
-                    say(f"Replaces the {labels[k].lower()} {wrote[k]} wrote", warn=True)
+                    say(f"Replaces “{labels[k]}”, which {wrote[k]} wrote", warn=True)
         elif kind == "npc":
             if not target:
                 say(f"A new page on the NPC list: {fields.get('name', name)}")
@@ -583,12 +700,12 @@ class Lore:
 
         for k in fields:
             if not fields[k] and now.get(k):
-                say(f"Removes the {labels[k].lower()} from the page", warn=True)
+                say(f"Takes “{labels[k]}” off the page", warn=True)
         say(f"What both chats answer about {name}: they read the new text as soon as it's accepted")
 
         stale = [k for k in fields if s["before"].get(k, "") != now.get(k, "")]
         if stale and target:
-            say(f"The {parts(stale)} changed after this was sent. “Before” shows the text as it is now, "
+            say(f"{parts(stale)} changed after this was sent. “Before” shows the text as it is now, "
                 "so check this doesn't undo that change", warn=True)
 
         if others is None:
@@ -597,7 +714,7 @@ class Lore:
         for o in clashing:
             when = o["created"][:10]
             if target:
-                say(f"{o['by'] or 'Someone'} also suggests a change to the {parts([k for k in o['fields'] if k in fields])} "
+                say(f"{o['by'] or 'Someone'} also suggests a change to {parts([k for k in o['fields'] if k in fields])} "
                     f"({when}). Accepting one makes the other's “Before” out of date: merge them instead", warn=True)
             else:
                 say(f"{o['by'] or 'Someone'} also suggests adding {name} ({when}): merge them, or accept one "
@@ -735,6 +852,70 @@ def plan_npc_search(lore: Lore, session_ids: list[str] | None = None, redo: bool
     return plan
 
 
+VERDICTS = ("supported", "contradicted", "not found")
+
+
+def check_suggestion(engine, suggestion_id: str) -> dict:
+    """
+    What the session transcripts say about a waiting suggestion, by the language
+    model: each claim in it supported, contradicted or not found, with the moment.
+    Kept on the suggestion, so it isn't asked again. LLMUnavailable when no model
+    can answer; ValueError with nothing to check against.
+    """
+    lore: Lore = engine.lore
+    s = next((x for x in lore.suggestions() if x["id"] == suggestion_id and x["status"] == "pending"), None)
+    if s is None:
+        raise KeyError(suggestion_id)
+    labels = FIELDS[s["kind"]]
+    texts = [(labels[k], v) for k, v in s["fields"].items() if v and k not in ("aliases", "topic")]
+    if not texts:
+        raise ValueError("there is nothing in it to check")
+    index = engine.index
+    sessions = [d for d, info in index.docs.items() if info["kind"] == "transcript"]
+    if not sessions:
+        raise ValueError("no session transcripts are indexed yet")
+    retriever = engine.retriever(focus=sessions)
+    found, seen = [], set()
+    for _label, text in texts:
+        for hit in retriever.search(f"{s['target_name']} {text}"[:600], k=6, scope="story"):
+            p = hit.passage
+            if p.kind == "transcript" and p.id not in seen:
+                seen.add(p.id)
+                found.append(p)
+    found = found[:14]
+    where = lambda p: f"{p.title}, {p.location or fmt_clock(p.start_s or 0)}"   # noqa: E731
+    what = {"character": "the player character", "npc": "the NPC", "note": "the lore note"}[s["kind"]]
+    if found:
+        raw = engine.llm.complete(engine._system(prompts.CHECK_SYSTEM),
+                                  prompts.check_prompt(f"{what} {s['target_name']}".strip(), texts,
+                                                       [(where(p), p.text) for p in found]),
+                                  schema=prompts.CHECK_SCHEMA, temperature=0.1)
+        try:
+            data = json.loads(raw)
+            claims = [c for c in data.get("claims", []) if isinstance(c, dict)]
+        except (json.JSONDecodeError, AttributeError) as exc:
+            raise LLMUnavailable("its answer couldn't be read") from exc
+    else:
+        data, claims = {"summary": "Nothing in the sessions comes close to it, so none of it can be checked there."}, []
+    out = []
+    for c in claims[:12]:
+        n = int(re.sub(r"\D", "", str(c.get("source", ""))) or 0)
+        p = found[n - 1] if 1 <= n <= len(found) else None
+        verdict = str(c.get("verdict", "")).strip().lower()
+        out.append({"claim": str(c.get("claim", ""))[:300], "verdict": verdict if verdict in VERDICTS else "not found",
+                    "why": str(c.get("why", ""))[:400],
+                    "moment": {"session": PurePosixPath(p.doc_id).parent.name, "title": p.title, "at": p.start_s or 0,
+                               "where": where(p)} if p else None})
+    result = {"summary": " ".join(str(data.get("summary", "")).split())[:600], "claims": out,
+              "model": (getattr(engine.llm, "last_used", None) or engine.llm.describe()) if found else "",
+              "when": time.strftime("%Y-%m-%d %H:%M"), "fields": s["fields"]}
+    with lore._lock:
+        items, kept = lore._locate(suggestion_id)
+        kept["check"] = result
+        lore._save_suggestions(items)
+    return result
+
+
 def draft_merge(engine, suggestion_id: str, other_id: str = "") -> dict:
     """
     One text made of two waiting suggestions that change the same thing (or of
@@ -761,6 +942,8 @@ def draft_merge(engine, suggestion_id: str, other_id: str = "") -> dict:
     parts = [{"field": k, "label": labels[k], "now": now.get(k, ""),
               "versions": [{"who": g["by"] or "someone", "started_from": g["before"].get(k, ""), "text": g["fields"][k]}
                            for g in group if k in g["fields"]]} for k in keys]
+    # only what two people changed, or what changed since, needs the model; the rest stays as written
+    parts = [p for p in parts if len(p["versions"]) > 1 or p["versions"][0]["started_from"] != p["now"]]
     what = {"character": "the player character", "npc": "the NPC", "note": "the lore note"}[s["kind"]]
     raw = engine.llm.complete(engine._system(prompts.MERGE_SYSTEM),
                               prompts.merge_prompt(f"{what} {s['target_name']}".strip(), parts),

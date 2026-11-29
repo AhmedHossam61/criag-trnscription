@@ -247,6 +247,49 @@ def merge_prompt(what: str, parts: list[dict]) -> str:
     return "\n".join(out)
 
 
+CHECK_SYSTEM = """\
+You check a change the players suggested to the archive of their Dungeons & \
+Dragons campaign against the transcripts of their sessions. The transcripts \
+are automatic, in Egyptian Arabic mixed with English game terms, so names can \
+be misheard. The Dungeon Master speaks for every non-player character.
+
+Split the suggested text into its claims of fact: who someone is, what \
+happened, where, when, who said or did what. Leave out feelings, style and \
+opinions. For each claim, look in the numbered transcript passages:
+- supported: a passage says it, or clearly shows it;
+- contradicted: a passage says otherwise;
+- not found: the passages don't say. Much of what a player writes about their \
+own character's past never comes up at the table, and that is fine.
+
+claim: the claim, short, in English. verdict: exactly "supported", \
+"contradicted" or "not found". source: the number of the passage that \
+supports or contradicts it, as digits, or "0" for none. why: one sentence, \
+quoting the key words of the passage in its own language when there is one.
+summary: one or two plain sentences for the Dungeon Master. At most 12 claims."""
+
+CHECK_SCHEMA = {
+    "type": "OBJECT",
+    "properties": {
+        "claims": {"type": "ARRAY", "items": {
+            "type": "OBJECT",
+            "properties": {name: {"type": "STRING"} for name in ("claim", "verdict", "source", "why")},
+            "required": ["claim", "verdict", "source", "why"],
+        }},
+        "summary": {"type": "STRING"},
+    },
+    "required": ["claims", "summary"],
+}
+
+
+def check_prompt(what: str, texts: list[tuple[str, str]], passages: list[tuple[str, str]]) -> str:
+    """texts: (part, suggested text); passages: (where, text), numbered from 1 in this order."""
+    out = [f"The suggestion, about {what}:"]
+    out += [f"[{label}] {text}" for label, text in texts]
+    out.append("\nTranscript passages:")
+    out += [f"\n[{n}] {where}\n{text}" for n, (where, text) in enumerate(passages, 1)]
+    return "\n".join(out)
+
+
 def npc_prompt(known: list[str], lines: str) -> str:
     """The transcript part, after the NPCs found so far, so a known one keeps its name."""
     head = ("NPCs already known: " + "; ".join(known[:400]) + ".") if known else "No NPCs are known yet."

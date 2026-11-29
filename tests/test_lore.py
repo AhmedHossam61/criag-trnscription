@@ -317,7 +317,7 @@ def test_reviewers_see_what_a_change_affects_and_merge_clashing_ones(engine, lor
     assert said["The chats and the search also find them as “اوليك”"] is False
     assert said["They stop finding them as “Oleek”, and reading the sessions again won't link those spellings "
                 "to this page"] is True
-    assert any(t.startswith("Nour also suggests a change to the what we know") and w for t, w in said.items())
+    assert any(t.startswith("Nour also suggests a change to “What we know”") and w for t, w in said.items())
     assert [(c["id"], c["fields"]) for c in queue[a["id"]]["clashes"]] == [(b["id"], ["details"])]
     assert any(e["text"].startswith("Renames Olik to Olik the Brewer") for e in queue[b["id"]]["effects"])
     mine = seif.get("/api/lore/suggestions").json()["suggestions"][0]
@@ -334,6 +334,7 @@ def test_reviewers_see_what_a_change_affects_and_merge_clashing_ones(engine, lor
     assert draft["note"] == "Kept Seif's town and Nour's ale." and draft["model"] == "fake-llm"
     prompt = engine.llm.prompts[-1][1]
     assert prompt.index("Version 1, by Seif") < prompt.index("Version 2, by Nour") and "Lives in Brenn." in prompt
+    assert 'Field "name"' not in prompt and 'Field "aliases"' not in prompt     # only what both changed goes to it
     assert rica.post(f"/api/lore/suggestions/{a['id']}/merge", json={"other": "s-nothing"}).status_code == 422
     assert {s["status"] for s in ahmed.get("/api/lore/suggestions").json()["suggestions"]} == {"pending", "accepted"}
 
@@ -367,3 +368,77 @@ def test_reviewers_see_what_a_change_affects_and_merge_clashing_ones(engine, lor
     assert r["suggestion"]["accepted_fields"] == {"summary": "A brewer."} and r["suggestion"]["before"] == {"summary": ""}
     npc = seif.get("/api/npcs/olik").json()
     assert npc["summary"] == "A brewer." and npc["details"] == "Lives in Varn. Sells good ale."
+
+
+class CheckLLM(FakeLLM):
+    """Finds the altar in passage 1, and answers one claim badly."""
+
+    def complete(self, system, prompt, *, schema=None, temperature=0.2):
+        if schema is not prompts.CHECK_SCHEMA:
+            return super().complete(system, prompt, schema=schema, temperature=temperature)
+        self.prompts.append((system, prompt))
+        return json.dumps({"summary": "The altar comes up in the session.", "claims": [
+            {"claim": "Thorin found the altar", "verdict": "Supported", "source": "1", "why": "“altar قدامك”"},
+            {"claim": "Thorin is a dwarf", "verdict": "maybe", "source": "none", "why": ""}]})
+
+
+def test_history_undo_reactions_checks_and_a_players_lot(engine, lore_archive):
+    save_users(lore_archive.root / "config" / "users.toml",
+               [User(n, role, hash_password("a-long-password")) for n, role in
+                (("Ahmed", "admin"), ("Rica", "dm"), ("Seif", "member"), ("Nour", "member"))])
+    seif, nour, ahmed, rica = (client(engine, n) for n in ("Seif", "Nour", "Ahmed", "Rica"))
+    ahmed.post("/api/lore/suggestions", json={"kind": "npc", "fields": {"name": "Thorin", "details": "Sells maps."}})
+    s = seif.post("/api/lore/suggestions", json={"kind": "npc", "target": "thorin", "fields": {
+        "details": "Sells maps. Found the altar."}}).json()["suggestion"]
+
+    # the others say whether they remember it the same way; the sender can't
+    assert seif.put(f"/api/lore/suggestions/{s['id']}/react", json={"agree": True}).status_code == 403
+    nour.put(f"/api/lore/suggestions/{s['id']}/react", json={"agree": False, "note": "It was  Mira who found it"})
+    seen = {x["id"]: x for x in nour.get("/api/lore/suggestions").json()["suggestions"]}
+    assert not seen[s["id"]]["mine"] and seen[s["id"]]["reactions"]["nour"]["note"] == "It was Mira who found it"
+    assert seen[s["id"]]["your_reaction"]["agree"] is False
+    queue = {x["id"]: x for x in ahmed.get("/api/lore/suggestions").json()["suggestions"]}
+    assert queue[s["id"]]["look"] == "someone remembers it differently"
+    assert nour.put(f"/api/lore/suggestions/{s['id']}/react", json={"agree": None}).json() == {"reactions": {}}
+
+    # what the sessions say, kept on the suggestion
+    engine.llm = CheckLLM()
+    assert seif.post(f"/api/lore/suggestions/{s['id']}/check").status_code == 403
+    r = rica.post(f"/api/lore/suggestions/{s['id']}/check").json()
+    assert [c["verdict"] for c in r["claims"]] == ["supported", "not found"] and r["model"] == "fake-llm"
+    assert r["claims"][0]["moment"]["session"] == "ABC123" and r["claims"][1]["moment"] is None
+    assert "Found the altar." in engine.llm.prompts[-1][1] and "\n[1] " in engine.llm.prompts[-1][1]
+    queue = {x["id"]: x for x in ahmed.get("/api/lore/suggestions").json()["suggestions"]}
+    assert queue[s["id"]]["check"]["summary"] == "The altar comes up in the session."
+
+    # a player's lot at once: what needs a look stays
+    t = seif.post("/api/lore/suggestions", json={"kind": "note", "fields": {
+        "title": "The Altar", "text": "A stone altar in the crypt."}}).json()["suggestion"]
+    u = nour.post("/api/lore/suggestions", json={"kind": "npc", "target": "thorin", "fields": {
+        "details": "Sells maps and rope."}}).json()["suggestion"]
+    assert seif.post("/api/lore/suggestions/accept-all", json={"by": "Seif"}).status_code == 403
+    r = ahmed.post("/api/lore/suggestions/accept-all", json={"by": "Seif", "reply": "Thanks"}).json()
+    assert r["accepted"] == [t["id"]] and r["skipped"] == [s["id"]] and r["indexed"]
+    assert [n["title"] for n in seif.get("/api/lore").json()["notes"]] == ["The Altar"]
+
+    # every accepted change is kept with what it replaced, and can be undone
+    ahmed.post(f"/api/lore/suggestions/{u['id']}/decline")
+    rica.post(f"/api/lore/suggestions/{s['id']}/accept")
+    changes = seif.get("/api/lore/history", params={"kind": "npc", "target": "thorin"}).json()["changes"]
+    assert changes[0]["fields"] == {"details": {"before": "Sells maps.", "after": "Sells maps. Found the altar."}}
+    assert changes[0]["by"] == "Seif" and changes[0]["accepted_by"] == "Rica" and changes[-1]["new"]
+    assert seif.post(f"/api/lore/history/{changes[0]['id']}/undo").status_code == 403
+    r = ahmed.post(f"/api/lore/history/{changes[0]['id']}/undo").json()
+    assert r["suggestion"]["undo_of"] == changes[0]["id"] and r["indexed"]
+    assert seif.get("/api/npcs/thorin").json()["details"] == "Sells maps."
+    again = ahmed.post(f"/api/lore/history/{changes[0]['id']}/undo")
+    assert again.status_code == 422 and again.json()["detail"] == "Already undone by Ahmed."
+    mine = {x["id"]: x for x in seif.get("/api/lore/suggestions").json()["suggestions"]}
+    assert mine[s["id"]]["undone"]["by"] == "Ahmed"
+    assert ahmed.post(f"/api/lore/history/{changes[-1]['id']}/undo").json()["detail"].startswith("It was new")
+
+    ahmed.post("/api/lore/suggestions", json={"kind": "npc", "target": "thorin", "fields": {"details": "Sells maps and ale."}})
+    ahmed.post("/api/lore/suggestions", json={"kind": "npc", "target": "thorin", "fields": {"details": "Sells rope."}})
+    older = seif.get("/api/lore/history", params={"kind": "npc", "target": "thorin"}).json()["changes"][1]
+    r = ahmed.post(f"/api/lore/history/{older['id']}/undo")
+    assert r.status_code == 422 and "“What we know” changed after this" in r.json()["detail"]

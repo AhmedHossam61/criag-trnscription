@@ -89,6 +89,7 @@ const state = {
   openWriting: null,  // a character whose page should open with the writing form (from Home)
   openNote: false,    // open the Lore notes page with a new note's form
   suggKind: "",       // the kind of suggestion the review queue shows ("" = all of them)
+  draft: null,        // a suggestion to start on the page being opened: {kind, target, only, append, source}
 };
 
 function loadState() {
@@ -276,6 +277,11 @@ function renderTurn(conv, i) {
   const last = i === conv.messages.length - 1 && !msg.pending;
   const failed = Boolean(msg.error || msg.stopped);
   if (last && !failed) foot.append(el("button", { type: "button", onclick: () => regenerate(i) }, "Regenerate"));
+  let fix = null;
+  if (msg.content && !msg.pending && scopeOf(conv) !== "rules" && state.status && state.status.lore) {
+    fix = el("div", { class: "fix-slot" });
+    foot.append(el("button", { type: "button", onclick: () => somethingWrong(conv, i, fix) }, "Something wrong?"));
+  }
 
   return el("section", { class: "turn", id: `m-${i}` },
     el("div", { class: "who" }, scopeOf(conv) === "rules" ? "Rules" : "Lore", routeChips(msg)),
@@ -283,7 +289,22 @@ function renderTurn(conv, i) {
     msg.error ? el("div", { class: "error-box", role: "alert", text: msg.error }) : null,
     last && failed ? el("div", { class: "retry-row" },
       el("button", { class: "btn", type: "button", onclick: () => regenerate(i) }, "Try again")) : null,
-    foot.childNodes.length ? foot : null);
+    foot.childNodes.length ? foot : null,
+    fix);
+}
+
+// A wrong answer is fixed where it comes from: the page of whoever it is about.
+// The chat offers the ones the question and answer name, and the notes it cited.
+async function somethingWrong(conv, i, slot) {
+  if (slot.firstChild) { slot.replaceChildren(); return; }
+  const msg = conv.messages[i], question = (conv.messages[i - 1] || {}).content || "";
+  const cited = (folder) => (msg.sources || []).filter((src) => src.kind === "lore")
+    .map((src) => (src.doc_id || "").replace(/\\/g, "/").split("/").slice(-2)).filter(([dir]) => dir === folder).map(([, file]) => file.replace(/\.json$/, ""));
+  slot.append(await targetPicker({
+    text: `${question}\n${msg.content}`, notes: cited("notes"), npcs: cited("npcs"), characters: cited("characters"),
+    intro: "Fix it where it comes from: choose who or what the answer got wrong, and say what's right. Whoever reviews it sees the question with it.",
+    onPick: (target) => writeUp({ ...target, source: `The chat's answer to “${question.slice(0, 200)}”` }),
+    onCancel: () => slot.replaceChildren() }));
 }
 
 // Drop the latest question and its answer, then ask it again with the same history.
@@ -1355,7 +1376,9 @@ function renderAppearances(c) {
     stats.push(s.mention_count ? `named ${plural(s.mention_count, "time")} by others` : "not named by others");
     const items = s.mentions.map((m) => el("li", { class: "mention" },
       el("span", { class: "clock", text: m.clock }),
-      el("div", {}, el("span", { class: "speaker", text: m.speaker }), el("span", { class: "line", dir: "auto", text: m.text }))));
+      el("div", {}, el("span", { class: "speaker", text: m.speaker }), el("span", { class: "line", dir: "auto", text: m.text })),
+      c.can_suggest ? el("button", { class: "add-line", type: "button", title: `Add this to ${c.name}'s page`, "aria-label": `Add this line to ${c.name}'s page`,
+        onclick: () => writeUp({ kind: "character", target: c.id, only: [], append: quoteLine(m.speaker, m.clock, m.text, s.title), source: `${s.title}, ${m.clock}` }) }, "+") : null));
     const list = el("ol", { class: "mentions" }, items.slice(0, MENTION_PREVIEW));
     const group = el("section", { class: "app-group" },
       el("h3", { text: s.title }), el("div", { class: "app-stats", text: stats.join(" · ") }), items.length ? list : null);
@@ -1407,7 +1430,9 @@ async function renderProfile(id) {
     renderWritten(c),
     renderSheet(c)));
   renderAppearances(c);
-  if (state.openWriting === id) { state.openWriting = null; openWriting(c, $("#written")); }
+  const draft = takeDraft("character", id);
+  if (draft) openWriting(c, $("#written"), draft.only, draft);
+  else if (state.openWriting === id) { state.openWriting = null; openWriting(c, $("#written")); }
 }
 
 function profileHero(c, face) {
@@ -1965,9 +1990,19 @@ async function showMoment(rule, back = renderSessionIndex) {
   catch (e) { box.replaceChildren(el("div", { class: "error-box", role: "alert", text: e.message })); return; }
   let here = null;
   const items = m.lines.map((line) => {
+    const slot = el("div", { class: "fix-slot" });
+    const add = state.status && state.status.lore ? el("button", { class: "add-line", type: "button", title: "Add this to a page", "aria-label": "Add this line to a page",
+      onclick: async () => {
+        if (slot.firstChild) { slot.replaceChildren(); return; }
+        slot.append(await targetPicker({ text: `${rule.title || ""} ${line.text}`, npcs: rule.npc ? [rule.npc] : [],
+          intro: "Add this line to the page it belongs on, as a suggestion you can still change:",
+          onPick: (target) => writeUp({ ...target, append: quoteLine(line.speaker, line.clock, line.text, m.title), source: `${m.title}, ${line.clock}` }),
+          onCancel: () => slot.replaceChildren() }));
+      } }, "+") : null;
     const li = el("li", { class: "mention" },
       el("span", { class: "clock", text: line.clock }),
-      el("div", {}, el("span", { class: "speaker", text: line.speaker }), el("span", { class: "line", dir: "auto", text: line.text })));
+      el("div", {}, el("span", { class: "speaker", text: line.speaker }), el("span", { class: "line", dir: "auto", text: line.text }), slot),
+      add);
     if (!here && line.start_s >= rule.at - 0.5) { here = li; li.classList.add("here"); }
     return li;
   });
@@ -2210,14 +2245,18 @@ function detailMeter(form) {
 // one box; something new opens every box. Boxes start with what is there now (or,
 // changing one of yours that still waits, with what you sent); only what differs
 // from what is there now is sent.
-async function suggestForm({ kind, target = "", now = {}, title, onDone, onCancel, suggestion = null, only = null }) {
+// `draft`, a suggestion started elsewhere: its `source`, and a line to `append`
+// to the first part opened (with no part open, it waits for one to be chosen).
+async function suggestForm({ kind, target = "", now = {}, title, onDone, onCancel, suggestion = null, only = null, draft = null }) {
   const lore = await loadLore();
   const labels = lore.fields[kind], keys = Object.keys(labels);
   const open = new Set(suggestion ? Object.keys(suggestion.fields) : only || keys);
   const note = el("span", { class: "form-note", role: "status" });
+  let quote = draft && draft.append;
   const control = (key) => {
     const before = now[key] || "", placeholder = PROMPTS[`${kind}.${key}`] || PROMPTS[key] || "";
-    const value = suggestion && key in suggestion.fields ? suggestion.fields[key] : before;
+    let value = suggestion && key in suggestion.fields ? suggestion.fields[key] : before;
+    if (quote && LONG_FIELDS.has(key)) { value = value ? `${value}\n\n${quote}` : quote; quote = null; }
     if (key === "topic") {
       return el("select", { name: key, "data-before": before },
         ["", ...lore.topics].map((t) => el("option", { value: t, selected: t === value }, t || "Choose one")));
@@ -2230,12 +2269,13 @@ async function suggestForm({ kind, target = "", now = {}, title, onDone, onCance
   const field = (key) => made[key] || (made[key] = el("label", { class: "field" }, el("span", { text: labels[key] }), control(key)));
   const boxes = el("div", { class: "form-fields" }), parts = el("div", { class: "part-chips" });
   const send = el("button", { class: "btn btn-primary", type: "submit" });
-  const source = el("input", { name: "source", dir: "auto", maxlength: 300, value: suggestion ? suggestion.source : "",
+  const source = el("input", { name: "source", dir: "auto", maxlength: 300, value: suggestion ? suggestion.source : draft ? draft.source || "" : "",
     placeholder: "Session 12, my backstory notes, what the DM told us…" });
   const form = el("form", { class: "rule-form suggest-form" },
     el("h3", { text: title }),
-    open.size === keys.length && !suggestion ? detailTips(kind) : el("p", { class: "form-hint", text: reviewer()
-      ? "Change only what needs it. It goes in as soon as you save."
+    open.size === keys.length && !suggestion ? detailTips(kind) : el("p", { class: "form-hint", text: quote && !open.size
+      ? "Choose the part it belongs in: the line is added to the end of it, to put in your own words."
+      : reviewer() ? "Change only what needs it. It goes in as soon as you save."
       : "Change only what's wrong or missing. Whoever reviews it sees your words next to what's there now." }),
     boxes, parts,
     el("label", { class: "field" }, el("span", { text: "Why, or where it comes from (optional)" }), source),
@@ -2303,6 +2343,63 @@ async function suggestForm({ kind, target = "", now = {}, title, onDone, onCance
   return form;
 }
 
+// Open the page a suggestion is about, with its form started: from a chat answer
+// or a line of a session. (Already there: draw it again, which opens the form.)
+function writeUp(draft) {
+  state.draft = draft;
+  const hash = draft.kind === "character" ? draft.target : draft.kind === "npc" ? `npcs/${draft.target}` : "lore";
+  if (decodeURIComponent(location.hash.slice(1)) !== hash) { navigate(hash); return; }
+  if (draft.kind === "character") renderProfile(draft.target);
+  else if (draft.kind === "npc") renderNpc(draft.target);
+  else renderLoreNotes();
+}
+
+function takeDraft(kind, target) {
+  const d = state.draft;
+  if (!d || d.kind !== kind || (target !== undefined && d.target !== target)) return null;
+  state.draft = null;
+  return d;
+}
+
+const quoteLine = (speaker, clock, text, session) => `${speaker}, in ${session} (${clock}): “${text}”`;
+const normalizeName = (text) => (text || "").toLowerCase().normalize("NFKD").replace(/\p{M}/gu, "").replace(/\s+/g, " ").trim();
+
+// Who or what a suggestion is about: the ones `text` names first, then everyone
+// it can be about. Characters: your own (an admin or the DM, anyone's).
+async function targetPicker({ text = "", notes = [], npcs: cited = [], characters = [], intro, onPick, onCancel }) {
+  await Promise.allSettled([loadParty(), loadNpcs(), loadLore()]);
+  const low = normalizeName(text);
+  // where the text first names it: what comes first is most likely what it's about (only cited: after those)
+  const first = (cite, ...names) => Math.min(cite ? 1e9 : Infinity,
+    ...names.filter((x) => x && normalizeName(x).length > 2).map((x) => low.indexOf(normalizeName(x))).filter((i) => i >= 0));
+  const mine = state.status && state.status.user && state.status.user.character;
+  const chars = (state.party ? state.party.characters : []).filter((c) => reviewer() || c.id === mine);
+  const npcs = state.npcs ? [...state.npcs.npcs].sort((a, b) => a.name.localeCompare(b.name)) : [];
+  const allNotes = state.lore ? state.lore.notes : [];
+  const opt = (value, label) => el("option", { value }, label);
+  const top = [
+    ...chars.map((c) => [first(characters.includes(c.id), c.name, ...(c.aliases || [])), `character:${c.id}`, c.name]),
+    ...npcs.map((n) => [first(cited.includes(n.id), n.name, ...(n.aliases || [])), `npc:${n.id}`, n.name]),
+    ...allNotes.map((n) => [first(notes.includes(n.note), n.title), `note:${n.note}`, `Lore note: ${n.title}`]),
+  ].filter(([at]) => at < Infinity).sort((a, b) => a[0] - b[0]).map(([, value, label]) => opt(value, label));
+  const pick = el("select", { "aria-label": "What it's about" },
+    top.length ? el("optgroup", { label: "Named here" }, top) : null,
+    chars.length ? el("optgroup", { label: chars.length > 1 ? "Characters" : "Your character" }, chars.map((c) => opt(`character:${c.id}`, c.name))) : null,
+    npcs.length ? el("optgroup", { label: "NPCs" }, npcs.map((n) => opt(`npc:${n.id}`, n.name))) : null,
+    el("optgroup", { label: "Lore notes" }, opt("note:", "A new lore note"), allNotes.map((n) => opt(`note:${n.note}`, n.title))));
+  const go = () => {
+    const [kind, target] = pick.value.split(/:(.*)/s);
+    onPick({ kind, target, only: kind === "npc" ? ["details"] : kind === "note" ? (target ? ["text"] : null) : [] });
+  };
+  const box = el("div", { class: "picker" },
+    el("p", { text: intro }),
+    el("div", { class: "form-actions" }, pick,
+      el("button", { class: "btn btn-primary", type: "button", onclick: go }, "Write it"),
+      el("button", { class: "btn", type: "button", onclick: onCancel }, "Cancel")));
+  requestAnimationFrame(() => pick.focus());
+  return box;
+}
+
 // Focus a box with the cursor after what is already in it, ready to add to it.
 function toEnd(box) {
   box.focus({ preventScroll: true });
@@ -2343,10 +2440,7 @@ function renderWritten(c) {
   const now = { title: c.title, summary: c.summary, ...c.written.fields };
   for (const s of c.your_waiting) section.append(waitingNote(s, section, now, () => renderProfile(c.id)));
   const others = c.waiting - c.your_waiting.length;
-  if (others && reviewer()) {
-    section.append(el("p", { class: "note waiting" }, `${plural(others, "suggestion")} about ${c.name} ${others === 1 ? "is" : "are"} waiting for you. `,
-      el("a", { href: "#suggestions" }, "Review them")));
-  }
+  if (others) section.append(othersWaiting(others, c.name));
   if (shown.length) {
     const rows = shown.map((k) => {
       const part = el("details", { class: "part" },
@@ -2389,21 +2483,68 @@ function renderWritten(c) {
       ? `Nothing is written about ${c.name} yet.`
       : `Nothing is written about ${c.name} yet. Whoever plays them can add it.` }));
   }
+  section.append(historyBox("character", c.id, () => renderProfile(c.id)));
   return section;
+}
+
+// Waiting suggestions by others: reviewers review them, the rest say whether they remember it the same way.
+function othersWaiting(n, name) {
+  return el("p", { class: "note waiting" }, reviewer()
+    ? `${plural(n, "suggestion")} about ${name} ${n === 1 ? "is" : "are"} waiting for you. `
+    : `${plural(n, "suggestion")} about ${name} from the others ${n === 1 ? "is" : "are"} waiting. Say if you remember it the same way: `,
+  el("a", { href: "#suggestions" }, reviewer() ? "Review them" : "see them"));
+}
+
+// Every accepted change to a page, with what it replaced; an admin or the DM can undo one.
+function historyBox(kind, target, redraw) {
+  const list = el("div", { class: "history-list" });
+  const box = el("details", { class: "history" }, el("summary", {}, "Changes so far"), list);
+  box.addEventListener("toggle", async () => {
+    if (!box.open || list.dataset.loaded) return;
+    list.dataset.loaded = "1";
+    list.replaceChildren(el("p", { class: "muted small", text: "Opening…" }));
+    let data;
+    try { data = await api(`/api/lore/history?kind=${encodeURIComponent(kind)}&target=${encodeURIComponent(target)}`); }
+    catch (e) { list.replaceChildren(el("p", { class: "note error", text: e.message })); return; }
+    if (!data.changes.length) { list.replaceChildren(el("p", { class: "muted small", text: "No changes from the site yet." })); return; }
+    list.replaceChildren(...data.changes.map((ch) => {
+      const parts = Object.entries(ch.fields);
+      const note = el("span", { class: "form-note", role: "status" });
+      const undo = reviewer() && !ch.new && !ch.undone && parts.length
+        ? confirmButton(el("button", { class: "btn", type: "button" }, "Undo"), "Undo it", async () => {
+          try {
+            const r = await api(`/api/lore/history/${encodeURIComponent(ch.id)}/undo`, { method: "POST" });
+            state.loreNote = { text: r.indexed === false ? r.note : "Undone: what it replaced is back, and the chats read it now. The undo is in the changes too." };
+            loadParty.reset(); loadNpcs.reset(); loadLore.reset();
+            redraw();
+          } catch (e) { note.textContent = e.message; note.classList.add("error"); }
+        }) : null;
+      return el("article", { class: "history-item" + (ch.undone ? " undone" : "") },
+        el("div", { class: "rule-meta", text: `${ch.when}: ${ch.new ? "added" : "changed"} by ${ch.by || "someone"}`
+          + `${ch.accepted_by && ch.accepted_by !== ch.by ? `, accepted by ${ch.accepted_by}` : ""}${ch.undone ? `. Undone by ${ch.undone_by} on ${ch.undone.slice(0, 10)}` : ""}` }),
+        ch.why ? el("p", { class: "sugg-why", dir: "auto" }, el("span", { class: "sugg-why-label", text: "Why: " }), ch.why) : null,
+        parts.map(([k, v]) => el("section", { class: "change" },
+          el("div", { class: "change-head" }, el("h4", { class: "change-label", text: data.fields[k] || k })),
+          diffView(v.before, v.after, k))),
+        undo ? el("div", { class: "form-actions" }, undo, note) : null);
+    }));
+  });
+  return box;
 }
 
 // `only`: the parts to open. Without it, your own character opens what's still
 // unwritten (every part, the first time); anyone else's lets you choose.
-async function openWriting(c, section, only) {
+async function openWriting(c, section, only, draft = null) {
   const open = section.querySelector(".suggest-form");
-  if (open) { if (only) open.openParts(only); return; }
+  if (open && !draft) { if (only) open.openParts(only); return; }
+  if (open) open.remove();
   if (section.dataset.opening) return;
   const fields = c.written.fields;
   if (!only) only = !DETAIL_KEYS.some((k) => fields[k]) && c.yours ? null : c.yours ? DETAIL_KEYS.filter((k) => !fields[k]) : [];
   section.dataset.opening = "1";
   let form = null;
   try {
-    form = await suggestForm({ kind: "character", target: c.id, now: { title: c.title, summary: c.summary, ...fields }, only,
+    form = await suggestForm({ kind: "character", target: c.id, now: { title: c.title, summary: c.summary, ...fields }, only, draft,
       title: c.yours ? `Write about ${c.name}` : `${reviewer() ? "Change" : "Suggest a change to"} ${c.name}`,
       onCancel: () => form.remove(),
       onDone: (note) => { state.loreNote = note; renderProfile(c.id); } });
@@ -2600,11 +2741,12 @@ async function renderNpc(id) {
   if (n.edited_by) facts.push(`Last changed by ${n.edited_by}`);
 
   const known = el("section", { class: "written" });
-  const suggest = async (only = ["details"]) => {
+  const suggest = async (only = ["details"], draft = null) => {
     const open = known.querySelector(".suggest-form");
-    if (open) { open.openParts(only); return; }
+    if (open && !draft) { open.openParts(only); return; }
+    if (open) open.remove();
     let form = null;
-    form = await suggestForm({ kind: "npc", target: n.id, now, only,
+    form = await suggestForm({ kind: "npc", target: n.id, now, only, draft,
       title: `${reviewer() ? "Change" : "Suggest a change to"} ${n.name}`,
       onCancel: () => form.remove(),
       onDone: (note) => { state.loreNote = note; renderNpc(id); } });
@@ -2614,12 +2756,10 @@ async function renderNpc(id) {
     el("button", { class: "btn label-btn", type: "button", onclick: () => suggest() }, reviewer() ? "Change it" : "Suggest a change")));
   const now = { name: n.name, aliases: n.aliases.join(", "), summary: n.summary, details: n.details };
   for (const s of n.your_waiting) known.append(waitingNote(s, known, now, redraw));
-  if (n.waiting > n.your_waiting.length && reviewer()) {
-    known.append(el("p", { class: "note waiting" }, `${plural(n.waiting - n.your_waiting.length, "suggestion")} about ${n.name} waiting for you. `,
-      el("a", { href: "#suggestions" }, "Review them")));
-  }
+  if (n.waiting > n.your_waiting.length) known.append(othersWaiting(n.waiting - n.your_waiting.length, n.name));
   known.append(n.details ? el("p", { class: "written-text", dir: "auto", text: n.details })
-    : el("p", { class: "muted note", text: `Nothing is written about ${n.name} beyond what the sessions say. If you remember more, suggest it: where they live, who they serve, what they want.` }));
+    : el("p", { class: "muted note", text: `Nothing is written about ${n.name} beyond what the sessions say. If you remember more, suggest it: where they live, who they serve, what they want.` }),
+    historyBox("npc", n.id, redraw));
 
   const groups = new Map();
   for (const m of n.seen) groups.set(m.session_title, [...(groups.get(m.session_title) || []), m]);
@@ -2632,7 +2772,10 @@ async function renderNpc(id) {
           m.what ? el("p", { dir: "auto", text: m.what }) : null,
           m.who && m.who !== n.summary ? el("p", { class: "muted small", dir: "auto", text: m.who }) : null,
           m.quote ? el("blockquote", { class: "rule-quote", dir: "auto", text: m.quote }) : null,
-          el("button", { class: "link-btn", type: "button", onclick: () => showMoment({ session: m.session, at: m.at, title: n.name }, null) }, "Show the moment")))))))
+          el("div", { class: "moment-actions" },
+            el("button", { class: "link-btn", type: "button", onclick: () => showMoment({ session: m.session, at: m.at, title: n.name, npc: n.id }, null) }, "Show the moment"),
+            el("button", { class: "link-btn", type: "button", onclick: () => suggest(["details"], { append: `${m.session_title}, ${m.clock}: ${m.what || m.quote}`, source: `${m.session_title}, ${m.clock}` }) },
+              "Add to what we know"))))))))
       : el("p", { class: "muted note", text: "Not found in the transcripts: someone added them by hand." }));
 
   let tools = null;
@@ -2684,6 +2827,8 @@ async function renderNpc(id) {
     el("div", { class: "ask-row" }, el("span", { class: "meet-label", text: "Ask" }),
       npcQuestions(n).map((q) => el("button", { class: "ask-chip", type: "button", onclick: () => askFresh(q) }, q))),
     known, moments, tools));
+  const draft = takeDraft("npc", id);
+  if (draft) suggest(draft.only || ["details"], draft);
 }
 
 /* ------------------------------------------------------------- lore notes */
@@ -2696,6 +2841,8 @@ async function renderLoreNotes() {
   catch (e) { box.replaceChildren(el("div", { class: "profile-inner" }, el("div", { class: "error-box", role: "alert", text: e.message }))); return; }
   if (state.view.kind !== "lore") return;
   renderPartyList();
+  const draft = takeDraft("note");
+  if (draft && draft.target) { state.noteQuery = ""; state.noteTopic = ""; }     // so its card shows
   const slot = el("div"), list = el("div", { class: "rule-list" }), chips = el("div", { class: "cat-row" });
   const topics = [...new Set(lore.notes.map((n) => n.topic).filter(Boolean))].sort();
   const fill = () => {
@@ -2707,9 +2854,9 @@ async function renderLoreNotes() {
     list.replaceChildren(...(shown.length ? shown.map(noteCard) : [el("p", { class: "muted note", text: lore.notes.length
       ? "No note matches that." : "No notes yet. Write the first one: a place you visited, a faction you met, a legend someone told." })]));
   };
-  const write = async () => {
+  const write = async (from = null) => {
     if (slot.firstChild) return;
-    slot.append(await suggestForm({ kind: "note", title: reviewer() ? "Write a lore note" : "Write a lore note for review",
+    slot.append(await suggestForm({ kind: "note", draft: from, title: reviewer() ? "Write a lore note" : "Write a lore note for review",
       onCancel: () => slot.replaceChildren(), onDone: (note) => { state.loreNote = note; renderLoreNotes(); } }));
   };
   const search = el("input", { type: "search", class: "rule-search-input", value: state.noteQuery, dir: "auto",
@@ -2723,26 +2870,31 @@ async function renderLoreNotes() {
       el("p", { class: "muted", text: "Places, factions, legends and events worth remembering, written by the players and checked by an admin or the DM. Both chats answer from them." })),
     takeLoreNote(),
     el("div", { class: "rule-tools" }, el("div", { class: "rule-search" }, search),
-      el("button", { class: "btn", type: "button", onclick: write }, "Write a note")),
+      el("button", { class: "btn", type: "button", onclick: () => write() }, "Write a note")),
     slot,
     topics.length > 1 ? chips : null,
     list));
-  if (state.openNote) { state.openNote = false; write(); }
+  if (draft && draft.target) {
+    const card = list.querySelector(`[data-note="${CSS.escape(draft.target)}"]`);
+    if (card) { card.suggest(draft); card.scrollIntoView({ block: "start" }); }
+  } else if (draft) write(draft);
+  else if (state.openNote) { state.openNote = false; write(); }
 }
 
 function noteCard(note) {
   const meta = [`from ${note.by}`, note.added];
   if (note.edited_by) meta.push(`changed by ${note.edited_by}`);
-  const card = el("article", { class: "rule-card note-card" });
+  const card = el("article", { class: "rule-card note-card", "data-note": note.note });
+  card.suggest = async (draft = null) => {
+    if (card.querySelector(".suggest-form")) return;
+    let form = null;
+    form = await suggestForm({ kind: "note", target: note.note, now: note, only: ["text"], draft, title: `${reviewer() ? "Change" : "Suggest a change to"} this note`,
+      onCancel: () => form.remove(), onDone: (n) => { state.loreNote = n; renderLoreNotes(); } });
+    card.append(form);
+  };
   const actions = [
     el("button", { type: "button", onclick: () => askFresh(`${note.title}: what do we know about it?`) }, "Ask about this"),
-    el("button", { type: "button", onclick: async () => {
-      if (card.querySelector(".suggest-form")) return;
-      let form = null;
-      form = await suggestForm({ kind: "note", target: note.note, now: note, only: ["text"], title: `${reviewer() ? "Change" : "Suggest a change to"} this note`,
-        onCancel: () => form.remove(), onDone: (n) => { state.loreNote = n; renderLoreNotes(); } });
-      card.append(form);
-    } }, reviewer() ? "Change it" : "Suggest a change")];
+    el("button", { type: "button", onclick: () => card.suggest() }, reviewer() ? "Change it" : "Suggest a change")];
   if (state.canEdit) {
     actions.push(confirmButton(el("button", { type: "button", text: "Delete" }), "Delete it", async () => {
       try { await api(`/api/lore/notes/${encodeURIComponent(note.note)}`, { method: "DELETE" }); state.loreNote = { text: "Deleted." }; }
@@ -2772,7 +2924,8 @@ async function renderSuggestions() {
   catch (e) { box.replaceChildren(el("div", { class: "profile-inner" }, el("div", { class: "error-box", role: "alert", text: e.message }))); return; }
   if (state.view.kind !== "suggestions") return;
   const review = data.can_review, all = data.suggestions;
-  const pending = all.filter((s) => s.status === "pending");
+  const pending = all.filter((s) => s.status === "pending" && (review || s.mine));
+  const others = review ? [] : all.filter((s) => s.status === "pending" && !s.mine);
   const decided = all.filter((s) => s.status !== "pending");
   const kinds = Object.keys(KIND_PLURAL).filter((k) => pending.some((s) => s.kind === k));
   if (!kinds.includes(state.suggKind)) state.suggKind = "";
@@ -2781,6 +2934,28 @@ async function renderSuggestions() {
     return el("button", { class: "cat-chip" + (state.suggKind === k ? " on" : ""), type: "button", "aria-pressed": String(state.suggKind === k),
       onclick: () => { state.suggKind = k; renderSuggestions(); } }, `${k ? KIND_PLURAL[k] : "Everything"} (${n})`);
   })) : null;
+  // a player's lot at once: what needs a second look stays
+  const authors = new Map();
+  for (const s of review ? pending : []) authors.set(s.by, [...(authors.get(s.by) || []), s]);
+  const lots = [...authors].filter(([, items]) => items.length > 1 && items.some((s) => !s.look)).map(([by, items]) => {
+    const clean = items.filter((s) => !s.look).length;
+    return confirmButton(el("button", { class: "btn", type: "button", title: clean < items.length
+      ? `${items.length - clean} of them ${items.length - clean === 1 ? "needs" : "need"} a look first (another change to the same thing, a change since, or someone who remembers it differently), so ${items.length - clean === 1 ? "it stays" : "they stay"}`
+      : null }, clean < items.length ? `Accept ${clean} of ${by || "their"}'s ${items.length}` : `Accept all ${items.length} from ${by || "them"}`),
+    "Accept them", async () => {
+      try {
+        const r = await api("/api/lore/suggestions/accept-all", jsonBody("POST", { by }));
+        state.loreNote = { text: `Accepted ${plural(r.accepted.length, "suggestion")} from ${by}.`
+          + (r.skipped.length ? ` ${plural(r.skipped.length, "suggestion")} stayed: ${r.skipped.length === 1 ? "it needs" : "they need"} a look first.` : "")
+          + (r.indexed === false ? ` ${r.note}` : "") };
+      } catch (e) { state.loreNote = { text: e.message, error: true }; }
+      loadParty.reset(); loadNpcs.reset(); loadLore.reset(); loadFocusOptions.reset();
+      refreshStatus();
+      renderSuggestions();
+    });
+  });
+  const tools = pending.length ? el("div", { class: "queue-tools" }, filter, lots.length ? el("div", { class: "form-actions" }, lots) : null,
+    el("p", { class: "keys-hint", text: "Keys: J and K move between suggestions; A accepts, D declines, W changes the wording, C checks it against the sessions." })) : null;
   const section = (title, items, empty, tools = null) => el("section", { class: "sugg-section" },
     el("h3", { class: "section-label" }, title, items.length ? el("span", { class: "label-meta", text: String(items.length) }) : null),
     tools,
@@ -2792,11 +2967,13 @@ async function renderSuggestions() {
       el("h2", { text: "Suggestions" }),
       el("p", { class: "muted", text: review
         ? "What the players want to add or change, next to what is there now. Nothing reaches the archive until you accept it, and then the chats can find it at once. You can change the wording, take only some parts, or merge two that change the same thing."
-        : "What you've sent, and what an admin or the DM answered. Accepted changes are in the archive, and the chats can find them." })),
+        : "What you've sent and what an admin or the DM answered, and what the others have waiting. Accepted changes are in the archive, and the chats can find them." })),
     takeLoreNote(),
     section(review ? "Waiting for you" : "Waiting for review", pending.filter((s) => !state.suggKind || s.kind === state.suggKind), review
       ? "Nothing is waiting. When someone suggests a change, it shows here and on Home."
-      : "Nothing of yours is waiting.", filter),
+      : "Nothing of yours is waiting.", review ? tools : null),
+    review ? null : section("From the others", others,
+      "Nobody else has anything waiting. When they do, it shows here: say if you remember it the same way, and whoever reviews it sees that."),
     section(review ? "Decided" : "Answered", decided.slice(0, 60), review
       ? "Nothing decided yet."
       : "No answers yet. When an admin or the DM accepts or declines something you sent, it shows here and on Home."),
@@ -2806,16 +2983,18 @@ async function renderSuggestions() {
 
 // --- before and after, word by word
 
-const WORD = /\s+|[\p{L}\p{M}\p{N}_'’-]+|[^\s\p{L}\p{M}\p{N}_'’-]/gu;
+// Words and marks, each with the space after it, so spaces never decide what lines up.
+const WORD = /[\p{L}\p{M}\p{N}_'’-]+\s*|[^\s\p{L}\p{M}\p{N}_'’-]\s*|\s+/gu;
 const wordTokens = (text) => (text || "").match(WORD) || [];
 
-// [op, token] pairs: "=" kept, "-" taken out of a, "+" put into b. What both
-// start and end with is set aside first, so an edit to one sentence of a long
-// backstory compares only the middle.
+// [op, token] pairs: "=" kept (as [op, a's, b's], which differ at most in the
+// space after), "-" taken out of a, "+" put into b. What both start and end with
+// is set aside first, so an edit to one sentence of a long backstory compares only the middle.
+const sameWord = (x, y) => x === y || x.trimEnd() === y.trimEnd();
 function diffTokens(a, b) {
   let lo = 0, endA = a.length, endB = b.length;
-  while (lo < endA && lo < endB && a[lo] === b[lo]) lo++;
-  while (endA > lo && endB > lo && a[endA - 1] === b[endB - 1]) { endA--; endB--; }
+  while (lo < endA && lo < endB && sameWord(a[lo], b[lo])) lo++;
+  while (endA > lo && endB > lo && sameWord(a[endA - 1], b[endB - 1])) { endA--; endB--; }
   const n = endA - lo, m = endB - lo, middle = [];
   if (n * m > 2_000_000) {        // too long to compare word by word: the middle all changed
     for (let i = lo; i < endA; i++) middle.push(["-", a[i]]);
@@ -2823,35 +3002,37 @@ function diffTokens(a, b) {
   } else {
     const w = m + 1, common = new Uint32Array((n + 1) * w);
     for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) {
-      common[i * w + j] = a[lo + i] === b[lo + j] ? common[(i + 1) * w + j + 1] + 1 : Math.max(common[(i + 1) * w + j], common[i * w + j + 1]);
+      common[i * w + j] = sameWord(a[lo + i], b[lo + j]) ? common[(i + 1) * w + j + 1] + 1 : Math.max(common[(i + 1) * w + j], common[i * w + j + 1]);
     }
     let i = 0, j = 0;
     while (i < n && j < m) {
-      if (a[lo + i] === b[lo + j]) { middle.push(["=", a[lo + i]]); i++; j++; }
+      if (sameWord(a[lo + i], b[lo + j])) { middle.push(["=", a[lo + i], b[lo + j]]); i++; j++; }
       else if (common[(i + 1) * w + j] >= common[i * w + j + 1]) middle.push(["-", a[lo + i++]]);
       else middle.push(["+", b[lo + j++]]);
     }
     while (i < n) middle.push(["-", a[lo + i++]]);
     while (j < m) middle.push(["+", b[lo + j++]]);
   }
-  return [...a.slice(0, lo).map((t) => ["=", t]), ...middle, ...a.slice(endA).map((t) => ["=", t])];
+  const kept = (from, to, at) => a.slice(from, to).map((t, n) => ["=", t, b[at + n]]);
+  return [...kept(0, lo, 0), ...middle, ...kept(endA, a.length, endB)];
 }
 
 // Runs of kept, taken-out and put-in text. A lone space between two changes counts
 // as changed, so "the red cloak" -> "a blue hood" reads as one change, not three.
 function diffRuns(before, after) {
   const ops = diffTokens(wordTokens(before), wordTokens(after)), runs = [];
-  const push = (op, text) => {
+  const push = (op, text, was = text) => {
     const last = runs[runs.length - 1], prev = runs[runs.length - 2];
-    if (last && last.op === op) last.text += text;
+    if (last && last.op === op) { last.text += text; last.was += was; }
     else if (op === "-" && last && last.op === "+" && prev && prev.op === "-") prev.text += text;
-    else runs.push({ op, text });
+    else runs.push({ op, text, was });
   };
-  ops.forEach(([op, t], i) => {
-    if (op === "=" && !t.trim() && i && ops[i - 1][0] !== "=" && ops[i + 1] && ops[i + 1][0] !== "=") { push("-", t); push("+", t); }
+  ops.forEach(([op, t, b], i) => {
+    if (op === "=" && !t.trim() && i && ops[i - 1][0] !== "=" && ops[i + 1] && ops[i + 1][0] !== "=") { push("-", t); push("+", b); }
+    else if (op === "=") push(op, b, t);
     else push(op, t);
   });
-  return runs;
+  return runs;   // "=" runs: `was` as it read before, `text` as it reads after
 }
 
 // Kept text, shortened when long: a dozen words either side of a change, and a
@@ -2882,7 +3063,10 @@ function diffView(before, after, key) {
     runs.forEach((r, i) => {
       if (r.op === "-") { beforeText.append(el("del", { text: r.text })); out += countWords(r.text); }
       else if (r.op === "+") { afterText.append(el("ins", { text: r.text })); put += countWords(r.text); }
-      else { const same = sameText(r.text, i === 0, i === runs.length - 1, box); beforeText.append(...same()); afterText.append(...same()); }
+      else {
+        beforeText.append(...sameText(r.was, i === 0, i === runs.length - 1, box)());
+        afterText.append(...sameText(r.text, i === 0, i === runs.length - 1, box)());
+      }
     });
   }
   box.append(el("div", { class: "diff-side diff-before" }, el("span", { class: "diff-tag", text: "Before" }), beforeText),
@@ -2908,10 +3092,11 @@ function merge3(base, a, b) {
   const changes = (text) => {
     const found = [];
     let at = 0, cur = null;
-    for (const [op, t] of diffTokens(words, wordTokens(text))) {
-      if (op === "=") { if (cur) found.push(cur); cur = null; at++; continue; }
+    for (const [op, t, b] of diffTokens(words, wordTokens(text))) {
+      if (op === "=" && b === t) { if (cur) found.push(cur); cur = null; at++; continue; }
       if (!cur) cur = { start: at, end: at, text: "" };
-      if (op === "-") cur.end = ++at;
+      if (op === "=") { cur.end = ++at; cur.text += b; }      // the same word, with its space changed
+      else if (op === "-") cur.end = ++at;
       else cur.text += t;
     }
     if (cur) found.push(cur);
@@ -2974,11 +3159,124 @@ function suggestionCard(s, fields, review, all) {
     s.source ? el("p", { class: "sugg-why", dir: "auto" }, el("span", { class: "sugg-why-label", text: "Why: " }), s.source) : null,
     pending ? changes : el("details", { class: "sugg-more", open: fresh }, el("summary", {}, `See the change (${plural(keys.length, "part")})`), changes),
     pending && s.effects && s.effects.length ? effectsBox(s.effects) : null,
+    pending ? reactionsLine(s) : null,
     pending ? null : el("p", { class: "sugg-reply", dir: "auto", text: `${status} by ${s.decided_by || "a reviewer"} on ${s.decided.slice(0, 10)}`
-      + `${s.merged_with ? `, merged with ${s.merged_with.by || "another"}'s suggestion` : ""}${s.reply ? `: “${s.reply}”` : "."}` }));
-  if (pending) card.append(review ? reviewActions(s, card, labels, all) : yourActions(s, card));
+      + `${s.merged_with ? `, merged with ${s.merged_with.by || "another"}'s suggestion` : ""}${s.reply ? `: “${s.reply}”` : "."}`
+      + `${s.undone ? ` Undone by ${s.undone.by} on ${s.undone.when.slice(0, 10)}.` : ""}` }));
+  if (pending) card.append(review ? reviewActions(s, card, labels, all) : s.mine ? yourActions(s, card) : reactionBar(s));
+  else if (review && s.status === "accepted" && s.change && !s.undone && !s.new) card.append(undoRow(s));
   return card;
 }
+
+// What the others said: they remember it the same way, or differently.
+function reactionsLine(s) {
+  const all = Object.values(s.reactions || {});
+  if (!all.length) return null;
+  // said before the sender changed it: it may not hold for what it says now
+  const earlier = (r) => (s.revised && r.when < s.revised ? " (before it was changed)" : "");
+  const same = all.filter((r) => r.agree), differ = all.filter((r) => !r.agree);
+  return el("div", { class: "reactions" },
+    same.length ? el("p", { class: "agree", text: `${listOf(same.map((r) => r.by + earlier(r)))} ${same.length === 1 ? "remembers" : "remember"} it the same way.` }) : null,
+    differ.map((r) => el("p", { class: "differ", dir: "auto", text: `${r.by} remembers it differently${earlier(r)}${r.note ? `: “${r.note}”` : "."}` })));
+}
+
+// Someone else's, still waiting: say whether you remember it the same way.
+function reactionBar(s) {
+  const mine = s.your_reaction;
+  const note = el("span", { class: "form-note", role: "status" });
+  const send = async (agree, text = "") => {
+    try {
+      await api(`/api/lore/suggestions/${encodeURIComponent(s.id)}/react`, jsonBody("PUT", { agree, note: text }));
+      renderSuggestions();
+    } catch (e) { note.textContent = e.message; note.classList.add("error"); }
+  };
+  const why = el("input", { class: "reply-input", dir: "auto", maxlength: 300, value: mine && !mine.agree ? mine.note : "",
+    placeholder: "What do you remember? Which session? (optional)", "aria-label": "What you remember" });
+  const differ = el("div", { class: "form-actions differ-row", hidden: !(mine && !mine.agree) }, why,
+    el("button", { class: "btn btn-primary", type: "button", onclick: () => send(false, why.value) }, mine && !mine.agree ? "Save" : "Tell them"));
+  const toggle = (agree, label) => el("button", { class: "btn" + (mine && mine.agree === agree ? " on" : ""), type: "button",
+    "aria-pressed": String(Boolean(mine && mine.agree === agree)), onclick: () => {
+      if (mine && mine.agree === agree) send(null);
+      else if (agree) send(true);
+      else { differ.hidden = false; why.focus(); }
+    } }, label);
+  return el("div", { class: "sugg-actions" },
+    el("div", { class: "form-actions" }, toggle(true, "I remember it too"), toggle(false, "I remember it differently"), note), differ);
+}
+
+function undoRow(s) {
+  const note = el("span", { class: "form-note", role: "status" });
+  return el("div", { class: "form-actions" }, confirmButton(el("button", { class: "btn", type: "button" }, "Undo"), "Undo it", async () => {
+    try {
+      const r = await api(`/api/lore/history/${encodeURIComponent(s.change)}/undo`, { method: "POST" });
+      state.loreNote = { text: r.indexed === false ? r.note : "Undone: what it replaced is back, and the chats read it now." };
+      loadParty.reset(); loadNpcs.reset(); loadLore.reset(); loadFocusOptions.reset();
+      renderSuggestions();
+    } catch (e) { note.textContent = e.message; note.classList.add("error"); }
+  }), note);
+}
+
+const VERDICT = { supported: "Matches", contradicted: "Contradicted", "not found": "Not in the sessions" };
+
+// What the session transcripts say about it, claim by claim (the language model reads them).
+function checkBox(s) {
+  const box = el("div", { class: "check" });
+  const draw = (c) => {
+    const changed = JSON.stringify(c.fields) !== JSON.stringify(s.fields);
+    box.replaceChildren(...[
+      el("div", { class: "check-head" }, el("h4", { text: "What the sessions say" }),
+        el("span", { class: "rule-meta", text: [c.model && `by ${c.model}`, c.when].filter(Boolean).join(", ") }),
+        el("button", { class: "inline-btn", type: "button", onclick: run }, "Check again")),
+      changed ? el("p", { class: "change-tag warn", text: "It changed after this check" }) : null,
+      c.summary ? el("p", { class: "check-summary", dir: "auto", text: c.summary }) : null,
+      c.claims.length ? el("ul", { class: "claims" }, c.claims.map((cl) => el("li", { class: `claim ${cl.verdict.replace(" ", "-")}` },
+        el("span", { class: "verdict", text: VERDICT[cl.verdict] || cl.verdict }),
+        el("div", {},
+          el("p", { dir: "auto", text: cl.claim }),
+          cl.why ? el("p", { class: "muted small", dir: "auto", text: cl.why }) : null,
+          cl.moment ? el("button", { class: "link-btn", type: "button", onclick: () => showMoment({ session: cl.moment.session, at: cl.moment.at, title: s.target_name }, null) },
+            `Show the moment: ${cl.moment.where}`) : null)))) : null].filter(Boolean));
+  };
+  async function run() {
+    box.replaceChildren(el("p", { class: "muted small", role: "status", text: "Reading the sessions…" }));
+    try { s.check = await api(`/api/lore/suggestions/${encodeURIComponent(s.id)}/check`, { method: "POST" }); draw(s.check); }
+    catch (e) {
+      box.replaceChildren(el("p", { class: "note error", text: e.message }),
+        el("button", { class: "btn", type: "button", onclick: run }, "Try again"));
+    }
+  }
+  if (s.check) draw(s.check);
+  else box.append(el("button", { class: "btn", type: "button", title: state.status && state.status.llm ? `Asks ${state.status.llm}` : null, onclick: run }, "Check against the sessions"));
+  return box;
+}
+
+// Reviewing from the keyboard: J/K move, A accept, D decline, W wording, C check.
+document.addEventListener("keydown", (e) => {
+  if (state.view.kind !== "suggestions" || !reviewer() || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.target.closest && e.target.closest("input, textarea, select, [contenteditable]")) return;
+  const cards = [...document.querySelectorAll("#profile .sugg.pending")];
+  if (!cards.length) return;
+  const at = cards.findIndex((c) => c.classList.contains("current"));
+  const key = e.key.toLowerCase();
+  if (key === "j" || key === "k") {
+    e.preventDefault();
+    const next = cards[Math.min(cards.length - 1, Math.max(0, at < 0 ? 0 : at + (key === "j" ? 1 : -1)))];
+    cards.forEach((c) => c.classList.toggle("current", c === next));
+    next.tabIndex = -1;
+    next.focus({ preventScroll: true });
+    next.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    return;
+  }
+  const card = cards[at];
+  const press = (start) => {
+    const b = card && [...card.querySelectorAll("button")].find((x) => x.textContent.startsWith(start) && !x.disabled && x.offsetParent);
+    if (b) { e.preventDefault(); b.click(); }
+  };
+  if (key === "a") press("Accept");
+  else if (key === "d") press("Decline");
+  else if (key === "w") press("Change the wording");
+  else if (key === "c") press("Check");
+});
 
 function reviewActions(s, card, labels, all) {
   const note = el("span", { class: "form-note", role: "status" });
@@ -3083,8 +3381,14 @@ function reviewActions(s, card, labels, all) {
       // each version as a change to what it started from
       const versions = o
         ? [o, s].sort((x, y) => x.created.localeCompare(y.created)).filter((v) => k in v.fields).map((v) => [`${v.by || "Someone"}'s version`, now[k] || "", v.fields[k]])
-        : [["Changed on the site since", s.before[k] || "", now[k] || ""], [`${s.by || "This"} suggestion`, s.before[k] || "", s.fields[k]]];
-      let start = versions.length > 1 ? merge3(versions[0][1], versions[0][2], versions[1][2]) : versions[0][2];
+        : [...(stale.includes(k) ? [["Changed on the site since", s.before[k] || "", now[k] || ""]] : []),
+          [s.by ? `${s.by}'s version` : "This suggestion", s.before[k] || "", s.fields[k]]];
+      // both wrote it from nothing: both, one after the other, so nothing is lost
+      const fresh = versions.length > 1 && LONG_FIELDS.has(k) && !versions[0][1] && !versions[1][1];
+      let start = fresh ? `${versions[0][2]}
+
+${versions[1][2]}`
+        : versions.length > 1 ? merge3(versions[0][1], versions[0][2], versions[1][2]) : versions[0][2];
       const clean = start !== null;
       if (!clean) start = versions[versions.length - 1][2];
       const part = el("section", { class: "merge-part" }, el("h4", { class: "change-label", text: labels[k] }));
@@ -3094,8 +3398,9 @@ function reviewActions(s, card, labels, all) {
       part.append(el("div", { class: "merge-versions" }, versions.map(([who, from, text]) => el("div", { class: "merge-version" },
           el("span", { class: "diff-tag", text: who }), inlineDiff(from, text, part)))),
         el("label", { class: "merge-result" }, el("span", { class: "diff-tag", text: "Merged" }), box,
-          versions.length > 1 ? el("span", { class: "merge-hint" + (clean ? "" : " warn"), text: clean
-            ? "Both changes, put together: they touch different words. Check it reads right."
+          versions.length > 1 ? el("span", { class: "merge-hint" + (clean && !fresh ? "" : " warn"), text: fresh
+            ? "Both wrote this where there was nothing, so both are here, one after the other. Take out what repeats."
+            : clean ? "Both changes, put together: they touch different words. Check it reads right."
             : "Both changed the same words, so this starts from the later version. Bring in what you want from the other." }) : null));
       editor.append(part);
     }
@@ -3128,7 +3433,7 @@ function reviewActions(s, card, labels, all) {
   }
 
   plain();
-  return el("div", { class: "sugg-actions" }, offer, reply, row);
+  return el("div", { class: "sugg-actions" }, checkBox(s), offer, reply, row);
 }
 
 // Yours, still waiting: change it, or take it back.

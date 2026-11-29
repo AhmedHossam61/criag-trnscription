@@ -34,6 +34,10 @@ are refused.
                                    .../decline {"reply"};  DELETE takes yours back. Waiting ones come with "now",
                                    "effects" (what accepting changes), "stale" and, for reviewers, "clashes"
     POST   /api/lore/suggestions/{id}/merge  {"other"}: the language model's merged text, to check (nothing saved)
+    POST   /api/lore/suggestions/{id}/check  what the session transcripts say about it (language model)
+    PUT    /api/lore/suggestions/{id}/react  {"agree": true|false|null, "note"}: remember it the same way, or not
+    POST   /api/lore/suggestions/accept-all  {"by", "reply"}: everything of theirs that needs no second look
+    GET    /api/lore/history?kind=&target=   accepted changes, with what they replaced;  POST .../{id}/undo
     DELETE /api/lore/notes/{id}   an admin removes a note
     GET    /api/npcs              every NPC, with your stars and the important ones;  GET /api/npcs/{id} one
     PUT    /api/npcs/{id}/star    {"on"}: your own star;  .../important: for everyone (admins and DMs)
@@ -72,7 +76,7 @@ from ..rag import prompts
 from ..rag.documents import DOCUMENT_TYPES
 from ..rag.engine import SCOPES, RagEngine
 from ..llm.base import LLMUnavailable
-from ..rag.lore import CHARACTER_FIELDS, FIELDS, TOPICS, draft_merge, find_npcs, plan_npc_search
+from ..rag.lore import CHARACTER_FIELDS, FIELDS, TOPICS, check_suggestion, draft_merge, find_npcs, plan_npc_search
 from ..rag.party import VIDEO_TYPES, image_version, pick_picture, pick_voice
 from ..rag.rules import extract_sessions, plan_extraction
 from ..sessions import parse_number, session_number, session_title, set_session_number
@@ -141,6 +145,21 @@ class DecisionRequest(BaseModel):
     fields: dict[str, str] | None = None   # the admin's own wording, or only the parts they take
     reply: str = ""
     merge: str = ""                        # another suggestion `fields` is merged with: both are accepted
+
+
+def sentence(text: str) -> str:
+    """An error from below as a sentence: capital first letter (names keep theirs), full stop."""
+    return text[:1].upper() + text[1:] + ("" if text.endswith(".") else ".")
+
+
+class ReactRequest(BaseModel):
+    agree: bool | None = None              # remembers it the same way, or differently; None takes it back
+    note: str = ""
+
+
+class AcceptAllRequest(BaseModel):
+    by: str                                # whose waiting suggestions
+    reply: str = ""
 
 
 class DraftMergeRequest(BaseModel):
@@ -859,10 +878,16 @@ def create_app(engine: RagEngine, *, warm_up: bool = True) -> FastAPI:
 
     @app.get("/api/lore/suggestions")
     def lore_suggestions(request: Request):
-        """An admin sees everyone's; anyone else, their own. Newest first."""
+        """
+        An admin or the DM sees everyone's; anyone else, their own and the others'
+        still waiting (to say whether they remember it the same way). Newest first.
+        """
         everyone = lore.suggestions()
-        items = everyone if reviewer(request) else [s for s in everyone if s["by"].lower() == who(request).lower()]
+        me = who(request).lower()
+        items = everyone if reviewer(request) else [s for s in everyone if s["by"].lower() == me or s["status"] == "pending"]
         for s in items:
+            s["mine"] = s["by"].lower() == me
+            s["your_reaction"] = s.get("reactions", {}).get(me)
             if s["status"] == "pending":       # what it would change now, and where that shows
                 try:
                     s["now"] = lore.current(s["kind"], s["target"])
@@ -870,10 +895,11 @@ def create_app(engine: RagEngine, *, warm_up: bool = True) -> FastAPI:
                     s["now"] = {}
                 s["effects"] = lore.effects(s, everyone if reviewer(request) else None)
                 s["stale"] = [k for k in s["fields"] if s["target"] and s["before"].get(k, "") != s["now"].get(k, "")]
-                if reviewer(request):          # the ones it can be merged with
+                if reviewer(request):          # the ones it can be merged with, and why to read it first
                     s["clashes"] = [{"id": o["id"], "by": o["by"], "created": o["created"],
                                      "fields": [k for k in o["fields"] if k in s["fields"]]}
                                     for o in lore.overlaps(s, everyone)]
+                    s["look"] = lore.needs_a_look(s, everyone)
         return {"suggestions": items[::-1], "can_review": reviewer(request), "fields": FIELDS}
 
     @app.put("/api/lore/suggestions/{suggestion_id}")
@@ -902,6 +928,53 @@ def create_app(engine: RagEngine, *, warm_up: bool = True) -> FastAPI:
             raise HTTPException(404, "no such suggestion, or what it changes is gone") from exc
         except ValueError as exc:
             raise HTTPException(422, str(exc)) from exc
+        return _after_change({"suggestion": item})
+
+    @app.post("/api/lore/suggestions/accept-all")
+    def lore_accept_all(request: Request, req: AcceptAllRequest):
+        """Everything one player has waiting that needs no second look; one re-index for all of it."""
+        require_reviewer(request)
+        done = lore.accept_all(req.by, who(request), req.reply)
+        return _after_change(done) if done["accepted"] else done
+
+    @app.put("/api/lore/suggestions/{suggestion_id}/react")
+    def lore_react(request: Request, suggestion_id: str, req: ReactRequest):
+        try:
+            item = lore.react(suggestion_id, who(request), req.agree, req.note)
+        except KeyError as exc:
+            raise HTTPException(404, "no such suggestion") from exc
+        except PermissionError as exc:
+            raise HTTPException(403, str(exc)) from exc
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+        return {"reactions": item.get("reactions", {})}
+
+    @app.post("/api/lore/suggestions/{suggestion_id}/check")
+    def lore_check(request: Request, suggestion_id: str):
+        """What the session transcripts say about it, by the language model (kept on the suggestion)."""
+        require_reviewer(request)
+        try:
+            return check_suggestion(engine, suggestion_id)
+        except KeyError as exc:
+            raise HTTPException(404, "no such suggestion waiting") from exc
+        except ValueError as exc:
+            raise HTTPException(422, sentence(str(exc))) from exc
+        except LLMUnavailable as exc:
+            raise HTTPException(503, f"No language model could check it ({exc}). Try again later.") from exc
+
+    @app.get("/api/lore/history")
+    def lore_history(kind: str, target: str):
+        return {"changes": lore.history(kind, target), "fields": FIELDS.get(kind, {})}
+
+    @app.post("/api/lore/history/{change_id}/undo")
+    def lore_undo(request: Request, change_id: str):
+        require_reviewer(request)
+        try:
+            item = lore.undo(change_id, who(request))
+        except KeyError as exc:
+            raise HTTPException(404, "no such change, or what it changed is gone") from exc
+        except ValueError as exc:
+            raise HTTPException(422, sentence(str(exc))) from exc
         return _after_change({"suggestion": item})
 
     @app.post("/api/lore/suggestions/{suggestion_id}/merge")
