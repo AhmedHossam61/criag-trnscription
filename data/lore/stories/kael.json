@@ -1,0 +1,566 @@
+{
+ "events": [
+  {
+   "era": "First life: Shraid Anton",
+   "when": "age 8",
+   "title": "Death of Elena Anton",
+   "text": "Elena Anton passed away, leaving eight-year-old Shraid and his sister Seraphina in the care of their soldier father.",
+   "people": [
+    "Elena Anton",
+    "Marcus Anton",
+    "Seraphina Anton"
+   ],
+   "place": "",
+   "kind": "loss",
+   "parts": [
+    1
+   ]
+  },
+  {
+   "era": "First life: Shraid Anton",
+   "when": "",
+   "title": "Military academy and Ki mastery",
+   "text": "Unable to cast magic, Shraid researched magical theory, studied emerging firearms, and mastered the perception and use of Ki as the foundation of his combat prowess.",
+   "people": [
+    "Marcus Anton"
+   ],
+   "place": "",
+   "kind": "training",
+   "parts": [
+    2,
+    3
+   ]
+  },
+  {
+   "era": "First life: Shraid Anton",
+   "when": "",
+   "title": "Parting with Darian Cross",
+   "text": "As Shraid became consumed by his climb to power, he neglected his closest friend Darian Cross until Darian finally walked away.",
+   "people": [
+    "Darian Cross"
+   ],
+   "place": "",
+   "kind": "loss",
+   "parts": [
+    3,
+    4
+   ]
+  },
+  {
+   "era": "First life: Shraid Anton",
+   "when": "",
+   "title": "Destruction of the Anton family",
+   "text": "Rivals in the military assassinated Seraphina and her husband in a trap, and sent Marcus Anton to perish in an unwinnable war.",
+   "people": [
+    "Seraphina Anton",
+    "Marcus Anton"
+   ],
+   "place": "",
+   "kind": "loss",
+   "parts": [
+    4
+   ]
+  },
+  {
+   "era": "First life: Shraid Anton",
+   "when": "",
+   "title": "Crowned King of Elkrana",
+   "text": "Driven by revenge and battlefield triumphs, Shraid became War Master and ultimately conquered the throne as King of Elkrana.",
+   "people": [],
+   "place": "Elkrana",
+   "kind": "achievement",
+   "parts": [
+    5
+   ]
+  },
+  {
+   "era": "First life: Shraid Anton",
+   "when": "",
+   "title": "The Elkrana revolution and death",
+   "text": "When his terrified subjects rose in rebellion, Shraid found no reason left to fight for a lonely throne and allowed the revolution to end his life.",
+   "people": [],
+   "place": "Elkrana",
+   "kind": "turning_point",
+   "parts": [
+    6,
+    7
+   ]
+  },
+  {
+   "era": "Childhood in House Veyron",
+   "when": "",
+   "title": "Reborn as Kael Veyron",
+   "text": "Shraid awakened as a newborn High Elf named Kael in House Veyron, retaining every memory, skill, and regret from his previous life.",
+   "people": [
+    "Attrais Veyron",
+    "Elsa Veyron"
+   ],
+   "place": "",
+   "kind": "birth",
+   "parts": [
+    7,
+    8
+   ]
+  },
+  {
+   "era": "Childhood in House Veyron",
+   "when": "age 4",
+   "title": "First magic lessons",
+   "text": "Noticing his advanced reading ability, Elsa introduced four-year-old Kael to mana and the fundamentals of arcane and divine magic.",
+   "people": [
+    "Elsa Veyron"
+   ],
+   "place": "",
+   "kind": "training",
+   "parts": [
+    14,
+    15
+   ]
+  },
+  {
+   "era": "Childhood in House Veyron",
+   "when": "",
+   "title": "Swordsmanship with Attrais",
+   "text": "Attrais trained Kael with the blade, teaching him that true strength is measured by ensuring those in one's care return home safely.",
+   "people": [
+    "Attrais Veyron"
+   ],
+   "place": "",
+   "kind": "training",
+   "parts": [
+    13
+   ]
+  },
+  {
+   "era": "Childhood in House Veyron",
+   "when": "age 11",
+   "title": "Bandit ambush on the road",
+   "text": "During the journey to relocate to Vaelthorne, bandits attacked the convoy and knocked Kael off a mountain cliff into the forest below.",
+   "people": [
+    "Attrais Veyron",
+    "Elsa Veyron"
+   ],
+   "place": "",
+   "kind": "conflict",
+   "parts": [
+    16
+   ]
+  },
+  {
+   "era": "The White Dragon's Cave",
+   "when": "age 11",
+   "title": "Shelter in the dragon's cave",
+   "text": "Injured and exhausted, Kael stumbled into a hidden cave where an ancient, wounded white dragon looked into his soul and saw both of his lives.",
+   "people": [
+    "The white dragon"
+   ],
+   "place": "",
+   "kind": "meeting",
+   "parts": [
+    17,
+    18
+   ]
+  },
+  {
+   "era": "The White Dragon's Cave",
+   "when": "",
+   "title": "Instruction in Bladesinging",
+   "text": "Over six months, the white dragon taught Kael the ancient art of Bladesinging and extracted his vow never to use his strength for evil.",
+   "people": [
+    "The white dragon"
+   ],
+   "place": "",
+   "kind": "training",
+   "parts": [
+    19
+   ]
+  },
+  {
+   "era": "The White Dragon's Cave",
+   "when": "six months later",
+   "title": "Sacrifice of the white dragon",
+   "text": "A terrifying black dragon attacked and mortally wounded the white dragon, who transferred her power and soul into an egg for Kael to protect.",
+   "people": [
+    "The white dragon",
+    "The black dragon"
+   ],
+   "place": "",
+   "kind": "loss",
+   "parts": [
+    19,
+    20,
+    21
+   ]
+  },
+  {
+   "era": "Years in Vaelthorne",
+   "when": "two months later",
+   "title": "Return to Vaelthorne",
+   "text": "After surviving two months in the wild with the egg, Kael reached Vaelthorne and reunited with his grieving parents.",
+   "people": [
+    "Attrais Veyron",
+    "Elsa Veyron"
+   ],
+   "place": "Vaelthorne",
+   "kind": "family",
+   "parts": [
+    21
+   ]
+  },
+  {
+   "era": "Years in Vaelthorne",
+   "when": "one month later",
+   "title": "Hatching of Sylvie",
+   "text": "After Kael steadily fed his mana into the egg for a month, a memoryless white dragon hatched, whom he named Sylvie.",
+   "people": [
+    "Sylvie"
+   ],
+   "place": "Vaelthorne",
+   "kind": "birth",
+   "parts": [
+    22
+   ]
+  },
+  {
+   "era": "Years in Vaelthorne",
+   "when": "",
+   "title": "Friendships with Eren and Frena",
+   "text": "Kael formed deep friendships with Eren Corven and Frena Valen, while experiencing unfamiliar romantic feelings toward Frena.",
+   "people": [
+    "Eren Corven",
+    "Frena Valen"
+   ],
+   "place": "Vaelthorne",
+   "kind": "meeting",
+   "parts": [
+    23,
+    24
+   ]
+  },
+  {
+   "era": "Years in Vaelthorne",
+   "when": "eight years later",
+   "title": "Sylvie's sudden disappearance",
+   "text": "Sylvie left and their telepathic bond vanished entirely, leaving Kael devastated by the loss of his draconic companion.",
+   "people": [
+    "Sylvie"
+   ],
+   "place": "Vaelthorne",
+   "kind": "loss",
+   "parts": [
+    24,
+    25
+   ]
+  },
+  {
+   "era": "The Search for Sylvie",
+   "when": "for six years",
+   "title": "Rigorous preparation",
+   "text": "Refusing to embark unprepared, Kael spent six years training ruthlessly and researching disappeared dragons and the black dragon.",
+   "people": [],
+   "place": "Vaelthorne",
+   "kind": "training",
+   "parts": [
+    25
+   ]
+  },
+  {
+   "era": "The Search for Sylvie",
+   "when": "age 25",
+   "title": "Confessing his past life",
+   "text": "Before leaving home, Kael confessed to Attrais and Elsa that he carried the memories and soul of Shraid Anton.",
+   "people": [
+    "Attrais Veyron",
+    "Elsa Veyron"
+   ],
+   "place": "Vaelthorne",
+   "kind": "secret",
+   "parts": [
+    28,
+    29,
+    30
+   ]
+  },
+  {
+   "era": "The Search for Sylvie",
+   "when": "age 25",
+   "title": "Leaving Vaelthorne",
+   "text": "Kael bade farewell to his parents and set out into the world, determined to become powerful enough to find and protect Sylvie.",
+   "people": [
+    "Attrais Veyron",
+    "Elsa Veyron"
+   ],
+   "place": "Vaelthorne",
+   "kind": "journey",
+   "parts": [
+    30,
+    31
+   ]
+  }
+ ],
+ "people": [
+  {
+   "name": "Marcus Anton",
+   "aliases": [],
+   "group": "family",
+   "role": "father in his first life, an army soldier",
+   "taught": "",
+   "feeling": "misses",
+   "why": "Shraid spent his first life trying to protect his family through strength, only to lose his father to an unwinnable war.",
+   "status": "dead",
+   "era": "First life: Shraid Anton",
+   "summary": "A dedicated soldier who secured Shraid an academy education, but was sent into a doomed war engineered by Shraid's enemies.",
+   "parts": [
+    1,
+    2,
+    4,
+    7
+   ]
+  },
+  {
+   "name": "Elena Anton",
+   "aliases": [],
+   "group": "family",
+   "role": "mother in his first life",
+   "taught": "",
+   "feeling": "misses",
+   "why": "She was a kind and loving mother who passed away when Shraid was eight years old.",
+   "status": "dead",
+   "era": "First life: Shraid Anton",
+   "summary": "Shraid's kind mother whose modest magical abilities were among the few in their family before her untimely death.",
+   "parts": [
+    1,
+    2,
+    4,
+    7
+   ]
+  },
+  {
+   "name": "Seraphina Anton",
+   "aliases": [
+    "Sera"
+   ],
+   "group": "family",
+   "role": "sister in his first life",
+   "taught": "",
+   "feeling": "misses",
+   "why": "Shraid neglected to spend time with her while pursuing power, and lost her to a political assassination.",
+   "status": "dead",
+   "era": "First life: Shraid Anton",
+   "summary": "Shraid's sister who married a High Wizard and was murdered in a targeted trap aimed at weakening Shraid.",
+   "parts": [
+    1,
+    2,
+    3,
+    4,
+    7
+   ]
+  },
+  {
+   "name": "Darian Cross",
+   "aliases": [],
+   "group": "friend",
+   "role": "closest friend in his first life",
+   "taught": "",
+   "feeling": "misses",
+   "why": "They bonded over their lack of magic, but Shraid's obsession with power caused him to neglect their friendship until Darian left.",
+   "status": "unknown",
+   "era": "First life: Shraid Anton",
+   "summary": "A magicless inventor and scholar who pursued enchanted crafting and was Shraid's closest friend before they drifted apart.",
+   "parts": [
+    3,
+    4,
+    6
+   ]
+  },
+  {
+   "name": "Attrais Veyron",
+   "aliases": [],
+   "group": "family",
+   "role": "father, Huntsmaster of House Veyron",
+   "taught": "swordsmanship",
+   "feeling": "loves",
+   "why": "He raised Kael with unconditional love, taught him sword fighting, and exemplified the duty of a true protector.",
+   "status": "alive",
+   "era": "",
+   "summary": "The Huntsmaster of House Veyron who trained Kael in martial combat and taught him that strength exists to bring people home safely.",
+   "parts": [
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    16,
+    21,
+    22,
+    28,
+    29,
+    30
+   ]
+  },
+  {
+   "name": "Elsa Veyron",
+   "aliases": [
+    "Elsa Gren"
+   ],
+   "group": "family",
+   "role": "mother, healer of House Gren",
+   "taught": "fundamentals of magic",
+   "feeling": "loves",
+   "why": "She provided warm maternal affection and patiently guided his early studies into the nature of magic.",
+   "status": "alive",
+   "era": "",
+   "summary": "A compassionate and skilled healer from House Gren who nurtured Kael's early curiosity and introduced him to magical theory.",
+   "parts": [
+    7,
+    8,
+    10,
+    11,
+    12,
+    14,
+    15,
+    16,
+    21,
+    22,
+    28,
+    29,
+    30
+   ]
+  },
+  {
+   "name": "The white dragon",
+   "aliases": [],
+   "group": "mentor",
+   "role": "ancient dragon mentor and savior",
+   "taught": "Bladesinging and magic",
+   "feeling": "grateful",
+   "why": "She saved his life, saw the truth of his two lives, taught him Bladesinging, and sacrificed herself to leave behind hope.",
+   "status": "dead",
+   "era": "",
+   "summary": "An ancient white dragon who sheltered Kael in her cave, taught him that strength exists to protect, and reborn her soul into an egg before perishing.",
+   "parts": [
+    17,
+    18,
+    19,
+    20,
+    21,
+    25
+   ]
+  },
+  {
+   "name": "The black dragon",
+   "aliases": [],
+   "group": "enemy",
+   "role": "draconic hunter",
+   "taught": "",
+   "feeling": "fears",
+   "why": "Its overwhelming presence inspired pure despair as it destroyed mountains and struck down the white dragon.",
+   "status": "unknown",
+   "era": "",
+   "summary": "A terrifying dragon of void-like darkness that hunted down and killed Kael's draconic mentor.",
+   "parts": [
+    19,
+    20,
+    21,
+    25
+   ]
+  },
+  {
+   "name": "Sylvie",
+   "aliases": [],
+   "group": "family",
+   "role": "reincarnated white dragon companion",
+   "taught": "",
+   "feeling": "loves",
+   "why": "Kael hatched and raised her with his own mana, sharing eight years of an inseparable mental and emotional bond.",
+   "status": "missing",
+   "era": "",
+   "summary": "The reborn form of the white dragon who grew up alongside Kael in Vaelthorne until her mysterious disappearance spurred him to venture into the world.",
+   "parts": [
+    21,
+    22,
+    24,
+    25,
+    30,
+    31
+   ]
+  },
+  {
+   "name": "Eren Corven",
+   "aliases": [],
+   "group": "friend",
+   "role": "close friend in Vaelthorne",
+   "taught": "",
+   "feeling": "trusts",
+   "why": "They grew close through House Corven's welcoming home, and Kael deeply values his friendship and autonomy.",
+   "status": "alive",
+   "era": "",
+   "summary": "A young member of House Corven in Vaelthorne who became one of Kael's closest companions.",
+   "parts": [
+    23,
+    24
+   ]
+  },
+  {
+   "name": "Frena Valen",
+   "aliases": [],
+   "group": "friend",
+   "role": "cherished friend in Vaelthorne",
+   "taught": "",
+   "feeling": "loves",
+   "why": "She became a deeply precious companion toward whom Kael experienced unfamiliar romantic and protective instincts.",
+   "status": "alive",
+   "era": "",
+   "summary": "A girl from House Valen who became one of Kael's dearest friends and awakened quiet, unfamiliar affections within him.",
+   "parts": [
+    23,
+    24
+   ]
+  }
+ ],
+ "dropped": [],
+ "character": "kael",
+ "source": "data/documents/characters/Kael.pdf",
+ "version": "18eac692c058b5be",
+ "parts": {
+  "1": "p. 1",
+  "2": "p. 2",
+  "3": "p. 3",
+  "4": "p. 4",
+  "5": "p. 5",
+  "6": "p. 6",
+  "7": "p. 7",
+  "8": "p. 8",
+  "9": "p. 9",
+  "10": "p. 10",
+  "11": "p. 11",
+  "12": "p. 12",
+  "13": "p. 13",
+  "14": "p. 14",
+  "15": "p. 15",
+  "16": "p. 16",
+  "17": "p. 17",
+  "18": "p. 18",
+  "19": "p. 19",
+  "20": "p. 20",
+  "21": "p. 21",
+  "22": "p. 22",
+  "23": "p. 23",
+  "24": "p. 24",
+  "25": "p. 25",
+  "26": "p. 26",
+  "27": "p. 27",
+  "28": "p. 28",
+  "29": "p. 29",
+  "30": "p. 30",
+  "31": "p. 31",
+  "32": "p. 32",
+  "33": "p. 33"
+ },
+ "model": "gemini-flash-latest",
+ "read": "2026-11-29 15:33",
+ "by": "scribe stories"
+}

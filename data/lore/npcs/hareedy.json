@@ -9,7 +9,7 @@
   "Hariri",
   "هريدي"
  ],
- "summary": "A prominent and influential merchant in Danafor and the master of Kris, Edgar, and Otto.",
+ "summary": "A prominent and influential merchant in Danafor and the master of Chris, Edgar, and Otto.",
  "details": "",
  "seen": [
   {
@@ -17,8 +17,8 @@
    "session_title": "Session 2026-07-04 (nzvn2MK67jmS)",
    "at": 2889.26,
    "clock": "00:48:09",
-   "who": "A prominent and influential merchant in Danafor and the master of Kris, Edgar, and Otto.",
-   "what": "He is repeatedly mentioned as the party and Kris argue over the failed mission, and he sends an update message to Kris by carrier pigeon.",
+   "who": "A prominent and influential merchant in Danafor and the master of Chris, Edgar, and Otto.",
+   "what": "He is repeatedly mentioned as the party and Chris argue over the failed mission, and he sends an update message to Chris by carrier pigeon.",
    "quote": "انت عارف هم حركاتهم دي تسببت فقد ايه ضرر للمعلم"
   },
   {
@@ -78,5 +78,7 @@
  ],
  "found": true,
  "added": "2026-11-28",
- "title": "NPC: Hareedy"
+ "title": "NPC: Hareedy",
+ "edited_by": "the glossary",
+ "edited": "2026-11-29"
 }

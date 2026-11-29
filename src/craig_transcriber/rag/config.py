@@ -44,6 +44,14 @@ class LoreConfig:
 
 
 @dataclass
+class StoriesConfig:
+    # Reading each character's story for their timeline and the people in it: one call each,
+    # the whole story at once, tried in this order. The full Flash thinks harder than Flash-Lite.
+    models: list[str] = field(default_factory=lambda: ["gemini-flash-latest", "gemini-2.5-flash"])
+    thinking_budget: int | None = None   # None: the model decides how long to think
+
+
+@dataclass
 class ChunkingConfig:
     chunk_words: int = 220
     overlap_words: int = 40
@@ -132,6 +140,7 @@ class RagConfig:
     sources: SourcesConfig = field(default_factory=SourcesConfig)
     rules: RulesConfig = field(default_factory=RulesConfig)
     lore: LoreConfig = field(default_factory=LoreConfig)
+    stories: StoriesConfig = field(default_factory=StoriesConfig)
     chunking: ChunkingConfig = field(default_factory=ChunkingConfig)
     embedding: EmbeddingConfig = field(default_factory=EmbeddingConfig)
     retrieval: RetrievalConfig = field(default_factory=RetrievalConfig)

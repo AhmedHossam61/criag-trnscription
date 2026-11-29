@@ -26,6 +26,7 @@ import re
 import secrets
 import threading
 import time
+from difflib import SequenceMatcher
 from pathlib import Path, PurePosixPath
 from typing import Callable
 
@@ -55,6 +56,30 @@ def _norm(name: str) -> str:
     """A name to compare: no case, no punctuation, no leading "the"."""
     text = re.sub(r"[^\w\s]", " ", normalize_arabic(name).lower())
     return re.sub(r"^the\s+", "", " ".join(text.split()))
+
+
+SOUNDS_ALIKE = 0.8   # how close two names must sound for one to be the other misheard
+
+
+def _sound(name: str) -> str:
+    """A name roughly as it sounds, so a misheard one keeps its shape: Falorak ~ Valthoraak."""
+    s = _norm(name).replace(" ", "")
+    for a, b in (("ph", "f"), ("v", "f"), ("ck", "k"), ("c", "k"), ("q", "k"), ("z", "s"), ("y", "i"), ("h", "")):
+        s = s.replace(a, b)
+    return re.sub(r"(.)\1+", r"\1", s)
+
+
+def sounds_like(a: str, b: str) -> float:
+    """0 to 1: how alike two names sound (Latin letters only; short names never match)."""
+    x, y = _sound(a), _sound(b)
+    if min(len(x), len(y)) < 4 or not (x.isascii() and y.isascii()):
+        return 0.0
+    return SequenceMatcher(None, x, y).ratio()
+
+
+def _say(text: str, old: str, new: str) -> str:
+    """The text, with the old name (as a whole word, any case) written the new way."""
+    return re.sub(rf"(?<!\w){re.escape(old)}(?!\w)", new, text, flags=re.IGNORECASE) if text else text
 
 
 def split_aliases(value) -> list[str]:
@@ -216,6 +241,66 @@ class Lore:
             if wanted & {_norm(t) for t in [npc["name"], *npc.get("aliases", [])]}:
                 return npc["id"]
         return None
+
+    # -- names as the glossary spells them ----------------------------------------
+
+    def glossary_names(self, glossary) -> list[dict]:
+        """
+        NPCs not called what config/glossary.txt calls them: {npc, name, to, line, sure, into}.
+        Sure: its "Other spellings" lists the NPC's name as another way of writing `to`.
+        Not sure: the name sounds like one of its names (Falorak, Valthoraak), so
+        someone should look first. `into`: the NPC already called `to`, to merge with.
+        """
+        listed = {_norm(v): g[0] for g in glossary.spellings for v in g[1:]}
+        names = list(glossary.names)
+        exact = {_norm(n) for n in names}
+        out = []
+        for npc in self.npcs():
+            if _norm(npc["name"]) in exact:
+                continue
+            terms = [npc["name"], *npc.get("aliases", [])]
+            to = next((listed[_norm(x)] for x in terms if _norm(x) in listed), None)
+            to = to or next((n for x in npc.get("aliases", []) for n in names if _norm(n) == _norm(x)), None)
+            sure = to is not None
+            if not sure:
+                score, best = max(((sounds_like(x, n), n) for x in terms for n in names), default=(0.0, ""))
+                to = best if score >= SOUNDS_ALIKE else None
+            if to is None or _norm(to) == _norm(npc["name"]):
+                continue
+            into = self.find_npc(to)
+            out.append({"npc": npc["id"], "name": npc["name"], "to": to, "line": glossary.names.get(to, ""),
+                        "sure": sure, "into": into if into != npc["id"] else None})
+        return out
+
+    def rename_to_glossary(self, change: dict, by: str) -> str:
+        """
+        One of glossary_names(): the NPC takes the glossary's name (the old one stays
+        as another spelling, so searches still find the transcripts), or joins the
+        NPC already called that. What the other NPCs' pages say uses the new name too.
+        Each change is recorded, so it can be undone from the page's history.
+        """
+        old, to = change["name"], change["to"]
+        why = f"The glossary spells it {to}"
+        with self._lock:
+            if change.get("into"):
+                target = self.merge_npcs(change["npc"], change["into"])["id"]
+            else:
+                npc = self.npc(change["npc"])
+                fields = {"name": to} | {k: _say(npc.get(k, ""), old, to) for k in ("summary", "details")
+                                         if _say(npc.get(k, ""), old, to) != npc.get(k, "")}
+                self.accept(self.suggest("npc", npc["id"], fields, by, why)["id"], by)
+                target = npc["id"]
+            for other in self.npcs():
+                fields = {k: _say(other.get(k, ""), old, to) for k in ("summary", "details")}
+                fields = {k: v for k, v in fields.items() if v != other.get(k, "")}
+                if fields:
+                    self.accept(self.suggest("npc", other["id"], fields, by, why)["id"], by)
+                moments = [m | {k: _say(m.get(k, ""), old, to) for k in ("who", "what")} for m in other.get("seen", [])]
+                if moments != other.get("seen", []):      # the words quoted from the transcript stay as said
+                    npc = self.npc(other["id"])
+                    npc["seen"] = moments
+                    self._save_npc(npc)
+            return target
 
     def delete_npc(self, npc_id: str, character_id: str = "") -> dict:
         """
@@ -969,6 +1054,10 @@ def find_npcs(engine, session_ids: list[str] | None = None, redo: bool = False,
     """
     lore: Lore = engine.lore
     system = engine._system(prompts.SESSION_NPCS_SYSTEM)
+    try:   # a name the glossary lists as another spelling becomes the one to use
+        listed = {_norm(v): g[0] for g in engine.glossary.current.spellings for v in g[1:]}
+    except (OSError, ValueError):
+        listed = {}
     plan = plan_npc_search(lore, session_ids, redo)
     status = {"sessions": len(plan), "session_n": 0, "calls": sum(len(p["batches"]) - p["start"] for p in plan),
               "calls_done": 0, "found": 0, "new": 0, "session": "", "error": None}
@@ -991,6 +1080,8 @@ def find_npcs(engine, session_ids: list[str] | None = None, redo: bool = False,
             except (json.JSONDecodeError, AttributeError):
                 items = []     # a garbled answer loses this batch only
             for item in items if isinstance(items, list) else []:
+                if isinstance(item, dict) and _norm(str(item.get("name", ""))) in listed:
+                    item = item | {"name": listed[_norm(str(item["name"]))], "spelled": item.get("spelled") or item["name"]}
                 got = lore.add_sighting(item, session, batch) if isinstance(item, dict) else None
                 status["found"] += bool(got)
                 status["new"] += got == "new"

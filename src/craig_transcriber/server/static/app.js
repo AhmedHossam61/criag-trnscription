@@ -201,28 +201,37 @@ function confirmButton(button, label, action) {
 
 const xIcon = () => el("span", { html: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>' });
 
+const RECENT_QUESTIONS = 5;   // listed in the left panel before "All"
+
 function renderChatList() {
   const list = $("#chat-list");
-  list.replaceChildren();
   const convs = state.convs.filter((c) => c.messages.length);
   if (!convs.length) {
-    list.append(el("li", { class: "chat-empty", text: "Your questions will be listed here." }));
+    list.replaceChildren(el("li", { class: "chat-empty", text: "Your questions will be listed here." }));
     return;
   }
-  for (const conv of convs) {
+  // the newest few, and the one open now wherever it is
+  const shown = state.allQuestions ? convs : convs.filter((c, i) => i < RECENT_QUESTIONS || c.id === state.currentId);
+  list.replaceChildren(...shown.map((conv) => {
     const del = el("button", { class: "icon-btn del", type: "button", "aria-label": `Delete “${conv.title}”` }, xIcon());
     confirmButton(del, "Delete", () => {
       state.convs = state.convs.filter((c) => c.id !== conv.id);
       if (state.currentId === conv.id) { state.currentId = null; state.selected = null; }
       saveState(); renderAll();
     });
-    list.append(el("li", { class: "chat-item" + (conv.id === state.currentId ? " active" : "") },
+    return el("li", { class: "chat-item", "data-id": conv.id },
       el("button", { class: "open", type: "button", onclick: () => openConversation(conv.id) },
         el("span", { class: "t", dir: "auto", text: conv.title || "Untitled" }),
         el("span", { class: "d" }, `${fmtDate(conv.updated)} · ${Math.ceil(conv.messages.length / 2)} question${conv.messages.length > 2 ? "s" : ""}`,
           scopeOf(conv) === "rules" ? el("span", { class: "scope-tag", text: "Rules" }) : null)),
-      del));
+      del);
+  }));
+  if (convs.length > RECENT_QUESTIONS) {
+    list.append(el("li", {}, el("button", { class: "nav-more", type: "button",
+      onclick: () => { state.allQuestions = !state.allQuestions; renderChatList(); } },
+      state.allQuestions ? "Fewer" : `All ${convs.length} questions`)));
   }
+  markNav();
 }
 
 function routeChips(msg) {
@@ -327,7 +336,7 @@ function renderWelcome() {
       ? "Add your lore, campaign notes, character sheets or rulebooks in the Library. Session transcripts in data/transcripts are added when you re-index."
       : "Answers come from your documents and session transcripts, with the passages they cite. The router picks one search for simple questions and several for questions with parts." }));
   if (empty) {
-    box.append(el("div", {}, el("button", { class: "btn btn-primary", type: "button", onclick: () => { showTab("library"); openRail(); } }, "Open the Library")));
+    box.append(el("div", {}, el("button", { class: "btn btn-primary", type: "button", onclick: () => navigate("library") }, "Open the Library")));
   } else {
     box.append(el("div", { class: "examples" }, examples(partyName()).map((ex) =>
       el("button", { class: "example", type: "button", onclick: () => ask(ex.q) },
@@ -536,14 +545,66 @@ function closePanels() { app.classList.remove("rail-open", "catalog-open"); $("#
 function openRail() { if (matchMedia("(max-width: 760px)").matches) { app.classList.add("rail-open"); $("#scrim").hidden = false; } }
 function openCatalog() { if (matchMedia("(max-width: 1180px)").matches) { app.classList.add("catalog-open"); $("#scrim").hidden = false; } }
 
-function showTab(name) {
-  for (const tab of ["chats", "party", "rules", "library"]) {
-    $(`#tab-${tab}`).setAttribute("aria-selected", tab === name);
-    $(`#panel-${tab}`).hidden = tab !== name;
+/* ------------------------------------------------------------- left panel */
+// Every page in one list, in groups that fold; the page open now is marked in it.
+
+function navRow(href, name, sub = "") {
+  return el("li", {}, el("a", { class: "party-row", href },
+    el("span", { class: "who-text" }, el("span", { class: "n", text: name }), sub ? el("span", { class: "s", text: sub }) : null)));
+}
+
+// The link for the page open now: a companion's page lights up Companions, an NPC's lights up NPCs.
+function navKey(v) {
+  if (v.kind === "home") return "#";
+  if (v.kind === "character") {
+    const c = state.party && state.party.characters.find((x) => x.id === v.id);
+    return c && c.role === "companion" ? "#companions" : `#${v.id}`;
   }
-  if (name === "library") loadDocuments();
-  if (name === "party") { loadParty(); Promise.allSettled([loadNpcs(), loadLore()]).then(renderPartyList); }
-  if (name === "rules") loadRules();
+  if (v.kind === "npc") return "#npcs";
+  if (v.kind === "comic") return "#comics";
+  if (v.kind === "book") return `#rules/book/${v.id}`;
+  if (v.kind === "rules") return v.page === "sessions" ? "#rules/sessions" : "#rules";
+  return `#${v.kind}`;
+}
+
+function markNav() {
+  const key = navKey(state.view);
+  let found = false;   // a book not read yet links to #rules too: the shelf's own row comes first
+  for (const a of document.querySelectorAll("#nav a.party-row")) {
+    const on = !found && a.getAttribute("href") === key;
+    found ||= on;
+    a.classList.toggle("active", on);
+    if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+  }
+  for (const item of document.querySelectorAll("#chat-list .chat-item")) {
+    item.classList.toggle("active", state.view.kind === "chat" && item.dataset.id === String(state.currentId));
+  }
+}
+
+// Folded groups, and whether the server's details are open, stay that way in this browser.
+function restoreNav() {
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem("lorekeeper.nav")) || {}; } catch (e) {}
+  const keep = () => { try { localStorage.setItem("lorekeeper.nav", JSON.stringify(saved)); } catch (e) {} };
+  for (const group of document.querySelectorAll(".nav-group")) {
+    if (saved[group.id] === false) group.open = false;
+    group.addEventListener("toggle", () => { saved[group.id] = group.open; keep(); });
+  }
+  const toggle = $("#status-toggle"), grid = $("#status-grid");
+  const show = (open) => { grid.hidden = !open; toggle.setAttribute("aria-expanded", open); };
+  show(Boolean(saved.status));
+  toggle.addEventListener("click", () => { saved.status = grid.hidden; show(saved.status); keep(); });
+}
+
+// Every question, in the left panel: slide it in on phones, unhide it on wide screens.
+function revealQuestions() {
+  const group = $("#group-questions");
+  group.open = true;
+  state.allQuestions = true;
+  renderChatList();
+  if (matchMedia(NARROW).matches) openRail();
+  else if (layout.railHidden) { layout.railHidden = false; applyLayout(); }
+  group.scrollIntoView({ block: "nearest", behavior: calm() ? "auto" : "smooth" });
 }
 
 function selectMessage(i, reveal = false) {
@@ -932,9 +993,9 @@ function dmSeat() {
   const unmarked = lately.filter((n) => !n.important);
   const jobs = [];
   if (unnumbered.length) {
-    jobs.push(el("li", {}, el("button", { class: "inline-btn", type: "button", onclick: () => revealRail("library") },
+    jobs.push(el("li", {}, el("button", { class: "inline-btn", type: "button", onclick: () => navigate("sessions") },
       `${plural(unnumbered.length, "session")} not numbered yet`),
-      ". Number them in the Library, so a question about “session 19” finds the right one."));
+      ". Number them on the Sessions page, so a question about “session 19” finds the right one."));
   }
   if (lately.length) {
     jobs.push(el("li", {}, `Met in ${lately[0].last}: `,
@@ -997,17 +1058,22 @@ function sessionsRoom() {
   if (!all) return room("Sessions", null, el("p", { class: "room-empty", text: "Opening the sessions…" }));
   if (!all.length) return room("Sessions", null, el("p", { class: "room-empty",
     text: "No sessions yet. Transcribe a recording, then re-index in the Library." }));
-  const sorted = [...all].sort((a, b) => (b.number ?? -1) - (a.number ?? -1) || (b.date || "").localeCompare(a.date || ""));
-  const more = sorted.length > 6 ? el("button", { class: "room-link", type: "button", onclick: () => revealRail("library") },
-    `All ${sorted.length} sessions`) : null;
-  return room("Sessions", more, el("ol", { class: "ledger" }, sorted.slice(0, 6).map((d) => el("li", {},
-    el("button", { class: "ledger-row", type: "button", onclick: () => askAboutSession(d),
-      title: `Ask about ${d.title}`, "aria-label": `Ask about ${d.title}` },
-      el("span", { class: "ledger-no" + (d.number ? "" : " none"), "aria-hidden": "true", text: d.number ?? "–" }),
-      el("span", { class: "ledger-text" },
-        el("span", { class: "ledger-date", text: d.number ? `Session ${d.number}` : longDate(d.date) || d.session }),
-        el("span", { class: "ledger-sub", text: d.number ? longDate(d.date) : `${d.session}, not numbered yet` })),
-      el("span", { class: "ledger-ask", text: "Ask about it" }))))));
+  const sorted = newestFirst(all);
+  return room("Sessions", el("a", { class: "room-link", href: "#sessions" }, sorted.length > 6 ? `All ${sorted.length} sessions` : "All sessions"),
+    el("ol", { class: "ledger" }, sorted.slice(0, 6).map((d) => el("li", {}, ledgerRow(d)))));
+}
+
+const newestFirst = (sessions) => [...sessions].sort((a, b) => (b.number ?? -1) - (a.number ?? -1) || (b.date || "").localeCompare(a.date || ""));
+
+// A session in the ledger: its number and date. Clicking it sets the question box up for it.
+function ledgerRow(d) {
+  return el("button", { class: "ledger-row", type: "button", onclick: () => askAboutSession(d),
+    title: `Ask about ${d.title}`, "aria-label": `Ask about ${d.title}` },
+    el("span", { class: "ledger-no" + (d.number ? "" : " none"), "aria-hidden": "true", text: d.number ?? "–" }),
+    el("span", { class: "ledger-text" },
+      el("span", { class: "ledger-date", text: d.number ? `Session ${d.number}` : longDate(d.date) || d.session }),
+      el("span", { class: "ledger-sub", text: d.number ? longDate(d.date) : `${d.session}, not numbered yet` })),
+    el("span", { class: "ledger-ask", text: "Ask about it" }));
 }
 
 // Set the question box up for one session: the story chat, searching only that session.
@@ -1042,7 +1108,7 @@ function rulesRoom() {
 function questionsRoom() {
   const convs = state.convs.filter((c) => c.messages.length).slice(0, 5);
   return room("Your questions",
-    convs.length ? el("button", { class: "room-link", type: "button", onclick: () => revealRail("chats") }, "All questions") : null,
+    convs.length ? el("button", { class: "room-link", type: "button", onclick: revealQuestions }, "All questions") : null,
     convs.length ? el("ul", { class: "recent" }, convs.map((c) => el("li", {},
       el("button", { type: "button", onclick: () => openConversation(c.id) },
         el("span", { class: "recent-q", dir: "auto", text: c.title || "Untitled" }),
@@ -1066,20 +1132,14 @@ function libraryRoom() {
     el("p", {}, s.documents
       ? `The Library holds ${plural(s.documents, "file")}: notes, character sheets, rulebooks and session transcripts.`
       : "The Library is empty. Add your notes, character sheets and rulebooks there."),
-    el("button", { class: "btn", type: "button", onclick: () => revealRail("library") }, state.canEdit ? "Add to the Library" : "Open the Library"));
-}
-
-// Show the left panel on one of its tabs: slide it in on phones, unhide it on wide screens.
-function revealRail(tab) {
-  showTab(tab);
-  if (matchMedia(NARROW).matches) openRail();
-  else if (layout.railHidden) { layout.railHidden = false; applyLayout(); }
+    el("button", { class: "btn", type: "button", onclick: () => navigate("library") }, state.canEdit ? "Add to the Library" : "Open the Library"));
 }
 
 /* ---------------------------------------------------------------- library */
 
 function setNote(text, isError = false) {
   const note = $("#library-note");
+  if (!note) return;   // they've gone to another page meanwhile
   note.textContent = text;
   note.classList.toggle("error", isError);
 }
@@ -1099,25 +1159,12 @@ function docRow(doc, deletable) {
         const r = await api(`/api/documents?path=${encodeURIComponent(doc.path)}`, { method: "DELETE" });
         setNote(`Deleted. Index: ${r.summary}`);
       } catch (e) { setNote(`Could not delete: ${e.message}`, true); }
-      loadDocuments(); refreshStatus();
+      filesChanged();
     });
     row.append(del);
   } else {
     row.append(el("span"));
   }
-  return row;
-}
-
-// A session's row; admins and the DM get a button under its name that turns into a number box.
-function sessionRow(doc) {
-  const row = docRow(doc, false);
-  row.classList.add("session");
-  if (!state.canNumber) return row;
-  const button = el("button", { class: "num-btn" + (doc.number ? " set" : ""), type: "button",
-    title: "The campaign's session number", "aria-label": `Session number of ${doc.title}` },
-    doc.number ? "Change number" : "Add number");
-  button.addEventListener("click", () => button.replaceWith(numberForm(doc, button)));
-  row.children[1].append(button);
   return row;
 }
 
@@ -1142,22 +1189,47 @@ function numberForm(doc, button) {
       loadRules.reset(); loadRuleSessions.reset(); loadFocusOptions.reset();
       loadFocusOptions().then(renameFocus, () => {});
     } catch (err) { setNote(`Could not number it: ${err.message}`, true); }
-    loadDocuments(); refreshStatus();
+    filesChanged();
   });
   requestAnimationFrame(() => { input.focus(); input.select(); });
   return form;
 }
 
+// The Library's page: the files the chats read. Admins add and remove them, and re-index, here.
+function renderLibrary() {
+  pageTitle("Library");
+  const input = el("input", { type: "file", id: "file-input", multiple: true, accept: ".pdf,.md,.markdown,.txt,.docx,.html,.htm" });
+  const zone = el("label", { class: "dropzone", id: "dropzone", for: "file-input" }, input,
+    el("span", { class: "dropzone-title", text: "Add documents" }),
+    el("span", { class: "dropzone-hint", text: "Drop PDF, Markdown, Word, text or HTML files here, or click to choose" }));
+  input.addEventListener("change", () => upload(input.files));
+  ["dragenter", "dragover"].forEach((t) => zone.addEventListener(t, (e) => { e.preventDefault(); zone.classList.add("over"); }));
+  ["dragleave", "drop"].forEach((t) => zone.addEventListener(t, () => zone.classList.remove("over")));
+  zone.addEventListener("drop", (e) => { e.preventDefault(); upload(e.dataTransfer.files); });
+  $("#profile").replaceChildren(el("div", { class: "profile-inner library-page" },
+    el("header", { class: "page-head" },
+      el("div", { class: "eyebrow", text: "Reference" }),
+      el("h2", { text: "Library" }),
+      el("p", { class: "muted", text: "The files the chats read: your lore, campaign notes, character sheets and rulebooks." })),
+    zone,
+    el("div", { class: "library-actions" },
+      el("button", { class: "btn", id: "reindex", type: "button", onclick: reindexLibrary }, "Re-index"),
+      el("span", { class: "muted small", id: "docs-dir" })),
+    el("p", { class: "library-note", id: "library-note", role: "status" }),
+    el("div", { id: "doc-groups" }, el("p", { class: "muted small", text: "Opening the Library…" }))));
+  loadDocuments();
+}
+
 async function loadDocuments() {
   const groups = $("#doc-groups");
+  if (!groups) return;
   try {
     const { documents, documents_dir } = await api("/api/documents");
+    if (!groups.isConnected) return;
     $("#docs-dir").textContent = documents_dir ? documents_dir.split(/[\\/]/).slice(-2).join("/") : "";
     const files = documents.filter((d) => d.kind !== "transcript" && d.collection !== "rules");
     const books = documents.filter((d) => d.collection === "rules");
-    const sessions = documents.filter((d) => d.kind === "transcript")
-      .sort((a, b) => (a.number ?? 1e9) - (b.number ?? 1e9) || (a.date || "").localeCompare(b.date || ""));
-    loadFocusOptions.reset(); loadSessions.reset();   // files came or went, or a session was renumbered
+    const sessions = documents.filter((d) => d.kind === "transcript").length;
     groups.replaceChildren(
       el("div", { class: "doc-group" }, el("h3", { text: `Documents · ${files.length}` }),
         files.length ? el("ul", { class: "doc-list" }, files.map((d) => docRow(d, state.canEdit)))
@@ -1165,12 +1237,192 @@ async function loadDocuments() {
       el("div", { class: "doc-group" }, el("h3", { text: `Rulebooks and rules · ${books.length}` }),
         books.length ? el("ul", { class: "doc-list" }, books.map((d) => docRow(d, false)))
                      : el("p", { class: "muted small", text: "Rulebooks in data/Books are added on re-index." })),
-      el("div", { class: "doc-group" }, el("h3", { text: `Session transcripts · ${sessions.length}` }),
-        sessions.length ? el("ul", { class: "doc-list" }, sessions.map(sessionRow))
-                        : el("p", { class: "muted small", text: "Transcripts in data/transcripts are added on re-index." })));
+      el("div", { class: "doc-group" }, el("h3", { text: `Session transcripts · ${sessions}` }),
+        el("p", { class: "muted small" },
+          sessions ? "They're listed, numbered and asked about on the " : "Transcripts in data/transcripts are added on re-index, then listed on the ",
+          el("a", { href: "#sessions" }, "Sessions"), " page.")));
   } catch (e) {
-    groups.replaceChildren(el("p", { class: "muted small", text: `Could not load the library: ${e.message}` }));
+    if (groups.isConnected) groups.replaceChildren(el("p", { class: "muted small", text: `Could not load the library: ${e.message}` }));
   }
+}
+
+/* --------------------------------------------------------------- glossary */
+// config/glossary.txt, the campaign's names: Gemini reads it when it corrects a transcript,
+// and the AI with every question. The DM and admins read it here, add to it, or edit it as text.
+
+function renderGlossary() {
+  pageTitle("Glossary");
+  const page = el("div", { class: "profile-inner glossary-page" },
+    el("header", { class: "page-head" },
+      el("div", { class: "eyebrow", text: "Reference" }),
+      el("h2", { text: "Glossary" }),
+      el("p", { class: "muted", text: "The campaign's names and words, spelled the way the table wants them. Gemini reads it when it corrects a transcript, and the AI reads it with every question. Only the DM and admins see this page." })),
+    el("p", { class: "muted small", text: "Opening the glossary…" }));
+  $("#profile").replaceChildren(page);
+  api("/api/glossary").then((g) => drawGlossary(page, g))
+    .catch((e) => page.isConnected && page.lastChild.replaceWith(el("p", { class: "note error", role: "alert", text: `Could not open the glossary: ${e.message}` })));
+}
+
+// `lit`: a line just added, to show where it went
+function drawGlossary(page, g, note = null, lit = "") {
+  if (!page.isConnected) return;
+  const redraw = (next, n, l) => { drawGlossary(page, next, n, l); refreshStatus(); };
+  const say = el("p", { class: "library-note" + (note && note.error ? " error" : ""), role: "status", text: note ? note.text : "" });
+  const fail = (e) => { say.className = "library-note error"; say.textContent = e.message; };
+  page.replaceChildren(...[page.firstChild, say, glossaryRenames(g, redraw, fail), glossaryAdd(g, redraw, fail),
+    ...glossaryList(g, () => glossaryEditor(page, g, redraw))].filter(Boolean));
+  const line = lit && [...page.querySelectorAll(".glossary-lines li")].find((li) => li.dataset.text === lit);
+  if (line) {
+    line.scrollIntoView({ block: "center", behavior: calm() ? "auto" : "smooth" });
+    lightUp(line);
+  }
+}
+
+// NPCs found under a name that sounds like one of the glossary's ("Falorak" for Valthoraak)
+function glossaryRenames(g, redraw, fail) {
+  if (!g.renames.length) return null;
+  const s = state.status || {}, admin = s.user ? s.user.admin : !s.login;   // the server says no to anyone else
+  const row = (x) => {
+    const act = async (skip, button) => {
+      button.disabled = true;
+      try {
+        const next = await api("/api/glossary/renames", jsonBody("POST", { npc: x.npc, to: x.to, skip }));
+        redraw(next, { text: skip ? `${x.name} stays as it is.`
+          : x.into ? `${x.name} joined ${x.to}: their moments and spellings are on ${x.to}'s page now.`
+          : `${x.name} is ${x.to} now. The old spelling still finds them, and the glossary lists it under Other spellings.` });
+      } catch (e) { button.disabled = false; fail(e); }
+    };
+    return el("li", { class: "rename-row" },
+      el("div", { class: "rename-names" },
+        el("a", { class: "rename-from", href: `#npcs/${x.npc}`, title: `${x.name}'s page`, dir: "auto", text: x.name }),
+        el("span", { class: "rename-arrow", "aria-hidden": "true", text: "→" }),
+        el("strong", { dir: "auto", text: x.to }),
+        x.into ? el("span", { class: "muted small", text: `has a page already: they'd be one NPC` }) : null),
+      x.line ? el("p", { class: "rename-line", dir: "auto", text: x.line }) : null,
+      el("div", { class: "rename-actions" },
+        !x.into || admin
+          ? el("button", { class: "btn", type: "button", onclick: (e) => act(false, e.currentTarget) }, x.into ? "Merge them" : "Rename")
+          : el("span", { class: "muted small", text: "Only an admin can merge NPCs" }),
+        el("button", { class: "inline-btn", type: "button", onclick: (e) => act(true, e.currentTarget) }, "Not the same")));
+  };
+  return el("section", { class: "glossary-renames" },
+    el("h3", { class: "section-label" }, "Spelled another way on the NPC pages", el("span", { class: "label-meta", text: g.renames.length })),
+    el("p", { class: "muted small", text: "Found in the sessions under a name the glossary writes another way. Renaming keeps the old spelling too, so the transcripts still find them." }),
+    el("ul", { class: "rename-list" }, g.renames.map(row)));
+}
+
+function glossaryAdd(g, redraw, fail) {
+  const sections = g.sections.filter((s) => s.title);
+  if (!sections.length) sections.push({ title: "Campaign names", spellings: false });
+  const select = el("select", {}, sections.map((s) => el("option", { value: s.title }, s.title)));
+  select.value = (sections.find((s) => /campaign/i.test(s.title)) || sections[0]).title;
+  const input = el("input", { type: "text", dir: "auto", maxlength: 600, autocomplete: "off", required: true });
+  const hint = el("span", { class: "form-note" });
+  const explain = () => {
+    const spellings = (sections.find((s) => s.title === select.value) || {}).spellings;
+    input.placeholder = spellings ? "Valthoraak / Falorak / فالثوراك" : "Valthoraak -- the BBEG; misheard as Falorak";
+    hint.textContent = spellings ? "Every way it gets written, separated by /. The first is the one to use."
+      : "The name first, then what it is or how it gets misheard.";
+  };
+  select.addEventListener("change", explain);
+  explain();
+  const add = el("button", { class: "btn btn-primary", type: "submit" }, "Add");
+  return el("form", { class: "glossary-add", onsubmit: async (e) => {
+    e.preventDefault();
+    const line = input.value.trim().split(/\s+/).join(" ");
+    if (!line) return;
+    add.disabled = true;
+    try {
+      const next = await api("/api/glossary/lines", jsonBody("POST", { section: select.value, line }));
+      redraw(next, { text: `Added to ${select.value}. The AI uses it from the next question.` }, line);
+    } catch (err) { add.disabled = false; fail(err); }
+  } },
+    el("h3", { class: "section-label", text: "Add to the glossary" }),
+    el("div", { class: "form-row" },
+      el("label", { class: "field" }, el("span", { text: "Section" }), select),
+      el("label", { class: "field grow" }, el("span", { text: "Name, and what it is" }), input)),
+    el("div", { class: "form-actions" }, add, hint));
+}
+
+// Every section and its lines, with a search over them; the notes ('#' lines) are left out.
+function glossaryList(g, edit) {
+  const box = el("div", { class: "glossary-sections" }, g.sections.map((s) => el("section", { class: "glossary-section" },
+    el("h3", { class: "section-label" }, s.title || "At the top", el("span", { class: "label-meta", text: s.lines.length })),
+    el("ul", { class: "glossary-lines" }, s.lines.map((l) => glossaryLine(l, s.spellings))))));
+  const none = el("p", { class: "muted small", hidden: true, text: "Nothing in the glossary has those words." });
+  const search = el("input", { type: "search", class: "rule-search-input", dir: "auto", placeholder: "Find a name or a word",
+    "aria-label": "Find in the glossary", oninput: () => {
+      const q = search.value.trim().toLowerCase();
+      let any = false;
+      for (const section of box.children) {
+        let shown = 0;
+        for (const li of section.querySelectorAll("li")) {
+          li.hidden = Boolean(q) && !li.dataset.text.toLowerCase().includes(q);
+          shown += !li.hidden;
+        }
+        section.hidden = !shown;
+        any ||= shown > 0;
+      }
+      none.hidden = any;
+    } });
+  const changed = g.changed ? ` Last changed on the site by ${g.changed.by || "someone"} on ${g.changed.when}.` : "";
+  return [
+    el("div", { class: "rule-tools" }, el("div", { class: "rule-search" }, search),
+      el("button", { class: "btn", type: "button", onclick: edit }, "Edit as text")),
+    g.sections.length ? box : el("p", { class: "muted", text: "The glossary is empty. Add the campaign's names above." }), none,
+    el("p", { class: "glossary-foot muted small", text: `Saved in ${g.file}.${changed} Its notes (lines starting with #) aren't shown here; Edit as text has them.` })];
+}
+
+function glossaryLine(l, spellings) {
+  if (spellings) {   // "Hareedy / Haridy / هريدي -- a note"
+    const cut = l.text.indexOf(" -- ");
+    const names = (cut < 0 ? l.text : l.text.slice(0, cut)).split("/").map((x) => x.trim()).filter(Boolean);
+    return el("li", { "data-text": l.text },
+      el("strong", { dir: "auto", text: names[0] || l.text }),
+      // the "/" outside each name, or an Arabic one carries it to its far side
+      names.slice(1).flatMap((n) => [el("span", { class: "sep", "aria-hidden": "true", text: "/" }), el("span", { class: "also", dir: "auto", text: n })]),
+      cut >= 0 ? el("span", { class: "gloss-rest", dir: "auto", text: ` ${l.text.slice(cut + 1)}` }) : null);
+  }
+  return el("li", { "data-text": l.text, dir: "auto" }, l.head ? el("strong", { text: l.head }) : null, l.head ? l.text.slice(l.head.length) : l.text);
+}
+
+function glossaryEditor(page, g, redraw) {
+  const area = el("textarea", { class: "glossary-text", spellcheck: "false", "aria-label": "The glossary, as text" });
+  area.value = g.text;
+  const say = el("span", { class: "form-note", role: "status" });
+  const save = el("button", { class: "btn btn-primary", type: "button", onclick: async () => {
+    save.disabled = true;
+    try { redraw(await api("/api/glossary", jsonBody("PUT", { text: area.value, version: g.version })), { text: "Saved. The AI uses it from the next question." }); }
+    catch (e) { save.disabled = false; say.className = "form-note error"; say.textContent = e.message; }
+  } }, "Save");
+  page.replaceChildren(page.firstChild, el("section", { class: "glossary-editor" },
+    el("h3", { class: "section-label", text: "The glossary, as text" }),
+    el("p", { class: "muted small", text: "“## ” starts a section, and lines starting with # are notes for whoever edits it. Under Other spellings: one name per line, every way it gets written, separated by /, the one to use first." }),
+    area,
+    el("div", { class: "form-actions" }, save,
+      el("button", { class: "btn", type: "button", onclick: () => drawGlossary(page, g) }, "Cancel"), say)));
+  area.focus({ preventScroll: true });
+  area.setSelectionRange(0, 0);
+  area.scrollTop = 0;
+}
+
+async function reindexLibrary() {
+  const btn = $("#reindex");
+  btn.disabled = true;
+  setNote("Indexing new and changed files…");
+  refreshStatus();
+  try { const r = await api("/api/reindex", { method: "POST" }); setNote(`Index: ${r.summary}`); }
+  catch (e) { setNote(`Re-index failed: ${e.message}`, true); }
+  finally { btn.disabled = false; filesChanged(); }
+}
+
+// Files came, went or were renumbered: the pages and counts that show them ask again.
+function filesChanged() {
+  loadFocusOptions.reset(); loadSessions.reset();
+  if (state.view.kind === "library") loadDocuments();
+  if (state.view.kind === "sessions") renderSessions();
+  else loadSessions().then(renderPartyList, () => {});
+  refreshStatus();
 }
 
 async function upload(fileList) {
@@ -1179,7 +1431,8 @@ async function upload(fileList) {
   const form = new FormData();
   files.forEach((f) => form.append("files", f, f.name));
   setNote(`Uploading ${files.length} file${files.length > 1 ? "s" : ""} and indexing… large PDFs take a minute.`);
-  $("#reindex").disabled = true;
+  const btn = $("#reindex"), input = $("#file-input");
+  btn.disabled = true;
   try {
     const r = await api("/api/documents", { method: "POST", body: form });
     const rejected = Object.entries(r.rejected || {}).map(([n, why]) => `${n}: ${why}`);
@@ -1192,10 +1445,47 @@ async function upload(fileList) {
   } catch (e) {
     setNote(`Upload failed: ${e.message}`, true);
   } finally {
-    $("#reindex").disabled = false;
-    $("#file-input").value = "";
-    loadDocuments(); refreshStatus();
+    btn.disabled = false;
+    input.value = "";
+    filesChanged();
   }
+}
+
+/* --------------------------------------------------------------- sessions */
+
+// Every session, newest first. Clicking one sets the question box (at the bottom) to search
+// only it; the DM and admins give each its campaign number, so "session 19" finds the right one.
+async function renderSessions() {
+  pageTitle("Sessions");
+  const box = $("#profile");
+  loadSessions.reset();
+  let all;
+  try { all = await loadSessions(); }
+  catch (e) { box.replaceChildren(el("div", { class: "profile-inner" }, el("div", { class: "error-box", role: "alert", text: e.message }))); return; }
+  if (state.view.kind !== "sessions") return;
+  renderPartyList();
+  const was = $(".sessions-page #library-note");   // what numbering one said stays through the redraw
+  const unnumbered = all.filter((d) => !d.number).length;
+  box.replaceChildren(el("div", { class: "profile-inner sessions-page" },
+    el("header", { class: "page-head" },
+      el("div", { class: "eyebrow", text: "The world" }),
+      el("h2", { text: "Sessions" }),
+      el("p", { class: "muted", text: state.canNumber
+        ? `Every transcribed session. Click one to ask about it. Give each its campaign number, so a question about “session 19” finds it${unnumbered ? ` (${plural(unnumbered, "session")} still without one)` : ""}.`
+        : "Every transcribed session. Click one to ask about it: the question searches only that session." })),
+    el("p", { class: "library-note" + (was && was.classList.contains("error") ? " error" : ""), id: "library-note", role: "status", text: was ? was.textContent : "" }),
+    all.length ? el("ol", { class: "ledger" }, newestFirst(all).map(sessionLine))
+      : el("p", { class: "muted note", text: "No sessions yet. Transcribe a recording, then re-index in the Library." })));
+}
+
+// Admins and the DM get a button beside it that turns into a number box.
+function sessionLine(d) {
+  if (!state.canNumber) return el("li", {}, ledgerRow(d));
+  const button = el("button", { class: "num-btn" + (d.number ? " set" : ""), type: "button",
+    title: "The campaign's session number", "aria-label": `Session number of ${d.title}` },
+    d.number ? "Change number" : "Add number");
+  button.addEventListener("click", () => button.replaceWith(numberForm(d, button)));
+  return el("li", { class: "session-line" }, ledgerRow(d), button);
 }
 
 /* ------------------------------------------------------------------ party */
@@ -1251,44 +1541,23 @@ const loadParty = once(async () => {
 });
 
 function renderPartyList() {
-  const view = state.view;
-  const row = (c, extra = "") => el("li", {},
-    el("a", { class: `party-row ${extra}` + (view.kind === "character" && view.id === c.id ? " active" : ""), href: `#${c.id}` },
-      avatar(c, extra ? "xs" : "sm"),
-      el("span", { class: "who-text" },
-        el("span", { class: "n", text: c.name }),
-        extra ? null : el("span", { class: "s", text: c.title || (c.player ? `played by ${c.player}` : "") }))));
   const items = [];
   if (state.partyError) items.push(el("li", { class: "chat-empty error", text: `config/party.toml: ${state.partyError}` }));
-  items.push(...mains().map((c) => row(c)));
-  items.push(el("li", { class: "party-sep" },
-    el("a", { class: "party-row" + (view.kind === "companions" ? " active" : ""), href: "#companions" },
-      el("span", { class: "who-text" }, el("span", { class: "n", text: "Companions" }),
-        el("span", { class: "s", text: companions().length ? plural(companions().length, "companion") : "none yet" })))));
-  items.push(...companions().map((c) => row(c, "sub")));
-  const comics = state.comics || [];
-  items.push(el("li", { class: "party-sep" },
-    el("a", { class: "party-row" + (view.kind === "comics" || view.kind === "comic" ? " active" : ""), href: "#comics" },
-      el("span", { class: "who-text" }, el("span", { class: "n", text: "Comics" }),
-        el("span", { class: "s", text: comics.length ? plural(comics.length, "comic") : "none yet" })))));
-  const npcs = state.npcs && state.npcs.npcs, starred = npcs ? npcs.filter((n) => n.starred).length : 0;
-  items.push(el("li", { class: "party-sep" },
-    el("a", { class: "party-row" + (view.kind === "npcs" || view.kind === "npc" ? " active" : ""), href: "#npcs" },
-      el("span", { class: "who-text" }, el("span", { class: "n", text: "NPCs" }),
-        el("span", { class: "s", text: !npcs ? "" : !npcs.length ? "none yet" : `${plural(npcs.length, "NPC")}${starred ? `, ${starred} starred by you` : ""}` })))));
-  const notes = state.lore && state.lore.notes;
-  items.push(el("li", {},
-    el("a", { class: "party-row" + (view.kind === "lore" ? " active" : ""), href: "#lore" },
-      el("span", { class: "who-text" }, el("span", { class: "n", text: "Lore notes" }),
-        el("span", { class: "s", text: !notes ? "" : notes.length ? plural(notes.length, "note") : "none yet" })))));
-  if (planOpen()) {
-    const news = state.status.plans.news;
-    items.push(el("li", { class: "party-sep" },
-      el("a", { class: "party-row" + (view.kind === "plans" ? " active" : ""), href: "#plans" },
-        el("span", { class: "who-text" }, el("span", { class: "n", text: "Plans" }),
-          el("span", { class: "s", text: news ? `${news} with something new` : state.status.plans.player ? "the guild's, and yours" : "shared with you" })))));
-  }
+  items.push(...mains().map((c) => el("li", {},
+    el("a", { class: "party-row", href: `#${c.id}` }, avatar(c, "sm"),
+      el("span", { class: "who-text" },
+        el("span", { class: "n", text: c.name }),
+        el("span", { class: "s", text: c.title || (c.player ? `played by ${c.player}` : "") }))))));
+  items.push(navRow("#companions", "Companions", companions().length ? plural(companions().length, "companion") : "none yet"));
   $("#party-list").replaceChildren(...items);
+  const npcs = state.npcs && state.npcs.npcs, starred = npcs ? npcs.filter((n) => n.starred).length : 0;
+  const notes = state.lore && state.lore.notes, sessions = state.sessions, comics = state.comics;
+  $("#world-list").replaceChildren(
+    navRow("#npcs", "NPCs", !npcs ? "" : !npcs.length ? "none yet" : `${plural(npcs.length, "NPC")}${starred ? `, ${starred} starred by you` : ""}`),
+    navRow("#lore", "Lore notes", !notes ? "" : notes.length ? plural(notes.length, "note") : "none yet"),
+    navRow("#sessions", "Sessions", !sessions ? "" : sessions.length ? plural(sessions.length, "session") : "none yet"),
+    navRow("#comics", "Comics", !comics ? "" : comics.length ? plural(comics.length, "comic") : "none yet"));
+  markNav();
 }
 
 // Sheets come from PDFs as printed lines; join them back into paragraphs,
@@ -1333,7 +1602,6 @@ function askFresh(question, scope = "story") {
   state.scope = scope;
   newConversation(scope);
   navigate("chat");
-  showTab("chats");
   ask(question);
 }
 
@@ -1369,6 +1637,189 @@ function renderSheet(c) {
     section.append(more);
   }
   return section;
+}
+
+/* ------------------------------------------------------------ their story */
+// Their life in order and the people in it, as the AI read them from their sheet.
+// Everything links to the part of the sheet it comes from, so it can be checked.
+
+const STORY_GROUPS = [["family", "Family"], ["mentor", "Teachers"], ["friend", "Friends & allies"],
+  ["love", "Love"], ["enemy", "Enemies & rivals"], ["other", "Others"]];
+const FEELINGS = { loves: ["Loved", "warm"], trusts: ["Trusted", "warm"], respects: ["Respected", "warm"],
+  grateful: ["Grateful to", "warm"], misses: ["Missed", "warm"], complicated: ["Complicated", "mixed"],
+  distrusts: ["Distrusted", "cold"], resents: ["Resented", "cold"], fears: ["Feared", "cold"], hates: ["Hated", "cold"] };
+
+function renderStory(c) {
+  const s = c.story;
+  if (!s || s.status === "none") return null;
+  const section = el("section", { class: "story", id: "story" }, el("h3", { class: "section-label" }, `From ${c.name}'s story`));
+  const readButton = (label, cls) => el("button", { class: cls, type: "button", onclick: async (e) => {
+    e.currentTarget.disabled = true;
+    try { c.story = await api(`/api/party/${encodeURIComponent(c.id)}/story`, { method: "POST" }); }
+    catch (err) { c.story = { ...s, error: err.message }; }
+    section.replaceWith(renderStory(c));
+  } }, label);
+
+  if (s.running) {
+    section.append(el("div", { class: "story-busy", role: "status" }, el("span", { class: "dot busy", "aria-hidden": "true" }),
+      `Reading ${c.name}'s story. The AI reads all of it at once, so this takes a minute or two.`));
+    pollStory(c, section);
+    return section;
+  }
+  if (s.error) section.append(el("p", { class: "note error", role: "alert", text: `The last reading didn't work: ${s.error}` }));
+  const st = s.story;
+  if (!st) {
+    section.append(el("div", { class: "story-empty" },
+      el("p", { text: `The AI can read ${c.name}'s story and lay out ${c.name}'s life as a timeline, with the people in it: family, teachers, friends and enemies, and how ${c.name} feels about each of them.` }),
+      s.can_read
+        ? el("div", { class: "form-actions" }, readButton(`Read ${c.name}'s story`, "btn btn-primary"),
+            el("span", { class: "muted small", text: `One call to ${s.models[0]}` }))
+        : el("p", { class: "muted small", text: `${c.name}'s player, the DM or an admin can have it read.` })));
+    return section;
+  }
+
+  let tab = "timeline";
+  try { tab = localStorage.getItem("lorekeeper.storyTab") || tab; } catch (e) {}
+  const show = (name) => {
+    pick("people");
+    const card = [...section.querySelectorAll(".kin")].find((d) => d.dataset.name === name);
+    if (!card) return;
+    card.open = true;
+    card.scrollIntoView({ block: "center", behavior: calm() ? "auto" : "smooth" });
+    lightUp(card);
+  };
+  const panels = { timeline: storyTimeline(st, show), people: storyPeople(c, st) };
+  const tabs = el("div", { class: "story-tabs", role: "tablist", "aria-label": `${c.name}'s story` },
+    [["timeline", "Timeline", st.events.length], ["people", "People", st.people.length]].map(([k, label, n]) =>
+      el("button", { type: "button", role: "tab", id: `story-tab-${k}`, "aria-controls": `story-${k}`, onclick: () => pick(k, true) },
+        label, el("span", { class: "tab-n", text: n }))));
+  function pick(k, remember = false) {
+    tab = k;
+    if (remember) { try { localStorage.setItem("lorekeeper.storyTab", k); } catch (e) {} }
+    for (const b of tabs.children) b.setAttribute("aria-selected", b.id === `story-tab-${k}`);
+    for (const [key, panel] of Object.entries(panels)) panel.hidden = key !== k;
+  }
+  pick(panels[tab] ? tab : "timeline");
+
+  if (s.status === "changed") {
+    section.append(el("p", { class: "note waiting" }, `${c.name}'s sheet has changed since this was read. `,
+      s.can_read ? readButton("Read it again", "inline-btn") : null));
+  }
+  section.append(storyGlance(st, show), tabs, panels.timeline, panels.people,
+    el("div", { class: "story-foot" },
+      el("p", { class: "muted small" }, `Read by ${st.model} on ${st.read}. The AI can get things wrong: each item links to the page of the sheet it comes from.`,
+        st.dropped.length && s.can_read ? ` Left out because the story never names them: ${st.dropped.join(", ")}.` : ""),
+      s.can_read ? readButton("Read it again", "btn") : null));
+  return section;
+}
+
+// The questions people ask first: who their family is, who trained them, who they hate.
+function storyGlance(st, show) {
+  const name = (p, extra) => el("button", { class: "glance-name", type: "button", onclick: () => show(p.name) },
+    el("span", { dir: "auto", text: p.name }), p.status === "dead" ? el("span", { class: "glance-dim", title: "Dead", text: " †" }) : null,
+    extra ? el("span", { class: "glance-dim", text: ` · ${extra}` }) : null);
+  const rows = [
+    ["Family", st.people.filter((p) => p.group === "family")],
+    ["Trained by", st.people.filter((p) => p.group === "mentor" || p.taught), (p) => p.taught],
+    ["Friends", st.people.filter((p) => p.group === "friend")],
+    ["Hates", st.people.filter((p) => p.feeling === "hates")],
+  ];
+  return el("dl", { class: "glance" }, rows.filter(([label, list]) => list.length || label === "Hates").map(([label, list, extra]) =>
+    el("div", { class: "glance-row" }, el("dt", { text: label }),
+      el("dd", {}, list.length ? list.map((p) => name(p, extra && extra(p))) : el("span", { class: "muted", text: "No one, as far as the story says" })))));
+}
+
+function storyTimeline(st, show) {
+  // events next to each other in the same chapter of their life go under its name
+  const eras = [];
+  for (const e of st.events) {
+    if (!eras.length || eras.at(-1).name !== e.era) eras.push({ name: e.era, events: [] });
+    eras.at(-1).events.push(e);
+  }
+  return el("div", { class: "timeline", id: "story-timeline", role: "tabpanel", "aria-labelledby": "story-tab-timeline" },
+    eras.map((era) => el("section", { class: "tl-era" },
+      era.name ? el("h4", { class: "tl-era-name", text: era.name }) : null,
+      el("ol", { class: "tl-events" }, era.events.map((e) => {
+        const meta = [...e.people.map((n) => el("button", { class: "tl-person", type: "button", title: `Who ${n} is`, onclick: () => show(n) }, n)),
+          e.place ? el("span", { class: "tl-place", text: e.place }) : null, ...partLinks(st, e.parts)].filter(Boolean);
+        return el("li", { class: `tl-event ${e.kind}` },
+          el("div", { class: "tl-when", text: e.when }),
+          el("div", { class: "tl-body" },
+            el("div", { class: "tl-title", dir: "auto", text: e.title }),
+            e.text ? el("p", { class: "tl-text", dir: "auto", text: e.text }) : null,
+            meta.length ? el("div", { class: "tl-meta" }, meta) : null));
+      })))));
+}
+
+function storyPeople(c, st) {
+  const box = el("div", { class: "story-people", id: "story-people", role: "tabpanel", "aria-labelledby": "story-tab-people" });
+  for (const [key, label] of STORY_GROUPS) {
+    const members = st.people.filter((p) => (key === "enemy" ? p.group === "enemy" || p.group === "rival" : p.group === key));
+    if (!members.length) continue;
+    box.append(el("section", { class: "people-group" },
+      el("h4", { class: "people-group-name" }, label, el("span", { class: "tab-n", text: members.length })),
+      el("ul", { class: "people-grid" }, members.map((p) => el("li", {}, personCard(c, st, p))))));
+  }
+  return box;
+}
+
+function personCard(c, st, p) {
+  const ch = p.link && p.link.kind === "character" && state.party ? state.party.characters.find((x) => x.id === p.link.id) : null;
+  const face = ch ? avatar(ch) : el("span", { class: `avatar mono kin-mono ${p.group}`, "aria-hidden": "true",
+    text: (p.name.replace(/^the\s+/i, "").trim()[0] || "?").toUpperCase() });
+  const [feeling, tone] = FEELINGS[p.feeling] || [];
+  const page = p.link ? el("a", { class: "room-link", href: p.link.kind === "npc" ? `#npcs/${p.link.id}` : `#${p.link.id}` },
+    p.link.kind === "npc" ? "Their NPC page" : "Their page") : null;
+  return el("details", { class: "kin", "data-name": p.name },
+    el("summary", {}, face,
+      el("span", { class: "kin-text" },
+        el("span", { class: "kin-name", dir: "auto", text: p.name }),
+        p.role ? el("span", { class: "kin-role", dir: "auto", text: p.role }) : null),
+      el("span", { class: "kin-tags" },
+        feeling ? el("span", { class: `feel ${tone}`, title: `How ${c.name} feels about them: ${p.feeling}`, text: feeling }) : null,
+        p.status === "dead" || p.status === "missing" ? el("span", { class: "fate", text: p.status === "dead" ? "Dead" : "Missing" }) : null)),
+    el("div", { class: "kin-more" },
+      p.summary ? el("p", { dir: "auto", text: p.summary }) : null,
+      p.taught ? el("p", {}, el("strong", { text: "Taught: " }), p.taught) : null,
+      p.why ? el("p", {}, el("strong", { text: "Why: " }), p.why) : null,
+      p.aliases.length || p.era ? el("p", { class: "muted small", text: [p.era, p.aliases.length ? `also called ${p.aliases.join(", ")}` : ""].filter(Boolean).join(" · ") }) : null,
+      el("div", { class: "kin-actions" },
+        el("button", { class: "ask-chip", type: "button", onclick: () => askFresh(`Who is ${p.name}, and what are they to ${c.name}?`) }, `Ask about ${p.name}`),
+        page,
+        p.parts.length ? el("span", { class: "kin-parts" }, "In the sheet:", partLinks(st, p.parts.slice(0, 6))) : null)));
+}
+
+function partLinks(st, parts) {
+  return parts.map((n) => el("button", { class: "part-link", type: "button", title: "Show this page of the sheet",
+    onclick: () => showSheetPart(n) }, st.parts[n] || `part ${n}`));
+}
+
+// Scroll to one page of the sheet below, opening the rest of it if it's folded away.
+function showSheetPart(n) {
+  const sheet = $("#profile .sheet");
+  if (!sheet) return;
+  const more = sheet.querySelector(".sheet-more");
+  if (more) more.click();
+  const page = sheet.querySelectorAll(".sheet-page")[n - 1];
+  if (!page) return;
+  page.scrollIntoView({ block: "start", behavior: calm() ? "auto" : "smooth" });
+  lightUp(page);
+}
+
+function lightUp(node) {
+  node.classList.remove("lit");
+  void node.offsetWidth;   // start the animation again
+  node.classList.add("lit");
+}
+
+// While the AI reads, ask every few seconds; the section redraws itself when it's done.
+function pollStory(c, section) {
+  setTimeout(async () => {
+    if (!section.isConnected) return;
+    try { c.story = await api(`/api/party/${encodeURIComponent(c.id)}/story`); }
+    catch (e) { pollStory(c, section); return; }
+    if (section.isConnected) section.replaceWith(renderStory(c));
+  }, 4000);
 }
 
 function renderAppearances(c) {
@@ -1436,6 +1887,7 @@ async function renderProfile(id) {
           characterQuestions(c).map((q) => el("button", { class: "ask-chip", type: "button", onclick: () => askFresh(q) }, q)))),
       c.picture ? characterFigure(c) : null),
     renderWritten(c),
+    renderStory(c),
     renderSheet(c)));
   renderAppearances(c);
   const draft = takeDraft("character", id);
@@ -1632,26 +2084,26 @@ function pageTitle(text) {
 }
 
 function renderRulesList() {
-  const r = state.rules, view = state.view;
-  if (!r) return;
-  const on = (yes) => (yes ? " active" : "");
-  const read = r.sessions.filter((s) => s.batches_total && s.batches_done >= s.batches_total).length;
-  // house rules: those added on the site, and the entries of house-rules files
-  const house = r.house.length + r.books.filter((b) => b.house).reduce((n, b) => n + b.entries, 0);
+  const r = state.rules, s = state.status;
   const items = [];
   if (state.rulesError) items.push(el("li", { class: "chat-empty error", text: state.rulesError }));
-  items.push(el("li", {}, el("a", { class: "party-row" + on(view.kind === "rules" && view.page === "books"), href: "#rules" },
-    el("span", { class: "who-text" }, el("span", { class: "n", text: "Books & house rules" }),
-      el("span", { class: "s", text: `${plural(r.books.filter((b) => !b.house).length, "book")} · ${plural(house, "house rule")}` })))));
-  items.push(...r.books.map((b) => el("li", {}, el("a", {
-    class: "party-row sub" + on(view.kind === "book" && view.id === b.id), href: b.entries ? `#rules/book/${b.id}` : "#rules",
-    title: b.note || b.title },
-    el("span", { class: "who-text" }, el("span", { class: "n", text: b.title }),
-      el("span", { class: "s", text: b.entries ? plural(b.entries, b.house ? "rule" : "section") : b.indexed ? "can't be searched yet" : "not read yet" }))))));
-  items.push(el("li", { class: "party-sep" }, el("a", { class: "party-row" + on(view.kind === "rules" && view.page === "sessions"), href: "#rules/sessions" },
-    el("span", { class: "who-text" }, el("span", { class: "n", text: "From the sessions" }),
-      el("span", { class: "s", text: `${plural(r.rulings, "rule")} · ${read} of ${plural(r.sessions.length, "session")} read` })))));
+  if (r) {
+    const read = r.sessions.filter((x) => x.batches_total && x.batches_done >= x.batches_total).length;
+    // house rules: those added on the site, and the entries of house-rules files
+    const house = r.house.length + r.books.filter((b) => b.house).reduce((n, b) => n + b.entries, 0);
+    items.push(navRow("#rules", "Books & house rules", `${plural(r.books.filter((b) => !b.house).length, "book")} · ${plural(house, "house rule")}`));
+    items.push(...r.books.map((b) => el("li", {}, el("a", {
+      class: "party-row sub", href: b.entries ? `#rules/book/${b.id}` : "#rules", title: b.note || b.title },
+      el("span", { class: "who-text" }, el("span", { class: "n", text: b.title }),
+        el("span", { class: "s", text: b.entries ? plural(b.entries, b.house ? "rule" : "section") : b.indexed ? "can't be searched yet" : "not read yet" }))))));
+    items.push(navRow("#rules/sessions", "Rulings from the sessions", `${plural(r.rulings, "ruling")} · ${read} of ${plural(r.sessions.length, "session")} read`));
+  } else {
+    items.push(navRow("#rules", "Books & house rules"), navRow("#rules/sessions", "Rulings from the sessions"));
+  }
+  items.push(navRow("#library", "Library", s ? plural(s.documents, "file") : ""));
+  if (s && s.glossary != null) items.push(navRow("#glossary", "Glossary", plural(s.glossary, "name")));   // the DM and admins
   $("#rules-list").replaceChildren(...items);
+  markNav();
 }
 
 function rulesHead(page, title, text) {
@@ -3002,6 +3454,9 @@ async function renderPlans(first = false) {
     data.player ? section("Your plans", mine.map(card),
       "Plans only you see, or the people you choose. Write one with New plan and pick who sees it.") : null,
     shared.length || !data.player ? section("Shared with you", shared.map(card), "Nothing has been shared with you yet.") : null,
+    data.deleted.length ? el("details", { class: "sugg-more plans-deleted" },
+      el("summary", {}, `Deleted plans (${data.deleted.length})`),
+      el("div", { class: "rule-list" }, data.deleted.map((p) => deletedCard(p, data, redraw)))) : null,
     data.answered.length ? el("details", { class: "sugg-more plans-answered" },
       el("summary", {}, data.admin ? `Decided changes (${data.answered.length})` : `Your changes, answered (${data.answered.length})`),
       el("div", { class: "rule-list" }, data.answered.map((c) => answeredCard(c, data)))) : null));
@@ -3043,7 +3498,8 @@ function planCard(p, data, fresh, redraw) {
   const names = (vs) => listOf(vs.map((v) => personLabel(v.by, data)));
   const sides = [backers.length ? `In: ${names(backers)}` : "", against.length ? `Against: ${names(against)}` : ""].filter(Boolean).join(" · ");
 
-  const yours = p.waiting.find((c) => sameName(c.by, data.me));
+  const yours = p.waiting.find((c) => !c.remove && sameName(c.by, data.me));
+  const asked = p.waiting.some((c) => c.remove && sameName(c.by, data.me));
   const openEdit = () => {
     if (editSlot.firstChild) { editSlot.replaceChildren(); return; }
     editSlot.append(planForm({ data, plan: p, onCancel: () => editSlot.replaceChildren(), onDone: redraw }));
@@ -3065,6 +3521,27 @@ function planCard(p, data, fresh, redraw) {
       el("div", { class: "form-actions" }, el("button", { class: "btn btn-primary", type: "button", onclick: save }, "Save"),
         el("button", { class: "btn", type: "button", onclick: () => editSlot.replaceChildren() }, "Cancel"), said)));
   };
+  // A guild plan is every player's: its author asks, and an admin deletes it once they accept.
+  const openRemoval = () => {
+    if (editSlot.firstChild) { editSlot.replaceChildren(); return; }
+    const why = el("input", { name: "why", dir: "auto", maxlength: 300, placeholder: "So the admin knows why" });
+    const said = el("span", { class: "form-note", role: "status" });
+    const send = async () => {
+      try {
+        await api(`/api/plans/${p.id}`, jsonBody("DELETE", { why: why.value }));
+        state.loreNote = { text: "Sent: it's deleted once an admin accepts. Until then every player sees your request under the plan." };
+        refreshStatus();
+        redraw();
+      } catch (e) { said.textContent = e.message; said.classList.add("error"); }
+    };
+    editSlot.append(el("div", { class: "rule-form plan-share" },
+      el("h3", { text: `Ask to delete “${p.title}”` }),
+      el("p", { class: "form-hint", text: "It's the guild's, so an admin deletes it for every player once they accept. Until then you can take it back, and an admin can restore it later." }),
+      el("label", { class: "field" }, el("span", { text: "Why (optional)" }), why),
+      el("div", { class: "form-actions" }, el("button", { class: "btn btn-primary", type: "button", onclick: send }, "Send to an admin"),
+        el("button", { class: "btn", type: "button", onclick: () => editSlot.replaceChildren() }, "Cancel"), said)));
+    requestAnimationFrame(() => why.focus());
+  };
   const actions = [];
   if (p.can_edit || p.can_suggest) {
     actions.push(el("button", { type: "button", onclick: openEdit }, p.can_edit ? "Change it" : yours ? "Change your suggestion" : "Suggest a change"));
@@ -3072,12 +3549,13 @@ function planCard(p, data, fresh, redraw) {
   if (p.can_share) actions.push(el("button", { type: "button", onclick: openShare }, "Who sees it"));
   if (p.can_edit) {
     actions.push(confirmButton(el("button", { type: "button", text: "Delete" }), "Delete it", async () => {
-      try { await api(`/api/plans/${p.id}`, { method: "DELETE" }); state.loreNote = { text: `“${p.title}” is deleted.` }; }
+      try { await api(`/api/plans/${p.id}`, { method: "DELETE" }); state.loreNote = { text: `“${p.title}” is deleted. ${RESTORE_HINT}` }; }
       catch (e) { state.loreNote = { text: e.message, error: true }; }
       refreshStatus();
       redraw();
     }));
   }
+  if (p.can_ask_removal && !asked) actions.push(el("button", { type: "button", onclick: openRemoval }, "Ask to delete it"));
 
   const drop = (c) => sameName(c.by, data.me) || (p.guild ? data.admin : p.mine);
   const said = el("textarea", { rows: 2, dir: "auto", maxlength: 2000, placeholder: "Say something about it…", "aria-label": "Your comment" });
@@ -3104,7 +3582,8 @@ function planCard(p, data, fresh, redraw) {
     el("div", { class: "plan-votes" }, vote(true, "I'm in", backers.length), vote(false, "I'm against", against.length),
       sides ? el("span", { class: "plan-sides", text: sides }) : null),
     p.waiting.length ? el("div", { class: "plan-waiting" }, p.waiting.map((c) => data.admin
-      ? el("p", { class: "note waiting", text: `${c.by}'s change to this is waiting for you, at the top of the page.` })
+      ? el("p", { class: "note waiting", text: c.remove ? `${c.by} asks to delete it: that's waiting for you, at the top of the page.`
+        : `${c.by}'s change to this is waiting for you, at the top of the page.` })
       : changeCard(c, p, data, redraw, false))) : null,
     el("div", { class: "rule-foot" }, el("span", { class: "rule-meta", text: `${meta.join(", ")}. ${seenBy(p, data)}.` }),
       el("span", { class: "rule-actions" }, actions), note),
@@ -3117,7 +3596,11 @@ function planCard(p, data, fresh, redraw) {
 // the players to see waiting (and its sender to take back).
 function changeCard(c, p, data, redraw, review) {
   const note = el("span", { class: "form-note", role: "status" });
-  const parts = Object.keys(c.fields).map((k) => {
+  const asks = sameName(c.by, data.me) ? "You ask" : `${c.by} asks`;
+  const parts = c.remove ? [el("section", { class: "change" },
+    el("div", { class: "change-head" }, el("h4", { class: "change-label", text: "Delete it" })),
+    el("p", { class: "rule-text", text: `${asks} to delete it for every player. An admin can restore it later, with its steps, votes and comments.` }))]
+    : Object.keys(c.fields).map((k) => {
     const before = c.before[k], after = c.fields[k];
     const view = k === "status"
       ? el("p", { class: "status-change" }, el("span", { class: `plan-status ${before}`, text: PLAN_STATUS[before] }), " → ",
@@ -3138,7 +3621,8 @@ function changeCard(c, p, data, redraw, review) {
     const decide = async (how) => {
       try {
         await api(`/api/plans/changes/${c.id}/${how}`, jsonBody("POST", { reply: reply.value }));
-        state.loreNote = { text: how === "accept" ? `Accepted: “${p.title}” is changed for every player.` : `Declined. ${c.by} sees your answer under Plans.` };
+        state.loreNote = { text: how === "accept" ? `Accepted: “${p.title}” is ${c.remove ? `deleted. ${RESTORE_HINT}` : "changed for every player."}`
+          : `Declined. ${c.by} sees your answer under Plans.` };
         refreshStatus();
         redraw();
       } catch (e) { note.textContent = e.message; note.classList.add("error"); }
@@ -3158,19 +3642,50 @@ function changeCard(c, p, data, redraw, review) {
     catch (e) { note.textContent = e.message; note.classList.add("error"); }
   };
   return el("details", { class: "plan-change", open: mine },
-    el("summary", {}, `${mine ? "Your change" : `${c.by}'s change`} is waiting for an admin`),
+    el("summary", {}, c.remove ? `${asks} to delete it: waiting for an admin` : `${mine ? "Your change" : `${c.by}'s change`} is waiting for an admin`),
     ...body,
     mine ? el("div", { class: "form-actions" }, el("button", { class: "btn", type: "button", onclick: withdraw }, "Take it back"), note) : null);
 }
 
 function answeredCard(c, data) {
   const status = c.status === "accepted" ? "Accepted" : "Declined";
-  const what = listOf(Object.keys(c.fields).map((k) => (data.fields[k] || k).toLowerCase()));
+  const what = c.remove ? "request to delete it" : `change to ${listOf(Object.keys(c.fields).map((k) => (data.fields[k] || k).toLowerCase()))}`;
+  const there = data.plans.some((p) => p.id === c.plan);
   return el("article", { class: `rule-card sugg ${c.status}` },
-    el("div", { class: "rule-head" }, el("a", { class: "sugg-target", href: `#plans/${c.plan}`, dir: "auto", text: c.title }),
+    el("div", { class: "rule-head" }, there ? el("a", { class: "sugg-target", href: `#plans/${c.plan}`, dir: "auto", text: c.title })
+      : el("span", { class: "sugg-target", dir: "auto", text: c.title }),
       el("span", { class: `sugg-status ${c.status}`, text: status })),
-    el("div", { class: "rule-meta", text: `${sameName(c.by, data.me) ? "Your" : `${c.by}'s`} change to ${what}, ${c.created.slice(0, 10)}` }),
-    el("p", { class: "sugg-reply", dir: "auto", text: `${status} by ${c.decided_by} on ${c.decided.slice(0, 10)}${c.reply ? `: “${c.reply}”` : "."}` }));
+    el("div", { class: "rule-meta", text: `${sameName(c.by, data.me) ? "Your" : `${c.by}'s`} ${what}, ${c.created.slice(0, 10)}` }),
+    el("p", { class: "sugg-reply", dir: "auto", text: `${status} by ${c.decided_by} on ${c.decided.slice(0, 10)}${c.reply ? `: “${c.reply}”` : "."}`
+      + (c.restored ? ` Restored by ${c.restored_by} on ${c.restored.slice(0, 10)}.` : "") }));
+}
+
+// A deleted plan, for whoever can bring it back: an admin, the guild's; its author, their own.
+const RESTORE_HINT = "You can restore it under Deleted plans, at the bottom.";
+
+function deletedCard(p, data, redraw) {
+  const note = el("span", { class: "form-note", role: "status" });
+  const restore = async () => {
+    try {
+      await api(`/api/plans/${p.id}/restore`, jsonBody("POST", {}));
+      state.loreNote = { text: `“${p.title}” is back${p.guild ? " for every player" : ""}, as it was.` };
+      if (p.guild) state.planFilter = planActive(p) ? "active" : p.status;
+      refreshStatus();
+      redraw();
+    } catch (e) { note.textContent = e.message; note.classList.add("error"); }
+  };
+  const votes = Object.keys(p.votes || {}).length;
+  const kept = [p.steps.length ? plural(p.steps.length, "step") : "", p.comments.length ? plural(p.comments.length, "comment") : "",
+    votes ? plural(votes, "vote") : ""].filter(Boolean);
+  const who = (n) => (sameName(n, data.me) ? "you" : n);
+  const meta = `${p.guild ? "Posted" : "Written"} by ${who(p.by)}. Deleted by ${who(p.deleted_by)} on ${p.deleted.slice(0, 10)}`
+    + `${p.deleted_asked_by ? `, as ${who(p.deleted_asked_by)} asked` : ""}.${kept.length ? ` Its ${listOf(kept)} come back with it.` : ""}`;
+  return el("article", { class: `rule-card plan-card ${p.status}` },
+    el("div", { class: "rule-head" }, el("span", { class: `plan-status ${p.status}`, text: PLAN_STATUS[p.status] }),
+      el("span", { class: "change-tag", text: p.guild ? "Guild plan" : "Your plan" })),
+    el("h3", { class: "plan-title", dir: "auto", text: p.title }),
+    el("div", { class: "rule-foot" }, el("span", { class: "rule-meta", text: meta }),
+      el("span", { class: "rule-actions" }, el("button", { type: "button", onclick: restore }, "Restore")), note));
 }
 
 // Who sees a plan: the whole guild (never the DM), only its author, or the people they pick (the DM too).
@@ -3189,7 +3704,7 @@ function shareChooser(data, { guild, share }, existing = false) {
   const node = el("fieldset", { class: "share-chooser" }, el("legend", { text: "Who sees it" }),
     radio("guild", "The whole guild", existing
       ? "Every player, never the DM. For good: an admin accepts changes to it, and it can't be private again."
-      : "Every player, never the DM. An admin accepts changes to it after it's posted."),
+      : "Every player, never the DM. For good: an admin accepts changes to it after it's posted, and it can't be private again."),
     radio("me", "Only me"),
     data.people.length ? radio("some", "Me and people I choose", "The DM too, if you pick them.") : null,
     boxes, warn);
@@ -3211,7 +3726,7 @@ function shareChooser(data, { guild, share }, existing = false) {
 // A new plan, or a change to one: straight in for its author (private) or an
 // admin (guild); from any other player, a change for an admin to accept.
 function planForm({ data, plan = null, onCancel, onDone }) {
-  const pending = plan && plan.waiting.find((c) => sameName(c.by, data.me));
+  const pending = plan && plan.waiting.find((c) => !c.remove && sameName(c.by, data.me));
   const start = plan ? { ...plan, ...(pending ? pending.fields : {}) } : { title: "", text: "", status: "idea", steps: [] };
   const review = Boolean(plan && plan.can_suggest);
   const note = el("span", { class: "form-note", role: "status" });
@@ -3842,12 +4357,14 @@ function yourActions(s, card) {
 /* ---------------------------------------------------------------- routing */
 
 // The address bar holds the page: "" is Home, #chat, #companions, #comics, #comics/<id>, #rules,
-// #rules/sessions, #rules/book/<id>[/<n>], #npcs, #npcs/<id>, #lore, #suggestions, #people, or #<character>.
+// #rules/sessions, #rules/book/<id>[/<n>], #npcs, #npcs/<id>, #lore, #sessions, #library, #glossary, #plans[/<id>],
+// #suggestions, #people, or #<character>.
 function applyView() {
   const v = state.view, chat = v.kind === "chat", home = v.kind === "home";
-  $("#thread").hidden = !chat; $("#composer").hidden = !chat && !home; $("#profile").hidden = chat;
+  // the question box stays under the sessions, where clicking one fills it in
+  $("#thread").hidden = !chat; $("#composer").hidden = !chat && !home && v.kind !== "sessions"; $("#profile").hidden = chat;
   // Home and the shelf of books have nothing for the side panel
-  const bare = home || ["people", "suggestions", "npcs", "lore", "plans"].includes(v.kind) || (v.kind === "rules" && v.page === "books");
+  const bare = home || ["people", "suggestions", "npcs", "lore", "plans", "library", "glossary", "sessions"].includes(v.kind) || (v.kind === "rules" && v.page === "books");
   app.classList.toggle("bare", bare);
   $("#open-catalog").hidden = bare;
   $("#go-home").hidden = home;
@@ -3908,6 +4425,9 @@ async function route() {
     : hash === "npcs" ? { kind: "npcs" }
     : hash.startsWith("npcs/") ? { kind: "npc", id: hash.slice(5) }
     : hash === "lore" ? { kind: "lore" }
+    : hash === "sessions" ? { kind: "sessions" }
+    : hash === "library" ? { kind: "library" }
+    : hash === "glossary" ? { kind: "glossary" }
     : hash === "companions" ? { kind: "companions" }
     : hash === "comics" ? { kind: "comics" }
     : hash.startsWith("comics/") ? { kind: "comic", id: hash.slice(7) }
@@ -3918,22 +4438,24 @@ async function route() {
   state.cameFrom = before && before.kind === "character" ? before.id : null;
   applyView();
   closePanels();
+  markNav();
   if (state.view.kind === "chat") { renderAll(); renderPartyList(); return; }
   if (state.view.kind === "home") { syncScope(); renderChatList(); renderHome(); renderPartyList(); return; }
   if (state.view.kind === "people") { $("#profile").scrollTop = 0; renderPeople(); return; }
   if (state.view.kind === "suggestions") { $("#profile").scrollTop = 0; renderSuggestions(); return; }
   if (state.view.kind === "plans") { $("#profile").scrollTop = 0; renderPartyList(); renderPlans(true); return; }
+  if (state.view.kind === "library") { $("#profile").scrollTop = 0; renderLibrary(); return; }
+  if (state.view.kind === "glossary") { $("#profile").scrollTop = 0; renderGlossary(); return; }
+  if (state.view.kind === "sessions") { $("#profile").scrollTop = 0; renderSessions(); return; }
   if (state.view.kind === "rules" || state.view.kind === "book") {
     if (before.kind !== state.view.kind || before.page !== state.view.page) { state.ruleQuery = ""; state.ruleCategory = ""; }
     state.editing = null;
-    showTab("rules");
     $("#profile").scrollTop = 0;
     await loadRules();
     renderRulesList();
     await renderRulesView();
     return;
   }
-  showTab("party");
   $("#profile").scrollTop = 0;
   await loadParty();
   if (state.view.kind === "comics" || state.view.kind === "comic") {
@@ -3964,21 +4486,22 @@ async function refreshStatus() {
   let busy = false;
   try {
     const s = await api("/api/status");
-    const firstLoad = !state.status;
+    const firstLoad = !state.status, files = state.status && state.status.documents, glossed = state.status && state.status.glossary;
     state.status = s;
     const canEdit = !s.login || Boolean(s.user && s.user.admin);
     const canNumber = !s.login || Boolean(s.user && ["admin", "dm"].includes(s.user.role));
     if (canNumber !== state.canNumber) {
       state.canNumber = canNumber;
-      if (!$("#panel-library").hidden) loadDocuments();
+      if (state.view.kind === "sessions") renderSessions();
     }
     if (canEdit !== state.canEdit) {
       state.canEdit = canEdit;
       document.body.classList.toggle("read-only", !canEdit);
-      if (!$("#panel-library").hidden) loadDocuments();
+      if (state.view.kind === "library") loadDocuments();
     }
     $("#account").hidden = !s.user;
     $("#people-link").hidden = !(s.user && s.user.admin);
+    $("#suggest-link").hidden = !s.user;
     const lore = s.lore || {}, waiting = lore.review ? lore.pending : lore.news;
     $("#suggest-badge").hidden = !waiting;
     $("#suggest-badge").textContent = waiting || "";
@@ -3990,16 +4513,20 @@ async function refreshStatus() {
     $("#plans-badge").textContent = planNews || "";
     $("#plans-link").title = [plans.waiting ? `${plural(plans.waiting, "change")} waiting for you` : "",
       plans.news ? `${plural(plans.news, "plan")} with something new` : ""].filter(Boolean).join(", ") || "The guild's plans, and yours";
+    if (firstLoad || files !== s.documents || glossed !== s.glossary) renderRulesList();   // the Library's and Glossary's counts
     const mine = JSON.stringify([s.user, lore, plans]);
     if (state.mine !== undefined && state.mine !== mine && state.view.kind === "home") fillHome();
     state.mine = mine;
-    if (s.user) $("#account-name").textContent = `Signed in as ${s.user.name}${({ admin: " · admin", dm: " · DM" })[s.user.role] || ""}`;
+    if (s.user) {
+      $("#account-name").textContent = `${s.user.name}${({ admin: " · admin", dm: " · DM" })[s.user.role] || ""}`;
+      $("#account-name").title = `Signed in as ${s.user.name}`;
+    }
     const dot = $("#status-dot"), main = $("#status-main");
     if (s.warmup_error) { dot.className = "dot bad"; main.textContent = "Models failed to load"; }
     else if (s.ingesting) { dot.className = "dot busy"; main.textContent = "Indexing…"; busy = true; }
     else if (!s.models_loaded) { dot.className = "dot busy"; main.textContent = "Loading models…"; busy = true; }
     else if (!s.passages) { dot.className = "dot"; main.textContent = "No lore indexed yet"; }
-    else { dot.className = "dot ok"; main.textContent = "Ready"; }
+    else { dot.className = "dot ok"; main.textContent = s.index_stale ? "Ready · re-index needed" : "Ready"; }
     const rows = [
       ["Files", `${s.documents} (${Object.entries(s.kinds).map(([k, v]) => `${v} ${k}`).join(", ") || "none"})`],
       ["Passages", s.passages.toLocaleString()],
@@ -4069,17 +4596,13 @@ function wire() {
     if (state.controller) return;
     const conv = current();
     if (!conv || conv.messages.length) newConversation();
-    saveState(); navigate("chat"); showTab("chats"); closePanels(); textarea.focus();
+    saveState(); navigate("chat"); closePanels(); textarea.focus();
   });
-  $("#tab-chats").addEventListener("click", () => showTab("chats"));
-  for (const home of [$("#brand"), $("#go-home")]) {
+  for (const home of [$("#brand"), $("#go-home"), $("#home-link")]) {
     home.addEventListener("click", (e) => { e.preventDefault(); navigate(""); closePanels(); });
   }
-  $("#tab-party").addEventListener("click", () => showTab("party"));
-  $("#tab-rules").addEventListener("click", () => showTab("rules"));
   $("#focus-btn").addEventListener("click", () => ($("#focus-pop").hidden ? openFocus() : closeFocus(true)));
   $("#focus-pop").addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); closeFocus(true); } });
-  $("#tab-library").addEventListener("click", () => showTab("library"));
   // Story or rules: a new conversation takes the choice; one already going keeps its own chat.
   for (const input of document.querySelectorAll("#scope input")) {
     input.addEventListener("change", () => {
@@ -4125,21 +4648,7 @@ function wire() {
   });
   applyTheme(document.documentElement.dataset.theme || "system");
 
-  const input = $("#file-input"), zone = $("#dropzone");
-  input.addEventListener("change", () => upload(input.files));
-  ["dragenter", "dragover"].forEach((t) => zone.addEventListener(t, (e) => { e.preventDefault(); zone.classList.add("over"); }));
-  ["dragleave", "drop"].forEach((t) => zone.addEventListener(t, () => zone.classList.remove("over")));
-  zone.addEventListener("drop", (e) => { e.preventDefault(); upload(e.dataTransfer.files); });
-
-  $("#reindex").addEventListener("click", async () => {
-    const btn = $("#reindex");
-    btn.disabled = true;
-    setNote("Indexing new and changed files…");
-    refreshStatus();
-    try { const r = await api("/api/reindex", { method: "POST" }); setNote(`Index: ${r.summary}`); }
-    catch (e) { setNote(`Re-index failed: ${e.message}`, true); }
-    finally { btn.disabled = false; loadDocuments(); refreshStatus(); }
-  });
+  restoreNav();
 }
 
 loadState();
@@ -4154,3 +4663,7 @@ route();
 if (state.focus.story.length || state.convs.some((c) => c.focus && c.focus.length)) loadFocusOptions().then(renameFocus, () => {});
 refreshStatus();
 Promise.all([loadParty(), loadComics()]).then(() => { if (state.view.kind === "chat" && !current()?.messages.length) renderThread(); });
+// what the left panel counts
+renderPartyList(); renderRulesList();
+Promise.allSettled([loadNpcs(), loadLore(), loadSessions()]).then(renderPartyList);
+loadRules();

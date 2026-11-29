@@ -5,7 +5,7 @@
  "aliases": [
   "جينكنز"
  ],
- "summary": "An old man living in Danafor, father of Aurelius and Malachar.",
+ "summary": "An old man living in Danafor, father of Aurelias and Malachar.",
  "details": "",
  "seen": [
   {
@@ -13,12 +13,14 @@
    "session_title": "Session undated-session",
    "at": 4765.183,
    "clock": "01:19:25",
-   "who": "An old man living in Danafor, father of Aurelius and Malachar.",
+   "who": "An old man living in Danafor, father of Aurelias and Malachar.",
    "what": "He is mentioned as the old man who gave the party a pendant belonging to his family.",
    "quote": "هطلع السلسلة للدهلي العجوز جينكنز"
   }
  ],
  "found": true,
  "added": "2026-11-28",
- "title": "NPC: Jenkins"
+ "title": "NPC: Jenkins",
+ "edited_by": "the glossary",
+ "edited": "2026-11-29"
 }

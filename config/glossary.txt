@@ -63,7 +63,9 @@ Lionel Messi (an adventurer Elf)
 Leo, a little kid who loves the party and chases their news to draw it in his little coloring book
 Helios, an old man that appears in the Temple of Dawn
 Chrono'vael, the guardian that protects the shard of Eternity
-
+Lafayette, The woman that Thalion Dated in Klifra
+starsh, The man that owns the tavern in Klifra, the one that prepared a room for thalion for the Date with Lafayette
+Gil
 
 
 
@@ -85,6 +87,9 @@ Danafor / دنفور
 Ge'eady / جعيدي
 Abo el Wafa / أبو الوفا
 Big Jimmy / جيمي الكبير
+Aurelias / Aurelius
+Valthoraak / Falorak
+Chris / Kris
 
 ## Game terms the players say in English
 religion check (and other checks: perception check, insight check, ...)

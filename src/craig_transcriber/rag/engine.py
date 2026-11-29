@@ -61,6 +61,13 @@ def build_llm(config: RagConfig) -> LLMProvider:
     return ProviderChain(providers)
 
 
+def build_story_llm(config: RagConfig) -> LLMProvider:
+    """The stronger models [stories] names, for reading each character's story once."""
+    from ..llm.gemini import GeminiProvider
+    s = config.stories
+    return ProviderChain([GeminiProvider(m, config.llm.gemini.daily_limit, s.thinking_budget) for m in s.models])
+
+
 SCOPES = ("story", "rules")
 _PROMPTS = {
     "story": (prompts.ANSWER_SYSTEM, prompts.PLAN_SYSTEM, prompts.FOLLOWUP_SYSTEM),
@@ -78,8 +85,9 @@ def heuristic_split(question: str, limit: int) -> list[str]:
 class RagEngine:
     def __init__(self, config: RagConfig, *, embedder: Embedder | None = None,
                  reranker: Reranker | None = None, llm: LLMProvider | None = None,
-                 use_reranker: bool | None = None):
+                 use_reranker: bool | None = None, story_llm: LLMProvider | None = None):
         self.config = config
+        self._story_llm = story_llm
         self.embedder = embedder or TransformerEmbedder(config.embedding)
         enabled = config.reranker.enabled if use_reranker is None else use_reranker
         if reranker is None and enabled:
@@ -99,6 +107,13 @@ class RagEngine:
         self._index: Index | None = None
         self.ingesting = False
         self.last_ingest: IngestReport | None = None
+
+    @property
+    def story_llm(self) -> LLMProvider:
+        """Made when first needed: most runs never read a story."""
+        if self._story_llm is None:
+            self._story_llm = build_story_llm(self.config)
+        return self._story_llm
 
     # -- index ----------------------------------------------------------------
 

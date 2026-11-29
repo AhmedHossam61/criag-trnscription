@@ -1,8 +1,10 @@
 {
  "npc": "falorak",
  "id": "falorak",
- "name": "Falorak",
- "aliases": [],
+ "name": "Valthoraak",
+ "aliases": [
+  "Falorak"
+ ],
  "summary": "A powerful being that a cult is trying to revive. He is expected to become the leader of the new world.",
  "details": "",
  "seen": [
@@ -18,5 +20,7 @@
  ],
  "found": true,
  "added": "2026-11-28",
- "title": "NPC: Falorak"
+ "title": "NPC: Valthoraak",
+ "edited_by": "the glossary",
+ "edited": "2026-11-29"
 }

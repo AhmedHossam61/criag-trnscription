@@ -1,0 +1,457 @@
+{
+ "events": [
+  {
+   "era": "Childhood in the Ironfang Mountains",
+   "when": "",
+   "title": "Born small and weak",
+   "text": "Arnok was born small and weak into a Goliath tribe in the Ironfang Mountains, leading other children to call him “the stone that doesn't roll.”",
+   "people": [],
+   "place": "Ironfang Mountains",
+   "kind": "birth",
+   "parts": [
+    3,
+    4
+   ]
+  },
+  {
+   "era": "Childhood in the Ironfang Mountains",
+   "when": "",
+   "title": "Carried home by an older boy",
+   "text": "During a hunt, Arnok collapsed from exhaustion, and an older boy carried him home, telling him he was “slower” not “weak.”",
+   "people": [
+    "The older boy"
+   ],
+   "place": "Ironfang Mountains",
+   "kind": "family",
+   "parts": [
+    3,
+    4
+   ]
+  },
+  {
+   "era": "Childhood in the Ironfang Mountains",
+   "when": "Three winters later",
+   "title": "Death of his friend",
+   "text": "The older boy who helped Arnok died three winters later, causing Arnok to swear he would never be weak again and to stop letting anyone close.",
+   "people": [
+    "The older boy"
+   ],
+   "place": "Ironfang Mountains",
+   "kind": "loss",
+   "parts": [
+    3,
+    4
+   ]
+  },
+  {
+   "era": "Childhood in the Ironfang Mountains",
+   "when": "",
+   "title": "Outlives his tribe",
+   "text": "Arnok outlived his parents, friends, and elders, burying them all and leaving him with no one left in his tribe.",
+   "people": [
+    "Arnok's parents"
+   ],
+   "place": "Ironfang Mountains",
+   "kind": "loss",
+   "parts": [
+    3,
+    4
+   ]
+  },
+  {
+   "era": "The Long Wander",
+   "when": "",
+   "title": "Becomes a wandering soldier",
+   "text": "With no one left to stay for, Arnok left his tribe and became a soldier, fighting because it was the only thing that made sense.",
+   "people": [],
+   "place": "Ironfang Mountains",
+   "kind": "journey",
+   "parts": [
+    3,
+    4
+   ]
+  },
+  {
+   "era": "The Long Wander",
+   "when": "Years 1–400",
+   "title": "Searches for an end",
+   "text": "For four centuries, Arnok wandered Valdris from battlefield to battlefield, fighting and searching for a warrior strong enough to end his life.",
+   "people": [],
+   "place": "Valdris",
+   "kind": "journey",
+   "parts": [
+    3,
+    5
+   ]
+  },
+  {
+   "era": "The Lost Years",
+   "when": "About 100 years ago",
+   "title": "Captured by Avrol Holdings",
+   "text": "Around 400 years old, Arnok was taken by the mage Avrol Holdings, who was obsessed with the limits of the living body.",
+   "people": [
+    "Avrol Holdings"
+   ],
+   "place": "unknown",
+   "kind": "conflict",
+   "parts": [
+    3,
+    5
+   ]
+  },
+  {
+   "era": "The Lost Years",
+   "when": "Ten to twenty years",
+   "title": "Subjected to experiments",
+   "text": "Ten to twenty years of Arnok's life vanished during Avrol's experiments, leaving him with no memory of what was done to him.",
+   "people": [
+    "Avrol Holdings"
+   ],
+   "place": "unknown",
+   "kind": "secret",
+   "parts": [
+    3,
+    5
+   ]
+  },
+  {
+   "era": "The Lost Years",
+   "when": "",
+   "title": "Crawls out of the pit",
+   "text": "Arnok woke up buried under Avrol's dead test subjects in a pit, crawling out alone with an Echo Shard embedded in his chest.",
+   "people": [
+    "Avrol Holdings"
+   ],
+   "place": "unknown",
+   "kind": "turning_point",
+   "parts": [
+    3,
+    5
+   ]
+  },
+  {
+   "era": "The Lost Years",
+   "when": "Soon after",
+   "title": "Avrol Holdings is killed",
+   "text": "Soon after Arnok escaped, the Echo Knights caught Avrol Holdings, who died, had his research burned, and was named a traitor by the kingdom.",
+   "people": [
+    "Avrol Holdings",
+    "Echo Knights"
+   ],
+   "place": "unknown",
+   "kind": "conflict",
+   "parts": [
+    3,
+    5
+   ]
+  },
+  {
+   "era": "Post-Avrol Wander",
+   "when": "The last century",
+   "title": "Continues wandering alone",
+   "text": "Arnok continued wandering for another century, harder to kill than ever, still alone and without knowing who had taken him.",
+   "people": [],
+   "place": "Valdris",
+   "kind": "journey",
+   "parts": [
+    3,
+    5
+   ]
+  },
+  {
+   "era": "Adventures with the Party",
+   "when": "Age 500",
+   "title": "Finds a new family",
+   "text": "At age 500, Arnok met the party, declaring that his five hundred years of surviving alone would end that night, and found a new family he would die for.",
+   "people": [
+    "Thalion"
+   ],
+   "place": "unknown",
+   "kind": "meeting",
+   "parts": [
+    3,
+    7
+   ]
+  },
+  {
+   "era": "Adventures with the Party",
+   "when": "",
+   "title": "Protects the party in Sweet Gallows",
+   "text": "Sealed in fog with the party, Arnok carried them through a mimic fight and stood before the Warden when it asked for their oaths.",
+   "people": [
+    "The Warden"
+   ],
+   "place": "Sweet Gallows",
+   "kind": "conflict",
+   "parts": [
+    7
+   ]
+  },
+  {
+   "era": "Adventures with the Party",
+   "when": "",
+   "title": "Discovers his captor's name",
+   "text": "In Klifra, Commander Aurelius of the Echo Knights named Avrol Holdings as the one who had experimented on Arnok, revealing his captor's identity after a hundred years.",
+   "people": [
+    "Commander Aurelius",
+    "Avrol Holdings"
+   ],
+   "place": "Klifra",
+   "kind": "turning_point",
+   "parts": [
+    7
+   ]
+  },
+  {
+   "era": "Adventures with the Party",
+   "when": "",
+   "title": "Inquires about fatherhood",
+   "text": "For the first time in his life, Arnok asked someone what it feels like to have a father, prompted by the conversation with Commander Aurelius.",
+   "people": [
+    "Commander Aurelius"
+   ],
+   "place": "Klifra",
+   "kind": "family",
+   "parts": [
+    7
+   ]
+  },
+  {
+   "era": "Adventures with the Party",
+   "when": "",
+   "title": "Discovers a similar Echo Shard",
+   "text": "In Avrol's guarded house in Danafor, the party found a faded crystal that looked like the Echo Shard embedded in Arnok's chest.",
+   "people": [
+    "Avrol Holdings"
+   ],
+   "place": "Danafor",
+   "kind": "secret",
+   "parts": [
+    7
+   ]
+  },
+  {
+   "era": "Adventures with the Party",
+   "when": "",
+   "title": "Fights for his new family",
+   "text": "Arnok slept in the arena of the Crimson Rage to face the Battle Master, testing his body's limits and stating he fights for his new family.",
+   "people": [
+    "The Battle Master"
+   ],
+   "place": "Solenia",
+   "kind": "achievement",
+   "parts": [
+    7
+   ]
+  },
+  {
+   "era": "Adventures with the Party",
+   "when": "",
+   "title": "Sacrifices himself for the party",
+   "text": "When Chrono'vael was destroying the party, Arnok enlarged himself, leapt, and seized the Shard of Eternity with his bare hands to save them, dying in the process.",
+   "people": [
+    "Chrono'vael",
+    "Thalion"
+   ],
+   "place": "Temple of Eternity",
+   "kind": "conflict",
+   "parts": [
+    7
+   ]
+  },
+  {
+   "era": "Adventures with the Party",
+   "when": "",
+   "title": "Brought back to life",
+   "text": "After Arnok died seizing the Shard of Eternity, Thalion used the shard to bring him and the rest of the party back to life.",
+   "people": [
+    "Thalion"
+   ],
+   "place": "Temple of Eternity",
+   "kind": "turning_point",
+   "parts": [
+    7
+   ]
+  },
+  {
+   "era": "Adventures with the Party",
+   "when": "",
+   "title": "Sees a possible future",
+   "text": "Chrono'vael showed Arnok a possible future where he was a savage emperor on a hill of corpses, an image similar to the pit he woke up in.",
+   "people": [
+    "Chrono'vael"
+   ],
+   "place": "unknown",
+   "kind": "secret",
+   "parts": [
+    7
+   ]
+  }
+ ],
+ "people": [
+  {
+   "name": "The older boy",
+   "aliases": [],
+   "group": "friend",
+   "role": "Childhood friend who helped him",
+   "taught": "",
+   "feeling": "misses",
+   "why": "He was the first person to show Arnok kindness and died young, leading Arnok to swear he would never be weak again.",
+   "status": "dead",
+   "era": "Childhood in the Ironfang Mountains",
+   "summary": "An older boy from Arnok's tribe who carried him home after he collapsed on a hunt and told him he wasn't weak, but died three winters later.",
+   "parts": [
+    3,
+    4
+   ]
+  },
+  {
+   "name": "Avrol Holdings",
+   "aliases": [
+    "Avrol"
+   ],
+   "group": "enemy",
+   "role": "Mage who experimented on Arnok",
+   "taught": "",
+   "feeling": "hates",
+   "why": "He took Arnok, experimented on him, forced an Echo Shard into his chest, and caused him to lose years of his life.",
+   "status": "dead",
+   "era": "The Lost Years",
+   "summary": "A mage obsessed with the limits of the living body who took Arnok and forced an Echo Shard into his chest during ten to twenty years of experiments.",
+   "parts": [
+    2,
+    3,
+    5,
+    6,
+    7,
+    8
+   ]
+  },
+  {
+   "name": "Echo Knights",
+   "aliases": [],
+   "group": "other",
+   "role": "Kingdom's enforcers",
+   "taught": "",
+   "feeling": "unknown",
+   "why": "",
+   "status": "alive",
+   "era": "",
+   "summary": "The kingdom's enforcers who traced Avrol's experiments, leading to his death and the burning of his research.",
+   "parts": [
+    5
+   ]
+  },
+  {
+   "name": "Commander Aurelius",
+   "aliases": [
+    "Aurelius"
+   ],
+   "group": "other",
+   "role": "Commander of the Echo Knights",
+   "taught": "",
+   "feeling": "unknown",
+   "why": "",
+   "status": "alive",
+   "era": "Adventures with the Party",
+   "summary": "An Echo Knight commander who informed Arnok that Avrol Holdings was the one who experimented on him, and to whom Arnok asked about having a father.",
+   "parts": [
+    7
+   ]
+  },
+  {
+   "name": "The Warden",
+   "aliases": [],
+   "group": "other",
+   "role": "Entity encountered in the tower at Sweet Gallows",
+   "taught": "",
+   "feeling": "unknown",
+   "why": "",
+   "status": "unknown",
+   "era": "Adventures with the Party",
+   "summary": "An entity encountered in the tower at Sweet Gallows that asked the party for their oaths, which Arnok stood against.",
+   "parts": [
+    7
+   ]
+  },
+  {
+   "name": "The Battle Master",
+   "aliases": [],
+   "group": "rival",
+   "role": "Arena opponent",
+   "taught": "",
+   "feeling": "unknown",
+   "why": "Arnok tested his limits against him in the arena of the Crimson Rage.",
+   "status": "alive",
+   "era": "Adventures with the Party",
+   "summary": "An opponent Arnok faced in the arena of the Crimson Rage to test his body's limits and affirm he fights for his new family.",
+   "parts": [
+    7
+   ]
+  },
+  {
+   "name": "Chrono'vael",
+   "aliases": [
+    "Cronovail"
+   ],
+   "group": "enemy",
+   "role": "Guardian of the Shard of Eternity",
+   "taught": "",
+   "feeling": "distrusts",
+   "why": "He was destroying the party and showed Arnok a disturbing vision of his possible future as a savage emperor.",
+   "status": "unknown",
+   "era": "Adventures with the Party",
+   "summary": "The guardian who protected the Shard of Eternity, whom Arnok fought to save his party, and who showed him a vision of a possible future.",
+   "parts": [
+    7
+   ]
+  },
+  {
+   "name": "Thalion",
+   "aliases": [],
+   "group": "friend",
+   "role": "Party member",
+   "taught": "",
+   "feeling": "trusts",
+   "why": "He brought Arnok and the party back to life after they died, solidifying Arnok's view of the party as his new family.",
+   "status": "alive",
+   "era": "Adventures with the Party",
+   "summary": "A member of Arnok's party who used the Shard of Eternity to bring Arnok and the others back to life after they died.",
+   "parts": [
+    7
+   ]
+  },
+  {
+   "name": "Arnok's parents",
+   "aliases": [],
+   "group": "family",
+   "role": "Biological parents",
+   "taught": "",
+   "feeling": "misses",
+   "why": "They died when he was young, leaving him alone in his tribe.",
+   "status": "dead",
+   "era": "Childhood in the Ironfang Mountains",
+   "summary": "Arnok's biological parents, who died when he was young, leaving him without family in his tribe.",
+   "parts": [
+    4
+   ]
+  }
+ ],
+ "dropped": [],
+ "character": "arnok",
+ "source": "data/documents/characters/Arnok.pdf",
+ "version": "18eb5e68fbe07606",
+ "parts": {
+  "1": "p. 1",
+  "2": "p. 2",
+  "3": "p. 3",
+  "4": "p. 4",
+  "5": "p. 5",
+  "6": "p. 6",
+  "7": "p. 7",
+  "8": "p. 8"
+ },
+ "model": "gemini-2.5-flash",
+ "read": "2026-11-29 15:36",
+ "by": "scribe stories"
+}

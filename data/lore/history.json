@@ -1,0 +1,112 @@
+{
+ "changes": [
+  {
+   "id": "h-4b10b75a",
+   "suggestion": "s-9dc5f753",
+   "kind": "npc",
+   "target": "aurelius",
+   "target_name": "Aurelias",
+   "fields": {
+    "name": {
+     "before": "Aurelius",
+     "after": "Aurelias"
+    }
+   },
+   "by": "the glossary",
+   "accepted_by": "the glossary",
+   "when": "2026-11-29 14:43",
+   "new": false,
+   "why": "The glossary spells it Aurelias"
+  },
+  {
+   "id": "h-811968b7",
+   "suggestion": "s-4eb2a8d4",
+   "kind": "npc",
+   "target": "jenkins",
+   "target_name": "Jenkins",
+   "fields": {
+    "summary": {
+     "before": "An old man living in Danafor, father of Aurelius and Malachar.",
+     "after": "An old man living in Danafor, father of Aurelias and Malachar."
+    }
+   },
+   "by": "the glossary",
+   "accepted_by": "the glossary",
+   "when": "2026-11-29 14:43",
+   "new": false,
+   "why": "The glossary spells it Aurelias"
+  },
+  {
+   "id": "h-0aef98ee",
+   "suggestion": "s-882d6cf9",
+   "kind": "npc",
+   "target": "malachar",
+   "target_name": "Malachar",
+   "fields": {
+    "summary": {
+     "before": "Son of Jenkins and brother of Aurelius, a member of the guard who went missing under mysterious circumstances.",
+     "after": "Son of Jenkins and brother of Aurelias, a member of the guard who went missing under mysterious circumstances."
+    }
+   },
+   "by": "the glossary",
+   "accepted_by": "the glossary",
+   "when": "2026-11-29 14:43",
+   "new": false,
+   "why": "The glossary spells it Aurelias"
+  },
+  {
+   "id": "h-41876555",
+   "suggestion": "s-c92671c4",
+   "kind": "npc",
+   "target": "falorak",
+   "target_name": "Valthoraak",
+   "fields": {
+    "name": {
+     "before": "Falorak",
+     "after": "Valthoraak"
+    }
+   },
+   "by": "the glossary",
+   "accepted_by": "the glossary",
+   "when": "2026-11-29 14:43",
+   "new": false,
+   "why": "The glossary spells it Valthoraak"
+  },
+  {
+   "id": "h-b7808ea0",
+   "suggestion": "s-29e89386",
+   "kind": "npc",
+   "target": "hareedy",
+   "target_name": "Hareedy",
+   "fields": {
+    "summary": {
+     "before": "A prominent and influential merchant in Danafor and the master of Kris, Edgar, and Otto.",
+     "after": "A prominent and influential merchant in Danafor and the master of Chris, Edgar, and Otto."
+    }
+   },
+   "by": "the glossary",
+   "accepted_by": "the glossary",
+   "when": "2026-11-29 14:43",
+   "new": false,
+   "why": "The glossary spells it Chris"
+  },
+  {
+   "id": "h-011e2ac9",
+   "suggestion": "s-f0317b39",
+   "kind": "npc",
+   "target": "the-true-light-bearers",
+   "target_name": "The True Light Bearers",
+   "fields": {
+    "summary": {
+     "before": "A group or faction in Solonia that helped heal Kris and Edgar.",
+     "after": "A group or faction in Solonia that helped heal Chris and Edgar."
+    }
+   },
+   "by": "the glossary",
+   "accepted_by": "the glossary",
+   "when": "2026-11-29 14:43",
+   "new": false,
+   "why": "The glossary spells it Chris"
+  }
+ ]
+}

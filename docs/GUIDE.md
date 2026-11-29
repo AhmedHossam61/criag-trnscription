@@ -64,7 +64,7 @@ scribe craig "data\recordings\craig-v3owGZBtlLQA-kLUAHXQ8yB5gQu8PPAhxF3gfZdDmYF.
 ```
 
 - The output goes to `data\transcripts\<recording id>\`, here `data\transcripts\v3owGZBtlLQA\`. Use `-o FOLDER` to choose another.
-- `--session 19` is the campaign's session number: the archive and the site call it **Session 19 (2026-11-21)**, so "what happened in session 19?" finds it and you can pick it by number in the chat (D.3). It's optional; you can number a session later, or change its number, on the site's **Library** tab or with `--rewrite-outputs --session 19` (A.5). A resumed run keeps the number.
+- `--session 19` is the campaign's session number: the archive and the site call it **Session 19 (2026-11-21)**, so "what happened in session 19?" finds it and you can pick it by number in the chat (D.3). It's optional; you can number a session later, or change its number, on the site's **Sessions** page or with `--rewrite-outputs --session 19` (A.5). A resumed run keeps the number.
 - Speaker names come from `config\speaker_map.txt` automatically (see A.3).
 
 The output folder will contain:
@@ -279,7 +279,7 @@ The speech model gets names, D&D terms and fast slang wrong: "religion check" co
   ```
   Get keys at https://aistudio.google.com/apikey. When one key runs out of quota, the next takes over. `.env` is kept out of git.
 - **Glossary:** edit `config\glossary.txt` with your campaign's names and words (NPCs, places, items, how names get misheard). Names matter most; Gemini knows the D&D rules already.
-  The lore site reads it too. Its answering model gets the glossary as background, so it knows who an NPC is. Under `## Other spellings`, list a name's spellings on one line, separated by ` / ` (`Hareedy / Haridy / هريدي`), the preferred one first. A question that uses any of them then searches for all of them. Changes apply on the next question, with no restart or re-index.
+  The lore site reads it too. Its answering model gets the glossary as background, so it knows who an NPC is. Under `## Other spellings`, list a name's spellings on one line, separated by ` / ` (`Hareedy / Haridy / هريدي`), the preferred one first. A question that uses any of them then searches for all of them. Changes apply on the next question, with no restart or re-index. The DM and admins can also read it and add to it on the site (**Glossary**, D.15).
 
 ### C.2 Run it
 
@@ -354,18 +354,19 @@ scribe rag ingest
 scribe serve
 ```
 
-Afterwards, `scribe rag ingest` only re-reads files that are new or changed, so it takes seconds. In the UI, the **Library** tab does the same: drop files on it to upload and index them, and **Re-index** after adding files by hand or finishing a transcript.
+Afterwards, `scribe rag ingest` only re-reads files that are new or changed, so it takes seconds. On the site, the **Library** page (left panel, under **Reference**) does the same: drop files on it to upload and index them, and **Re-index** after adding files by hand or finishing a transcript.
 
 ### D.3 The chat UI
-- **Home** is the page the site opens on, and where the crest at the top left (or the **Home** button in the top bar) brings you back. It shows each part of the archive: the party, the sessions (newest number first), the rules, your recent questions, the comics and the Library. Click a session to ask about it: the question box fills in, searching only that session. The question box is at the bottom, as in the chat; asking there starts a new conversation. On a phone, the tabs (Questions, Party, Rules, Library) are behind the panel button at the top left.
+- **Home** is the page the site opens on, and where the crest at the top left (or the **Home** button in the top bar) brings you back. It shows each part of the archive: the party, the sessions (newest number first), the rules, your recent questions, the comics and the Library. Click a session to ask about it: the question box fills in, searching only that session. The question box is at the bottom, as in the chat; asking there starts a new conversation. On a phone, the left panel is behind the panel button at the top left.
+- **The left panel** lists every page. At the top: **Home**, **Plans** and **Suggestions**, with a badge when something waits for you. Then four groups: **The party** (the characters and **Companions**), **The world** (NPCs, lore notes, sessions, comics), **Reference** (books and house rules, rulings from the sessions, the Library) and **Recent questions** (the last five; **All … questions** shows the rest). Click a group's name to fold it; the site remembers that in your browser.
 - **Story / Rules** under the question box: which chat you're asking. The story chat reads your documents and the transcripts; the rules chat reads the rulebooks and your rules first (D.12). A conversation keeps the chat it started in; switching starts a new one.
 - **Auto / One-step / Multi-step** under the question box: Auto lets the router decide; the other two force a mode.
 - **Everything** (the funnel button next to them): what the chat searches. Click it to pick some sessions or documents (story chat), or some books and rules (rules chat); only those are searched, and each answer says "Only …" above it. Use it for "what happened?" about one night, or to keep a rules answer to the 2024 books. With books picked, the rules chat still reads the sessions. A new conversation starts with what you picked last; changing it in a conversation applies to the next question. **Search everything** clears it.
-- **Session numbers.** In the **Library** tab, admins and the DM number each session (the **Add number** button under its name). It's saved in that session's `recording.json` (and the header of its `transcript.txt`). The session is then called "Session 19 (2026-11-21)" everywhere: in answers, on the Rules page and in the list above. Renumbering takes seconds; nothing is embedded again.
+- **Session numbers.** On the **Sessions** page (under **The world**), admins and the DM number each session (the **Add number** button beside it). Clicking a session there fills in the question box, like on Home. It's saved in that session's `recording.json` (and the header of its `transcript.txt`). The session is then called "Session 19 (2026-11-21)" everywhere: in answers, on the Rules page and in the list above. Renumbering takes seconds; nothing is embedded again.
 - Each answer shows how it was routed (and the router's probability), and how many searches it ran.
 - **Sources** (right side): the passages the answer used, numbered like the citations. Click a `[2]` in the answer to jump to that passage. **Show context** loads the passages just before and after it. The scores are the reranker's relevance (`rel`), the meaning similarity (`sim`) and the keyword score (`kw`).
 - Conversations are kept in your browser. A follow-up like "and what about him?" is searched together with your previous question.
-- The status panel (bottom left) shows the models, the index size, and how many Gemini calls are left today.
+- The server's line at the bottom left (**● Ready**) opens, when clicked, to show the models, the index size, and how many Gemini calls are left today.
 
 ### D.4 From the terminal
 
@@ -417,7 +418,7 @@ All in `config\rag.toml`:
 - One topic per file is easier to manage than one giant file: deleting or updating it only touches its own passages.
 
 ### D.9 The party's pages
-The **Party** tab in the site has a page for each character in `config\party.toml`: the four player characters, and a **Companions** page with a card for each companion. A page shows:
+**The party** in the site's left panel has a page for each character in `config\party.toml`: the four player characters, and a **Companions** page with a card for each companion. A page shows:
 - the portrait, name, title and who plays them;
 - their sheet (`sheet = "data/documents/characters/Kael.pdf"`), laid out for reading;
 - on the right, every session they're in: how much they spoke, and each line where someone else names them;
@@ -437,9 +438,25 @@ Browsers only play sound after someone clicks or types on the page. At sign-in, 
 
 **The party picture.** `banner` under `[party]` in `config\rag.toml` is a picture of the whole party. It sits at the top of Home, waking with the crest the first time Home opens, and behind the sign-in card. Unlike the rest of the site, it is visible before signing in, like the crest. `banner_x` and `banner_y` in each character's entry say where they stand in it, in percent from its left and top. Pointing at a portrait in Home's party list lights that character up in the picture, and clicking someone in the picture opens their page. Change the picture and re-measure: open it, find each character's middle, and divide by the width and height.
 
-**Comics.** The Party tab ends with **Comics**: a cover for each comic, and a reader with the pages one under another. Each comic is a folder in `assets\comics\` (`assets\comics\Two Minutes\`). Name the pages so they sort in reading order: `01.jpeg`, `02.jpeg`, ... (WhatsApp names don't). An optional `comic.toml` next to them sets the title, a summary, the date and who is in it (`characters = ["Kael", "Arnok"]`, which link to their pages). A new folder shows up on the next page reload.
+**Comics.** **Comics** (under **The world**) has a cover for each comic, and a reader with the pages one under another. Each comic is a folder in `assets\comics\` (`assets\comics\Two Minutes\`). Name the pages so they sort in reading order: `01.jpeg`, `02.jpeg`, ... (WhatsApp names don't). An optional `comic.toml` next to them sets the title, a summary, the date and who is in it (`characters = ["Kael", "Arnok"]`, which link to their pages). A new folder shows up on the next page reload.
 
 **Aliases matter.** The transcripts write names in Arabic (كايل, حسنين) or misheard (رادش for Raddis). Every spelling in `aliases` is found on the page, and a question that uses one spelling also searches for the others. If a page says someone never comes up, look for how the transcripts spell them and add it.
+
+**Their story: a timeline and the people in it.** Under the summary, a character's page has **From Kael's story**, the AI's reading of their whole sheet:
+- **At a glance**: their family (a † marks the dead), who trained them and in what, their friends, and who they hate.
+- **Timeline**: what happened, in the order of their life, under each chapter of it (a first life and a second, say).
+- **People**: everyone in the story, as family, teachers, friends, love and enemies, with how the character feels about each one and why.
+
+Every item links to the page of the sheet it comes from, and a name in the timeline opens that person's card. A card links to their own page when they are one of the party or an NPC with the same name. Someone the story never names is left out, and listed as left out, so the AI can't slip in a person who isn't there. It can still misread, so check what matters against the sheet.
+
+The character's player, the DM or an admin presses **Read Kael's story** on the page (one LLM call, about a minute), or in a terminal:
+```powershell
+scribe stories read --dry-run     # whose stories, how many words, which model: no LLM call
+scribe stories read               # every story not read yet, or changed since: one call each
+scribe stories read kael --redo   # one of them again
+scribe stories list               # whose has been read, when, and by which model
+```
+When a sheet changes, the page says so and offers **Read it again**. The readings are kept in `data\lore\stories\`, one file each. They are not indexed: the chats read the sheet itself. The models are under `[stories]` in `config\rag.toml`, tried in order: the full Gemini Flash by default, free with the keys you have. A stronger model reads better: put `"gemini-pro-latest"` first to use Gemini Pro, which may need a paid key (aistudio.google.com/rate-limit shows what yours allows; a character costs a few cents).
 
 ### D.10 Older or lower-quality transcripts
 - **Only the `transcript.txt` from an earlier run** (lines like `[00:00:06.299] Dungeon Master:`): import it, from wherever it is:
@@ -479,7 +496,7 @@ scribe serve
 ```
 `tailscale funnel status` shows whether it is public; `tailscale funnel reset` takes it down.
 
-**After a new session:** transcribe and correct as usual, then press **Re-index** in the site's Library tab (signed in as admin). Re-indexing from the site uses the models the server already has loaded; `scribe rag ingest` in a second terminal would load a second copy, and the server keeps answering from the old index until it restarts.
+**After a new session:** transcribe and correct as usual, then press **Re-index** on the site's Library page (signed in as admin). Re-indexing from the site uses the models the server already has loaded; `scribe rag ingest` in a second terminal would load a second copy, and the server keeps answering from the old index until it restarts.
 
 **What a member sees:** both chats, the Party and Rules pages and the list of files. Uploading, deleting and Re-index are admin only; adding, editing and deleting rules is for admins and the DM. Both are checked in the page and in the API. Conversations stay in each person's own browser.
 
@@ -491,7 +508,7 @@ scribe serve
 To keep the site up while your PC is off, see the free-hosting plan in `docs\HOSTING-PLAN.md` (Option B).
 
 ### D.12 Rules
-The **Rules** tab has two pages, and the **Rules** chat answers from both.
+The rules have two pages, under **Reference** in the left panel, and the **Rules** chat answers from both.
 
 **Books & house rules.** First the **house rules** your table plays by: the ones added on the site (admins and the DM add them with **Add a house rule**, and edit or delete them on their cards) and the ones in house-rules files. Then the rulebooks in `data\Books\`: the 2024 books ("the rules we play by"), then older editions and setting books, which the rules chat uses only for monsters, places and ideas. Each book is read section by section rather than page by page: its bookmarks (the PHB has about 900) become its contents, so "Grappling" or "Aboleth" is its own section, cited by page. A book without bookmarks is split at its headings. Open a book to read it section by section; the search box finds every section and house rule with all the words you type. A scanned book with no text shows as "Can't be searched yet" (admins see how to fix it).
 
@@ -516,7 +533,7 @@ scribe users character Seif vaelor     # the id from config\party.toml; "none" u
 That person's Home then opens with their character: how much of its page is written, what is still missing, and a **Write about …** button.
 
 **The DM plays no one.** Leave their **Plays** as **Runs the world**. Their Home has a Dungeon Master room instead of a character:
-- the sessions not numbered yet, which opens the Library to number them;
+- the sessions not numbered yet, which opens the Sessions page to number them;
 - the NPCs met in the latest session, to mark the ones who matter as important;
 - the suggestions waiting for review.
 
@@ -533,7 +550,7 @@ It also reminds them that the players read everything on the site, so the world'
 
 Members can write about their own character only. They can add and change NPCs and lore notes. The DM and admins can change any character.
 
-**Waiting, editing, answers.** A suggestion waits under **Suggestions** (bottom left). For admins and the DM, the badge counts what is waiting for review; for members, it counts new answers. Until someone decides, the sender can **Edit it** (from Suggestions, or from the waiting note on the character or NPC page) or **Take it back**. The sender sees who answered, on their Home and under Suggestions. An admin's or the DM's own changes go straight in. Everything is saved in `data\lore\`.
+**Waiting, editing, answers.** A suggestion waits under **Suggestions** (top left). For admins and the DM, the badge counts what is waiting for review; for members, it counts new answers. Until someone decides, the sender can **Edit it** (from Suggestions, or from the waiting note on the character or NPC page) or **Take it back**. The sender sees who answered, on their Home and under Suggestions. An admin's or the DM's own changes go straight in. Everything is saved in `data\lore\`.
 
 **"I remember it too."** Members also see the others' waiting suggestions, under **From the others** (and a note on the page they are about). Press **I remember it too**, or **I remember it differently** and say what you remember and where. Press it again to take it back. The sender can't react to their own. Reviewers see the reactions on the card ("Nour remembers it differently: …"). A reaction made before the sender changed their suggestion says so.
 
@@ -559,7 +576,7 @@ Changes accepted before this list existed have no Undo.
 
 **How it reaches the chats.** Accepted text is indexed at once; only that file is re-embedded, and an edit replaces the old version. If a re-index is already running, the change goes in as soon as it ends. In the sources the chats read, this text is marked as written by the players and checked by an admin or the DM. The chats trust it for who someone is, names and spellings and backstories, and use the transcripts for what happened at the table, pointing out where the two disagree. For NPC entries, only "What we know" counts as checked; their session lines are the language model's summaries of the transcripts.
 
-**NPCs.** The **NPCs** page (Party tab, or Home) lists everyone the party has met:
+**NPCs.** The **NPCs** page (under **The world**, or Home) lists everyone the party has met:
 - **Stars.** Everyone stars the NPCs they care about. Stars belong to each account and show only on that person's Home.
 - **Important.** Admins and the DM mark NPCs **Important** for everyone; those come first on the page and on Home.
 - **NPC pages.** Each NPC page lists every moment from the sessions, with **Show the moment**.
@@ -575,19 +592,36 @@ scribe npcs list              # what's there now
 ```
 A run stopped by the quota carries on next time. `--redo` reads a session again and keeps NPCs someone edited on the site.
 
+**Names as the glossary spells them.** The transcripts mishear names, so an NPC can be found as "Falorak" when the glossary says Valthoraak. Finding NPCs uses the glossary's spelling when it lists the name (under `## Other spellings`, or one that sounds like it). For the NPCs found before:
+```powershell
+scribe npcs names            # NPCs spelled differently from config\glossary.txt: changes nothing
+scribe npcs names --apply    # rename them (--skip NAME leaves one as it is)
+```
+It also lists names that only sound alike, so read the list before `--apply`. A rename keeps the old name as another spelling, so searches and the transcripts still find them. It also uses the new name on the other NPC pages, and adds the old spelling to the glossary's `## Other spellings`. An NPC who already has a page under the glossary's name is merged into it. Each rename is in the page's history and can be undone there. The Glossary page (D.15) offers the same renames as buttons. Re-index afterwards so the chats use the new names.
+
 **Lore notes.** Places, factions, legends and events, written on the **Lore notes** page and accepted the same way.
 
 ### D.14 Plans: the guild's, and your own
 
-**Plans** (bottom left, in the Party panel, and the **Guild plans** room on Home) is where the players plan. The DM is kept out of it, and so are the chats: plans are never indexed, so no answer can quote one.
+**Plans** (top left, and the **Guild plans** room on Home) is where the players plan. The DM is kept out of it, and so are the chats: plans are never indexed, so no answer can quote one.
 
-- **Guild plans** are seen by every player: every login but the DM's. Any player can post one, and it shows at once. After that, an admin changes it directly; anyone else's change (**Suggest a change**) waits for an admin. Until then, every player sees it under the plan as Before and After, and its sender can change it again or **Take it back**. Admins find the waiting ones at the top of Plans, with **Accept** or **Decline** and an optional word back. The sender sees the answer under **Your changes, answered**. Only an admin can delete a guild plan.
+- **Guild plans** are seen by every player: every login but the DM's. Any player can post one, and it shows at once. After that, an admin changes it directly; anyone else's change (**Suggest a change**) waits for an admin. Until then, every player sees it under the plan as Before and After, and its sender can change it again or **Take it back**. Admins find the waiting ones at the top of Plans, with **Accept** or **Decline** and an optional word back. The sender sees the answer under **Your changes, answered**. A guild plan stays the guild's: it can't be made private. An admin deletes it directly; its author presses **Ask to delete it**, which waits for an admin the same way (every player sees the request under the plan, and the author can **Take it back**).
 - **Your plans** are yours. When you write one, **Who sees it** offers **The whole guild**, **Only me**, or **Me and people I choose**: any login, the DM too (the form warns you when the DM is one of them). You change it without asking anyone. **Who sees it** on the card changes the choice later. Giving a plan to the guild is for good: it can't be made private again. Admins don't see your private plans unless you pick them.
+- **Deleted plans** aren't gone for good. They wait under **Deleted plans** at the bottom of Plans, with their steps, comments, votes and any changes waiting on them, and **Restore** brings one back as it was. An admin restores guild plans (the author's request shows "Restored" under their answered changes); you restore your own private ones, and the people you shared one with don't see it until you do.
 - **On every plan:** a status (**Idea**, **Underway**, **Done**, **Dropped**), steps with who does each, **I'm in** / **I'm against**, and comments. Anyone who sees a plan can tick its steps, comment and say where they stand. Ticks go in at once, even on guild plans; an accepted change keeps them.
 - **What's new.** The Plans link counts plans with something new since you last opened the page (a new plan, a change, a tick, a comment), plus, for admins, changes waiting. Those plans are marked **New for you** until you leave the page.
 - Guild plans show **Ideas and underway** first; **Done** and **Dropped** are a click away.
 
 Everything is kept in `data\plans\` (`plans.json`, `changes.json`, and `seen.json` for what's new). It isn't in the lore folders, so re-indexing never reads it. It is also left out of git (`.gitignore`), since the DM might read the repository: back it up some other way.
+
+### D.15 The glossary on the site
+
+**Glossary** (under **Reference**) shows `config\glossary.txt` by section: the campaign's names and what they are, and their other spellings. Only the DM and admins see it.
+- **Add to the glossary**: pick a section, write the name first and then what it is or how it gets misheard (`Valthoraak -- the BBEG; misheard as Falorak`), and press **Add**. It goes at the end of that section. Under **Other spellings**, write every way the name gets written, separated by `/`, the one to use first.
+- **Edit as text** opens the whole file, its `#` notes too, to change or delete anything. If someone else saved it while you were editing, saving says so instead of overwriting their change.
+- **Spelled another way on the NPC pages** lists NPCs whose name sounds like one in the glossary, with **Rename**, or **Not the same** to stop offering it (D.13). Merging into an NPC who already has a page is for admins.
+
+Changes reach the chats from the next question, and `scribe correct` uses them the next time it corrects a transcript. The site keeps the last 30 versions it replaced in `data\lore\glossary-versions\`.
 
 ---
 
@@ -659,6 +693,8 @@ scribe rules extract --dry-run    # then without --dry-run: rules from new sessi
 
 # NPCs and what the players write (D.13)
 scribe npcs find --dry-run        # then without --dry-run: NPCs from new sessions
+scribe npcs names                 # then --apply: NPCs spelled as config\glossary.txt spells them
+scribe stories read --dry-run     # then without --dry-run: each character's timeline and people (D.9)
 scribe users character NAME vaelor   # who each login plays
 
 # Sharing it (D.11)

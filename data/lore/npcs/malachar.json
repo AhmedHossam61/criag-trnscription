@@ -5,7 +5,7 @@
  "aliases": [
   "هلاكو"
  ],
- "summary": "Son of Jenkins and brother of Aurelius, a member of the guard who went missing under mysterious circumstances.",
+ "summary": "Son of Jenkins and brother of Aurelias, a member of the guard who went missing under mysterious circumstances.",
  "details": "",
  "seen": [
   {
@@ -13,8 +13,8 @@
    "session_title": "Session undated-session",
    "at": 4955.079,
    "clock": "01:22:35",
-   "who": "Son of Jenkins and brother of Aurelius, a member of the guard who went missing under mysterious circumstances.",
-   "what": "He is discussed by Aurelius and the party as a missing brother who vanished during his service.",
+   "who": "Son of Jenkins and brother of Aurelias, a member of the guard who went missing under mysterious circumstances.",
+   "what": "He is discussed by Aurelias and the party as a missing brother who vanished during his service.",
    "quote": "ده مش ده بنهلكه ده هلكه"
   },
   {
@@ -29,5 +29,7 @@
  ],
  "found": true,
  "added": "2026-11-28",
- "title": "NPC: Malachar"
+ "title": "NPC: Malachar",
+ "edited_by": "the glossary",
+ "edited": "2026-11-29"
 }

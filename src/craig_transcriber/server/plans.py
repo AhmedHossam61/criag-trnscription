@@ -7,9 +7,14 @@ The guild's plans, kept from the DM and from the chats.
 
 A guild plan is seen by every player: any login but the DM's. Any of them can
 post one; after that an admin changes it directly, and the others send a change
-for an admin to accept. A private plan is its author's: they choose who sees it
-(the DM too, if they like), and only they change it. Whoever sees a plan can tick
-its steps, comment, and say they're in or against.
+for an admin to accept. It is the guild's for good, never private again: an
+admin deletes it, and its author asks an admin to, the same way as a change.
+A private plan is its author's: they choose who sees it (the DM too, if they
+like), and only they change it. Whoever sees a plan can tick its steps, comment,
+and say they're in or against.
+
+Deleting only puts a plan aside, with its steps, comments, votes and the changes
+waiting on it: an admin restores a guild plan, its author a private one.
 
 Nothing here is indexed: the chats and their search never read plans.
 """
@@ -70,7 +75,7 @@ class Plans:
     def _find(self, plans: list[dict], plan_id: str, me: Viewer) -> dict:
         """The plan, if they may see it: KeyError otherwise, so the DM can't even tell a guild plan exists."""
         plan = next((p for p in plans if p["id"] == plan_id), None)
-        if plan is None or not self.can_see(plan, me):
+        if plan is None or plan.get("deleted") or not self.can_see(plan, me):
             raise KeyError(plan_id)
         return plan
 
@@ -82,8 +87,21 @@ class Plans:
             return me.player
         return _same(plan["by"], me.name) or any(_same(n, me.name) for n in plan["share"])
 
+    @staticmethod
+    def can_restore(plan: dict, me: Viewer) -> bool:
+        return me.player and me.admin if plan["guild"] else _same(plan["by"], me.name)
+
     def visible(self, me: Viewer) -> list[dict]:
-        return [p for p in self._plans() if self.can_see(p, me)]
+        return [p for p in self._plans() if not p.get("deleted") and self.can_see(p, me)]
+
+    def deleted(self, me: Viewer) -> list[dict]:
+        """The deleted plans they can restore, the last deleted first."""
+        return sorted((p for p in self._plans() if p.get("deleted") and self.can_restore(p, me)),
+                      key=lambda p: p["deleted"], reverse=True)
+
+    def titles(self) -> dict[str, str]:
+        """Every guild plan's title, deleted ones too: the changes to them name them by it."""
+        return {p["id"]: p["title"] for p in self._plans() if p["guild"]}
 
     def shared_with(self, share: list[str], people: list[str], me: Viewer) -> list[str]:
         """Their names as the logins spell them; ValueError for someone who can't sign in."""
@@ -192,16 +210,47 @@ class Plans:
             self._save(plans)
             return plan
 
-    def delete(self, plan_id: str, me: Viewer) -> None:
+    def delete(self, plan_id: str, me: Viewer, why: str = "") -> dict:
+        """
+        Delete it: {"deleted"} when it went, {"change"} when it waits for an admin
+        (a guild plan's author who isn't one asks, as with a change). It can be restored.
+        """
         with self._lock:
             plans = self._plans()
             plan = self._find(plans, plan_id, me)
             if plan["guild"] and not me.admin:
-                raise PermissionError("only an admin can delete a guild plan")
+                if not _same(plan["by"], me.name):
+                    raise PermissionError(f"only {plan['by']} can ask to delete it, and an admin delete it")
+                return {"change": self._propose_removal(plan, me, why)}
             if not plan["guild"] and not _same(plan["by"], me.name):
                 raise PermissionError(f"only {plan['by']} can delete it")
-            self._save([p for p in plans if p["id"] != plan_id])
-            self._save_changes([c for c in self._changes() if c["plan"] != plan_id])
+            self._put_aside(plan, me)
+            self._save(plans)
+            return {"deleted": plan_id}
+
+    @staticmethod
+    def _put_aside(plan: dict, me: Viewer, asked: dict | None = None) -> None:
+        plan["deleted"], plan["deleted_by"] = _now(), me.name
+        plan["deleted_for"], plan["deleted_asked_by"] = (asked["id"], asked["by"]) if asked else ("", "")   # the request it answered
+
+    def restore(self, plan_id: str, me: Viewer) -> dict:
+        """A deleted plan back as it was: a guild plan by an admin, a private one by its author."""
+        with self._lock:
+            plans = self._plans()
+            plan = next((p for p in plans if p["id"] == plan_id and p.get("deleted")), None)
+            if plan is None or not self.can_see(plan, me):
+                raise KeyError(plan_id)
+            if not self.can_restore(plan, me):
+                raise PermissionError("only an admin can restore a guild plan" if plan["guild"] else f"only {plan['by']} can restore it")
+            if plan.get("deleted_for"):
+                changes = self._changes()
+                for c in changes:
+                    if c["id"] == plan["deleted_for"]:
+                        c.update(restored=_now(), restored_by=me.name)
+                self._save_changes(changes)
+            for key in ("deleted", "deleted_by", "deleted_for", "deleted_asked_by"):
+                plan.pop(key, None)
+            return self._touch(plans, plan, me)
 
     # -- what anyone who sees it can do -----------------------------------------------
 
@@ -259,12 +308,27 @@ class Plans:
     def _propose(self, plan: dict, fields: dict, me: Viewer, why: str) -> dict:
         changes = self._changes()
         before = {k: plan.get(k) for k in fields}
-        mine = next((c for c in changes if c["plan"] == plan["id"] and c["status"] == "pending" and _same(c["by"], me.name)), None)
+        mine = next((c for c in changes if c["plan"] == plan["id"] and c["status"] == "pending" and _same(c["by"], me.name)
+                     and not c.get("remove")), None)
         if mine:
             mine.update(fields=fields, before=before, why=_clean(why, 300), revised=_now())
         else:
             mine = {"id": "c-" + secrets.token_hex(4), "plan": plan["id"], "by": me.name, "fields": fields, "before": before,
                     "why": _clean(why, 300), "created": _now(), "status": "pending"}
+            changes.append(mine)
+        self._save_changes(changes)
+        return mine
+
+    def _propose_removal(self, plan: dict, me: Viewer, why: str) -> dict:
+        """Its author asking to delete it; asking again only changes why."""
+        changes = self._changes()
+        mine = next((c for c in changes if c["plan"] == plan["id"] and c["status"] == "pending" and _same(c["by"], me.name)
+                     and c.get("remove")), None)
+        if mine:
+            mine.update(why=_clean(why, 300), revised=_now())
+        else:
+            mine = {"id": "c-" + secrets.token_hex(4), "plan": plan["id"], "by": me.name, "remove": True,
+                    "fields": {}, "before": {}, "why": _clean(why, 300), "created": _now(), "status": "pending"}
             changes.append(mine)
         self._save_changes(changes)
         return mine
@@ -288,11 +352,14 @@ class Plans:
                 raise ValueError(f"already {c['status']}")
             plans = self._plans()
             plan = self._find(plans, c["plan"], me)
-            if accept:
-                self._apply(plan, dict(c["fields"]), c["by"])
-                plan["accepted_by"] = me.name
-            plan["updated"], plan["updated_by"] = _now(), me.name
             c.update(status="accepted" if accept else "declined", decided=_now(), decided_by=me.name, reply=_clean(reply, 300))
+            if accept and c.get("remove"):
+                self._put_aside(plan, me, c)
+            else:
+                if accept:
+                    self._apply(plan, dict(c["fields"]), c["by"])
+                    plan["accepted_by"] = me.name
+                plan["updated"], plan["updated_by"] = _now(), me.name
             self._save(plans)
             self._save_changes(changes)
             return c
@@ -325,6 +392,7 @@ class Plans:
     def counts(self, me: Viewer) -> dict:
         """For the status line: whether they have a Plans page at all, what's new, what waits for them."""
         plans, since = self.visible(me), self.seen(me)
+        here = {p["id"] for p in plans}            # a deleted plan's changes wait for it to come back
         return {"open": me.player or bool(plans), "player": me.player,
                 "news": sum(self.news(p, me, since) for p in plans),
-                "waiting": sum(c["status"] == "pending" for c in self._changes()) if me.admin else 0}
+                "waiting": sum(c["status"] == "pending" and c["plan"] in here for c in self._changes()) if me.admin else 0}

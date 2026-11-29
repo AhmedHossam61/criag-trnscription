@@ -176,10 +176,15 @@ member by race, class or looks instead of a name ("the goliath", "the elf", \
 talking to the players about one of them, or what they did), leave it out too. \
 If this part has none, return an empty list.
 
+The players' glossary (at the end) spells the campaign's names the way the \
+players write them. A name in the transcript that sounds like one of those is \
+that one, misheard ("Falorak" for "Valthoraak"): use the glossary's spelling.
+
 For each NPC:
 - name: what the party calls them, in English letters (an Arabic-only name \
-written as it sounds). If they are one of the NPCs already known, listed above \
-the transcript, use exactly that name;
+written as it sounds), spelled as the glossary spells it if it lists them. If \
+they are one of the NPCs already known, listed above the transcript, use \
+exactly that name;
 - spelled: the name as the transcript writes it, in its own script, or "" when \
 that is the same as name;
 - who: who or what they are, in one or two plain English sentences, from what \
@@ -287,6 +292,111 @@ def check_prompt(what: str, texts: list[tuple[str, str]], passages: list[tuple[s
     out += [f"[{label}] {text}" for label, text in texts]
     out.append("\nTranscript passages:")
     out += [f"\n[{n}] {where}\n{text}" for n, (where, text) in enumerate(passages, 1)]
+    return "\n".join(out)
+
+
+STORY_SYSTEM = """\
+You read the backstory of a player character in a Dungeons & Dragons campaign, \
+written by their player, and draw two things from it for the character's page: \
+the timeline of their life, and the people in it. Be faithful: use only what the \
+story says. Never invent names, ages, places, relations or feelings, and never \
+fill a gap with what usually happens in stories like this. When the story leaves \
+something open, leave it out or write "unknown".
+
+The story comes in numbered parts ("[Part 3, p. 3]"). Cite the parts each item \
+comes from. Some stories end with working notes ("Unresolved worldbuilding", "To \
+develop", "Open questions"): those are not the story. Take nothing from what they \
+list as undecided or still to develop.
+
+events: the moments that shaped them, in the order they happened in their life \
+(not the order the story tells them), from first to last. Between 8 and 40, the \
+ones that matter; fold small steps into one. Each has:
+- era: the chapter of their life it belongs to, a few words ("First life: Shraid \
+Anton", "Childhood in House Veyron"). Use 2 to 7 eras in all; events next to each \
+other in the same chapter share its era, written exactly the same;
+- when: their age or the time, only if the story gives it ("age 7", "six months \
+later", "at 25"); otherwise "";
+- title: a few words, like a chapter heading ("Meets the white dragon");
+- text: one or two plain sentences: what happened, and what it changed for them;
+- people: the names of the people in it, written exactly as in your people list;
+- place: where it happened, if the story says; otherwise "";
+- kind: birth, family, training, meeting, love, loss, conflict, journey, \
+achievement, secret, turning_point or other;
+- parts: the numbers of the parts it comes from.
+
+people: everyone who matters to them: relatives (of every life, if they lived \
+more than one), whoever taught or trained them, friends, loves, enemies, rivals, \
+and others who changed their path. A creature or being counts when the story \
+treats it as someone (a dragon who taught them). Leave out the character \
+themselves, also as who they were in another life, and nameless crowds. Each has:
+- name: the fullest name the story uses; one known only by a description goes \
+by it ("The white dragon");
+- aliases: other names the story uses for them, or [];
+- group: family, mentor (whoever taught or trained them, when that is what they \
+were to them), friend, love, enemy, rival or other. A parent who also taught them \
+is family: their teaching goes in "taught";
+- role: who they are to the character, in a few words ("adoptive father, the \
+town's Huntsmaster");
+- taught: what they taught or trained them in ("swordsmanship"), or "";
+- feeling: how the character feels about them, as the story shows it: loves, \
+trusts, respects, grateful, misses, complicated, distrusts, resents, fears, hates \
+or unknown. "hates" only when the story shows hatred or a wish for revenge;
+- why: one sentence on why they feel that way, or "" if the story doesn't say;
+- status: alive, dead, missing or unknown, as of the end of the story;
+- era: the era of your timeline they belong to, if they belong to one only \
+(their first life); otherwise "";
+- summary: one or two sentences: who they are and what they did in the \
+character's life;
+- parts: the numbers of the parts they come up in.
+
+Write in plain English. Keep names spelled as the story spells them, except \
+names the players' glossary of campaign names lists (at the end, if there is \
+one): spell those as the glossary does."""
+
+_STRING_LIST = {"type": "ARRAY", "items": {"type": "STRING"}}
+_PART_LIST = {"type": "ARRAY", "items": {"type": "INTEGER"}}
+
+STORY_SCHEMA = {
+    "type": "OBJECT",
+    "properties": {
+        "events": {"type": "ARRAY", "items": {
+            "type": "OBJECT",
+            "properties": {
+                "era": {"type": "STRING"}, "when": {"type": "STRING"}, "title": {"type": "STRING"},
+                "text": {"type": "STRING"}, "people": _STRING_LIST, "place": {"type": "STRING"},
+                "kind": {"type": "STRING", "enum": ["birth", "family", "training", "meeting", "love", "loss", "conflict",
+                                                    "journey", "achievement", "secret", "turning_point", "other"]},
+                "parts": _PART_LIST,
+            },
+            "required": ["era", "when", "title", "text", "people", "place", "kind", "parts"],
+        }},
+        "people": {"type": "ARRAY", "items": {
+            "type": "OBJECT",
+            "properties": {
+                "name": {"type": "STRING"}, "aliases": _STRING_LIST,
+                "group": {"type": "STRING", "enum": ["family", "mentor", "friend", "love", "enemy", "rival", "other"]},
+                "role": {"type": "STRING"}, "taught": {"type": "STRING"},
+                "feeling": {"type": "STRING", "enum": ["loves", "trusts", "respects", "grateful", "misses", "complicated",
+                                                       "distrusts", "resents", "fears", "hates", "unknown"]},
+                "why": {"type": "STRING"},
+                "status": {"type": "STRING", "enum": ["alive", "dead", "missing", "unknown"]},
+                "era": {"type": "STRING"}, "summary": {"type": "STRING"}, "parts": _PART_LIST,
+            },
+            "required": ["name", "aliases", "group", "role", "taught", "feeling", "why", "status", "era", "summary", "parts"],
+        }},
+    },
+    "required": ["events", "people"],
+}
+
+
+def story_prompt(character: str, parts: list[dict]) -> str:
+    """parts: the sheet's sections, numbered as the page shows them ({n, where, heading, text})."""
+    out = [f"The character: {character}\n\nTheir story:"]
+    for p in parts:
+        if p["text"].strip():
+            where = f", {p['where']}" if p["where"] else ""
+            heading = f"{p['heading']}\n" if p["heading"] else ""
+            out.append(f"\n[Part {p['n']}{where}]\n{heading}{p['text'].strip()}")
     return "\n".join(out)
 
 

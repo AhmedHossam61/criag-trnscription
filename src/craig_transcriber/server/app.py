@@ -24,6 +24,8 @@ are refused.
     GET    /api/party            the characters in config/party.toml
     GET    /api/party/{id}        one character's page: sheet, sessions, mentions, what the players wrote
     GET    /api/party/{id}/portrait, /picture, /voice   their portrait, full-body picture (or video), voice
+    GET    /api/party/{id}/story  their timeline and the people in their story (the AI's reading)
+    POST   /api/party/{id}/story  read their story again (LLM; their player, the DM or an admin)
     GET    /api/dm/picture, /api/dm/voice   the DM's own (assets/DM/): they play no one
     GET    /api/welcome           who greets you (as at sign-in): Home shows it when you come back after a while
     GET    /api/lore              lore notes, the fields each kind of suggestion has
@@ -39,10 +41,15 @@ are refused.
     POST   /api/lore/suggestions/accept-all  {"by", "reply"}: everything of theirs that needs no second look
     GET    /api/lore/history?kind=&target=   accepted changes, with what they replaced;  POST .../{id}/undo
     DELETE /api/lore/notes/{id}   an admin removes a note
+    GET    /api/glossary          config/glossary.txt by section, and the NPCs it spells another way (DM and admins)
+    POST   /api/glossary/lines    {"section", "line"};  PUT /api/glossary {"text", "version"}: the whole file
+    POST   /api/glossary/renames  {"npc", "to", "skip"}: an NPC takes the glossary's spelling (or it isn't them)
     GET    /api/plans             the plans you may see (never the guild's for the DM), changes waiting, who to share with
     POST   /api/plans             {"title", "text", "status", "steps", "guild", "share"};  POST /api/plans/seen
     PUT    /api/plans/{id}        {"title"?, "text"?, "status"?, "steps"?, "why"}: in at once, or waits for an admin
-    PUT    /api/plans/{id}/share  {"guild", "share"} (its author);  DELETE /api/plans/{id}
+    PUT    /api/plans/{id}/share  {"guild", "share"} (its author, while it's private)
+    DELETE /api/plans/{id}        {"why"?}: put aside at once, or (from a guild plan's author) waits for an admin
+    POST   /api/plans/{id}/restore  a deleted plan back as it was (an admin, a guild plan; its author, a private one)
     PUT    /api/plans/{id}/steps/{step} {"done"};  .../vote {"backing": true|false|null};  POST .../comments {"text"}
     POST   /api/plans/changes/{id}/accept|decline  {"reply"} (admins);  DELETE /api/plans/changes/{id}: take yours back
     GET    /api/npcs              every NPC, with your stars and the important ones;  GET /api/npcs/{id} one
@@ -81,10 +88,12 @@ from pydantic import BaseModel, Field
 from ..rag import prompts
 from ..rag.documents import DOCUMENT_TYPES
 from ..rag.engine import SCOPES, RagEngine
+from ..rag.glossary import add_line, add_spelling, glossary_sections, write_glossary
 from ..llm.base import LLMUnavailable
 from ..rag.lore import CHARACTER_FIELDS, FIELDS, TOPICS, check_suggestion, draft_merge, find_npcs, plan_npc_search
 from ..rag.party import VIDEO_TYPES, image_version, pick_picture, pick_voice
-from ..rag.rules import extract_sessions, plan_extraction
+from ..rag.rules import _read_json, _write_json, extract_sessions, plan_extraction
+from ..rag.stories import Stories, read_story, story_status, with_links
 from ..sessions import parse_number, session_number, session_title, set_session_number
 from .auth import Auth, TooManyAttempts
 from .comics import cast, load_comics
@@ -215,6 +224,10 @@ class PlanShareRequest(BaseModel):
     share: list[str] = []
 
 
+class PlanDeleteRequest(BaseModel):
+    why: str = ""                          # for the admin, when a guild plan's author asks
+
+
 class TickRequest(BaseModel):
     done: bool
 
@@ -229,6 +242,22 @@ class CommentRequest(BaseModel):
 
 class ReplyRequest(BaseModel):
     reply: str = ""
+
+
+class GlossaryLine(BaseModel):
+    section: str = Field(default="", max_length=120)
+    line: str = Field(max_length=600)
+
+
+class GlossaryText(BaseModel):
+    text: str = Field(max_length=100_000)     # the whole file
+    version: str = ""                         # as it was when they opened it
+
+
+class GlossaryRename(BaseModel):
+    npc: str
+    to: str
+    skip: bool = False                        # it isn't them: stop offering it
 
 
 def safe_name(name: str) -> str:
@@ -509,9 +538,50 @@ def create_app(engine: RagEngine, *, warm_up: bool = True) -> FastAPI:
         waiting = [s for s in lore.suggestions() if s["kind"] == "character" and s["target"] == c.id
                    and s["status"] == "pending"]
         return with_lore(engine.party.page(c, engine.index.passages)) | {
+            "story": story_view(request, c),
             "written": lore.character(c.id), "fields": CHARACTER_FIELDS,
             "can_suggest": may_write_about(request, c.id), "yours": bool(user and user.character == c.id),
             "waiting": len(waiting), "your_waiting": [s for s in waiting if s["by"].lower() == me]}
+
+    # -- their story: the AI reads each character's sheet once ------------------
+    stories = Stories(lore.dir / "stories")
+    story_jobs: dict[str, dict] = {}     # character id -> {running, error}
+
+    def story_view(request: Request, c) -> dict:
+        saved, job = stories.get(c.id), story_jobs.get(c.id, {})
+        out = {"status": story_status(engine.party, c, saved), "running": bool(job.get("running")),
+               "error": job.get("error"), "can_read": may_write_about(request, c.id),
+               "models": config.stories.models}
+        if saved:
+            out["story"] = with_links(saved, engine.party, lore.npcs())
+        return out
+
+    def _read_story(c, by: str) -> None:
+        job = story_jobs[c.id]
+        try:
+            stories.save(c.id, read_story(engine.story_llm, engine.party, c, by, engine.glossary.current.text))
+        except Exception as exc:  # noqa: BLE001 -- shown on the page
+            traceback.print_exc()
+            job["error"] = sentence(str(exc)) if isinstance(exc, (LLMUnavailable, ValueError)) else f"{type(exc).__name__}: {exc}"
+        finally:
+            job["running"] = False
+
+    @app.get("/api/party/{character_id}/story")
+    def party_story(request: Request, character_id: str):
+        return story_view(request, _character(character_id))
+
+    @app.post("/api/party/{character_id}/story")
+    def party_story_read(request: Request, character_id: str):
+        c = _character(character_id)
+        if not may_write_about(request, c.id):
+            raise HTTPException(403, f"only {c.name}'s player, the DM or an admin can have their story read")
+        if engine.party.sheet_path(c) is None:
+            raise HTTPException(422, f"{c.name} has no story yet: add their sheet to data/documents/characters")
+        if story_jobs.get(c.id, {}).get("running"):
+            raise HTTPException(409, f"already reading {c.name}'s story")
+        story_jobs[c.id] = {"running": True, "error": None}
+        threading.Thread(target=_read_story, args=(c, who(request)), daemon=True).start()
+        return story_view(request, c)
 
     @app.get("/api/party/{character_id}/portrait", include_in_schema=False)
     def party_portrait(request: Request, character_id: str, w: int | None = None, v: str = ""):
@@ -603,7 +673,8 @@ def create_app(engine: RagEngine, *, warm_up: bool = True) -> FastAPI:
                                   "user": {"name": user.name, "admin": user.admin, "role": user.role,
                                            "character": user.character or None} if user else None,
                                   "lore": lore.counts(who(request)) | {"review": reviewer(request)},
-                                  "plans": plans.counts(viewer(request))}
+                                  "plans": plans.counts(viewer(request)),
+                                  "glossary": glossary_count() if reviewer(request) else None}
 
     @app.get("/api/documents")
     def documents():
@@ -899,6 +970,97 @@ def create_app(engine: RagEngine, *, warm_up: bool = True) -> FastAPI:
 
     # -- what the players write -------------------------------------------------
 
+    # -- the glossary: the DM and admins read it and add to it ----------------------
+
+    glossary_meta = lore.dir / "glossary.json"       # who changed it last; NPCs someone said aren't the glossary's
+    glossary_lock = threading.Lock()
+
+    def glossary_count() -> int | None:
+        try:
+            return len(engine.glossary.current.names) if engine.glossary.path else None
+        except (OSError, ValueError):
+            return None
+
+    def glossary_file() -> Path:
+        if engine.glossary.path is None:
+            raise HTTPException(404, "no glossary file is set: [party] glossary in rag.toml")
+        return engine.glossary.path
+
+    def glossary_view() -> dict:
+        path = glossary_file()
+        raw = path.read_text(encoding="utf-8") if path.is_file() else ""
+        meta = _read_json(glossary_meta)
+        skipped = {tuple(x) for x in meta.get("skipped", [])}
+        try:
+            label = path.resolve().relative_to(config.root.resolve()).as_posix()
+        except ValueError:
+            label = path.name
+        return {"text": raw, "version": image_version(path) if path.is_file() else "", "file": label,
+                "sections": glossary_sections(raw), "changed": meta.get("changed"),
+                "renames": [x for x in lore.glossary_names(engine.glossary.current) if (x["npc"], x["to"]) not in skipped]}
+
+    def glossary_changed(path: Path, by: str) -> None:
+        """Keep the version being replaced (the last 30), and say who changed it."""
+        if path.is_file():
+            versions = lore.dir / "glossary-versions"
+            versions.mkdir(parents=True, exist_ok=True)
+            (versions / f"{time.strftime('%Y%m%d-%H%M%S')}.txt").write_bytes(path.read_bytes())
+            for old in sorted(versions.glob("*.txt"))[:-30]:
+                old.unlink()
+        meta = _read_json(glossary_meta)
+        meta["changed"] = {"by": by, "when": time.strftime("%Y-%m-%d %H:%M")}
+        _write_json(glossary_meta, meta)
+
+    @app.get("/api/glossary")
+    def glossary_get(request: Request):
+        require_rules_editor(request, "see the glossary")
+        return glossary_view()
+
+    @app.post("/api/glossary/lines")
+    def glossary_add(request: Request, req: GlossaryLine):
+        by = require_rules_editor(request, "add to the glossary")
+        line = " ".join(req.line.split())
+        if not line or line.startswith("#"):
+            raise HTTPException(422, "write the name, then what it is or how it gets misheard")
+        with glossary_lock:
+            path = glossary_file()
+            glossary_changed(path, by)
+            add_line(path, req.section, line)
+        return glossary_view()
+
+    @app.put("/api/glossary")
+    def glossary_put(request: Request, req: GlossaryText):
+        by = require_rules_editor(request, "change the glossary")
+        with glossary_lock:
+            path = glossary_file()
+            if req.version != (image_version(path) if path.is_file() else ""):
+                raise HTTPException(409, "someone changed the glossary while you were editing it. "
+                                         "Copy what you wrote, then open it again")
+            glossary_changed(path, by)
+            write_glossary(path, req.text)
+        return glossary_view()
+
+    @app.post("/api/glossary/renames")
+    def glossary_rename(request: Request, req: GlossaryRename):
+        by = require_rules_editor(request, "rename NPCs to the glossary's spelling")
+        change = next((x for x in lore.glossary_names(engine.glossary.current)
+                       if x["npc"] == req.npc and x["to"] == req.to), None)
+        if change is None:
+            raise HTTPException(404, "that NPC is spelled as the glossary spells them already")
+        if req.skip:
+            with glossary_lock:
+                meta = _read_json(glossary_meta)
+                meta["skipped"] = [*meta.get("skipped", []), [change["npc"], change["to"]]]
+                _write_json(glossary_meta, meta)
+            return glossary_view()
+        if change["into"]:
+            require_admin(request, f"merge {change['name']} into {change['to']}")
+        lore.rename_to_glossary(change, by)
+        if not change["sure"]:             # so `scribe correct` and the search know that spelling too
+            with glossary_lock:
+                add_spelling(glossary_file(), change["to"], change["name"])
+        return _after_change(glossary_view() | {"renamed": change})
+
     def require_reviewer(request: Request) -> None:
         if not reviewer(request):
             raise HTTPException(403, "only an admin or the DM can accept or decline suggestions")
@@ -1058,12 +1220,13 @@ def create_app(engine: RagEngine, *, warm_up: bool = True) -> FastAPI:
                     for c in waiting if c["plan"] == p["id"] and c["status"] == "pending"]
             out.append(p | {"mine": mine(p), "new": plans.news(p, me, since), "your_vote": p["votes"].get(me.name.lower()),
                             "can_edit": me.admin if p["guild"] else mine(p), "can_suggest": p["guild"] and not me.admin,
-                            "can_share": not p["guild"] and mine(p), "waiting": here})
-        titles = {p["id"]: p["title"] for p in out}
-        answered = [c | {"title": titles.get(c["plan"], "a deleted plan")} for c in waiting if c["status"] != "pending"]
+                            "can_share": not p["guild"] and mine(p), "can_ask_removal": p["guild"] and mine(p) and not me.admin,
+                            "waiting": here})
+        titles = plans.titles()
+        answered = [c | {"title": titles.get(c["plan"], c.get("title", "a deleted plan"))} for c in waiting if c["status"] != "pending"]
         people = [{"name": u.name, "dm": u.role == "dm"} for u in auth.users.values()
                   if u.name.lower() != me.name.lower()] if auth.enabled else []
-        return {"plans": out[::-1], "answered": answered[::-1][:30], "people": people, "me": me.name,
+        return {"plans": out[::-1], "answered": answered[::-1][:30], "deleted": plans.deleted(me), "people": people, "me": me.name,
                 "player": me.player, "admin": me.admin, "since": since, "statuses": PLAN_STATUSES, "fields": PLAN_FIELDS}
 
     @app.post("/api/plans")
@@ -1090,9 +1253,12 @@ def create_app(engine: RagEngine, *, warm_up: bool = True) -> FastAPI:
             plan_id, me, req.guild, [] if req.guild else plans.shared_with(req.share, logins(), me)))}
 
     @app.delete("/api/plans/{plan_id}")
-    def plans_delete(request: Request, plan_id: str):
-        plan_call(lambda: plans.delete(plan_id, viewer(request)))
-        return {"deleted": plan_id}
+    def plans_delete(request: Request, plan_id: str, req: PlanDeleteRequest | None = None):
+        return plan_call(lambda: plans.delete(plan_id, viewer(request), req.why if req else ""))
+
+    @app.post("/api/plans/{plan_id}/restore")
+    def plans_restore(request: Request, plan_id: str):
+        return {"plan": plan_call(lambda: plans.restore(plan_id, viewer(request)))}
 
     @app.put("/api/plans/{plan_id}/steps/{step_id}")
     def plans_tick(request: Request, plan_id: str, step_id: str, req: TickRequest):

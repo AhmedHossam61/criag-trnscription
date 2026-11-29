@@ -1,5 +1,5 @@
 from craig_transcriber.rag.engine import RagEngine
-from craig_transcriber.rag.glossary import parse_glossary
+from craig_transcriber.rag.glossary import add_spelling, parse_glossary
 
 from conftest import FakeEmbedder, FakeLLM, FakeReranker
 
@@ -54,3 +54,49 @@ def test_engine_searches_and_answers_with_the_glossary(archive):
     assert engine._expand("Who is Haridy?") == "Who is Haridy?"
     list(engine.ask("Who is Haridy?", mode="single"))
     assert "glossary of campaign names" not in llm.prompts[-1][0]
+
+
+CAMPAIGN = """\
+## Players and their characters
+Arnok (player abdoo_) -- often misheard as ارضك
+
+## Campaign names (NPCs, places, factions, items)
+The Nameless Beyond -- misheard as "The Nihilist Beyond" / "The Nemesis Beyond"
+Elena the bartender from the cruiser bar
+the old man Jenkins, the party met him during their first journey
+his sons, Aurelias and Malachar
+master Hareedy هريدي, the most famous trader in Danafor
+Edgar and Otto, both are some of Hareedy's employees
+Valthoraak, the BBEG (probably)
+Placcido (the Archmage of the veiled horizon)
+
+## Game terms the players say in English
+religion check
+
+## Other spellings
+Dharak / Dahrak
+"""
+
+
+def test_glossary_knows_the_campaigns_names():
+    g = parse_glossary(CAMPAIGN)
+    # the name each line starts with; not the players (config/party.toml has them), nor game terms
+    assert list(g.names) == ["The Nameless Beyond", "Elena", "the old man Jenkins", "Aurelias", "Malachar",
+                             "master Hareedy", "Edgar", "Otto", "Valthoraak", "Placcido", "Dharak"]
+    assert g.names["Valthoraak"] == "Valthoraak, the BBEG (probably)"
+    assert ["The Nameless Beyond", "The Nihilist Beyond", "The Nemesis Beyond"] in g.spellings
+
+
+def test_a_misheard_name_is_written_down_in_other_spellings(tmp_path):
+    path = tmp_path / "glossary.txt"
+    path.write_bytes(CAMPAIGN.replace("\n", "\r\n").encode("utf-8"))
+    add_spelling(path, "Dharak", "Darak")
+    add_spelling(path, "Valthoraak", "Falorak")
+    raw = path.read_bytes().decode("utf-8")
+    assert raw.endswith("Dharak / Dahrak / Darak\r\nValthoraak / Falorak\r\n") and "\n" not in raw.replace("\r\n", "")
+    assert ["Valthoraak", "Falorak"] in parse_glossary(raw).spellings
+
+    bare = tmp_path / "bare.txt"
+    bare.write_text("## Campaign names\nValthoraak, the BBEG\n", encoding="utf-8")
+    add_spelling(bare, "Valthoraak", "Falorak")
+    assert parse_glossary(bare.read_text(encoding="utf-8")).spellings == [["Valthoraak", "Falorak"]]

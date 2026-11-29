@@ -3,11 +3,48 @@
  "id": "chris",
  "name": "Chris",
  "aliases": [
-  "كريس"
+  "كريس",
+  "Kris"
  ],
  "summary": "Hareedy's right-hand man and protege. The party believes he betrayed them by lying.",
  "details": "",
  "seen": [
+  {
+   "session": "undated-session",
+   "session_title": "Session undated-session",
+   "at": 11898.364,
+   "clock": "03:18:18",
+   "who": "One of Hareedy's young assistants and caravan workers who recently recovered from an illness with the help of the party and others.",
+   "what": "He is outside helping load carts for a trade journey, talks with the party, and later helps relay that Hareedy will meet them in his office.",
+   "quote": "اسم ايه ده واحد منهم بيطلع parchment paper ملفوفة"
+  },
+  {
+   "session": "nzvn2MK67jmS",
+   "session_title": "Session 2026-07-04 (nzvn2MK67jmS)",
+   "at": 2747.88,
+   "clock": "00:45:47",
+   "who": "Merchant Hareedy's right-hand man and wagon driver.",
+   "what": "He arrives with the wagon to collect the party, punches Edgar for failing their task, and receives a message from Hareedy via carrier pigeon.",
+   "quote": "بتلمحوا كريس داخل بالعربية"
+  },
+  {
+   "session": "nzvn2MK67jmS",
+   "session_title": "Session 2026-07-04 (nzvn2MK67jmS)",
+   "at": 6556.26,
+   "clock": "01:49:16",
+   "who": "He is Hareedy's right-hand man and protege, currently traveling with the party. He is driving the party's carriage.",
+   "what": "He receives a letter from Hareedy, which Thalion forcibly reads. The letter reveals information Chris had withheld from the party, leading to a confrontation where Chris states his primary loyalty is to Hareedy.",
+   "quote": "الورقة مكتوب فيها اه كريس انا ببعتلك الرسالة دي علشان اديك اه المستجدات على على اللي حصل في القرية."
+  },
+  {
+   "session": "nzvn2MK67jmS",
+   "session_title": "Session 2026-07-04 (nzvn2MK67jmS)",
+   "at": 8300.1,
+   "clock": "02:18:20",
+   "who": "Hareedy's right-hand man and protege, currently driving the party's carriage.",
+   "what": "He is driving the party's carriage and is involved in a discussion about entering a village at night and the fate of a horse. He expresses disinterest in the party's internal conflicts and later questions their actions regarding a promised gem, stating he needs to be present if the gem is given.",
+   "quote": "في الوقت في الوقت ده كريس في الوقت ده كريس"
+  },
   {
    "session": "nzvn2MK67jmS",
    "session_title": "Session 2026-07-04 (nzvn2MK67jmS)",

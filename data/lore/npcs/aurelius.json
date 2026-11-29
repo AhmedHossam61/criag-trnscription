@@ -1,10 +1,11 @@
 {
  "npc": "aurelius",
  "id": "aurelius",
- "name": "Aurelius",
+ "name": "Aurelias",
  "aliases": [
   "أوريوليوس",
-  "أوريولوس"
+  "أوريولوس",
+  "Aurelius"
  ],
  "summary": "A captain and commander at the camp, brother of Malachar, and son of Jenkins, who commands guards and investigates disappearances.",
  "details": "",
@@ -51,11 +52,13 @@
    "at": 4892.084,
    "clock": "01:21:32",
    "who": "One of Jenkins' sons, an NPC known to the party.",
-   "what": "Vaelor plans to visit Aurelius in Danafor to ensure \"everything is cool with this motherfucker\".",
+   "what": "Vaelor plans to visit Aurelias in Danafor to ensure \"everything is cool with this motherfucker\".",
    "quote": "أنا محتاج أعدي على Hariri و Aurelius والـ bar"
   }
  ],
  "found": true,
  "added": "2026-11-28",
- "title": "NPC: Aurelius"
+ "title": "NPC: Aurelias",
+ "edited_by": "the glossary",
+ "edited": "2026-11-29"
 }

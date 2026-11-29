@@ -1,0 +1,400 @@
+{
+ "events": [
+  {
+   "era": "Studies under Regulus",
+   "when": "",
+   "title": "Becomes a follower of Dharak",
+   "text": "Ronald dedicates himself to the teachings of Dharak under the direct guidance of Master Regulus.",
+   "people": [
+    "Regulus",
+    "Dharak"
+   ],
+   "place": "",
+   "kind": "training",
+   "parts": [
+    1,
+    2,
+    9,
+    10
+   ]
+  },
+  {
+   "era": "Studies under Regulus",
+   "when": "",
+   "title": "Casts his first spell",
+   "text": "Ronald successfully casts his first magical spell after several days of effort.",
+   "people": [],
+   "place": "",
+   "kind": "achievement",
+   "parts": [
+    3,
+    8,
+    9
+   ]
+  },
+  {
+   "era": "Studies under Regulus",
+   "when": "",
+   "title": "Acquires thought-reading ability",
+   "text": "Ronald develops the supernatural capability to enter minds and read thoughts.",
+   "people": [],
+   "place": "",
+   "kind": "achievement",
+   "parts": [
+    3,
+    4,
+    9
+   ]
+  },
+  {
+   "era": "Travels with VAKT",
+   "when": "",
+   "title": "Joins the journey from Solenia",
+   "text": "Ronald joins Vaylor, Thalion, Kael, Arnok, and Hasaneen on a carriage journey from Solenia toward Danafor, motivated by Regulus's endorsement of Vaylor.",
+   "people": [
+    "Vaylor",
+    "Thalion",
+    "Kael",
+    "Arnok",
+    "Hasaneen",
+    "Regulus"
+   ],
+   "place": "Solenia",
+   "kind": "journey",
+   "parts": [
+    4,
+    9
+   ]
+  },
+  {
+   "era": "Travels with VAKT",
+   "when": "",
+   "title": "Offers goodwill to Arnok",
+   "text": "After Hasaneen introduces party dynamics, Ronald addresses Arnok's initial distrust by offering him a bottle of alcohol as a gesture of goodwill.",
+   "people": [
+    "Hasaneen",
+    "Arnok",
+    "Thalion"
+   ],
+   "place": "",
+   "kind": "meeting",
+   "parts": [
+    4,
+    8,
+    9
+   ]
+  },
+  {
+   "era": "Travels with VAKT",
+   "when": "",
+   "title": "Sparring at the travel camp",
+   "text": "Ronald practices with wooden swords against Kael and Arnok, suffering hits before demonstrating Eldritch Blast and healing Kael after a critical injury.",
+   "people": [
+    "Kael",
+    "Arnok",
+    "Vaylor"
+   ],
+   "place": "",
+   "kind": "training",
+   "parts": [
+    3,
+    4,
+    5,
+    9
+   ]
+  },
+  {
+   "era": "Travels with VAKT",
+   "when": "",
+   "title": "Conditioning with Vaylor",
+   "text": "Vaylor assesses Ronald's defensive weaknesses and assigns him push-ups, which Ronald struggles to complete while expressing his desire to improve.",
+   "people": [
+    "Vaylor"
+   ],
+   "place": "",
+   "kind": "training",
+   "parts": [
+    5,
+    8,
+    9
+   ]
+  },
+  {
+   "era": "Travels with VAKT",
+   "when": "",
+   "title": "Arrival in Danafor",
+   "text": "The party reaches Danafor in the evening, and the following morning Vaylor interrupts Ronald's unfinished breakfast to demand training.",
+   "people": [
+    "Vaylor"
+   ],
+   "place": "Danafor",
+   "kind": "other",
+   "parts": [
+    5,
+    8,
+    9
+   ]
+  },
+  {
+   "era": "Travels with VAKT",
+   "when": "",
+   "title": "Intervenes at the temple altar",
+   "text": "During a temple investigation, Ronald catches Vaylor's hand to stop a proposed blood sacrifice, arguing the location does not require it.",
+   "people": [
+    "Vaylor"
+   ],
+   "place": "",
+   "kind": "other",
+   "parts": [
+    5,
+    8,
+    10
+   ]
+  },
+  {
+   "era": "Travels with VAKT",
+   "when": "",
+   "title": "Attempts mind reading on the robed figure",
+   "text": "When a mysterious old man in a robe appears at the temple, Ronald attempts to read his mind and reports to Vaylor that there are no thoughts to read.",
+   "people": [
+    "Vaylor"
+   ],
+   "place": "",
+   "kind": "meeting",
+   "parts": [
+    6,
+    8,
+    10
+   ]
+  },
+  {
+   "era": "Travels with VAKT",
+   "when": "",
+   "title": "Confrontation with Chrono'vael",
+   "text": "In battle against Chrono'vael and hostile clones, Ronald casts Eldritch Blast and repeatedly uses healing spells to restore Vaylor and Kael.",
+   "people": [
+    "Chrono'vael",
+    "Vaylor",
+    "Kael"
+   ],
+   "place": "",
+   "kind": "conflict",
+   "parts": [
+    4,
+    6,
+    10
+   ]
+  },
+  {
+   "era": "Travels with VAKT",
+   "when": "",
+   "title": "Falls unconscious in battle",
+   "text": "After sustaining heavy damage from an attacking clone and becoming exhausted from healing his companions, Ronald falls unconscious.",
+   "people": [
+    "Kael"
+   ],
+   "place": "",
+   "kind": "conflict",
+   "parts": [
+    6,
+    10
+   ]
+  }
+ ],
+ "people": [
+  {
+   "name": "Regulus",
+   "aliases": [
+    "Master Regulus"
+   ],
+   "group": "mentor",
+   "role": "mentor and direct guide",
+   "taught": "teachings of Dharak",
+   "feeling": "respects",
+   "why": "Ronald respects Regulus's authority and judgment within the faith.",
+   "status": "alive",
+   "era": "",
+   "summary": "Regulus is the second disciple of Dharak who guides Ronald in his pursuit of magical knowledge.",
+   "parts": [
+    1,
+    2,
+    4,
+    7,
+    9,
+    10
+   ]
+  },
+  {
+   "name": "Dharak",
+   "aliases": [
+    "Dahrak"
+   ],
+   "group": "other",
+   "role": "entity whose teachings Ronald follows",
+   "taught": "",
+   "feeling": "respects",
+   "why": "Ronald follows his teachings and shares the ambition of meeting him personally.",
+   "status": "unknown",
+   "era": "",
+   "summary": "Dharak is the entity whose teachings and granted powers guide Ronald's pursuit of knowledge.",
+   "parts": [
+    1,
+    2,
+    3,
+    7,
+    8,
+    9,
+    10
+   ]
+  },
+  {
+   "name": "Vaylor",
+   "aliases": [],
+   "group": "friend",
+   "role": "fellow follower of Dharak and traveling companion",
+   "taught": "",
+   "feeling": "respects",
+   "why": "Ronald admires Vaylor's rapid magical growth, seeks his approval, and values him as a research collaborator.",
+   "status": "alive",
+   "era": "Travels with VAKT",
+   "summary": "A fellow follower of Dharak whose potential impressed Ronald, leading Ronald to accompany him and support him with healing magic.",
+   "parts": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ]
+  },
+  {
+   "name": "Kael",
+   "aliases": [
+    "Kael Veyron"
+   ],
+   "group": "friend",
+   "role": "fellow adventurer and training partner",
+   "taught": "",
+   "feeling": "trusts",
+   "why": "Kael welcomed Ronald to practice combat, helped him up after falls, and was aided by Ronald's healing magic.",
+   "status": "alive",
+   "era": "Travels with VAKT",
+   "summary": "A party member who trains with Ronald and receives emergency healing from him during sparring and combat.",
+   "parts": [
+    1,
+    2,
+    4,
+    5,
+    6,
+    7,
+    9,
+    10
+   ]
+  },
+  {
+   "name": "Arnok",
+   "aliases": [],
+   "group": "other",
+   "role": "fellow adventurer",
+   "taught": "",
+   "feeling": "complicated",
+   "why": "Ronald recognized Arnok's initial distrust and attempted to earn his goodwill with a gift of alcohol.",
+   "status": "alive",
+   "era": "Travels with VAKT",
+   "summary": "A strong party member who remained cautious about Ronald's loyalty despite accepting his gift.",
+   "parts": [
+    1,
+    4,
+    5,
+    7,
+    9,
+    10
+   ]
+  },
+  {
+   "name": "Thalion",
+   "aliases": [],
+   "group": "other",
+   "role": "fellow adventurer and carriage driver",
+   "taught": "",
+   "feeling": "unknown",
+   "why": "",
+   "status": "alive",
+   "era": "Travels with VAKT",
+   "summary": "A party member who drove the carriage to Danafor and remained vigilant about Ronald's trustworthiness.",
+   "parts": [
+    1,
+    4,
+    5,
+    7
+   ]
+  },
+  {
+   "name": "Hasaneen",
+   "aliases": [
+    "Uncle Hasaneen"
+   ],
+   "group": "friend",
+   "role": "Kobold companion",
+   "taught": "",
+   "feeling": "respects",
+   "why": "Ronald listened enthusiastically when Hasaneen presented himself as his senior and explained the party structure.",
+   "status": "alive",
+   "era": "Travels with VAKT",
+   "summary": "A Kobold in the party who introduced himself to Ronald as an elder figure and explained the group's hierarchy.",
+   "parts": [
+    1,
+    4,
+    7,
+    9
+   ]
+  },
+  {
+   "name": "Chrono'vael",
+   "aliases": [
+    "Chronovail",
+    "Chronovile",
+    "Kronovile",
+    "Cronovail"
+   ],
+   "group": "enemy",
+   "role": "guardian entity encountered in battle",
+   "taught": "",
+   "feeling": "unknown",
+   "why": "",
+   "status": "unknown",
+   "era": "Travels with VAKT",
+   "summary": "A guardian entity fought by the party in the temple, against whom Ronald fought before being incapacitated.",
+   "parts": [
+    4,
+    6,
+    7,
+    10
+   ]
+  }
+ ],
+ "dropped": [],
+ "character": "ronald-raddish",
+ "source": "data/documents/characters/Ronald_Radish_III.pdf",
+ "version": "18eaf6492d0f3cf9",
+ "parts": {
+  "1": "p. 1",
+  "2": "p. 2",
+  "3": "p. 3",
+  "4": "p. 4",
+  "5": "p. 5",
+  "6": "p. 6",
+  "7": "p. 7",
+  "8": "p. 8",
+  "9": "p. 9",
+  "10": "p. 10",
+  "11": "p. 11"
+ },
+ "model": "gemini-flash-latest",
+ "read": "2026-11-29 15:47",
+ "by": "scribe stories"
+}

@@ -4,6 +4,7 @@ import time
 import pytest
 from fastapi.testclient import TestClient
 
+from craig_transcriber.cli import npcs as npcs_cli
 from craig_transcriber.cli import users as users_cli
 from craig_transcriber.llm.base import LLMUnavailable
 from craig_transcriber.rag import prompts
@@ -272,6 +273,72 @@ def test_finding_npcs_in_sessions_resumes_and_keeps_edits(lore_archive):
     assert "Vaelor (Goliath barbarian)" in engine._system("")
 
 
+GLOSSARY = """\
+## Campaign names
+Valthoraak, the BBEG (probably)
+Chris, Hareedy's right hand man
+
+## Other spellings
+Hareedy / Haridy / هريدي
+"""
+
+
+def test_npcs_take_the_glossarys_spelling(lore_archive, capsys):
+    path = lore_archive.root / "config" / "glossary.txt"
+    path.write_text(GLOSSARY, encoding="utf-8")
+    lore_archive.party.glossary = "config/glossary.txt"
+    engine = RagEngine(lore_archive, embedder=FakeEmbedder(), reranker=FakeReranker(), llm=FakeLLM())
+    lore = engine.lore
+    earlier = {"id": "earlier", "title": "An earlier session"}
+    for name, who in (("Falorak", "A being the cult wants to wake."), ("Haridy", "A trader."),
+                      ("Kris", "Hareedy's right-hand man."), ("Chris", "Hareedy's protege."),
+                      ("Regulus", "A priest who serves Falorak.")):
+        lore.add_sighting({"name": name, "who": who, "quote": f"{name}!"}, earlier, [{"start_s": 10.0}])
+    changes = {x["name"]: x for x in lore.glossary_names(engine.glossary.current)}
+    assert set(changes) == {"Falorak", "Haridy", "Kris"}
+    assert changes["Haridy"]["to"] == "Hareedy" and changes["Haridy"]["sure"]           # listed as a spelling
+    assert changes["Falorak"]["to"] == "Valthoraak" and not changes["Falorak"]["sure"]  # sounds like it
+    assert changes["Kris"]["into"] == "chris"
+
+    config = lore_archive.root / "rag.toml"
+    at = lambda x: (lore_archive.root / x).as_posix()                                    # noqa: E731
+    config.write_text(f'[party]\nroster = "{at("config/party.toml")}"\nglossary = "{at("config/glossary.txt")}"\n'
+                      f'[lore]\nstore = "{at("data/lore")}"\n', encoding="utf-8")
+    npcs_cli.main(["--config", str(config), "names"])
+    out = capsys.readouterr().out
+    assert "Haridy  ->  Hareedy" in out and "Kris  ->  Chris  (merged" in out and "--apply" in out
+    assert lore.npc("falorak")["name"] == "Falorak"                                     # only listed
+    npcs_cli.main(["--config", str(config), "names", "--apply", "--skip", "haridy"])
+    out = capsys.readouterr().out
+    assert "renamed Falorak to Valthoraak" in out and "renamed Kris to Chris" in out and "Haridy" not in out
+
+    falorak = lore.npc("falorak")
+    assert falorak["name"] == "Valthoraak" and falorak["aliases"] == ["Falorak"]
+    assert lore.find_npc("Falorak") == "falorak"                                        # the old name still finds him
+    assert falorak["seen"][0]["quote"] == "Falorak!"                                    # what was said stays as said
+    regulus = lore.npc("regulus")                                                       # other pages say it right too
+    assert regulus["summary"] == regulus["seen"][0]["who"] == "A priest who serves Valthoraak."
+    with pytest.raises(KeyError):
+        lore.npc("kris")
+    chris = lore.npc("chris")
+    assert "Kris" in chris["aliases"] and len(chris["seen"]) == 2
+    change = lore.history("npc", "falorak")[0]
+    assert change["fields"]["name"] == {"before": "Falorak", "after": "Valthoraak"} and "glossary" in change["why"]
+    g = engine.glossary.current                                                         # the misheard ones are written down
+    assert ["Valthoraak", "Falorak"] in g.spellings and ["Chris", "Kris"] in g.spellings
+    assert [x["name"] for x in lore.glossary_names(g)] == ["Haridy"]
+
+    # finding NPCs: a name the glossary lists as another spelling is saved under the one to use
+    with path.open("a", encoding="utf-8") as f:
+        f.write("Thorgrim / Thorin\n")
+    lore_archive.lore.session_words = 6
+    llm = NpcLLM()
+    finder = RagEngine(lore_archive, embedder=FakeEmbedder(), reranker=FakeReranker(), llm=llm)
+    find_npcs(finder)
+    assert lore.find_npc("Thorin") is None and lore.npc("thorgrim")["aliases"] == ["ثورين"]
+    assert "spelled as the glossary spells it" in llm.prompts[-1][0] and "Thorgrim / Thorin" in llm.prompts[-1][0]
+
+
 def test_users_command_links_characters(lore_archive, monkeypatch, capsys):
     config = lore_archive.root / "rag.toml"
     users = (lore_archive.root / "config" / "users.toml").as_posix()
@@ -442,3 +509,53 @@ def test_history_undo_reactions_checks_and_a_players_lot(engine, lore_archive):
     older = seif.get("/api/lore/history", params={"kind": "npc", "target": "thorin"}).json()["changes"][1]
     r = ahmed.post(f"/api/lore/history/{older['id']}/undo")
     assert r.status_code == 422 and "“What we know” changed after this" in r.json()["detail"]
+
+
+def test_the_dm_reads_and_adds_to_the_glossary_on_the_site(lore_archive):
+    path = lore_archive.root / "config" / "glossary.txt"
+    path.write_bytes(("# notes for whoever edits it\n" + GLOSSARY).replace("\n", "\r\n").encode("utf-8"))
+    lore_archive.party.glossary = "config/glossary.txt"
+    engine = RagEngine(lore_archive, embedder=FakeEmbedder(), reranker=FakeReranker(), llm=FakeLLM())
+    engine.reindex(progress=lambda _: None)
+    seif, rica, ahmed = client(engine, "Seif"), client(engine, "Rica"), client(engine, "Ahmed")
+    assert seif.get("/api/glossary").status_code == 403 and seif.get("/api/status").json()["glossary"] is None
+    assert rica.get("/api/status").json()["glossary"] == 3                              # Valthoraak, Chris, Hareedy
+    g = rica.get("/api/glossary").json()
+    assert [s["title"] for s in g["sections"]] == ["Campaign names", "Other spellings"]
+    assert g["sections"][0]["lines"][0] == {"text": "Valthoraak, the BBEG (probably)", "head": "Valthoraak"}
+    assert "notes for whoever" in g["text"] and g["file"] == "config/glossary.txt" and not g["changed"]
+
+    assert seif.post("/api/glossary/lines", json={"section": "Campaign names", "line": "Sera"}).status_code == 403
+    g = rica.post("/api/glossary/lines", json={"section": "Campaign names", "line": "Sera  Anton -- Kael's sister"}).json()
+    assert g["sections"][0]["lines"][-1]["text"] == "Sera Anton -- Kael's sister" and g["changed"]["by"] == "Rica"
+    assert "Chris, Hareedy's right hand man\r\nSera Anton -- Kael's sister\r\n\r\n## Other spellings" \
+           in path.read_bytes().decode("utf-8")
+    assert "Sera Anton" in engine._system("")                                           # the next answer knows her
+    rica.post("/api/glossary/lines", json={"section": "Places", "line": "Elkrana, Kael's kingdom"})
+    assert path.read_bytes().decode("utf-8").endswith("\r\n\r\n## Places\r\nElkrana, Kael's kingdom\r\n")
+    assert rica.post("/api/glossary/lines", json={"section": "Places", "line": "# a note"}).status_code == 422
+
+    old = g["version"]
+    g = rica.get("/api/glossary").json()
+    assert rica.put("/api/glossary", json={"text": "x", "version": old}).status_code == 409   # changed since
+    g = ahmed.put("/api/glossary", json={"text": g["text"].replace("(probably)", "(for sure)"),
+                                         "version": g["version"]}).json()
+    saved = path.read_bytes().decode("utf-8")
+    assert "(for sure)" in saved and "\n" not in saved.replace("\r\n", "") and g["changed"]["by"] == "Ahmed"
+    assert list((lore_archive.root / "data" / "lore" / "glossary-versions").glob("*.txt"))   # what it replaced
+
+    lore = engine.lore
+    earlier = {"id": "earlier", "title": "An earlier session"}
+    for name in ("Falorak", "Kris", "Chris"):
+        lore.add_sighting({"name": name, "who": f"{name} is here."}, earlier, [{"start_s": 1.0}])
+    g = rica.get("/api/glossary").json()
+    assert {(x["name"], x["to"]) for x in g["renames"]} == {("Falorak", "Valthoraak"), ("Kris", "Chris")}
+    assert seif.post("/api/glossary/renames", json={"npc": "falorak", "to": "Valthoraak"}).status_code == 403
+    assert rica.post("/api/glossary/renames", json={"npc": "kris", "to": "Chris"}).status_code == 403  # merging: admins
+    r = rica.post("/api/glossary/renames", json={"npc": "falorak", "to": "Valthoraak"}).json()
+    assert r["indexed"] and lore.npc("falorak")["name"] == "Valthoraak" and [x["name"] for x in r["renames"]] == ["Kris"]
+    assert "Hareedy / Haridy / هريدي\r\nValthoraak / Falorak\r\n" in path.read_bytes().decode("utf-8")
+    assert rica.post("/api/glossary/renames", json={"npc": "falorak", "to": "Valthoraak"}).status_code == 404
+    g = rica.post("/api/glossary/renames", json={"npc": "kris", "to": "Chris", "skip": True}).json()
+    assert not g["renames"] and lore.npc("kris")["name"] == "Kris"                      # not the same, they said
+

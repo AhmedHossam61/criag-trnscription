@@ -115,6 +115,14 @@ model = "qwen3:4b"
 url = "http://localhost:11434"
 # think = false            # qwen3 thinks before answering unless this is false
 
+[stories]
+# Each character's page shows their timeline and the people in their story, read
+# from their sheet once by the AI (scribe stories read, or the button on the page):
+# one call per character, the whole story at once, these models tried in order.
+# The full Flash thinks harder than the chat's Flash-Lite and is on the free tier.
+# With a paid Gemini key, put "gemini-pro-latest" first for the strongest reading.
+models = ["gemini-flash-latest", "gemini-2.5-flash"]
+
 [server]
 host = "127.0.0.1"
 port = 8000

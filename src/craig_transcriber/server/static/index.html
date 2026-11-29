@@ -35,46 +35,46 @@
 
     <button class="btn btn-primary new-chat" id="new-chat" type="button">New question</button>
 
-    <div class="tabs" role="tablist">
-      <button role="tab" id="tab-chats" aria-selected="true" aria-controls="panel-chats" type="button">Questions</button>
-      <button role="tab" id="tab-party" aria-selected="false" aria-controls="panel-party" type="button">Party</button>
-      <button role="tab" id="tab-rules" aria-selected="false" aria-controls="panel-rules" type="button">Rules</button>
-      <button role="tab" id="tab-library" aria-selected="false" aria-controls="panel-library" type="button">Library</button>
-    </div>
-
-    <section class="panel" id="panel-chats" role="tabpanel" aria-labelledby="tab-chats">
-      <ol class="chat-list" id="chat-list"></ol>
-    </section>
-
-    <section class="panel" id="panel-party" role="tabpanel" aria-labelledby="tab-party" hidden>
-      <nav aria-label="Characters"><ul class="party-list" id="party-list"></ul></nav>
-    </section>
-
-    <section class="panel" id="panel-rules" role="tabpanel" aria-labelledby="tab-rules" hidden>
-      <nav aria-label="Rules"><ul class="party-list" id="rules-list"></ul></nav>
-    </section>
-
-    <section class="panel" id="panel-library" role="tabpanel" aria-labelledby="tab-library" hidden>
-      <label class="dropzone" id="dropzone" for="file-input">
-        <input type="file" id="file-input" multiple accept=".pdf,.md,.markdown,.txt,.docx,.html,.htm">
-        <span class="dropzone-title">Add documents</span>
-        <span class="dropzone-hint">Drop PDF, Markdown, Word, text or HTML files, or click to choose</span>
-      </label>
-      <p class="library-note" id="library-note" role="status"></p>
-      <div class="library-actions">
-        <button class="btn" id="reindex" type="button">Re-index</button>
-        <span class="muted small" id="docs-dir"></span>
+    <nav class="nav" id="nav" aria-label="Pages">
+      <div class="nav-top">
+        <a class="party-row" id="home-link" href="#">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4.5l8 6.5"/><path d="M6.5 9.5v10h11v-10"/><path d="M10.2 19.5v-5h3.6v5"/></svg>
+          <span class="n">Home</span>
+        </a>
+        <a class="party-row" id="plans-link" href="#plans" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 6.5h9M10.5 12h9M10.5 17.5h9"/><path d="m4 6.5 1.4 1.4L8 5.3M4 12l1.4 1.4L8 10.8M4 17.5l1.4 1.4L8 16.3"/></svg>
+          <span class="n">Plans</span><span class="badge" id="plans-badge" hidden></span>
+        </a>
+        <a class="party-row" id="suggest-link" href="#suggestions" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5h4l10.5-10.5-4-4L4.5 15.5z"/><path d="m13 7 4 4"/></svg>
+          <span class="n">Suggestions</span><span class="badge" id="suggest-badge" hidden></span>
+        </a>
       </div>
-      <div id="doc-groups"></div>
-    </section>
+      <details class="nav-group" id="group-party" open>
+        <summary>The party</summary>
+        <ul class="party-list" id="party-list"></ul>
+      </details>
+      <details class="nav-group" id="group-world" open>
+        <summary>The world</summary>
+        <ul class="party-list" id="world-list"></ul>
+      </details>
+      <details class="nav-group" id="group-reference" open>
+        <summary>Reference</summary>
+        <ul class="party-list" id="rules-list"></ul>
+      </details>
+      <details class="nav-group" id="group-questions" open>
+        <summary>Recent questions</summary>
+        <ol class="chat-list" id="chat-list"></ol>
+      </details>
+    </nav>
 
-    <footer class="status" id="status" aria-live="polite">
-      <div class="status-line"><span class="dot" id="status-dot"></span><span id="status-main">Connecting…</span></div>
-      <dl class="status-grid" id="status-grid"></dl>
+    <footer class="status" id="status">
+      <button class="status-line" id="status-toggle" type="button" aria-expanded="false" aria-controls="status-grid" title="The server's details">
+        <span class="dot" id="status-dot"></span><span id="status-main" aria-live="polite">Connecting…</span>
+      </button>
+      <dl class="status-grid" id="status-grid" hidden></dl>
       <div class="account" id="account" hidden>
-        <span id="account-name"></span>
-        <a class="link-btn" id="plans-link" href="#plans" hidden>Plans<span class="badge" id="plans-badge" hidden></span></a>
-        <a class="link-btn" id="suggest-link" href="#suggestions">Suggestions<span class="badge" id="suggest-badge" hidden></span></a>
+        <span class="account-name" id="account-name"></span>
         <a class="link-btn" id="people-link" href="#people" hidden>People</a>
         <form method="post" action="/logout"><button class="link-btn" type="submit">Sign out</button></form>
       </div>

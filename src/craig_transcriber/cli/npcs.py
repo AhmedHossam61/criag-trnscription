@@ -6,6 +6,8 @@ Usage:
     scribe npcs find                    # find the NPCs in sessions not read yet (Gemini), then re-index
     scribe npcs find --session v3owGZBtlLQA --redo   # read one session again
     scribe npcs list                    # every NPC, with the sessions they come up in
+    scribe npcs names                   # NPCs not spelled as config/glossary.txt spells them
+    scribe npcs names --apply           # rename them (--skip NAME leaves one as it is)
 
 Finding NPCs costs one LLM call per [lore] session_words words of transcript
 (rag.toml). A run stopped by the daily quota carries on where it stopped the
@@ -76,6 +78,47 @@ def cmd_find(args) -> None:
         print(engine.reindex(progress=lambda _msg: None).summary())
 
 
+def cmd_names(args) -> None:
+    from ..rag.glossary import GlossaryFile, add_spelling
+    from ..rag.lore import Lore
+    from ..rag.party import Party
+    config = load_config(args.config)
+    path = config.path(config.party.glossary)
+    glossary = GlossaryFile(path).current
+    if not glossary.names:
+        print(f"No campaign names in {path}: nothing to match the NPCs to.")
+        return
+    lore = Lore(config, Party(config))
+    skip = {s.lower() for s in args.skip or []}
+    changes = [x for x in lore.glossary_names(glossary) if x["name"].lower() not in skip]
+    if not changes:
+        print(f"Every NPC is spelled as {path.name} spells them ({len(glossary.names)} names in it).")
+        return
+    for sure, head in ((True, f"{path.name} lists these as other spellings:"),
+                       (False, "These sound like a name in the glossary. Check them; --skip NAME leaves one as it is:")):
+        rows = [x for x in changes if x["sure"] == sure]
+        if rows:
+            print(head)
+            for x in rows:
+                merge = "  (merged with the NPC already called that)" if x["into"] else ""
+                print(f"  {x['name']}  ->  {x['to']}{merge}")
+                if not sure and x["line"]:
+                    print(f"      the glossary: {x['line']}")
+    if not args.apply:
+        print("\n--apply renames them. The old name stays as another spelling, so the transcripts still match;"
+              " each rename can be undone on the NPC's page.")
+        return
+    print()
+    for x in changes:
+        lore.rename_to_glossary(x, "the glossary")
+        if not x["sure"]:
+            add_spelling(path, x["to"], x["name"])   # so `scribe correct` and the search know it too
+        print(f"  renamed {x['name']} to {x['to']}")
+    if any(not x["sure"] for x in changes):
+        print(f"Added the old spellings to \"Other spellings\" in {path.name}.")
+    print("Re-index (scribe rag ingest, or Re-index in the Library) so the chats use the new names.")
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="scribe npcs", description="The NPCs page.",
                                      formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -84,6 +127,10 @@ def main(argv: list[str] | None = None) -> None:
                         help="settings file (default config/rag.toml)")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("list", help="every NPC and the sessions they come up in").set_defaults(func=cmd_list)
+    p = sub.add_parser("names", help="spell the NPCs' names as config/glossary.txt does")
+    p.add_argument("--apply", action="store_true", help="rename them (without it, only list them)")
+    p.add_argument("--skip", action="append", help="leave this NPC's name as it is; may be repeated")
+    p.set_defaults(func=cmd_names)
     p = sub.add_parser("find", help="find the NPCs in the session transcripts (LLM)")
     p.add_argument("--session", action="append", help="only this session (folder name); may be repeated")
     p.add_argument("--redo", action="store_true", help="read sessions again even if they were read")

@@ -1,0 +1,396 @@
+{
+ "events": [
+  {
+   "era": "Childhood in House Duskyrn",
+   "when": "at birth",
+   "title": "Born beneath the crimson eclipse",
+   "text": "Vaelor is born to Lady Seraphine and Lord Cassian Duskyrn under a blood-red sky, bearing pale gold eyes and a spinning compass-halo of Tyr above his head.",
+   "people": [
+    "Lady Seraphine Duskyrn",
+    "Lord Cassian Duskyrn"
+   ],
+   "place": "House Duskyrn, Eryndor",
+   "kind": "birth",
+   "parts": [
+    1,
+    2
+   ]
+  },
+  {
+   "era": "Childhood in House Duskyrn",
+   "when": "shortly after birth",
+   "title": "Claimed by High Priest Voss",
+   "text": "High Priest Aurelian Voss inspects the infant and publicly declares him a blessed protector sent by Tyr to unite a fractured kingdom.",
+   "people": [
+    "High Priest Aurelian Voss",
+    "Lord Cassian Duskyrn",
+    "Lady Seraphine Duskyrn"
+   ],
+   "place": "House Duskyrn, Eryndor",
+   "kind": "meeting",
+   "parts": [
+    2,
+    3
+   ]
+  },
+  {
+   "era": "Childhood in House Duskyrn",
+   "when": "ages 3 to 4",
+   "title": "Early signs of unnatural insight",
+   "text": "Vaelor calms a violent warhorse at age three and detects a merchant's light coin purse at age four, demonstrating his sharp intuition.",
+   "people": [],
+   "place": "House Duskyrn",
+   "kind": "achievement",
+   "parts": [
+    4
+   ]
+  },
+  {
+   "era": "Childhood in House Duskyrn",
+   "when": "age 5",
+   "title": "Taken by the temple decree",
+   "text": "High Priest Voss enforces an ancient decree and sends temple guards to take Vaelor from his family, instilling in the boy the belief that strength dictates survival.",
+   "people": [
+    "High Priest Aurelian Voss",
+    "Lord Cassian Duskyrn",
+    "Lady Seraphine Duskyrn"
+   ],
+   "place": "House Duskyrn courtyard",
+   "kind": "loss",
+   "parts": [
+    5,
+    6
+   ]
+  },
+  {
+   "era": "Wards of the Silver Order",
+   "when": "age 6",
+   "title": "Martial training under Ser Aldric",
+   "text": "Ser Aldric Vane places a wooden blade in Vaelor's hands and trains him to anticipate attacks by observing breath, posture, and fear.",
+   "people": [
+    "Ser Aldric Vane"
+   ],
+   "place": "Silver Order training grounds",
+   "kind": "training",
+   "parts": [
+    7,
+    8
+   ]
+  },
+  {
+   "era": "Wards of the Silver Order",
+   "when": "around age 8",
+   "title": "Rejection of Corvin Ashe",
+   "text": "Unsettled by Corvin Ashe's sincere friendship and unable to decipher any hidden agenda, Vaelor acts cold until Corvin stops approaching him.",
+   "people": [
+    "Corvin Ashe"
+   ],
+   "place": "Silver Order mess hall",
+   "kind": "conflict",
+   "parts": [
+    8,
+    9
+   ]
+  },
+  {
+   "era": "Wards of the Silver Order",
+   "when": "",
+   "title": "Sanctuary in the east garden",
+   "text": "Vaelor spends quiet hours beside Sister Meris among her herbs, finding a rare place where he is treated like an ordinary child.",
+   "people": [
+    "Sister Meris"
+   ],
+   "place": "Temple east garden",
+   "kind": "other",
+   "parts": [
+    9,
+    10
+   ]
+  },
+  {
+   "era": "Wards of the Silver Order",
+   "when": "age 12",
+   "title": "Defeating a veteran knight",
+   "text": "Vaelor fells an experienced knight using precise timing and observation, realizing that fights can be decided before weapons are drawn.",
+   "people": [],
+   "place": "Silver Order training yard",
+   "kind": "achievement",
+   "parts": [
+    11
+   ]
+  },
+  {
+   "era": "Wards of the Silver Order",
+   "when": "age 14",
+   "title": "Discarding the myth of righteousness",
+   "text": "Observing the hypocrisy of the Order and priesthood, Vaelor resolves that strength belongs to those who seize it and begins training for absolute superiority.",
+   "people": [
+    "High Priest Aurelian Voss"
+   ],
+   "place": "Eryndor",
+   "kind": "turning_point",
+   "parts": [
+    11,
+    12
+   ]
+  },
+  {
+   "era": "Wards of the Silver Order",
+   "when": "age 18",
+   "title": "The solemn oath to Tyr",
+   "text": "Vaelor takes his knightly vows to Tyr before High Priest Voss in the cathedral, holding true to every word while his compass-halo blazes bright.",
+   "people": [
+    "High Priest Aurelian Voss",
+    "Ser Aldric Vane"
+   ],
+   "place": "Tyr's cathedral, Eryndor",
+   "kind": "other",
+   "parts": [
+    13,
+    14
+   ]
+  },
+  {
+   "era": "The Outland Campaign and the Fall",
+   "when": "at 18",
+   "title": "Abandoned in the Outland Campaign",
+   "text": "The High Council deploys Vaelor's legion into a plague-ridden frontier and cuts off support, intending to rid themselves of an uncontrollable prodigy.",
+   "people": [],
+   "place": "The Outland frontier",
+   "kind": "conflict",
+   "parts": [
+    13,
+    14
+   ]
+  },
+  {
+   "era": "The Outland Campaign and the Fall",
+   "when": "three days after his legion dies",
+   "title": "Renouncing the god of justice",
+   "text": "Standing over his dead soldiers, Vaelor breaks his oath to Tyr for abandoning just men, causing his halo to dim into a permanent, guttering wound.",
+   "people": [],
+   "place": "The Outland plague-field",
+   "kind": "turning_point",
+   "parts": [
+    14,
+    15,
+    16
+   ]
+  },
+  {
+   "era": "The Outland Campaign and the Fall",
+   "when": "shortly after renouncing Tyr",
+   "title": "Pact with the pulsing blade",
+   "text": "Vaelor claims a pulsing sword from the dead that offers dominion, accepting its pact before the blade mocks his weakness and vanishes.",
+   "people": [],
+   "place": "The Outland plague-field",
+   "kind": "turning_point",
+   "parts": [
+    15,
+    16
+   ]
+  },
+  {
+   "era": "The Fallen Sovereign",
+   "when": "",
+   "title": "Manifestation of black wings",
+   "text": "On the road back to Eryndor, black wings burst from Vaelor's back during battle, and his inner light shifts into the hue of a dark bruise.",
+   "people": [],
+   "place": "The road to Eryndor",
+   "kind": "other",
+   "parts": [
+    16,
+    17
+   ]
+  },
+  {
+   "era": "The Fallen Sovereign",
+   "when": "",
+   "title": "Branded the Fallen Sovereign",
+   "text": "High Priest Voss publicly labels Vaelor the Fallen Sovereign, prompting Vaelor to laugh at the priest's transparent fear before departing the realm.",
+   "people": [
+    "High Priest Aurelian Voss"
+   ],
+   "place": "Eryndor cathedral",
+   "kind": "conflict",
+   "parts": [
+    17,
+    18
+   ]
+  },
+  {
+   "era": "The Fallen Sovereign",
+   "when": "",
+   "title": "The pursuit of absolute dominion",
+   "text": "After learning of his father's passing and his mother's seclusion, Vaelor wanders the world gathering allies and power to build an order ruled by undisputed strength.",
+   "people": [
+    "Lord Cassian Duskyrn",
+    "Lady Seraphine Duskyrn"
+   ],
+   "place": "",
+   "kind": "journey",
+   "parts": [
+    18,
+    19
+   ]
+  }
+ ],
+ "people": [
+  {
+   "name": "Lady Seraphine Duskyrn",
+   "aliases": [
+    "Lady Seraphine",
+    "Seraphine"
+   ],
+   "group": "family",
+   "role": "mother",
+   "taught": "",
+   "feeling": "complicated",
+   "why": "She was the only person who never feared him, but her love was powerless to prevent the temple from claiming him.",
+   "status": "alive",
+   "era": "",
+   "summary": "Vaelor's mother, who sheltered him and loved him fiercely before temple guards pried him from her hands.",
+   "parts": [
+    1,
+    2,
+    3,
+    4,
+    6,
+    10,
+    18
+   ]
+  },
+  {
+   "name": "Lord Cassian Duskyrn",
+   "aliases": [
+    "Lord Cassian",
+    "Cassian"
+   ],
+   "group": "family",
+   "role": "father, head of House Duskyrn",
+   "taught": "skipping stones, losing gracefully at dice, constellation names",
+   "feeling": "resents",
+   "why": "He failed to protect Vaelor from the Order and never sent a single letter to his son afterward.",
+   "status": "dead",
+   "era": "",
+   "summary": "Vaelor's quiet noble father, who sought to teach him small childhood pastimes but stood helpless when the church took him.",
+   "parts": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    10,
+    11,
+    18,
+    19
+   ]
+  },
+  {
+   "name": "High Priest Aurelian Voss",
+   "aliases": [
+    "Voss",
+    "Aurelian Voss"
+   ],
+   "group": "enemy",
+   "role": "High Priest of Tyr in Eryndor",
+   "taught": "",
+   "feeling": "resents",
+   "why": "He used Vaelor as a political prop, engineered his removal from his family, and condemned him upon his return.",
+   "status": "alive",
+   "era": "",
+   "summary": "The calculating leader of Tyr's clergy who turned Vaelor into a national symbol and later named him the Fallen Sovereign.",
+   "parts": [
+    2,
+    3,
+    5,
+    6,
+    12,
+    13,
+    17,
+    18
+   ]
+  },
+  {
+   "name": "Ser Aldric Vane",
+   "aliases": [
+    "Aldric",
+    "Aldric Vane"
+   ],
+   "group": "mentor",
+   "role": "master-at-arms of the Silver Order",
+   "taught": "swordsmanship and reading physical cues",
+   "feeling": "respects",
+   "why": "He treated Vaelor without hollow worship or fear, providing honest and rigorous martial training.",
+   "status": "unknown",
+   "era": "Wards of the Silver Order",
+   "summary": "The seasoned knight who trained Vaelor to anticipate an opponent's movements and fear before strikes occurred.",
+   "parts": [
+    7,
+    8,
+    13
+   ]
+  },
+  {
+   "name": "Corvin Ashe",
+   "aliases": [],
+   "group": "friend",
+   "role": "fellow initiate in the Silver Order",
+   "taught": "",
+   "feeling": "complicated",
+   "why": "He offered sincere companionship without an agenda, which unsettled Vaelor because it defied strategic calculation.",
+   "status": "unknown",
+   "era": "Wards of the Silver Order",
+   "summary": "A persistent initiate whose unconditional friendship frightened Vaelor into pushing him away.",
+   "parts": [
+    8,
+    9
+   ]
+  },
+  {
+   "name": "Sister Meris",
+   "aliases": [],
+   "group": "friend",
+   "role": "temple gardener",
+   "taught": "",
+   "feeling": "grateful",
+   "why": "She gave him quiet refuge and treated him like an ordinary child rather than a holy symbol.",
+   "status": "unknown",
+   "era": "Wards of the Silver Order",
+   "summary": "An elderly gardener who tended to Vaelor's wounds and offered him peaceful companionship in her herb garden.",
+   "parts": [
+    9,
+    10
+   ]
+  }
+ ],
+ "dropped": [],
+ "character": "vaelor",
+ "source": "data/documents/characters/Vaelor.pdf",
+ "version": "18eb02ea38f37116",
+ "parts": {
+  "1": "p. 1",
+  "2": "p. 2",
+  "3": "p. 3",
+  "4": "p. 4",
+  "5": "p. 5",
+  "6": "p. 6",
+  "7": "p. 7",
+  "8": "p. 8",
+  "9": "p. 9",
+  "10": "p. 10",
+  "11": "p. 11",
+  "12": "p. 12",
+  "13": "p. 13",
+  "14": "p. 14",
+  "15": "p. 15",
+  "16": "p. 16",
+  "17": "p. 17",
+  "18": "p. 18",
+  "19": "p. 19"
+ },
+ "model": "gemini-flash-latest",
+ "read": "2026-11-29 15:35",
+ "by": "scribe stories"
+}
