@@ -52,6 +52,10 @@ def _clean(text: str, limit: int) -> str:
     return str(text or "").strip()[:limit]
 
 
+def _sentence(text: str) -> str:
+    return text[:1].upper() + text[1:] + ("" if text.endswith(".") else ".")
+
+
 class Art:
     def __init__(self, folder: Path):
         self.dir = folder
@@ -108,7 +112,7 @@ class Art:
         clone = data["clone"]
         if clone:
             used = set(clone["samples"])
-            clone = {k: clone.get(k, "") for k in ("made", "by", "verify", "key")} | {
+            clone = {k: clone.get(k, "") for k in ("made", "by", "verify", "key", "note")} | {
                 "samples": len(used), "stale": used != {i["id"] for i in of("sample")[:MAX_SAMPLES]}}
         return {"picture": data["picture"], "voice": data["voice"], "pictures": of("picture"),
                 "samples": of("sample"), "phrases": of("phrase"), "clone": clone,
@@ -181,9 +185,14 @@ class Art:
             return item
 
     # -- their voice clone -----------------------------------------------------------
-    # `accounts` are ElevenLabs keys in the order to try them (server/voice_clone.py).
-    # A voice lives in the account that made it: "voices" keeps its id in each account
-    # (by the key's fingerprint), and another account learns it from the same samples.
+    # `accounts` are ElevenLabs keys, and this PC, in the order to try them
+    # (server/voice_clone.py, server/voice_local.py). A voice lives in the account
+    # that made it: "voices" keeps its id in each account (by the key's
+    # fingerprint), and another account learns it from the same samples.
+
+    def _inputs(self, who: str, items: list[dict]) -> tuple[list[Path], list[dict]]:
+        """The samples' files, and what each is: its name, and the words typed for it (this PC needs them)."""
+        return [self.path(who, i) for i in items], [{"name": i["name"], "text": i.get("text", "")} for i in items]
 
     @staticmethod
     def _voices(clone: dict, accounts) -> dict:
@@ -203,7 +212,10 @@ class Art:
                 if not getattr(exc, "account", False):
                     raise
                 skipped.append(f"{account.label}: {exc}")
-        raise ValueError("no ElevenLabs key could do it. " + "; ".join(skipped) if skipped else "no ElevenLabs key")
+        if len(skipped) == 1:
+            raise ValueError(skipped[0])
+        raise ValueError(" ".join(["None of them could do it.", *(_sentence(s) for s in skipped)]) if skipped
+                         else "nothing to make the voice with")
 
     def make_clone(self, who: str, accounts, name: str, by: str, clean: bool = False) -> tuple[dict, list[str]]:
         """
@@ -213,14 +225,14 @@ class Art:
         samples = [i for i in self._data(who)["items"] if i["kind"] == "sample" and not i.get("deleted")][-MAX_SAMPLES:]
         if not samples:
             raise ValueError("put up a voice sample first")
-        paths = [self.path(who, i) for i in samples]
-        made, account, skipped = self._first(accounts, lambda a: a.clone(name, paths, clean=clean))
+        paths, notes = self._inputs(who, samples)
+        made, account, skipped = self._first(accounts, lambda a: a.clone(name, paths, clean=clean, notes=notes))
         with self._lock:
             data = self._data(who)
             old = data["clone"]
             data["clone"] = {"voices": {account.fingerprint: made["voice_id"]}, "samples": [i["id"] for i in samples],
                              "clean": clean, "made": _now(), "by": by, "key": account.label,
-                             "verify": bool(made.get("requires_verification"))}
+                             "note": made.get("note", ""), "verify": bool(made.get("requires_verification"))}
             self._save(who, data)
         before = self._voices(old, accounts) if old else {}
         for a in accounts:
@@ -241,8 +253,9 @@ class Art:
                 made = [i for i in data["items"] if i["id"] in clone["samples"] and self.path(who, i).is_file()]
                 if not made:
                     raise ValueError("the samples it was made from are gone: make it again")
-                voices[account.fingerprint] = account.clone(name, [self.path(who, i) for i in made],
-                                                             clean=clone.get("clean", False))["voice_id"]
+                paths, notes = self._inputs(who, made)
+                voices[account.fingerprint] = account.clone(name, paths, clean=clone.get("clean", False),
+                                                             notes=notes)["voice_id"]
                 self._keep_voices(who, voices)
             return account.say(voices[account.fingerprint], text)
 

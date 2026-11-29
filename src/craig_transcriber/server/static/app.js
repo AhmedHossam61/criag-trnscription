@@ -2063,9 +2063,12 @@ function drawArt(a, note = null) {
     el("div", { class: "art-buttons" },
       filePicker("Change the greeting…", sampleTypes, false, (files) => upload("voices", files, uploaded(true), true))));
 
+  // The voice on this PC learns from one sample with its words typed in; ElevenLabs from the sound alone
+  const local = a.keys.includes(a.local.label), localFirst = a.keys[0] === a.local.label;
   const sampleRow = (s) => {
     const words = el("input", { type: "text", class: "art-words", dir: "auto", value: s.text, maxlength: 2000,
-      placeholder: "What it says (optional)", "aria-label": `What ${s.name} says` });
+      placeholder: local ? "What it says (the voice on this PC needs it)" : "What it says (optional)",
+      "aria-label": `What ${s.name} says` });
     words.addEventListener("change", async () => {
       try { await api(`${base}/items/${s.id}`, jsonBody("PUT", { text: words.value })); tell(`Saved what ${named(s)} says.`); }
       catch (e) { tell(e.message, true); }
@@ -2076,7 +2079,7 @@ function drawArt(a, note = null) {
   };
   const samples = el("section", { class: "art-section" },
     el("h3", { text: "Voice samples" }),
-    el("p", { class: "form-hint", text: `Every voice put up here, greetings too, is a sample the voice clone learns ${whose} voice from. One voice only, with no music or anyone talking over it; clips of 10 to 30 seconds, a minute or two in all, are plenty.` }),
+    el("p", { class: "form-hint", text: `Every voice put up here, greetings too, is a sample the voice clone learns ${whose} voice from. One voice only, with no music or anyone talking over it; clips of 10 to 30 seconds, a minute or two in all, are plenty.${local ? " The voice on this PC learns from one of them: 5 to 10 seconds, with exactly what it says typed in." : ""}` }),
     a.samples.length ? el("ul", { class: "art-list" }, a.samples.map(sampleRow)) : el("p", { class: "muted", text: "No samples yet." }),
     el("div", { class: "art-buttons" }, filePicker("Add samples…", sampleTypes, true, (files) => upload("voices", files, uploaded(false)))));
 
@@ -2084,7 +2087,7 @@ function drawArt(a, note = null) {
   const clone = el("section", { class: "art-section" }, el("h3", { text: "Voice clone" }));
   const made = a.clone;
   if (!a.keys.length) {
-    clone.append(el("p", { class: "form-hint", text: `No ElevenLabs key for ${dm ? "the DM" : a.name} yet. Whoever runs the site adds ${a.clone_key} (or ELEVEN_API_KEY, for everyone) to .env, and then ${whose} voice can be made here from the samples.` }));
+    clone.append(el("p", { class: "form-hint", text: `Nothing can make ${whose} voice yet. Whoever runs the site sets up the voice on this PC (free: ${a.local.setup}), or adds ${a.clone_key} (or ELEVEN_API_KEY, for everyone) to .env for a paid ElevenLabs plan. Then it's made here from the samples.` }));
   } else {
     const clean = el("input", { type: "checkbox" });
     const make = el("button", { class: made ? "btn" : "btn btn-primary", type: "button" }, made ? "Make it again" : "Make the voice");
@@ -2092,7 +2095,7 @@ function drawArt(a, note = null) {
     make.addEventListener("click", async () => {
       make.disabled = true;
       make.textContent = "Making the voice…";
-      tell("ElevenLabs is learning the voice: a few seconds.");
+      tell("Learning the voice: a few seconds.");
       const ok = await act(() => api(`${base}/clone`, jsonBody("POST", { clean: clean.checked })), (next) => ({ text: [next.switched,
         next.clone.verify ? "Made, but ElevenLabs wants to verify the voice before it speaks: do that under Voices on elevenlabs.io."
           : "The voice is ready: write something for it to say."].filter(Boolean).join(" ") }), false);
@@ -2101,9 +2104,11 @@ function drawArt(a, note = null) {
     const n = a.samples.length;
     clone.append(...[
       el("p", { class: "form-hint" + (made && made.stale ? " warn" : ""), text: made
-        ? `Made by ${made.by} on ${made.made.slice(0, 10)} from ${plural(made.samples, "sample")}${made.key ? `, with ${made.key}` : ""}.${made.stale ? " The samples have changed since: make it again to learn from them." : ""}`
-        : n ? `ElevenLabs learns it from ${n > 25 ? "the 25 newest samples" : n === 1 ? "the sample" : `the ${n} samples`}, in a few seconds.`
-        : "Put up a voice sample first." }),
+        ? `Made by ${made.by} on ${made.made.slice(0, 10)} ${made.note ? `with ${made.key}, ${made.note}` : `from ${plural(made.samples, "sample")}${made.key ? `, with ${made.key}` : ""}`}.${made.stale ? " The samples have changed since: make it again to learn from them." : ""}`
+        : !n ? "Put up a voice sample first."
+        : localFirst ? `This PC learns it from one sample: the newest with what it says typed in, ${a.local.shortest} to ${a.local.longest} seconds long (5 to 10 is best).`
+        : `ElevenLabs learns it from ${n > 25 ? "the 25 newest samples" : n === 1 ? "the sample" : `the ${n} samples`}, in a few seconds.` }),
+      local && n && !a.samples.some((s) => s.text.trim()) ? el("p", { class: "form-hint warn", text: `Type in what a short sample says (${a.local.shortest} to ${a.local.longest} seconds): the voice on this PC learns from one with its words.` }) : null,
       made && made.verify ? el("p", { class: "form-hint warn", text: "ElevenLabs wants to verify this voice before it speaks: do that under Voices on elevenlabs.io." }) : null,
       a.keys.length > 1 ? el("p", { class: "form-hint", text: `Keys, in the order they're tried: ${a.keys.join(", ")}. When one is out of credits the next takes over, and learns the voice from the same samples first.` }) : null,
       el("div", { class: "art-buttons" }, make,
@@ -2112,7 +2117,7 @@ function drawArt(a, note = null) {
     if (made) {
       const text = el("textarea", { dir: "auto", rows: 3, maxlength: a.max_phrase, placeholder: `What should ${dm ? "the DM" : a.name} say?` });
       const count = el("span", { class: "art-sub" });
-      const counted = () => { count.textContent = `${text.value.length} / ${a.max_phrase} · each character comes off the ElevenLabs quota`; };
+      const counted = () => { count.textContent = `${text.value.length} / ${a.max_phrase} · ${localFirst ? "free on this PC" : "each character comes off the ElevenLabs quota"}`; };
       counted();
       text.addEventListener("input", counted);
       const go = el("button", { class: "btn btn-primary", type: "submit" }, "Say it");
@@ -2123,6 +2128,7 @@ function drawArt(a, note = null) {
         if (!text.value.trim()) return text.focus();
         go.disabled = true;
         go.textContent = "Saying it…";
+        if (localFirst) tell("This PC is saying it. After a few quiet minutes the first phrase takes longer: the model is waking up.");
         const ok = await act(() => api(`${base}/say`, jsonBody("POST", { text: text.value })), (next) => {
           requestAnimationFrame(() => { const hear = $(`[data-art="${next.said}"] .voice-btn`); if (hear) hear.click(); });
           return { text: [next.switched, "Said, and kept below: hear it again, download it or greet with it."].filter(Boolean).join(" ") };

@@ -11,7 +11,8 @@ When one is out of credits (or refused), the next takes over, as with the
 Gemini keys. A voice lives in the account that made it, so the next account
 first learns it from the same samples. .env is read on each use, so a new key
 needs no restart. Instant cloning needs a paid ElevenLabs plan, and every
-phrase costs its length in characters from that account's quota.
+phrase costs its length in characters from that account's quota. The voice on
+this PC (server/voice_local.py) is free, and joins the list first or last.
 """
 
 from __future__ import annotations
@@ -73,10 +74,13 @@ def _refusal(response) -> VoiceCloneError:
     elif isinstance(detail, list):
         detail = "; ".join(str(d.get("msg", d)) if isinstance(d, dict) else str(d) for d in detail)
     code = response.status_code
+    # A free plan has no cloning: ElevenLabs says so with a 400, "Your subscription does not include ..."
+    plan = any(w in f"{status} {detail}".lower() for w in ("subscription", "upgrade", "your plan"))
     what = ("the key is out of ElevenLabs credits" if "quota" in status else
+            "the key's ElevenLabs plan doesn't include it" if plan else
             {401: "ElevenLabs refused the key", 402: "the ElevenLabs plan doesn't allow it",
              429: "ElevenLabs is busy, or the quota is used up"}.get(code, f"ElevenLabs said no ({code})"))
-    about_account = code in ACCOUNT_CODES or any(w in status for w in ("quota", "limit", "credit", "subscription"))
+    about_account = code in ACCOUNT_CODES or plan or any(w in status for w in ("quota", "limit", "credit"))
     return VoiceCloneError(f"{what}: {detail}" if detail else what, account=about_account)
 
 
@@ -101,8 +105,12 @@ class ElevenLabs:
             raise _refusal(response)
         return response
 
-    def clone(self, name: str, samples: list[Path], clean: bool = False) -> dict:
-        """A new voice from the samples: its voice_id, and whether ElevenLabs wants to verify it first."""
+    def clone(self, name: str, samples: list[Path], clean: bool = False, notes: list[dict] | None = None) -> dict:
+        """
+        A new voice from the samples: its voice_id, and whether ElevenLabs wants to
+        verify it first. `notes` (each sample's name and words) are for the voice on
+        this PC (server/voice_local.py); ElevenLabs learns from the sound alone.
+        """
         files = [("files", (p.name, p.read_bytes(), AUDIO_TYPES.get(p.suffix.lower(), "application/octet-stream")))
                  for p in samples]
         body = self._call("POST", "/voices/add", files=files,

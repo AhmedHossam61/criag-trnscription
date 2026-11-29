@@ -135,10 +135,22 @@ session_days = 30          # how long a login lasts before signing in again
 
 [voices]
 # Voice clones: on each character's Picture and voice page, their player puts
-# up samples, ElevenLabs makes the voice from them, and it says what they type.
-# The keys go in .env as ELEVEN_API_KEY_<character> (ELEVEN_API_KEY_vaelor,
-# ELEVEN_API_KEY_vaelor_2; ELEVEN_API_KEY_dm for the DM), or ELEVEN_API_KEY for
-# everyone. One out of credits hands over to the next: theirs, everyone's, then
-# the other characters'. Instant cloning needs a paid ElevenLabs plan.
+# up samples, a voice is made from them, and it says what they type.
+#
+# The voice on this PC: free, and nothing leaves the computer. VoiceTut-TTS
+# (Egyptian Arabic and English); scripts\setup_voice.cmd sets it up once. The
+# site starts it on the first phrase and lets go of the GPU after local_idle.
+# It learns from one sample, 2 to 20 seconds, with its words typed in.
+local = "first"                    # "first" or "last" among the ElevenLabs keys, or "off"
+local_model = "mohammedaly22/VoiceTut-TTS"   # or "k2-fsa/OmniVoice"; run the setup again after changing it
+local_python = ".venv-voice/Scripts/python.exe"
+local_steps = 32                   # 16 is faster, more is cleaner
+local_idle = 300                   # seconds without a phrase before it lets go of the GPU
+#
+# ElevenLabs: the keys go in .env as ELEVEN_API_KEY_<character>
+# (ELEVEN_API_KEY_vaelor, ELEVEN_API_KEY_vaelor_2; ELEVEN_API_KEY_dm for the
+# DM), or ELEVEN_API_KEY for everyone. One out of credits hands over to the
+# next: theirs, everyone's, then the other characters'. Instant cloning needs a
+# paid ElevenLabs plan.
 model = "eleven_multilingual_v2"   # or "eleven_v3": more feeling, more languages
-max_phrase = 500                   # characters per phrase; each costs that much of the quota
+max_phrase = 500                   # characters per phrase; on ElevenLabs each costs that much of the quota

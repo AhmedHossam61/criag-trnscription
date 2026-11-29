@@ -32,6 +32,12 @@ scripts\setup.cmd qwencleo
 
 This installs torch, the speech model, and this project (`scribe`, the archive and the chat UI).
 
+The voice clones on the lore site can run on this PC too, in an environment of their own (D.9, "A voice on this PC"):
+
+```cmd
+scripts\setup_voice.cmd
+```
+
 If you ever change `pyproject.toml` or move the folder, re-install the project into the environment:
 
 ```powershell
@@ -445,6 +451,12 @@ ELEVEN_API_KEY_vaelor_2=...   # and a second one
 ELEVEN_API_KEY=...            # one for everyone (ELEVEN_API_KEY_2, ... more; ELEVEN_API_KEY_dm is the DM's own)
 ```
 As with the Gemini keys, when one is out of credits (or refused) the next takes over: the character's own keys first, then everyone's, then the other characters' own. A voice lives in the ElevenLabs account that made it, so the next account first learns it from the same samples (a few seconds, once). The page lists the keys in that order, says when one was skipped and why, and shows which key said each phrase. The site reads `.env` each time, so a new key needs no restart. Instant cloning needs a paid ElevenLabs plan, and each phrase costs its length in characters from that account's quota. Good samples are one voice with no music or anyone talking over it; a minute or two of clips in all is plenty. New or deleted samples don't change a voice already made: the page says so, and **Make it again** makes a new one and removes the old one from ElevenLabs. Which ElevenLabs model speaks is `model` under `[voices]` in `config\rag.toml`: `eleven_multilingual_v2`, or `eleven_v3` for more feeling.
+
+**A voice on this PC (free).** Without a paid ElevenLabs plan, the voice can be made on this computer, and nothing leaves it: VoiceTut-TTS, a model for Egyptian Arabic mixed with English (built on OmniVoice, by the author of QwenCleo). Set it up once, from **cmd**:
+```cmd
+scripts\setup_voice.cmd
+```
+It makes its own environment, `.venv-voice` (OmniVoice needs transformers 5, which the transcription environment mustn't get), downloads torch, the model and its audio tokenizer (about 5 GB in all), and says a test line into `data\art\_local\voice-check.wav`: listen to it. From then on the Picture and voice pages list **this PC** among the keys, first (`local = "first"` under `[voices]`) or after them (`"last"`), with no restart. It learns from one sample, not all of them: the newest one whose words are typed in under **What it says**, 2 to 20 seconds long. 5 to 10 seconds of one clear voice is best, and the words must be exactly what's said. **Make the voice** only picks that sample, so it's instant. The first **Say it** starts the model in the background, so it takes longer while the model loads; after that a phrase takes roughly as long as it lasts. After `local_idle` seconds (5 minutes) without a phrase it leaves and gives the GPU back, so transcription can use it. `local_steps = 16` is faster and a little rougher. Its English is good; its Egyptian Arabic gets more words wrong, so say it again or reword it. When it fails, the page says why, and `data\art\_local\worker.log` has the details. `local_model = "k2-fsa/OmniVoice"` uses the base model instead (600+ languages); after changing it, download it with `set VOICE_MODEL=k2-fsa/OmniVoice && scripts\setup_voice.cmd`.
 
 **The party picture.** `banner` under `[party]` in `config\rag.toml` is a picture of the whole party. It sits at the top of Home, waking with the crest the first time Home opens, and behind the sign-in card. Unlike the rest of the site, it is visible before signing in, like the crest. `banner_x` and `banner_y` in each character's entry say where they stand in it, in percent from its left and top. Pointing at a portrait in Home's party list lights that character up in the picture, and clicking someone in the picture opens their page. Change the picture and re-measure: open it, find each character's middle, and divide by the width and height.
 

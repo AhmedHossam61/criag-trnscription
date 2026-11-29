@@ -5,6 +5,7 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
+from craig_transcriber.rag.art import Art
 from craig_transcriber.rag.engine import RagEngine
 from craig_transcriber.server.app import create_app
 from craig_transcriber.server.auth import User, hash_password, save_users
@@ -35,7 +36,7 @@ class FakeVoices:
         self.label, self.fingerprint, self.out = label, f"fp-{label}", out
         self.made, self.said, self.forgot = [], [], []
 
-    def clone(self, name, samples, clean=False):
+    def clone(self, name, samples, clean=False, notes=None):
         self._credits()
         self.made.append((name, [p.read_bytes() for p in samples], clean))
         return {"voice_id": f"{self.label}-v{len(self.made)}", "requires_verification": False}
@@ -224,7 +225,26 @@ def test_a_key_out_of_credits_hands_over_to_the_next(engine):
     shared.out = True
     r = abdo.post("/api/art/arnok/say", json={"text": "Hi"})
     assert r.status_code == 422
-    assert r.json()["detail"].startswith("No ElevenLabs key could do it. ELEVEN_API_KEY_arnok: the key is out of")
+    assert r.json()["detail"].startswith("None of them could do it. ELEVEN_API_KEY_arnok: the key is out of")
+
+
+def test_a_voice_made_before_keys_took_turns(tmp_path):
+    # A clone kept as one voice_id lives in the first key's account; another account learns it when it must
+    art = Art(tmp_path)
+    sample = art.add("kael", "sample", "one.wav", WAV, "Seif")
+    data = json.loads((tmp_path / "kael" / "art.json").read_text(encoding="utf-8"))
+    data["clone"] = {"voice_id": "old", "samples": [sample["id"]], "made": "2026-11-01 10:00:00", "by": "Seif", "verify": False}
+    (tmp_path / "kael" / "art.json").write_text(json.dumps(data), encoding="utf-8")
+    assert art.view("kael")["clone"]["key"] == ""
+
+    own, shared = FakeVoices("ELEVEN_API_KEY_kael"), FakeVoices("ELEVEN_API_KEY")
+    art.say("kael", [own, shared], "Still mine.", "Seif", "VAKT · Kael")
+    assert own.said == [("old", "Still mine.")] and shared.made == []
+    own.out = True
+    phrase, skipped = art.say("kael", [own, shared], "Now theirs.", "Seif", "VAKT · Kael")
+    assert phrase["key"] == "ELEVEN_API_KEY" and len(skipped) == 1 and shared.made[0][1] == [WAV]
+    clone = json.loads((tmp_path / "kael" / "art.json").read_text(encoding="utf-8"))["clone"]
+    assert "voice_id" not in clone and clone["voices"] == {"fp-ELEVEN_API_KEY_kael": "old", "fp-ELEVEN_API_KEY": "ELEVEN_API_KEY-v1"}
 
 
 def test_the_dm_changes_their_own(engine):
@@ -303,3 +323,10 @@ def test_what_is_sent_to_elevenlabs(tmp_path):
     with pytest.raises(VoiceCloneError) as caught:
         wrong.say("abc", "hi")
     assert not caught.value.account
+    # A free plan can't clone: a 400, but about the account, so the next key may
+    free = ElevenLabs("free-key", transport=httpx.MockTransport(lambda r: httpx.Response(400, json={"detail": {
+        "status": "can_not_use_instant_voice_cloning",
+        "message": "Your subscription does not include instant voice cloning. Please upgrade your plan."}})))
+    with pytest.raises(VoiceCloneError, match="plan doesn't include it: Your subscription does not") as caught:
+        free.clone("VAKT · Kael", [sample])
+    assert caught.value.account

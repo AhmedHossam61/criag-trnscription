@@ -58,6 +58,12 @@ class VoicesConfig:
     # one out of credits hands over to the next (server/voice_clone.py).
     model: str = "eleven_multilingual_v2"   # eleven_v3 speaks with more feeling
     max_phrase: int = 500                    # characters per phrase: each one costs that much of the quota
+    # The voice on this PC (server/voice_local.py): free, set up by scripts/setup_voice.cmd.
+    local: str = "last"                      # tried "first" or "last" among the keys, or "off"
+    local_model: str = "mohammedaly22/VoiceTut-TTS"   # Egyptian Arabic and English; or "k2-fsa/OmniVoice"
+    local_python: str = ".venv-voice/Scripts/python.exe"
+    local_steps: int = 32                    # diffusion steps: 16 is faster, more is cleaner
+    local_idle: int = 300                    # seconds without a phrase before it lets go of the GPU
 
 
 @dataclass

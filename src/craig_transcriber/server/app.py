@@ -32,7 +32,7 @@ are refused.
     POST   /api/art/{who}/pictures  one file, shown from then on;  POST .../voices samples ("greet": the first greets)
     PUT    /api/art/{who}         {"picture"?, "voice"?}: which is used ("" the original in assets/)
     PUT    /api/art/{who}/items/{id}  {"text"}: what a sample says;  DELETE puts one aside, POST .../restore
-    POST   /api/art/{who}/clone   {"clean"}: ElevenLabs makes their voice from the samples;  .../say {"text"}
+    POST   /api/art/{who}/clone   {"clean"}: ElevenLabs (or this PC) makes their voice from the samples;  .../say {"text"}
     GET    /api/welcome           who greets you (as at sign-in): Home shows it when you come back after a while
     GET    /api/lore              lore notes, the fields each kind of suggestion has
     POST   /api/lore/suggestions  {"kind", "target", "fields", "source"}: waits for review (an admin's or DM's goes in)
@@ -107,6 +107,7 @@ from .comics import cast, load_comics
 from .plans import FIELDS as PLAN_FIELDS, STATUSES as PLAN_STATUSES, Plans, Viewer
 from .images import sized
 from .voice_clone import ElevenLabs, VoiceCloneError, find_keys
+from .voice_local import LONGEST, SHORTEST, LocalVoice
 
 STATIC = Path(__file__).with_name("static")
 EMBLEM_TYPES = (".png", ".svg", ".webp", ".jpg", ".jpeg")
@@ -278,7 +279,7 @@ class ArtText(BaseModel):
 
 
 class CloneRequest(BaseModel):
-    clean: bool = False                       # ElevenLabs takes the background noise out first
+    clean: bool = False                       # the background noise comes out first
 
 
 class SayRequest(BaseModel):
@@ -687,12 +688,23 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
     # -- pictures and voices put up on the site, and the voice clone ----------------
     # A character's: their player, the DM or an admin. The DM's own ("dm"): the DM or an admin.
 
-    def elevenlabs(names: list[str]) -> list:
-        """Every ElevenLabs key's account, in the order to try them: theirs, everyone's, then the others'."""
-        return [ElevenLabs(key, config.voices.model, label=label) for label, key in find_keys(names)]
+    local_python = config.path(config.voices.local_python)
+    local_voice = (LocalVoice(local_python, config.voices.local_model, art.dir / "_local",
+                              steps=config.voices.local_steps, idle=config.voices.local_idle)
+                   if local_python and voice_maker is None else None)
 
-    make_voice = voice_maker or elevenlabs        # tests bring their own
-    cloning, cloning_lock = set(), threading.Lock()   # whose voice ElevenLabs is making now
+    def voice_makers(names: list[str]) -> list:
+        """
+        What can make and speak a voice, in the order to try them: the ElevenLabs keys
+        (theirs, everyone's, then the others'), and this PC first or last.
+        """
+        keys = [ElevenLabs(key, config.voices.model, label=label) for label, key in find_keys(names)]
+        if local_voice is None or config.voices.local == "off" or not local_voice.ready():
+            return keys
+        return [local_voice, *keys] if config.voices.local == "first" else [*keys, local_voice]
+
+    make_voice = voice_maker or voice_makers      # tests bring their own
+    cloning, cloning_lock = set(), threading.Lock()   # whose voice is being made now
 
     def art_owner(request: Request, owner: str) -> dict:
         """Whose picture and voice, if they may change them, and the originals in assets/."""
@@ -723,8 +735,10 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
     def voice_for(o: dict) -> list:
         accounts = make_voice(o["names"])
         if not accounts:
-            raise HTTPException(422, f"No ElevenLabs key for {o['name']} yet: whoever runs the site adds "
-                                     f"{env_name(o)} (or ELEVEN_API_KEY, for everyone) to .env.")
+            raise HTTPException(422, f"Nothing can make {o['name']}'s voice yet: whoever runs the site sets up "
+                                     "the voice on this PC (scripts\\setup_voice.cmd, free), or adds "
+                                     f"{env_name(o)} (or ELEVEN_API_KEY, for everyone) to .env, for a paid "
+                                     "ElevenLabs plan.")
         return accounts
 
     def switched(skipped: list[str], used: str) -> str:
@@ -746,6 +760,8 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
             "original_video": bool(o["picture"] and o["picture"].suffix.lower() in VIDEO_TYPES),
             "types": {k: ART_TYPES[k] for k in ("picture", "sample")}, "max_mb": config.server.max_upload_mb,
             "keys": [a.label for a in make_voice(o["names"])], "clone_key": env_name(o),
+            "local": {"label": LocalVoice.label, "ready": bool(local_voice and local_voice.ready()),
+                      "setup": "scripts\\setup_voice.cmd", "shortest": SHORTEST, "longest": LONGEST},
             "cloning": key in cloning, "max_phrase": config.voices.max_phrase}
 
     def read_upload(upload_file: UploadFile) -> tuple[str, bytes]:
@@ -821,8 +837,9 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
     @app.post("/api/art/{owner}/clone")
     def art_clone(request: Request, owner: str, req: CloneRequest | None = None):
         """
-        ElevenLabs makes their voice from the newest samples (a few seconds), with the
-        first key that has credits left; one made before is let go.
+        Their voice is made from the newest samples by the first key with credits left:
+        ElevenLabs (a few seconds), or this PC (one sample, with its words); one made
+        before is let go.
         """
         o = art_owner(request, owner)
         accounts = voice_for(o)
@@ -849,8 +866,7 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
         if not text:
             raise HTTPException(422, "Write what they should say.")
         if len(text) > config.voices.max_phrase:
-            raise HTTPException(422, f"At most {config.voices.max_phrase} characters at a time: "
-                                     "each one costs a character of the ElevenLabs quota.")
+            raise HTTPException(422, f"At most {config.voices.max_phrase} characters at a time.")
         accounts = voice_for(o)
         item, skipped = art_call(lambda: art.say(o["key"], accounts, text, who(request), f"{party} · {o['name']}"))
         return art_page(o, said=item["id"], switched=switched(skipped, item["key"]))

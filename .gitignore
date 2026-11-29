@@ -3,6 +3,7 @@ __pycache__/
 *.py[codz]
 *$py.class
 .venv-qwencleo/
+.venv-voice/
 .claude/
 # C extensions
 *.so
