@@ -1,9 +1,11 @@
 """
-The voice on this PC: free, and nothing leaves the computer. VoiceTut-TTS
-(Egyptian Arabic and English, built on OmniVoice) runs in its own venv,
-.venv-voice (scripts/setup_voice.cmd), as a worker the site starts on the first
-phrase (server/voice_worker.py); it leaves after a few idle minutes, so the GPU
-is free again. To the site it is one more key (server/voice_clone.py), "this
+The voice on this PC: free, and nothing leaves the computer. OmniVoice says
+English (and the rest), and VoiceTut-TTS, its Egyptian Arabic fine-tune, says
+phrases with Arabic letters; with only one of them downloaded, it says
+everything. They run in their own venv, .venv-voice (scripts/setup_voice.cmd),
+as a worker the site starts on the first phrase (server/voice_worker.py), one
+model on the GPU at a time; the site lets it go after a few idle minutes, so the
+GPU is free again. To the site it is one more key (server/voice_clone.py), "this
 PC", tried first or last ([voices] local in config/rag.toml).
 
 It learns a voice from one sample, not all of them: the newest one whose words
@@ -53,6 +55,46 @@ def _seconds(wav: Path) -> float:
         return w.getnframes() / w.getframerate()
 
 
+# The sounds OmniVoice makes itself. Any other [direction], like ElevenLabs' [calm], it
+# would read out: the mood comes from the sample instead.
+SOUNDS = ("laughter", "sigh", "confirmation-en", "question-en", "question-ah", "question-oh", "question-ei",
+          "question-yi", "surprise-ah", "surprise-oh", "surprise-wa", "surprise-yo", "dissatisfaction-hnn")
+TAG = re.compile(r"\[([^\[\]\n]{1,80})\]")
+
+
+def script(text: str) -> list[list]:
+    """
+    What the model is given, as [[words, seconds of silence after], ...]. A [pause]
+    ("[Brief pause, dry and condescending]" too) ends a part; [laughs] and [sighs] are
+    its [laughter] and [sigh]; other directions ([Calm, composed]) are left out.
+    """
+    parts, at = [["", 0.0]], 0
+    for m in TAG.finditer(text):
+        parts[-1][0] += text[at:m.start()]
+        at, tag = m.end(), m.group(1).strip().lower()
+        if tag in SOUNDS:
+            parts[-1][0] += f" [{tag}]"
+        elif re.search(r"laugh|chuckl|giggl", tag):
+            parts[-1][0] += " [laughter]"
+        elif re.search(r"\bsigh", tag):
+            parts[-1][0] += " [sigh]"
+        elif re.search(r"\bpause|\bsilen|\bbeat\b", tag):
+            parts[-1][1] = (0.4 if re.search(r"brief|short|small|slight|quick", tag)
+                            else 1.2 if re.search(r"long", tag) else 0.7)
+            parts.append(["", 0.0])
+    parts[-1][0] += text[at:]
+    said = []
+    for words, pause in parts:
+        words = " ".join(words.split())
+        if words:
+            said.append([words, pause])
+        elif said:              # a pause right after another one
+            said[-1][1] = round(said[-1][1] + pause, 2)
+    if said:
+        said[-1][1] = 0.0
+    return said
+
+
 class LocalVoice:
     """The voice on this PC, as one more key's account. Every refusal is about it, so the next key may do it."""
 
@@ -60,26 +102,35 @@ class LocalVoice:
     fingerprint = "this-pc"             # a voice made here lives in data/art/_local/, whichever model speaks
 
     def __init__(self, python: Path, model: str, folder: Path, steps: int = 32, idle: float = 300,
-                 timeout: float = 900, env: dict | None = None):
+                 timeout: float = 300, env: dict | None = None, arabic_model: str = ""):
         self.python, self.model, self.folder = Path(python), model, Path(folder)
+        self.arabic_model = arabic_model or model
         self.steps, self.idle, self.timeout = steps, idle, timeout
         self.env = env or {}            # tests bring a fake model
         self.log = self.folder / "worker.log"
         self._lock = threading.Lock()   # one phrase at a time: the GPU holds one model
         self._proc: subprocess.Popen | None = None
         self._answers: queue.Queue | None = None
+        self._idle_timer: threading.Timer | None = None
         atexit.register(self.stop)
 
-    def ready(self) -> bool:
-        """
-        Whether scripts/setup_voice.cmd finished with this model: it lists each model
-        it downloaded in .venv-voice/voice-ready.txt. A venv left half made isn't enough.
-        """
+    def _downloaded(self) -> list[str]:
+        """The models scripts/setup_voice.cmd finished with: it lists them in .venv-voice/voice-ready.txt."""
         try:
             listed = (self.python.parent.parent / "voice-ready.txt").read_text(encoding="utf-8").split()
         except OSError:
-            return False
-        return self.python.is_file() and self.model in listed
+            return []
+        return [m for m in (self.model, self.arabic_model) if m in listed]
+
+    def ready(self) -> bool:
+        """Whether setup finished with one of its models: a venv left half made isn't enough."""
+        return self.python.is_file() and bool(self._downloaded())
+
+    def models(self) -> tuple[str, str]:
+        """Which model says English, and which says Arabic: one says both if the other isn't downloaded."""
+        have = self._downloaded() or [self.model]
+        english = self.model if self.model in have else have[0]
+        return english, self.arabic_model if self.arabic_model in have else english
 
     def _files(self, voice_id: str) -> tuple[Path, Path]:
         if not re.fullmatch(r"local-[0-9a-f]+", voice_id):
@@ -94,7 +145,9 @@ class LocalVoice:
         self.folder.mkdir(parents=True, exist_ok=True)
         lengths = []
         for path, note in reversed(list(zip(samples, notes))):
-            words, title = (note.get("text") or "").strip(), note.get("name") or path.name
+            # Only what's said: a [direction] typed in with it isn't in the sound, and would mislead the model
+            words = " ".join(said for said, _ in script(note.get("text") or ""))
+            title = note.get("name") or path.name
             if not words:
                 continue
             voice_id = f"local-{secrets.token_hex(6)}"
@@ -117,11 +170,14 @@ class LocalVoice:
         wav, about = self._files(voice_id)
         if not (wav.is_file() and about.is_file()):
             raise VoiceCloneError("it doesn't have that voice any more: make it again", account=True)
+        parts = script(text)
+        if not parts:
+            raise VoiceCloneError("there's nothing to say once the [directions] are out", account=True)
         words = json.loads(about.read_text(encoding="utf-8"))["text"]
         out = self.folder / f"{voice_id}-{secrets.token_hex(4)}.wav"
         mp3 = out.with_suffix(".mp3")
         try:
-            self._ask({"text": text, "ref_audio": str(wav), "ref_text": words, "out": str(out)})
+            self._ask({"parts": parts, "ref_audio": str(wav), "ref_text": words, "out": str(out)})
             if not out.is_file():
                 raise VoiceCloneError("it said nothing", account=True)
             _ffmpeg("-i", str(out), "-codec:a", "libmp3lame", "-b:a", "128k", str(mp3))
@@ -146,8 +202,9 @@ class LocalVoice:
         if self._running():
             return self._answers
         self.folder.mkdir(parents=True, exist_ok=True)
-        command = [str(self.python), str(WORKER), "--model", self.model, "--steps", str(self.steps),
-                   "--idle", str(self.idle)]
+        english, arabic = self.models()
+        command = [str(self.python), str(WORKER), "--model", english, "--arabic-model", arabic, "--steps",
+                   str(self.steps), "--stuck", str(self.timeout * 0.6)]     # where it is goes to the log before it's stopped
         # Offline: setup downloaded the model, so nothing is fetched while a player waits
         env = os.environ | {"HF_HUB_OFFLINE": "1", "PYTHONUNBUFFERED": "1"} | self.env
         with open(self.log, "ab") as log:
@@ -169,27 +226,48 @@ class LocalVoice:
 
     def _ask(self, request: dict) -> dict:
         with self._lock:
-            for _ in range(2):
-                was_running = self._running()
-                answers = self._start()
-                try:
-                    self._proc.stdin.write((json.dumps(request) + "\n").encode("ascii"))
-                    self._proc.stdin.flush()
-                    line = answers.get(timeout=self.timeout)
-                except OSError:
-                    line = None
-                except queue.Empty:
-                    self.stop(kill=True)
-                    raise VoiceCloneError(f"it took more than {self.timeout:.0f} seconds", account=True) from None
-                if line is not None:
-                    answer = json.loads(line)
-                    if "error" in answer:
-                        raise VoiceCloneError(f"it failed ({answer['error']}; more in {self.log})", account=True)
-                    return answer
+            try:
+                return self._send(request)
+            finally:
+                self._wait_idle()
+
+    def _send(self, request: dict) -> dict:
+        for _ in range(2):
+            was_running = self._running()
+            answers = self._start()
+            try:
+                self._proc.stdin.write((json.dumps(request) + "\n").encode("ascii"))
+                self._proc.stdin.flush()
+                line = answers.get(timeout=self.timeout)
+            except OSError:
+                line = None
+            except queue.Empty:
+                self.stop(kill=True)
+                raise VoiceCloneError(f"it took more than {self.timeout:.0f} seconds", account=True) from None
+            if line is not None:
+                answer = json.loads(line)
+                if "error" in answer:
+                    raise VoiceCloneError(f"it failed ({answer['error']}; more in {self.log})", account=True)
+                return answer
+            self.stop()
+            if not was_running:     # it had just started and left at once: no use starting it again
+                break               # (a running one may have died between phrases)
+        raise VoiceCloneError(f"it stopped (see {self.log})", account=True)
+
+    def _wait_idle(self) -> None:
+        """After `idle` seconds without a phrase, the worker goes and the GPU is free."""
+        if self._idle_timer:
+            self._idle_timer.cancel()
+        self._idle_timer = threading.Timer(self.idle, self._let_go)
+        self._idle_timer.daemon = True
+        self._idle_timer.start()
+
+    def _let_go(self) -> None:
+        if self._lock.acquire(blocking=False):      # a phrase under way waits the idle time again when it's done
+            try:
                 self.stop()
-                if not was_running:     # it had just started and left at once: no use starting it again
-                    break               # (a running one may have left for being idle, as the phrase came)
-            raise VoiceCloneError(f"it stopped (see {self.log})", account=True)
+            finally:
+                self._lock.release()
 
     def stop(self, kill: bool = False) -> None:
         """Let the worker go (the site is closing, or it hung)."""

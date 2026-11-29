@@ -60,7 +60,8 @@ class VoicesConfig:
     max_phrase: int = 500                    # characters per phrase: each one costs that much of the quota
     # The voice on this PC (server/voice_local.py): free, set up by scripts/setup_voice.cmd.
     local: str = "last"                      # tried "first" or "last" among the keys, or "off"
-    local_model: str = "mohammedaly22/VoiceTut-TTS"   # Egyptian Arabic and English; or "k2-fsa/OmniVoice"
+    local_model: str = "k2-fsa/OmniVoice"   # English, and whatever isn't Arabic
+    local_arabic_model: str = "mohammedaly22/VoiceTut-TTS"   # phrases with Arabic letters: its Egyptian fine-tune
     local_python: str = ".venv-voice/Scripts/python.exe"
     local_steps: int = 32                    # diffusion steps: 16 is faster, more is cleaner
     local_idle: int = 300                    # seconds without a phrase before it lets go of the GPU

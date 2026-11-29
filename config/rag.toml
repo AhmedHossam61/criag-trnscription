@@ -137,14 +137,17 @@ session_days = 30          # how long a login lasts before signing in again
 # Voice clones: on each character's Picture and voice page, their player puts
 # up samples, a voice is made from them, and it says what they type.
 #
-# The voice on this PC: free, and nothing leaves the computer. VoiceTut-TTS
-# (Egyptian Arabic and English); scripts\setup_voice.cmd sets it up once. The
-# site starts it on the first phrase and lets go of the GPU after local_idle.
-# It learns from one sample, 2 to 20 seconds, with its words typed in.
+# The voice on this PC: free, and nothing leaves the computer. OmniVoice says
+# English, and VoiceTut-TTS (its Egyptian Arabic fine-tune) phrases with Arabic
+# letters; scripts\setup_voice.cmd downloads both. One is on the GPU at a time,
+# so switching language takes a moment. The site starts it on the first phrase
+# and lets go of the GPU after local_idle. It learns from one sample, 2 to 20
+# seconds, with its words typed in.
 local = "first"                    # "first" or "last" among the ElevenLabs keys, or "off"
-local_model = "mohammedaly22/VoiceTut-TTS"   # or "k2-fsa/OmniVoice"; run the setup again after changing it
+local_model = "k2-fsa/OmniVoice"   # English, and whatever isn't Arabic; run the setup again after changing it
+local_arabic_model = "mohammedaly22/VoiceTut-TTS"   # phrases with Arabic letters; "" to use local_model for them too
 local_python = ".venv-voice/Scripts/python.exe"
-local_steps = 32                   # 16 is faster, more is cleaner
+local_steps = 48                   # 16 is faster, more is cleaner
 local_idle = 300                   # seconds without a phrase before it lets go of the GPU
 #
 # ElevenLabs: the keys go in .env as ELEVEN_API_KEY_<character>

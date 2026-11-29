@@ -690,7 +690,8 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
 
     local_python = config.path(config.voices.local_python)
     local_voice = (LocalVoice(local_python, config.voices.local_model, art.dir / "_local",
-                              steps=config.voices.local_steps, idle=config.voices.local_idle)
+                              steps=config.voices.local_steps, idle=config.voices.local_idle,
+                              arabic_model=config.voices.local_arabic_model)
                    if local_python and voice_maker is None else None)
 
     def voice_makers(names: list[str]) -> list:

@@ -118,7 +118,9 @@ class ElevenLabs:
         return {"voice_id": body["voice_id"], "requires_verification": bool(body.get("requires_verification"))}
 
     def say(self, voice_id: str, text: str) -> bytes:
-        """The voice says it, as an MP3."""
+        """The voice says it, as an MP3. Only eleven_v3 follows [tags]; the others would read them out."""
+        if "v3" not in self.model:
+            text = " ".join(re.sub(r"\[[^\[\]\n]{1,80}\]", " ", text).split())
         return self._call("POST", f"/text-to-speech/{voice_id}", params={"output_format": "mp3_44100_128"},
                           json={"text": text, "model_id": self.model}).content
 

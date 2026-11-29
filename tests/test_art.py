@@ -307,6 +307,10 @@ def test_what_is_sent_to_elevenlabs(tmp_path):
     eleven.forget("abc")                                                    # a failure here isn't an error
     assert seen[2].method == "DELETE" and seen[2].url.path == "/v1/voices/abc"
 
+    older = ElevenLabs("test-key", "eleven_multilingual_v2", transport=httpx.MockTransport(answer))
+    older.say("abc", "[Calm, amused] You talk too much...\n[pause] for such a creature")
+    assert json.loads(seen[-1].read())["text"] == "You talk too much... for such a creature"   # not read out
+
     refusing = ElevenLabs("bad-key", transport=httpx.MockTransport(lambda r: httpx.Response(
         401, json={"detail": {"status": "invalid_api_key", "message": "Invalid API key"}})))
     with pytest.raises(VoiceCloneError, match="ElevenLabs refused the key: Invalid API key"):

@@ -2118,8 +2118,9 @@ function drawArt(a, note = null) {
       counted();
       text.addEventListener("input", counted);
       const go = el("button", { class: "btn btn-primary", type: "submit" }, "Say it");
+      const tags = localFirst ? el("p", { class: "form-hint", text: "[pause] makes a silence ([brief pause] and [long pause] too), and [laughs] and [sighs] are sounds. Moods like [calm] are left out: the voice takes its mood from the sample, so for a dry or an angry line, learn it from a sample said that way." }) : null;
       const form = el("form", { class: "art-say" }, el("label", { class: "field" }, el("span", { text: "Say something" }), text),
-        el("div", { class: "art-buttons" }, go, count));
+        tags, el("div", { class: "art-buttons" }, go, count));
       form.addEventListener("submit", async (e) => {
         e.preventDefault();
         if (!text.value.trim()) return text.focus();
