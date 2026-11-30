@@ -5,6 +5,8 @@
 # Names and campaign words matter most; Gemini already knows the D&D rules.
 # Keep it to a page or two.
 # (These '#' lines are sent too; that's fine.)
+# A name the voice clones say wrong: add  sounds like "Val thor awk"  to its line,
+# written as an English reader would say it.
 
 ## Players and their characters
 Kael (player ahmedhoss61)

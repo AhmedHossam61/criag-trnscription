@@ -34,16 +34,17 @@ class FakeVoices:
 
     def __init__(self, label="ELEVEN_API_KEY_arnok", out=False):
         self.label, self.fingerprint, self.out = label, f"fp-{label}", out
-        self.made, self.said, self.forgot = [], [], []
+        self.made, self.said, self.forgot, self.samples = [], [], [], []
 
     def clone(self, name, samples, clean=False, notes=None):
         self._credits()
         self.made.append((name, [p.read_bytes() for p in samples], clean))
         return {"voice_id": f"{self.label}-v{len(self.made)}", "requires_verification": False}
 
-    def say(self, voice_id, text):
+    def say(self, voice_id, text, sample=None):
         self._credits()
         self.said.append((voice_id, text))
+        self.samples.append(sample)
         return b"ID3" + text.encode()
 
     def forget(self, voice_id):
@@ -188,7 +189,7 @@ def test_the_voice_clone_says_what_they_type(engine):
 
     # A refusal that isn't about the account (credits, plan, key) stops there: the next key would say the same
     class Refusing(FakeVoices):
-        def say(self, voice_id, text):
+        def say(self, voice_id, text, sample=None):
             raise VoiceCloneError("ElevenLabs said no (400): the text is too long")
 
     spare = FakeVoices("ELEVEN_API_KEY")
@@ -245,6 +246,50 @@ def test_a_voice_made_before_keys_took_turns(tmp_path):
     assert phrase["key"] == "ELEVEN_API_KEY" and len(skipped) == 1 and shared.made[0][1] == [WAV]
     clone = json.loads((tmp_path / "kael" / "art.json").read_text(encoding="utf-8"))["clone"]
     assert "voice_id" not in clone and clone["voices"] == {"fp-ELEVEN_API_KEY_kael": "old", "fp-ELEVEN_API_KEY": "ELEVEN_API_KEY-v1"}
+
+
+def test_a_line_is_said_from_the_sample_in_its_mood(tmp_path):
+    art = Art(tmp_path)
+    usual = art.add("kael", "sample", "usual.wav", WAV, "Seif", text="Hail")
+    angry = art.add("kael", "sample", "angry.wav", WAV, "Seif", text="Get out")
+    cold = art.add("kael", "sample", "cold.wav", WAV, "Seif", text="[Brief pause] Leave.")
+    unsaid = art.add("kael", "sample", "unsaid.wav", WAV, "Seif")
+    art.describe("kael", angry["id"], mood="  Angry ")
+    art.describe("kael", cold["id"], mood="cold, dry")
+    art.describe("kael", unsaid["id"], mood="angry")                       # no words: this PC can't say from it
+    assert art.describe("kael", angry["id"], text="Get out now")["mood"] == "Angry"     # one change leaves the other
+    assert "mood" not in art.describe("kael", unsaid["id"], mood=" ")
+    art.describe("kael", unsaid["id"], mood="angry")
+    voices = FakeVoices("ELEVEN_API_KEY_kael")
+    art.make_clone("kael", [voices], "VAKT · Kael", "Seif")
+
+    def heard(text, **kwargs):
+        art.say("kael", [voices], text, "Seif", "VAKT · Kael", **kwargs)
+        return voices.samples[-1] and voices.samples[-1]["name"]
+
+    assert heard("[Quiet anger, restrained frustration, firm voice] Never.") == "angry.wav"
+    assert voices.samples[-1] == {"path": str(tmp_path / "kael" / angry["file"]), "text": "Get out now",
+                                  "name": "angry.wav", "clean": False}
+    assert heard("[Brief pause, colder] Go.") == "cold.wav"
+    assert heard("[laughs] Fine.") is None and heard("No mood at all.") is None    # the voice's usual sample
+    assert heard("[angry] Sleep.", sample=usual["id"]) == "usual.wav"              # chosen by hand
+    picture = art.add("kael", "picture", "me.png", PNG, "Seif")
+    with pytest.raises(ValueError, match="isn't a voice sample"):
+        art.say("kael", [voices], "Hi", "Seif", "VAKT · Kael", sample=picture["id"])
+
+    # The same word beats a word for the same mood; between equals, the newest
+    furious = art.add("kael", "sample", "furious.wav", WAV, "Seif", text="Out!")
+    art.describe("kael", furious["id"], mood="furious")
+    assert heard("[angry] Out.") == "angry.wav" and heard("[rage] Out.") == "furious.wav"
+
+    # ElevenLabs says it from the voice it learned, so the phrase doesn't claim a mood; this PC's does
+    assert "like" not in art.view("kael")["phrases"][0]
+    voices.per_line = True
+    assert art.say("kael", [voices], "[angry] Out.", "Seif", "VAKT · Kael")[0]["like"] == "Angry"
+
+    # The voice reads the names as they sound; the phrase keeps them as written
+    phrase, _ = art.say("kael", [voices], "Valthoraak waits.", "Seif", "VAKT · Kael", spoken="Val thor awk waits.")
+    assert voices.said[-1][1] == "Val thor awk waits." and phrase["text"] == "Valthoraak waits."
 
 
 def test_the_dm_changes_their_own(engine):

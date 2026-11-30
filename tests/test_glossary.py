@@ -87,6 +87,27 @@ def test_glossary_knows_the_campaigns_names():
     assert ["The Nameless Beyond", "The Nihilist Beyond", "The Nemesis Beyond"] in g.spellings
 
 
+def test_a_name_is_said_as_the_table_says_it():
+    g = parse_glossary("""\
+## Players and their characters
+Kael (player ahmedhoss61) -- sounds like "Kyle"
+
+## Campaign names
+Valthoraak, the BBEG -- sounds like "Val thor awk"
+Ronald Raddish the Third -- said "Ronald Radish the Third"
+Chrono'vael, the guardian of the shard -- misheard as "Chronovale"; sounds like "Krono vale"
+
+## Other spellings
+Valthoraak / Falorak
+""")
+    assert g.sounds == {"Kael": "Kyle", "Valthoraak": "Val thor awk", "Chrono'vael": "Krono vale",
+                        "Chronovale": "Krono vale", "Falorak": "Val thor awk"}       # every spelling sounds the same
+    assert ["Chrono'vael", "Chronovale"] in g.spellings                              # how it sounds isn't a spelling
+    assert g.spoken("Valthoraak's tower, KAEL! Falorak and Kaelith, Chrono'vael.") == (
+        "Val thor awk's tower, Kyle! Val thor awk and Kaelith, Krono vale.")
+    assert parse_glossary("## Campaign names\nValthoraak\n").spoken("Valthoraak") == "Valthoraak"
+
+
 def test_a_misheard_name_is_written_down_in_other_spellings(tmp_path):
     path = tmp_path / "glossary.txt"
     path.write_bytes(CAMPAIGN.replace("\n", "\r\n").encode("utf-8"))

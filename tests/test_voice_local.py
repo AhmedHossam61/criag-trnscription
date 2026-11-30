@@ -263,3 +263,44 @@ def test_this_pc_on_the_site(engine, tmp_path, fake):  # noqa: F811
         pc.stop()
     r = client(engine, "Abdo").post("/api/art/arnok/clone")
     assert r.status_code == 422 and "setup_voice.cmd" in r.json()["detail"]
+
+
+def test_a_line_in_a_mood_is_said_from_its_sample(engine, tmp_path, fake):  # noqa: F811
+    env, calls = fake
+    pc = this_pc(tmp_path, env)
+    abdo = client(engine, "Abdo", pc)
+    last = lambda: json.loads(calls.read_text(encoding="utf-8").splitlines()[-1])     # noqa: E731
+    say = lambda body: abdo.post("/api/art/arnok/say", json=body)                      # noqa: E731
+    engine.glossary.path.write_text('## Campaign names\nValthoraak, the BBEG -- sounds like "Val thor awk"\n',
+                                    encoding="utf-8")
+    try:
+        for name, length in (("usual.wav", 4), ("angry.wav", 3), ("soft.wav", 5), ("long.wav", 25)):
+            abdo.post("/api/art/arnok/voices", files=[("files", (name, tone(tmp_path / name, length).read_bytes(),
+                                                                 "audio/wav"))])
+        ids = {s["name"]: s["id"] for s in abdo.get("/api/art/arnok").json()["samples"]}
+        for name, words, mood in (("usual.wav", "Hail, friends", None), ("angry.wav", "Get out", "angry"),
+                                  ("soft.wav", "Rest now", "gentle"), ("long.wav", "On and on", "sad")):
+            abdo.put(f"/api/art/arnok/items/{ids[name]}", json={"text": words} | ({"mood": mood} if mood else {}))
+        page = abdo.get("/api/art/arnok").json()
+        assert {s["name"]: s.get("mood") for s in page["samples"]} == {
+            "usual.wav": None, "angry.wav": "angry", "soft.wav": "gentle", "long.wav": "sad"}
+
+        # Its usual sample has no mood, though the others are newer
+        assert abdo.post("/api/art/arnok/clone").json()["clone"]["note"] == "learned from usual.wav (4 s)"
+
+        said = say({"text": "[Quiet anger, restrained frustration, firm voice] You will never touch them."}).json()
+        assert last()["ref_text"] == "Get out" and last()["text"] == "You will never touch them."
+        assert last()["ref_audio"] == str(tmp_path / "_local" / f"ref-arnok-{ids['angry.wav']}.wav")
+        assert said["phrases"][0]["like"] == "angry" and said["phrases"][0]["text"].startswith("[Quiet anger")
+        said = say({"text": "Valthoraak waits."}).json()["phrases"][0]
+        assert last()["ref_text"] == "Hail, friends" and "like" not in said
+        assert last()["text"] == "Val thor awk waits." and said["text"] == "Valthoraak waits."      # as the glossary says
+        say({"text": "[angry] Sleep.", "sample": ids["soft.wav"]})
+        assert last()["ref_text"] == "Rest now"                                     # chosen by hand
+        say({"text": "[whispering] Hush."})
+        assert last()["ref_text"] == "Hail, friends"                                # no sample in that mood
+
+        r = say({"text": "[sadly] Gone."})
+        assert r.status_code == 422 and "long.wav is 25 s" in r.json()["detail"]
+    finally:
+        pc.stop()

@@ -9,9 +9,14 @@ Nothing in assets/ is touched: until something here is chosen, the picture and
 voice there are used, as before, and choosing the original goes back to them.
 
 Every voice put up is a sample for their voice clone (ElevenLabs makes it:
-server/voice_clone.py), and what the clone says is kept beside the samples, to
-hear again, download or greet with. Deleting puts a file aside; Restore brings
-it back.
+server/voice_clone.py, or this PC: server/voice_local.py), and what the clone
+says is kept beside the samples, to hear again, download or greet with.
+Deleting puts a file aside; Restore brings it back.
+
+A sample can have a mood ("angry", "gentle"). The voice on this PC says each
+line from one sample, and takes its mood from it: a line with a mood in square
+brackets ("[Quiet anger, firm voice]") is said from the sample whose mood suits
+it best, and one without, from the voice's usual sample.
 """
 
 from __future__ import annotations
@@ -30,6 +35,25 @@ TYPES = {"picture": (".png", ".jpg", ".jpeg", ".webp", ".gif", ".mp4", ".webm"),
          "phrase": (".mp3",)}
 WHAT = {"picture": "picture", "sample": "voice sample", "phrase": "phrase"}
 MAX_SAMPLES = 25        # the newest ones go to the clone
+MAX_MOOD = 60
+
+# Words for much the same mood, so a line's "[Quiet anger, restrained frustration]" finds the sample marked "angry"
+MOODS = [set(words.split()) for words in (
+    "anger angry angrily furious fury rage raging enraged irritated annoyed frustrated frustration hostile heated "
+    "firm stern harsh threatening menacing snarling",
+    "cold colder coldly icy chilly detached flat dry dryly drily condescending contempt contemptuous disdain",
+    "calm calmly composed controlled measured steady level neutral normal relaxed",
+    "gentle gently soft softly softer tender warm warmly kind kindly caring reassuring",
+    "sad sadly sorrow sorrowful grief grieving mournful melancholy weary tired regret regretful",
+    "happy cheerful joyful excited amused amusement playful bright laughing delighted",
+    "afraid scared fearful fear nervous anxious worried trembling panicked",
+    "quiet quietly whisper whispering whispered hushed low murmur murmuring",
+    "loud shout shouting shouted yelling yell booming",
+    "proud confident commanding authoritative regal noble solemn grave serious",
+    "curious fascinated intrigued wondering thoughtful pensive",
+    "mocking sarcastic sarcasm teasing smug sly wry")]
+_PLAIN = {"a", "an", "the", "and", "but", "with", "of", "voice", "tone", "slightly", "very", "bit", "little", "more", "less"}
+_TAGS = re.compile(r"\[([^\[\]\n]{1,80})\]")
 
 
 def looks_like(suffix: str, head: bytes) -> bool:
@@ -54,6 +78,27 @@ def _clean(text: str, limit: int) -> str:
 
 def _sentence(text: str) -> str:
     return text[:1].upper() + text[1:] + ("" if text.endswith(".") else ".")
+
+
+def _mood_words(text: str) -> list[str]:
+    return [w for w in re.findall(r"[a-z]+", text.lower()) if w not in _PLAIN]
+
+
+def mood_match(directions: str, mood: str) -> int:
+    """How well a sample's mood suits a line's [directions]: the same word counts 2, a word for the same mood 1."""
+    marked = set(_mood_words(mood))
+    score = 0
+    for word in _mood_words(directions):
+        if word in marked:
+            score += 2
+        elif any(word in family and marked & family for family in MOODS):
+            score += 1
+    return score
+
+
+def _has_words(item: dict) -> bool:
+    """Whether a sample's words are typed in: the voice on this PC needs them."""
+    return bool(_TAGS.sub(" ", item.get("text") or "").strip())
 
 
 class Art:
@@ -121,10 +166,11 @@ class Art:
     # -- changing it ---------------------------------------------------------------
 
     def add(self, who: str, kind: str, name: str, content: bytes, by: str, text: str = "", use: bool = False,
-            key: str = "") -> dict:
+            key: str = "", like: str = "") -> dict:
         """
         A new picture, sample or phrase; `use` shows it (a picture) or greets with
-        it (a voice) from now on. `key`: which ElevenLabs key said a phrase.
+        it (a voice) from now on. `key`: which ElevenLabs key said a phrase, and
+        `like`, the sample's mood it was said in (on this PC).
         """
         suffix = Path(name).suffix.lower()
         if suffix not in TYPES[kind]:
@@ -132,7 +178,8 @@ class Art:
         if not looks_like(suffix, content[:16]):
             raise ValueError(f"{name} isn't really a {suffix[1:].upper()} file")
         item = {"id": "a-" + secrets.token_hex(4), "kind": kind, "file": "", "name": _clean(name, 150),
-                "text": _clean(text, 2000), "by": by, "added": _now()} | ({"key": key} if key else {})
+                "text": _clean(text, 2000), "by": by, "added": _now()} | ({"key": key} if key else {}) | (
+                {"like": like} if like else {})
         item["file"] = item["id"] + suffix
         with self._lock:
             folder = self._folder(who)
@@ -154,14 +201,19 @@ class Art:
             data[kind] = item_id
             self._save(who, data)
 
-    def describe(self, who: str, item_id: str, text: str) -> dict:
-        """What a sample says: the clone learns better with it."""
+    def describe(self, who: str, item_id: str, text: str | None = None, mood: str | None = None) -> dict:
+        """What a sample says (the clone learns better with it) and its mood: what's None stays as it was."""
         with self._lock:
             data = self._data(who)
             item = self._find(data, item_id)
             if item["kind"] != "sample":
-                raise ValueError("only a voice sample's words can change")
-            item["text"] = _clean(text, 2000)
+                raise ValueError("only a voice sample's words and mood can change")
+            if text is not None:
+                item["text"] = _clean(text, 2000)
+            if mood is not None:
+                item.pop("mood", None)
+                if mood.strip():
+                    item["mood"] = " ".join(mood.split())[:MAX_MOOD]
             self._save(who, data)
             return item
 
@@ -191,8 +243,29 @@ class Art:
     # fingerprint), and another account learns it from the same samples.
 
     def _inputs(self, who: str, items: list[dict]) -> tuple[list[Path], list[dict]]:
-        """The samples' files, and what each is: its name, and the words typed for it (this PC needs them)."""
-        return [self.path(who, i) for i in items], [{"name": i["name"], "text": i.get("text", "")} for i in items]
+        """The samples' files, and what each is: its name, the words typed for it (this PC needs them) and its mood."""
+        return [self.path(who, i) for i in items], [{"name": i["name"], "text": i.get("text", ""),
+                                                     "mood": i.get("mood", "")} for i in items]
+
+    def _speaking(self, data: dict, text: str, chosen: str = "") -> dict | None:
+        """
+        The sample a line is said from on this PC: the one chosen, else the one whose
+        mood suits the line's [directions] best (the newest of equals). None: the
+        voice's usual sample.
+        """
+        if chosen:
+            item = self._find(data, chosen)
+            if item["kind"] != "sample":
+                raise ValueError("that isn't a voice sample")
+            return item
+        directions = " ".join(m.group(1) for m in _TAGS.finditer(text))
+        best, most = None, 0
+        for item in data["items"]:          # oldest first: the newest of equals wins
+            if item["kind"] == "sample" and not item.get("deleted") and item.get("mood") and _has_words(item):
+                score = mood_match(directions, item["mood"]) if directions else 0
+                if score and score >= most:
+                    best, most = item, score
+        return best
 
     @staticmethod
     def _voices(clone: dict, accounts) -> dict:
@@ -240,13 +313,21 @@ class Art:
                 a.forget(voice_id)
         return data["clone"], skipped
 
-    def say(self, who: str, accounts, text: str, by: str, name: str) -> tuple[dict, list[str]]:
-        """Their clone says it, in the first account with credits left; kept as a phrase."""
+    def say(self, who: str, accounts, text: str, by: str, name: str, sample: str = "",
+            spoken: str = "") -> tuple[dict, list[str]]:
+        """
+        Their clone says it, in the first account with credits left; kept as a phrase.
+        `spoken` is the text as the voice reads it (names written as they sound). On
+        this PC it's said from the `sample` chosen, or the one whose mood suits it.
+        """
         data = self._data(who)
         clone = data["clone"]
         if not clone:
             raise ValueError("make the voice first")
         voices = self._voices(clone, accounts)
+        like = self._speaking(data, text, sample)
+        heard = like and {"path": str(self.path(who, like)), "text": like.get("text", ""), "name": like["name"],
+                          "clean": bool(clone.get("clean"))}
 
         def speak(account):
             if account.fingerprint not in voices:     # this account doesn't know the voice yet: it learns it
@@ -257,10 +338,11 @@ class Art:
                 voices[account.fingerprint] = account.clone(name, paths, clean=clone.get("clean", False),
                                                              notes=notes)["voice_id"]
                 self._keep_voices(who, voices)
-            return account.say(voices[account.fingerprint], text)
+            return account.say(voices[account.fingerprint], spoken or text, sample=heard)
 
         audio, account, skipped = self._first(accounts, speak)
-        return self.add(who, "phrase", "phrase.mp3", audio, by, text=text, key=account.label), skipped
+        mood = (like.get("mood") or like["name"]) if like and getattr(account, "per_line", False) else ""
+        return self.add(who, "phrase", "phrase.mp3", audio, by, text=text, key=account.label, like=mood), skipped
 
     def _keep_voices(self, who: str, voices: dict) -> None:
         with self._lock:

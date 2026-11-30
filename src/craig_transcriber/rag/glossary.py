@@ -12,7 +12,9 @@ so names get spelled right; the archive uses it too:
   another spelling are renamed to match (`scribe npcs names`, or the site's
   Glossary page, where the DM and admins also add to it), and
 - the other way round, an NPC renamed on the site renames them here too
-  (rename_in_glossary), so the two never disagree for long.
+  (rename_in_glossary), so the two never disagree for long, and
+- a name with `sounds like "Val thor awk"` on its line is written that way
+  for the voice clones, so they say it as the table does.
 
 Lines starting with a single '#' are notes for whoever edits the file and are
 left out; '## ' lines are section headings.
@@ -33,6 +35,7 @@ NOT_NAMES = ("player", "companion", "nickname", "game term", "expression", "spel
 _DESCRIBES = {"the", "a", "an", "who", "that", "is", "from", "of"}
 _WHOSE = ("his ", "her ", "their ", "its ")
 _HEAD = re.compile(r"\s+--\s+|,\s|\s*\(|:\s")   # where the name ends: "Name -- ...", "Name, ...", "Name (..."
+_SOUNDS = re.compile(r'\bsounds like "([^"]+)"', re.IGNORECASE)
 MAX_CHARS = 8000   # a glossary is meant to be a page or two; anything past this is cut
 
 
@@ -41,9 +44,18 @@ class Glossary:
     text: str = ""                                               # what the LLM reads
     spellings: list[list[str]] = field(default_factory=list)     # each: one name's spellings, the one to use first
     names: dict[str, str] = field(default_factory=dict)          # each campaign name -> its glossary line
+    sounds: dict[str, str] = field(default_factory=dict)         # a name -> how to write it for a voice to say it
 
     def expand(self, query: str) -> str:
         return add_spellings(query, self.spellings)
+
+    def spoken(self, text: str) -> str:
+        """The text as a voice clone should read it: each name with a "sounds like" written that way."""
+        if not self.sounds:
+            return text
+        said = {name.lower(): sound for name, sound in self.sounds.items()}
+        names = "|".join(re.escape(name) for name in sorted(self.sounds, key=len, reverse=True))
+        return re.sub(rf"(?<!\w)(?:{names})(?!\w)", lambda m: said[m.group(0).lower()], text, flags=re.IGNORECASE)
 
 
 def line_names(line: str) -> list[str]:
@@ -70,11 +82,13 @@ def parse_glossary(raw: str) -> Glossary:
     kept: list[str] = []
     spellings: list[list[str]] = []
     names: dict[str, str] = {}
+    sounds: dict[str, str] = {}
     section = ""
     for line in raw.splitlines():
         s = line.strip()
         if s.startswith("#") and not s.startswith("##"):
             continue
+        sound = _SOUNDS.search(s)
         if s.startswith("##"):
             section = s.lstrip("#").strip().lower()
         elif section.startswith(SPELLINGS_SECTION):
@@ -83,18 +97,30 @@ def parse_glossary(raw: str) -> Glossary:
                 spellings.append(listed)
             if listed:
                 names.setdefault(listed[0], s)
+            if sound:
+                sounds |= {n: sound.group(1) for n in listed}
         elif s and section and not any(k in section for k in NOT_NAMES):
             found = line_names(s)
             for n in found:
                 names.setdefault(n, s)
             # 'The Nameless Beyond -- misheard as "The Nihilist Beyond"': those are spellings too
             if len(found) == 1 and "--" in s and re.search(r"misheard|transcribed", s):
-                heard = re.findall(r'"([^"]+)"', s.split("--", 1)[1])
+                heard = re.findall(r'"([^"]+)"', _SOUNDS.sub("", s.split("--", 1)[1]))
                 if heard:
                     spellings.append([found[0], *heard])
+        if sound and section and not section.startswith(SPELLINGS_SECTION):
+            # the party's lines too ("Kael (player ...) -- sounds like "Kyle""): only a voice reads it
+            found = line_names(s)
+            if len(found) == 1:
+                sounds[found[0]] = sound.group(1)
         kept.append(line.rstrip())
+    # every way a name is written sounds the same
+    for listed in spellings:
+        sound = next((sounds[n] for n in listed if n in sounds), None)
+        if sound:
+            sounds |= {n: sound for n in listed if n not in sounds}
     text = re.sub(r"\n{3,}", "\n\n", "\n".join(kept)).strip()
-    return Glossary(text[:MAX_CHARS], spellings, names)
+    return Glossary(text[:MAX_CHARS], spellings, names, sounds)
 
 
 def glossary_sections(raw: str) -> list[dict]:

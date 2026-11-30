@@ -9,11 +9,15 @@ GPU is free again. To the site it is one more key (server/voice_clone.py), "this
 PC", tried first or last ([voices] local in config/rag.toml).
 
 It learns a voice from one sample, not all of them: the newest one whose words
-are typed in (What it says), 2 to 20 seconds long; 5 to 10 is best. ffmpeg turns
-that sample into the WAV the model reads, and what it says into an MP3.
+are typed in (What it says), 2 to 20 seconds long; 5 to 10 is best. One without a
+mood comes first: that's how they usually sound. ffmpeg turns that sample into
+the WAV the model reads, and what it says into an MP3. A line in a mood is said
+from the sample with that mood instead (rag/art.py chooses it), made into a WAV
+the first time.
 
     data/art/_local/local-<id>.wav    the sample a voice was learned from
     data/art/_local/local-<id>.json   its words, and which sample it was
+    data/art/_local/ref-<who>-<sample>.wav   a sample a line in its mood was said from
     data/art/_local/worker.log        what the worker printed
 """
 
@@ -53,6 +57,17 @@ def _ffmpeg(*args: str) -> None:
 def _seconds(wav: Path) -> float:
     with wave.open(str(wav)) as w:
         return w.getnframes() / w.getframerate()
+
+
+def _wav(source: Path, wav: Path, clean: bool) -> None:
+    """A sample as the WAV the model reads: one channel, 24 kHz; `clean` takes the background noise out."""
+    _ffmpeg("-i", str(source), "-ac", "1", "-ar", "24000", *(["-af", "afftdn"] if clean else []), str(wav))
+
+
+def usual(mood: str) -> bool:
+    """A sample said the way they usually talk: no mood typed for it, or a plain one ("calm")."""
+    return not set(re.findall(r"[a-z]+", (mood or "").lower())) - {"calm", "neutral", "normal", "usual", "plain",
+                                                                    "natural", "default", "everyday"}
 
 
 # The sounds OmniVoice makes itself. Any other [direction], like ElevenLabs' [calm], it
@@ -100,6 +115,7 @@ class LocalVoice:
 
     label = "this PC"
     fingerprint = "this-pc"             # a voice made here lives in data/art/_local/, whichever model speaks
+    per_line = True                     # each line may be said from another sample: the one in its mood
 
     def __init__(self, python: Path, model: str, folder: Path, steps: int = 32, idle: float = 300,
                  timeout: float = 300, env: dict | None = None, arabic_model: str = ""):
@@ -140,11 +156,15 @@ class LocalVoice:
     # -- a key's account, as server/voice_clone.py has it ------------------------------
 
     def clone(self, name: str, samples: list[Path], clean: bool = False, notes: list[dict] | None = None) -> dict:
-        """The newest sample with its words typed in and the right length becomes the voice; nothing runs yet."""
+        """
+        The newest sample with its words typed in and the right length becomes the
+        voice, one without a mood first; nothing runs yet.
+        """
         notes = notes or [{} for _ in samples]
         self.folder.mkdir(parents=True, exist_ok=True)
         lengths = []
-        for path, note in reversed(list(zip(samples, notes))):
+        newest = reversed(list(zip(samples, notes)))
+        for path, note in sorted(newest, key=lambda sample: not usual(sample[1].get("mood", ""))):
             # Only what's said: a [direction] typed in with it isn't in the sound, and would mislead the model
             words = " ".join(said for said, _ in script(note.get("text") or ""))
             title = note.get("name") or path.name
@@ -152,7 +172,7 @@ class LocalVoice:
                 continue
             voice_id = f"local-{secrets.token_hex(6)}"
             wav, about = self._files(voice_id)
-            _ffmpeg("-i", str(path), "-ac", "1", "-ar", "24000", *(["-af", "afftdn"] if clean else []), str(wav))
+            _wav(path, wav, clean)
             seconds = _seconds(wav)
             if SHORTEST <= seconds <= LONGEST:
                 about.write_text(json.dumps({"text": words, "sample": title, "seconds": round(seconds, 1), "name": name},
@@ -165,15 +185,41 @@ class LocalVoice:
         raise VoiceCloneError(f"it learns from one sample of {SHORTEST:.0f} to {LONGEST:.0f} seconds with its words "
                               f"typed in{why}", account=True)
 
-    def say(self, voice_id: str, text: str) -> bytes:
-        """The voice says it, as an MP3."""
+    def _reference(self, sample: dict) -> tuple[Path, str]:
+        """
+        A sample a line is said from, as the WAV the model reads (made the first time),
+        and its words. `sample`: {"path", "text", "name", "clean"}, from rag/art.py.
+        """
+        name = sample.get("name") or Path(sample["path"]).name
+        words = " ".join(said for said, _ in script(sample.get("text") or ""))
+        if not words:
+            raise VoiceCloneError(f"type in what {name} says: a line is said from a sample with its words", account=True)
+        source = Path(sample["path"])
+        clean = bool(sample.get("clean"))
+        wav = self.folder / f"ref-{source.parent.name}-{source.stem}{'-clean' if clean else ''}.wav"
+        if not wav.is_file():           # a sample's file never changes: made once
+            self.folder.mkdir(parents=True, exist_ok=True)
+            making = wav.with_name(f"{wav.stem}-{secrets.token_hex(3)}.wav")
+            _wav(source, making, clean)
+            making.replace(wav)
+        seconds = _seconds(wav)
+        if not SHORTEST <= seconds <= LONGEST:
+            raise VoiceCloneError(f"{name} is {seconds:.0f} s: a line is said from a sample of {SHORTEST:.0f} to "
+                                  f"{LONGEST:.0f} seconds", account=True)
+        return wav, words
+
+    def say(self, voice_id: str, text: str, sample: dict | None = None) -> bytes:
+        """The voice says it, as an MP3: from the sample it was made from, or from `sample`, the one in the line's mood."""
         wav, about = self._files(voice_id)
         if not (wav.is_file() and about.is_file()):
             raise VoiceCloneError("it doesn't have that voice any more: make it again", account=True)
         parts = script(text)
         if not parts:
             raise VoiceCloneError("there's nothing to say once the [directions] are out", account=True)
-        words = json.loads(about.read_text(encoding="utf-8"))["text"]
+        if sample:
+            wav, words = self._reference(sample)
+        else:
+            words = json.loads(about.read_text(encoding="utf-8"))["text"]
         out = self.folder / f"{voice_id}-{secrets.token_hex(4)}.wav"
         mp3 = out.with_suffix(".mp3")
         try:

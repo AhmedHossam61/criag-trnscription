@@ -2404,14 +2404,27 @@ function drawArt(a, note = null) {
       try { await api(`${base}/items/${s.id}`, jsonBody("PUT", { text: words.value })); tell(`Saved what ${named(s)} says.`); }
       catch (e) { tell(e.message, true); }
     });
+    // On this PC a line takes its mood from the sample it's said from: the one marked with that mood
+    const mood = local ? el("input", { type: "text", class: "art-words art-mood", value: s.mood || "", maxlength: 60,
+      list: "art-moods", placeholder: "Mood", "aria-label": `The mood ${s.name} is said in`,
+      title: "How it's said (angry, gentle, amused…): a line with that mood in [brackets] is said from this sample" }) : null;
+    if (mood) mood.addEventListener("change", async () => {
+      const said = mood.value.trim();
+      try {
+        await api(`${base}/items/${s.id}`, jsonBody("PUT", { mood: said }));
+        tell(said ? `A line marked [${said}] is said from ${named(s)} now.` : `${named(s)} has no mood now: it can be the usual one.`);
+      } catch (e) { tell(e.message, true); }
+    });
     return el("li", { class: "art-row" + (a.voice === s.id ? " in-use" : "") },
-      hearButton(s.url, s.name, { timed: true }), words,
+      hearButton(s.url, s.name, { timed: true }), mood ? el("span", { class: "art-fields" }, words, mood) : words,
       el("span", { class: "art-sub", text: `${s.by} · ${s.added.slice(0, 10)}` }), voiceActions(s));
   };
   const samples = el("section", { class: "art-section" },
     el("h3", { text: "Voice samples" }),
-    el("p", { class: "form-hint", text: `Every voice put up here, greetings too, is a sample the voice clone learns ${whose} voice from. One voice only, with no music or anyone talking over it; clips of 10 to 30 seconds, a minute or two in all, are plenty.${local ? " The voice on this PC learns from one of them: 5 to 10 seconds, with exactly what it says typed in." : ""}` }),
+    el("p", { class: "form-hint", text: `Every voice put up here, greetings too, is a sample the voice clone learns ${whose} voice from. One voice only, with no music or anyone talking over it; clips of 10 to 30 seconds, a minute or two in all, are plenty.${local ? " The voice on this PC says each line from one of them, 5 to 10 seconds with exactly what it says typed in, and takes its mood from it: give a sample said angrily the mood “angry”, and a line marked [angry] is said from it." : ""}` }),
     a.samples.length ? el("ul", { class: "art-list" }, a.samples.map(sampleRow)) : el("p", { class: "muted", text: "No samples yet." }),
+    local ? el("datalist", { id: "art-moods" }, ["calm", "angry", "cold", "gentle", "amused", "sad", "proud", "whisper", "afraid", "mocking"]
+      .map((m) => el("option", { value: m }))) : null,
     el("div", { class: "art-buttons" }, filePicker("Add samples…", sampleTypes, true, (files) => upload("voices", files, uploaded(false)))));
 
   // -- the voice clone, and what it said
@@ -2435,9 +2448,11 @@ function drawArt(a, note = null) {
     const n = a.samples.length;
     clone.append(...[
       el("p", { class: "form-hint" + (made && made.stale ? " warn" : ""), text: made
-        ? `Made by ${made.by} on ${made.made.slice(0, 10)} ${made.note ? `with ${made.key}, ${made.note}` : `from ${plural(made.samples, "sample")}${made.key ? `, with ${made.key}` : ""}`}.${made.stale ? " The samples have changed since: make it again to learn from them." : ""}`
+        ? `Made by ${made.by} on ${made.made.slice(0, 10)} ${made.note ? `with ${made.key}, ${made.note}` : `from ${plural(made.samples, "sample")}${made.key ? `, with ${made.key}` : ""}`}.${!made.stale ? ""
+          : made.key === a.local.label ? " There are new samples since: those with a mood are used for it already; make it again to choose the usual one from them too."
+          : " The samples have changed since: make it again to learn from them."}`
         : !n ? "Put up a voice sample first."
-        : localFirst ? `This PC learns it from one sample: the newest with what it says typed in, ${a.local.shortest} to ${a.local.longest} seconds long (5 to 10 is best).`
+        : localFirst ? `This PC learns it from one sample: the newest with what it says typed in and no mood, ${a.local.shortest} to ${a.local.longest} seconds long (5 to 10 is best). A line in a mood is said from the sample with that mood.`
         : `ElevenLabs learns it from ${n > 25 ? "the 25 newest samples" : n === 1 ? "the sample" : `the ${n} samples`}, in a few seconds.` }),
       local && n && !a.samples.some((s) => s.text.trim()) ? el("p", { class: "form-hint warn", text: `Type in what a short sample says (${a.local.shortest} to ${a.local.longest} seconds): the voice on this PC learns from one with its words.` }) : null,
       made && made.verify ? el("p", { class: "form-hint warn", text: "ElevenLabs wants to verify this voice before it speaks: do that under Voices on elevenlabs.io." }) : null,
@@ -2452,16 +2467,22 @@ function drawArt(a, note = null) {
       counted();
       text.addEventListener("input", counted);
       const go = el("button", { class: "btn btn-primary", type: "submit" }, "Say it");
-      const tags = localFirst ? el("p", { class: "form-hint", text: "[pause] makes a silence ([brief pause] and [long pause] too), and [laughs] and [sighs] are sounds. Moods like [calm] are left out: the voice takes its mood from the sample, so for a dry or an angry line, learn it from a sample said that way." }) : null;
+      const tags = localFirst ? el("p", { class: "form-hint", text: "[pause] makes a silence ([brief pause] and [long pause] too), and [laughs] and [sighs] are sounds. A mood in brackets, [angry] or [Quiet anger, firm voice], isn't read out: the line is said from the sample whose mood suits it (Mood, beside each sample), since the voice takes its mood from the sample. Without one, it's said from the usual sample." }) : null;
+      // Or the sample to say it from, chosen by hand
+      const voiced = a.samples.filter((s) => s.text.replace(/\[[^\[\]\n]*\]/g, "").trim());
+      const like = localFirst && voiced.length > 1 ? el("select", { class: "art-like" },
+        el("option", { value: "" }, "As the [mood] in it says, else as usual"),
+        voiced.map((s) => el("option", { value: s.id }, `${s.mood || "No mood"}: “${clip(s.text.replace(/\[[^\[\]\n]*\]/g, "").trim(), 44)}”`))) : null;
       const form = el("form", { class: "art-say" }, el("label", { class: "field" }, el("span", { text: "Say something" }), text),
-        tags, el("div", { class: "art-buttons" }, go, count));
+        tags, like ? el("label", { class: "field art-like-field" }, el("span", { text: "Say it like" }), like) : null,
+        el("div", { class: "art-buttons" }, go, count));
       form.addEventListener("submit", async (e) => {
         e.preventDefault();
         if (!text.value.trim()) return text.focus();
         go.disabled = true;
         go.textContent = "Saying it…";
         if (localFirst) tell("This PC is saying it. After a few quiet minutes the first phrase takes longer: the model is waking up.");
-        const ok = await act(() => api(`${base}/say`, jsonBody("POST", { text: text.value })), (next) => {
+        const ok = await act(() => api(`${base}/say`, jsonBody("POST", { text: text.value, sample: like ? like.value : "" })), (next) => {
           requestAnimationFrame(() => { const hear = $(`[data-art="${next.said}"] .voice-btn`); if (hear) hear.click(); });
           return { text: [next.switched, "Said, and kept below: hear it again, download it or greet with it."].filter(Boolean).join(" ") };
         }, false);
@@ -2475,7 +2496,7 @@ function drawArt(a, note = null) {
       el("li", { class: "art-row" + (a.voice === p.id ? " in-use" : ""), "data-art": p.id },
         hearButton(p.url, "Hear it", { timed: true }),
         el("p", { class: "art-said", dir: "auto", text: p.text }),
-        el("span", { class: "art-sub", text: `${p.by} · ${p.added.slice(0, 10)}${p.key ? ` · ${p.key}` : ""}` }), voiceActions(p)))));
+        el("span", { class: "art-sub", text: `${p.by} · ${p.added.slice(0, 10)}${p.key ? ` · ${p.key}` : ""}${p.like ? ` · like ${p.like}` : ""}` }), voiceActions(p)))));
   }
 
   // -- put aside, to bring back

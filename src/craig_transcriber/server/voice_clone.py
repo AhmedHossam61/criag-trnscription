@@ -117,8 +117,12 @@ class ElevenLabs:
                           data={"name": name[:100], "remove_background_noise": "true" if clean else "false"}).json()
         return {"voice_id": body["voice_id"], "requires_verification": bool(body.get("requires_verification"))}
 
-    def say(self, voice_id: str, text: str) -> bytes:
-        """The voice says it, as an MP3. Only eleven_v3 follows [tags]; the others would read them out."""
+    def say(self, voice_id: str, text: str, sample: dict | None = None) -> bytes:
+        """
+        The voice says it, as an MP3. Only eleven_v3 follows [tags]; the others would
+        read them out. `sample` is for the voice on this PC: ElevenLabs speaks from
+        the voice it learned.
+        """
         if "v3" not in self.model:
             text = " ".join(re.sub(r"\[[^\[\]\n]{1,80}\]", " ", text).split())
         return self._call("POST", f"/text-to-speech/{voice_id}", params={"output_format": "mp3_44100_128"},

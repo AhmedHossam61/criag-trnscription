@@ -296,7 +296,8 @@ class ArtChoice(BaseModel):
 
 
 class ArtText(BaseModel):
-    text: str = Field(default="", max_length=2000)   # what a voice sample says
+    text: str | None = Field(default=None, max_length=2000)   # what a voice sample says; None leaves it
+    mood: str | None = Field(default=None, max_length=60)     # the mood it's said in ("angry"); "" takes it away
 
 
 class CloneRequest(BaseModel):
@@ -305,6 +306,7 @@ class CloneRequest(BaseModel):
 
 class SayRequest(BaseModel):
     text: str
+    sample: str = ""                          # the sample to say it from (this PC); "" for the one in its [mood]
 
 
 def safe_name(name: str) -> str:
@@ -830,7 +832,7 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
     @app.put("/api/art/{owner}/items/{item_id}")
     def art_describe(request: Request, owner: str, item_id: str, req: ArtText):
         o = art_owner(request, owner)
-        art_call(lambda: art.describe(o["key"], item_id, req.text))
+        art_call(lambda: art.describe(o["key"], item_id, req.text, req.mood))
         return art_page(o)
 
     @app.delete("/api/art/{owner}/items/{item_id}")
@@ -882,7 +884,8 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
         """
         Their clone says it, with the first key that has credits left (whose account
         learns the voice first, if it hasn't yet); the phrase is kept, to hear again,
-        download or greet with.
+        download or greet with. The glossary's "sounds like" says how to read a name;
+        on this PC, a line in a [mood] is said from the sample with that mood.
         """
         o = art_owner(request, owner)
         text = req.text.strip()
@@ -891,7 +894,9 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
         if len(text) > config.voices.max_phrase:
             raise HTTPException(422, f"At most {config.voices.max_phrase} characters at a time.")
         accounts = voice_for(o)
-        item, skipped = art_call(lambda: art.say(o["key"], accounts, text, who(request), f"{party} · {o['name']}"))
+        spoken = engine.glossary.current.spoken(text)
+        item, skipped = art_call(lambda: art.say(o["key"], accounts, text, who(request), f"{party} · {o['name']}",
+                                                 sample=req.sample, spoken=spoken))
         return art_page(o, said=item["id"], switched=switched(skipped, item["key"]))
 
     @app.get("/banner", include_in_schema=False)
