@@ -167,6 +167,8 @@ def test_rules_page_lists_books_and_reads_a_rule(engine):
 
         hits = c.get("/api/rules/search", params={"q": "opportunity reach"}).json()["results"]
         assert hits[0]["heading"].endswith("Opportunity Attacks") and hits[0]["book"] == phb["id"]
+        only = lambda books: c.get("/api/rules/search", params={"q": "opportunity reach", "books": books}).json()["results"]
+        assert only(phb["id"]) == hits and only("house") == [] and only(books["House rules"]["id"]) == []
         assert c.get("/api/rules/books/nope").status_code == 404
 
 

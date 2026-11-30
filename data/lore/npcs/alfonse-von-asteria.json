@@ -4,7 +4,9 @@
  "name": "Alfonse von Asteria",
  "aliases": [
   "الفونز",
-  "الفونس"
+  "الفونس",
+  "The old man",
+  "الرجل العجوز"
  ],
  "summary": "An elderly wizard living alone in Sweet Gallows and the last surviving member of the noble von Asteria family.",
  "details": "",
@@ -26,6 +28,15 @@
    "who": "The old man living alone in a house on the outskirts of Sweet Gallows, the 'last member alive of the von Asteria family'.",
    "what": "The DM mentions that the party is parked next to his house.",
    "quote": "انتو قافينا جنب بيت الفونس الراجل"
+  },
+  {
+   "session": "nzvn2MK67jmS",
+   "session_title": "Session 2026-07-04 (nzvn2MK67jmS)",
+   "at": 9770.54,
+   "clock": "02:42:50",
+   "who": "An old man who was shown Otto by the party, but couldn't identify the type of magic or its cause.",
+   "what": "Thalion recounts that they showed Otto to this old man, who then stated he didn't know the name or cause of the magic.",
+   "quote": "الرجل ده. الرجل العجوز. ووروا له اوتو. قال لهم انا مش عارف اسم اللي بالله دي ايه ولا عارف ايه يعني ولا عارف ايه السبب بتاعها."
   },
   {
    "session": "nzvn2MK67jmS",

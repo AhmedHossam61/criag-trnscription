@@ -289,14 +289,18 @@ class Rules:
 
     # -- search ----------------------------------------------------------------
 
-    def search(self, index: Index, query: str, page: str = "books", limit: int = 60) -> list[dict]:
-        """Rules with every word of the query, best first: a word in the heading counts most."""
+    def search(self, index: Index, query: str, page: str = "books", limit: int = 60,
+               books: set[str] | None = None) -> list[dict]:
+        """Rules with every word of the query, best first: a word in the heading counts most.
+
+        books: only these, by their ids ("house" for the rules added on the site); None is all of them.
+        """
         terms = _terms(query)
         if not terms:
             return []
         found = []
         for rule in self.stored():
-            if rule.get("page", "books") != page:
+            if rule.get("page", "books") != page or (books and page == "books" and "house" not in books):
                 continue
             norm = _norm(" ".join(rule.get(k, "") for k in ("title", "text", "quote", "category", "speaker")))
             if all(t in norm for t in terms):
@@ -304,6 +308,8 @@ class Rules:
                 found.append((score, {"type": "rule", "rule": rule}))
         if page == "books":
             for doc in self._rule_docs(index):
+                if books and doc_key(doc["path"]) not in books:
+                    continue
                 for e in self.entries(index, doc):
                     if all(t in e["norm"] for t in terms):
                         head = _norm(e["heading"])

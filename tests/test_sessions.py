@@ -7,7 +7,9 @@ from craig_transcriber.cli import importer
 from craig_transcriber.rag.engine import RagEngine
 from craig_transcriber.server.app import create_app
 from craig_transcriber.server.auth import User, hash_password, save_users
-from craig_transcriber.sessions import parse_number, read_info, session_title, set_session_number
+from craig_transcriber.sessions import (notes_session, parse_date, parse_name, parse_number, parse_time, read_info,
+                                        session_date, session_name, session_time, session_title, set_session_number,
+                                        update_session)
 from craig_transcriber.transcription.pipeline import check_recording_match
 
 from conftest import FakeEmbedder, FakeLLM, FakeReranker
@@ -41,15 +43,41 @@ def engine(two_sessions):
 # -- the number, in the files ---------------------------------------------------
 
 def test_titles_and_numbers(tmp_path):
-    assert session_title(tmp_path, {"Recording": "v3ow", "Start time": "2026-11-21T17:15:12Z"}) == "Session 2026-11-21 (v3ow)"
-    assert session_title(tmp_path, {"Recording": "v3ow", "Start time": "2026-11-21T17:15:12Z", "Session": "19"}) \
-        == "Session 19 (2026-11-21)"
+    # the recording's id isn't in it: the day, and the number and name once it has them
+    assert session_title(tmp_path, {"Recording": "v3ow", "Start time": "2026-11-21T17:15:12Z"}) == "Session 2026-11-21"
+    assert session_title(tmp_path, {"Recording": "v3ow", "Start time": "2026-11-21T17:15:12Z", "Session": "19"})         == "Session 19 (2026-11-21)"
     assert session_title(tmp_path, {"Session": "4"}) == "Session 4"
     assert session_title(tmp_path, {"Session": "soon"}) == f"Session {tmp_path.name}"   # a bad value is ignored
+    assert session_title(tmp_path, {"Session": "19", "Start time": "2026-11-21", "Title": "The siege"})         == "Session 19: The siege (2026-11-21)"
+    assert session_title(tmp_path, {"Recording": "v3ow", "Start time": "2026-11-21", "Title": "The siege"})         == "Session 2026-11-21: The siege"
     assert parse_number(" 19 ") == 19 and parse_number("") is None and parse_number(None) is None
     for bad in ("0", "-3", "nineteen", "10000", "1.5"):
         with pytest.raises(ValueError):
             parse_number(bad)
+
+
+def test_two_recordings_of_one_session_are_its_parts(tmp_path):
+    def recording(name, start, **extra):
+        folder = tmp_path / name
+        folder.mkdir()
+        (folder / "transcript.json").write_text('{"segments": []}')
+        (folder / "recording.json").write_text(json.dumps({"Recording": name, "Start time": start, **extra}))
+        return folder
+
+    late = recording("late", "2026-11-21T23:26:50Z")      # Craig stopped and started again
+    early = recording("early", "2026-11-21T17:15:12Z")
+    other = recording("other", "2026-10-24T16:58:59Z")
+    assert [session_title(f) for f in (early, late, other)] \
+        == ["Session 2026-11-21, part 1", "Session 2026-11-21, part 2", "Session 2026-10-24"]
+    # numbered alike, they are one session wherever the day is; numbered apart, two
+    set_session_number(early, 19)
+    assert session_title(early) == "Session 19 (2026-11-21)" and session_title(late) == "Session 2026-11-21"
+    update_session(late, number=19, date="2026-11-22", name="The siege")
+    assert session_title(early) == "Session 19, part 1 (2026-11-21)"
+    assert session_title(late) == "Session 19, part 2: The siege (2026-11-22)"
+    # the same evening, the second part begun at 01:26 on the table's clock: still the second
+    update_session(late, date="2026-11-21", time="01:26", name=None)
+    assert session_title(late) == "Session 19, part 2 (2026-11-21)"
 
 
 def test_numbering_a_folder_writes_recording_json_and_the_header(tmp_path):
@@ -120,9 +148,9 @@ def test_asking_with_a_focus(engine):
     events = list(engine.ask("What happened at the altar?", mode="single", focus=[xyz, "data/gone.md"]))
     route = next(e for e in events if e["type"] == "route")
     sources = next(e for e in events if e["type"] == "sources")["sources"]
-    assert route["focus"] == ["Session 2026-09-05 (XYZ789)"]          # the deleted file just drops out
+    assert route["focus"] == ["Session 2026-09-05"]          # the deleted file just drops out
     assert sources and all(s["doc_id"] == xyz for s in sources)
-    assert "limited the search to: Session 2026-09-05 (XYZ789)" in engine.llm.prompts[-1][1]
+    assert "limited the search to: Session 2026-09-05" in engine.llm.prompts[-1][1]
     events = list(engine.ask("What happened at the altar?", mode="single", focus=["data/gone.md"]))
     assert next(e for e in events if e["type"] == "route")["focus"] == []
     assert "limited the search" not in engine.llm.prompts[-1][1]
@@ -131,7 +159,7 @@ def test_asking_with_a_focus(engine):
 def test_focus_options_list_sessions_documents_and_rules(engine):
     options = engine.focus_options()
     story = {g["group"]: g["items"] for g in options["story"]}
-    assert [i["title"] for i in story["Sessions"]] == ["Session 2026-08-29 (ABC123)", "Session 2026-09-05 (XYZ789)"]
+    assert [i["title"] for i in story["Sessions"]] == ["Session 2026-08-29", "Session 2026-09-05"]
     assert {i["title"] for i in story["Documents"]} == {"campaign notes", "rules"}
     rules = {g["group"]: g["items"] for g in options["rules"]}
     assert rules["Your rules"] == [{"ids": ["data/rules/sessions/ABC123.json"], "title": "Rules found in the sessions",
@@ -162,7 +190,7 @@ def test_numbering_a_session_on_the_site_renames_it_everywhere(engine, two_sessi
         assert groups[0]["title"] == "Session 18 (2026-08-29)"
         assert groups[0]["rules"][0]["session_title"] == "Session 18 (2026-08-29)"   # not the copy saved with it
 
-        assert c.put("/api/sessions/XYZ789/number", json={"number": None}).json()["title"] == "Session 2026-09-05 (XYZ789)"
+        assert c.put("/api/sessions/XYZ789/number", json={"number": None}).json()["title"] == "Session 2026-09-05"
         assert c.put("/api/sessions/XYZ789/number", json={"number": 0}).status_code == 422
         assert c.put("/api/sessions/NOPE/number", json={"number": 3}).status_code == 404
         assert c.put("/api/sessions/..%2F..%2Fconfig/number", json={"number": 3}).status_code == 404
@@ -171,6 +199,80 @@ def test_numbering_a_session_on_the_site_renames_it_everywhere(engine, two_sessi
                                       "focus": ["data/transcripts/ABC123/transcript.json"]})
         events = [json.loads(line[6:]) for line in r.text.splitlines() if line.startswith("data: ")]
         assert next(e for e in events if e["type"] == "route")["focus"] == ["Session 18 (2026-08-29)"]
+
+
+def test_dates_times_names_and_notes_from_file_names(tmp_path):
+    info = {"Recording": "v3ow", "Start time": "2026-11-21T23:26:50Z"}
+    assert session_date(info) == "2026-11-21" and session_time(info) == ""
+    info |= {"Session date": "2026-11-22", "Session time": "1:26", "Title": "  After  midnight "}
+    assert session_date(info) == "2026-11-22" and session_time(info) == "01:26" and session_name(info) == "After midnight"
+    assert session_title(tmp_path, info) == "Session 2026-11-22: After midnight"
+    assert session_date({"Session date": "soon", "Start time": "2026-11-21"}) == "2026-11-21"   # a bad value is ignored
+    for bad, parse in (("21/11/2026", parse_date), ("25:00", parse_time), ("7pm", parse_time), ("x" * 121, parse_name)):
+        with pytest.raises(ValueError):
+            parse(bad)
+    assert notes_session("Notes for session 4") == (4, "")
+    assert notes_session("Session 05 - 2026-03-14") == (5, "2026-03-14")
+    assert notes_session("S12") == (12, "") and notes_session("2026-03-14 recap") == (None, "2026-03-14")
+    assert notes_session("Mages and wizards") == (None, "") and notes_session("Lost 3 days") == (None, "")
+
+
+def test_changing_a_session_on_the_site(engine, two_sessions):
+    notes = two_sessions.root / "data" / "documents" / "sessions"
+    notes.mkdir(parents=True, exist_ok=True)
+    (notes / "Session 19.md").write_text("# Recap\n\nThe dragon landed on the altar.", encoding="utf-8")
+    (notes / "Session 4 notes.txt").write_text("We met the old man.", encoding="utf-8")
+    with TestClient(create_app(engine, warm_up=False)) as c:
+        r = c.put("/api/sessions/XYZ789", json={"number": 19, "date": "2026-09-06", "time": "19:15", "name": "The altar"})
+        assert r.status_code == 200 and r.json()["indexed"]
+        assert {k: r.json()[k] for k in ("number", "date", "time", "name", "title")} == {
+            "number": 19, "date": "2026-09-06", "time": "19:15", "name": "The altar", "title": "Session 19: The altar (2026-09-06)"}
+        titles = {p.title for p in engine.index.passages if p.kind == "transcript"}
+        assert "Session 19: The altar (2026-09-06)" in titles         # the new date and name reached the chats too
+        assert read_info(two_sessions.root / "data" / "transcripts" / "XYZ789")["Start time"] == "2026-09-05T19:00:00Z"
+        assert c.put("/api/sessions/XYZ789", json={"name": ""}).json()["number"] == 19    # only what's sent changes
+        assert c.put("/api/sessions/XYZ789", json={"time": "25:99"}).status_code == 422
+        assert c.put("/api/sessions/NOPE", json={"name": "x"}).status_code == 404
+
+        sessions = c.get("/api/sessions").json()["sessions"]
+        xyz = next(s for s in sessions if s["session"] == "XYZ789")
+        assert (xyz["number"], xyz["date"], xyz["time"], xyz["name"]) == (19, "2026-09-06", "19:15", "")
+        assert xyz["indexed"] and xyz["path"] == "data/transcripts/XYZ789/transcript.json"
+        assert xyz["speakers"] == ["Dungeon Master", "Kael"] and xyz["length_s"] == 15
+        assert [n["title"] for n in xyz["notes"]] == ["Session 19"] and "altar" in xyz["notes"][0]["text"]
+        abc = next(s for s in sessions if s["session"] == "ABC123")
+        assert abc["rulings"] == 1 and abc["notes"] == []
+        alone = [s for s in sessions if s["kind"] == "notes"]           # notes for a session nobody recorded
+        assert [(s["number"], s["title"]) for s in alone] == [(4, "Session 4")]
+
+
+def test_what_a_session_was_about_and_its_transcript(engine, two_sessions, monkeypatch):
+    from craig_transcriber.server import app as app_module
+    speakers = two_sessions.root / "speaker_map.txt"
+    speakers.write_text("venom* = Lord Riven\nbot* = SKIP\n", encoding="utf-8")
+    monkeypatch.setattr(app_module, "default_speaker_map", lambda: speakers)
+    folder = two_sessions.root / "data" / "transcripts" / "XYZ789"
+    data = json.loads((folder / "transcript.json").read_text(encoding="utf-8"))
+    data["segments"] += [{"speaker": "venom6469", "start_s": 700.0, "end_s": 703.0, "text": "The dragon is back, Ember!"},
+                         {"speaker": "bot123", "start_s": 710.0, "end_s": 711.0, "text": "now playing"}]
+    (folder / "transcript.json").write_text(json.dumps(data), encoding="utf-8")
+    npcs = two_sessions.root / "data" / "lore" / "npcs"
+    npcs.mkdir(parents=True)
+    (npcs / "ember.json").write_text(json.dumps({"id": "ember", "npc": "ember", "name": "Ember", "aliases": ["dragon"]}))
+    with TestClient(create_app(engine, warm_up=False)) as c:
+        sessions = {s["session"]: s for s in c.get("/api/sessions").json()["sessions"] if s["kind"] == "recording"}
+        # a player's old Discord name is shown as the map calls them now; a skipped track isn't anyone
+        assert sessions["XYZ789"]["speakers"] == ["Dungeon Master", "Kael", "Lord Riven"]
+        # "the dragon lands", "The dragon is back, Ember!": two lines name her, however they spell her
+        assert sessions["XYZ789"]["talked_about"] == [{"name": "Ember", "npc": "ember", "lines": 2}]
+        assert sessions["ABC123"]["talked_about"] == []
+
+        r = c.get("/api/sessions/XYZ789/lines", params={"at": 0, "span": 600}).json()
+        assert [x["text"] for x in r["lines"]] == ["the dragon lands on the altar", "I hide behind the altar"]
+        assert (r["until"], r["length_s"]) == (600, 711)
+        later = c.get("/api/sessions/XYZ789/lines", params={"at": 600}).json()["lines"]
+        assert [(x["clock"], x["speaker"]) for x in later] == [("00:11:40", "Lord Riven")]
+        assert c.get("/api/sessions/NOPE/lines").status_code == 404
 
 
 def test_only_admins_and_dms_number_sessions(engine, two_sessions):

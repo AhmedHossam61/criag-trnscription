@@ -24,7 +24,7 @@ import time
 from typing import Callable, Iterator
 
 from ..llm.base import RESTART, LLMProvider, LLMUnavailable, ProviderChain
-from ..sessions import read_info, session_number, session_title
+from ..sessions import read_info, session_date, session_number, session_title
 from . import prompts
 from .config import RagConfig
 from .glossary import GlossaryFile
@@ -103,6 +103,7 @@ class RagEngine:
         self.glossary = GlossaryFile(config.path(config.party.glossary))
         self.rules = Rules(config, self.party)
         self.lore = Lore(config, self.party)
+        self.lore.glossary = self.glossary
         self._lock = threading.RLock()   # guards index swaps
         self._index: Index | None = None
         self.ingesting = False
@@ -184,7 +185,7 @@ class RagEngine:
         folder = (self.config.root / doc["path"]).parent
         info = read_info(folder)
         return {"session": folder.name, "number": session_number(info),
-                "date": (info.get("Start time") or "")[:10], "title": session_title(folder, info)}
+                "date": session_date(info), "title": session_title(folder, info)}
 
     def focus_options(self) -> dict:
         """What each chat can be focused on: {scope: [{group, items: [{ids, title, detail}]}]}."""

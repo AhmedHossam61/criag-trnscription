@@ -10,7 +10,9 @@ so names get spelled right; the archive uses it too:
 - the campaign's names in it (the first words of each line in sections like
   "## Campaign names") are how the players spell them: NPCs found under
   another spelling are renamed to match (`scribe npcs names`, or the site's
-  Glossary page, where the DM and admins also add to it).
+  Glossary page, where the DM and admins also add to it), and
+- the other way round, an NPC renamed on the site renames them here too
+  (rename_in_glossary), so the two never disagree for long.
 
 Lines starting with a single '#' are notes for whoever edits the file and are
 left out; '## ' lines are section headings.
@@ -22,6 +24,7 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from ..transcription.filters import normalize_arabic
 from .party import add_spellings
 
 SPELLINGS_SECTION = "other spellings"
@@ -113,6 +116,18 @@ def glossary_sections(raw: str) -> list[dict]:
     return [x for x in sections if x["title"] or x["lines"]]
 
 
+def name_sections(raw: str) -> list[str]:
+    """The sections whose lines are campaign names, titled as the file writes them."""
+    titles = [s.strip().lstrip("#").strip() for s in raw.splitlines() if s.strip().startswith("##")]
+    return [t for t in titles if not t.lower().startswith(SPELLINGS_SECTION) and not any(k in t.lower() for k in NOT_NAMES)]
+
+
+def _key(name: str) -> str:
+    """A name to compare, as the NPC pages compare them: no case, no punctuation, no leading "the"."""
+    text = re.sub(r"[^\w\s]", " ", normalize_arabic(name).lower())
+    return re.sub(r"^the\s+", "", " ".join(text.split()))
+
+
 def _read_lines(path: Path) -> tuple[list[str], str]:
     raw = path.read_bytes().decode("utf-8") if path.is_file() else ""
     nl = "\r\n" if "\r\n" in raw else "\n"
@@ -176,6 +191,62 @@ def add_spelling(path: Path, name: str, spelling: str) -> None:
     else:
         lines.insert(_after_last(lines, start, end), f"{name} / {spelling}")
     _write_lines(path, lines, nl)
+
+
+def rename_in_glossary(path: Path, old: str, new: str) -> list[dict]:
+    """
+    A name changed on the NPC pages, and the glossary follows: a line that starts
+    with `old` starts with `new` instead, and the "Other spellings" line puts `new`
+    first and keeps `old` after it, so `scribe correct` writes the new one and a
+    question using the old one still finds them. A glossary that doesn't name
+    `old` stays as it is. Returns each line it changed: {"before", "after"}
+    ("before" is "" for a line it added).
+    """
+    lines, nl = _read_lines(path)
+    was, now = _key(old), _key(new)
+    if not was or old == new:
+        return []
+    changed: list[dict] = []
+    section, headed, spelled = "", False, False
+    for i, line in enumerate(lines):
+        s = line.strip()
+        if s.startswith("##"):
+            section = s.lstrip("#").strip().lower()
+            continue
+        if not s or s.startswith("#"):
+            continue
+        after = line
+        if section.startswith(SPELLINGS_SECTION):
+            head, sep, tail = s.partition("--")
+            listed = [n.strip() for n in head.split("/") if n.strip()]
+            if listed and _key(listed[0]) == was:            # old's own line: new goes first, old stays
+                spelled = True
+                after = " / ".join([new, *(n for n in listed if _key(n) != now)]) + (f" --{tail}" if sep else "")
+            elif listed and _key(listed[0]) == now:          # new has a line already: old joins it
+                spelled = True
+                if was != now and not any(_key(n) == was for n in listed):
+                    after = " / ".join([*listed, old]) + (f" --{tail}" if sep else "")
+        elif section and not any(k in section for k in NOT_NAMES):
+            named = next((n for n in line_names(s) if _key(n) == was and n in line), None)
+            if named:
+                headed = True
+                after = line.replace(named, new, 1)
+        if after != line:
+            changed.append({"before": s, "after": after.strip()})
+            lines[i] = after
+    if headed and not spelled and was != now:                # no spellings line for them yet
+        added = f"{new} / {old}"
+        at = _section(lines, lambda title: title.startswith(SPELLINGS_SECTION))
+        if at is None:
+            while lines and not lines[-1].strip():
+                lines.pop()
+            lines += ["", "## Other spellings", added]
+        else:
+            lines.insert(_after_last(lines, *at), added)
+        changed.append({"before": "", "after": added})
+    if changed:
+        _write_lines(path, lines, nl)
+    return changed
 
 
 def write_glossary(path: Path, text: str) -> None:

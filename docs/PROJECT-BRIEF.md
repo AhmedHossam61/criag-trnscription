@@ -82,7 +82,7 @@ It is built by one of the players, who is also the site's admin and runs the PC,
 - **Storage:** plain files. JSON for the lore, suggestions, plans and rules; `.npz` and JSON for the index. There's no database, and one server process with file locks handles everything.
 - **Frontend:** one hand-written single-page app. `app.js` is about 4,900 lines, `app.css` about 1,700, plus `index.html` and `login.html`. There is no build step, framework or TypeScript.
 - **Backend:** about 13,000 lines of Python in about 65 modules. The FastAPI app is created in one `create_app` function in `server/app.py` (about 1,700 lines).
-- **Tests:** 122 pytest tests (about 3,400 lines). They run in about 40 seconds with fake models, a fake LLM and stand-ins for the voice model. Frontend JavaScript is only syntax-checked (`node --check`). There's no continuous integration.
+- **Tests:** 123 pytest tests (about 3,500 lines), with fake models, a fake LLM and stand-ins for the voice model. Frontend JavaScript is only syntax-checked (`node --check`). There's no continuous integration.
 - **History:** 36 git commits since 2026-09-04.
 
 ---
@@ -150,6 +150,7 @@ It is built by one of the players, who is also the site's admin and runs the PC,
 - Embeddings: **BAAI/bge-m3** (multilingual, so an Arabic question finds English text) and **BM25** for exact names.
 - Incremental: only new or changed files are embedded again. The index is about 33 MB.
 - Re-index from the CLI (`scribe rag ingest`) or from the site's Library page (admin only).
+- The Books page's word search can be narrowed to some books or the house rules (**Search in**), and the rulings list to one session.
 
 **How a question is answered**
 1. **Router:** logistic regression over the question's embedding plus a few keyword counts, trained on 91 labelled examples (`config/router_examples.jsonl`). It decides between **one-step** and **multi-step**. The user can also force either.
@@ -195,7 +196,12 @@ It is built by one of the players, who is also the site's admin and runs the PC,
   - the name, other spellings, a summary, "What we know", and every moment from the sessions;
   - pencils beside the name and the summary;
   - merge, "is actually one of the party" ("the goliath" was Arnok), and delete, for the DM and admins.
-- Names are lined up with the glossary's spellings ("Falorak" becomes Valthoraak) on the CLI or the Glossary page.
+- The NPC list sorts by last mentioned, last updated, name or most mentioned, and filters by when they last came up (latest session, last 3, not in the last 3, never, or one session) and when their page last changed.
+- **Names stay in step with the glossary, both ways.**
+  - An NPC found under a misheard name takes the glossary's spelling ("Falorak" becomes Valthoraak), from the CLI or the Glossary page.
+  - A name changed on an NPC's page rewrites the glossary's line and keeps the old name under Other spellings; undo reverses it.
+  - The Glossary page lists the remaining differences with a suggested side ("the page is newer", "misheard in the sessions", "conflict: people wrote both", "only sounds alike"). **Sync** applies the clear ones and leaves conflicts for a person.
+  - It also lists the NPCs the glossary lacks, with **Add**.
 
 **Lore notes:** places, factions and events, written on the site. There is 1 so far.
 
@@ -244,7 +250,7 @@ It is built by one of the players, who is also the site's admin and runs the PC,
 **Voice clones**
 - **Make the voice** learns a voice from the samples. **Say it** speaks typed text (up to 500 characters) in that voice and keeps each phrase as an MP3 to replay, download or use as the greeting.
 - **On the PC (free, the default):**
-  - **OmniVoice** (k2-fsa) says English, and **VoiceTut-TTS** (its Egyptian Arabic fine-tune) says phrases with Arabic letters. Only one is on the GPU at a time (about 3 GB); swapping takes about 20 s.
+  - **OmniVoice** (k2-fsa) says English, and **VoiceTut-TTS** (its Egyptian Arabic fine-tune) says phrases with Arabic letters. Only one is on the GPU at a time; swapping takes about 20 s.
   - It runs in its own venv as a worker subprocess (JSON lines over stdin/stdout) that the site starts on demand and stops after 5 idle minutes.
   - It learns from **one** sample (2 to 20 s, best 5 to 10 s) whose exact words must be typed in.
   - ElevenLabs-style tags in phrases: `[pause]` and `[brief/long pause]` become real silences, and `[laughs]` and `[sighs]` become sounds. Mood tags such as `[Calm, amused]` are left out, because the model can't follow them; the mood comes from the sample.
@@ -254,7 +260,7 @@ It is built by one of the players, who is also the site's admin and runs the PC,
 
 ### 5.8 Glossary, sessions, library, people
 
-- **Glossary page** (DM and admins): view `config/glossary.txt` by section, add lines, edit the whole file (it detects conflicting saves; the last 30 versions are kept), and rename NPCs to the glossary's spelling.
+- **Glossary page** (DM and admins): view `config/glossary.txt` by section, add lines, edit the whole file (it detects conflicting saves; the last 30 versions are kept), sync it with the NPC pages (5.5), and add NPCs it doesn't have yet.
 - **Sessions page:** the list of sessions. The DM and admins number them.
 - **Library** (admin uploads, deletes and re-indexes; everyone sees the file list): drag and drop to upload, up to 50 MB.
 - **People** (admins): who can sign in, which character each login plays, and **Remove**.
@@ -284,7 +290,7 @@ It is built by one of the players, who is also the site's admin and runs the PC,
 | Write about **own** character | | → review | ✔ | ✔ | Login must be linked to the character |
 | Write about **another** character | | ✗ | ✔ | ✔ | |
 | Add or change an NPC or lore note | | → review | ✔ | ✔ | |
-| React to others' waiting suggestions | | ✔ | | | Not your own |
+| React to others' waiting suggestions ("I remember it too") | | ✔ | API allows | API allows | Not your own. The page offers it to members only |
 | Accept, decline, merge, check, accept-all, undo | | | ✔ | ✔ | |
 | Star an NPC (personal) | | ✔ | ✔ | ✔ | |
 | Mark an NPC important (for everyone) | | | ✔ | ✔ | |
@@ -293,7 +299,7 @@ It is built by one of the players, who is also the site's admin and runs the PC,
 | Find NPCs or rulings in the sessions (LLM run) | | | ✔ | ✔ | Also from the CLI |
 | Read a character's story (LLM) | | Own only | ✔ | ✔ | |
 | Add, edit or delete house rules and rulings | | | ✔ | ✔ | |
-| View or edit the glossary, rename NPCs to it | | | ✔ | ✔ | Members can't even see it |
+| View or edit the glossary, sync it with the NPC pages, add NPCs to it | | | ✔ | ✔ | Members can't even see it. A member's accepted rename still reaches the glossary |
 | Number sessions | | | ✔ | ✔ | |
 | Upload or delete documents, re-index | | | ✗ | ✔ | |
 | People page: list, remove, link a login to a character | | | | ✔ | |
@@ -313,8 +319,8 @@ It is built by one of the players, who is also the site's admin and runs the PC,
 | Thing | VRAM | When |
 |---|---|---|
 | Transcription (QwenCleo, batch 8) | 6.5 to 7 GB | During a run. Can't coexist with the site comfortably. |
-| The site's embedder and reranker | About 2.5 GB (observed about 4.8 GB on the card with Windows and the site) | While the site runs |
-| Voice model (OmniVoice or VoiceTut) | About 3 GB | While making phrases; freed after 5 idle minutes |
+| The site's embedder and reranker | About 2.5 GB | While the site runs |
+| Voice model (OmniVoice or VoiceTut, one at a time) | Not measured yet | While making phrases; freed after 5 idle minutes |
 | Ollama qwen3:4b | About 3 GB | Only when Gemini is out |
 
 **LLM calls (Gemini free tier) by feature**
@@ -332,7 +338,7 @@ It is built by one of the players, who is also the site's admin and runs the PC,
 **Models downloaded:**
 - bge-m3 and bge-reranker-v2-m3: about 4.5 GB.
 - QwenCleo-ASR.
-- OmniVoice and VoiceTut: about 2.5 GB each, plus an audio tokenizer.
+- OmniVoice and VoiceTut, their audio tokenizer and the voice environment's torch: about 7.5 GB together.
 - Optionally pyannote and Ollama models.
 
 ---

@@ -133,6 +133,7 @@ def test_notes_and_npcs_are_suggested_starred_and_merged(engine):
     ahmed.post(f"/api/lore/suggestions/{s['id']}/accept")
     notes = seif.get("/api/lore").json()["notes"]
     assert [n["title"] for n in notes] == ["The Silver Order"] and notes[0]["by"] == "Seif"
+    assert notes[0]["updated_by"] == "Seif" and notes[0]["updated"].startswith(time.strftime("%Y-%m-%d"))
     assert "Knights who guard" in lore_text(engine)
 
     s = seif.post("/api/lore/suggestions", json={"kind": "npc", "fields": {
@@ -252,6 +253,10 @@ def test_finding_npcs_in_sessions_resumes_and_keeps_edits(lore_archive):
 
     # the "innkeeper" was Vaelor all along (like "the goliath" for Arnok: a race, so not another name of his)
     seif, ahmed = client(engine, "Seif"), client(engine, "Ahmed")
+    listing = seif.get("/api/npcs").json()
+    thorin = next(n for n in listing["npcs"] if n["id"] == "thorin")
+    assert thorin["session_ids"] == [listing["session_list"][0]["id"]] and thorin["updated_by"] == "Seif"
+    assert len(thorin["updated"]) == len("2026-11-30 21:04")                       # the accepted change's minute
     assert seif.post("/api/npcs/the-one-eyed-innkeeper/party", json={"character": "vaelor"}).status_code == 403
     assert ahmed.post("/api/npcs/the-one-eyed-innkeeper/party", json={"character": "nobody"}).status_code == 404
     r = ahmed.post("/api/npcs/the-one-eyed-innkeeper/party", json={"character": "vaelor"}).json()
@@ -560,3 +565,58 @@ def test_the_dm_reads_and_adds_to_the_glossary_on_the_site(lore_archive):
     g = rica.post("/api/glossary/renames", json={"npc": "khris", "to": "Chris", "skip": True}).json()
     assert not g["renames"] and lore.npc("khris")["name"] == "Khris"                    # not the same, they said
 
+
+def test_the_glossary_and_the_npc_pages_stay_in_step(lore_archive):
+    path = lore_archive.root / "config" / "glossary.txt"
+    path.write_text(GLOSSARY + "Dharak / Dahrak\n", encoding="utf-8")
+    lore_archive.party.glossary = "config/glossary.txt"
+    engine = RagEngine(lore_archive, embedder=FakeEmbedder(), reranker=FakeReranker(), llm=FakeLLM())
+    engine.reindex(progress=lambda _: None)
+    seif, rica = client(engine, "Seif"), client(engine, "Rica")
+    lore, earlier = engine.lore, {"id": "earlier", "title": "An earlier session"}
+    for name in ("Valthoraak", "Chris", "Hareedy", "Dahrak", "Ilsa"):
+        lore.add_sighting({"name": name, "who": f"{name} is here. More about them."}, earlier, [{"start_s": 1.0}])
+    text = lambda: path.read_text(encoding="utf-8")                                     # noqa: E731
+
+    # a name changed on an NPC's page: the glossary follows, and keeps the old one as another spelling
+    rica.post("/api/lore/suggestions", json={"kind": "npc", "target": "valthoraak", "fields": {"name": "Valthoraak the Undying"}})
+    assert "Valthoraak the Undying, the BBEG (probably)" in text() and "Valthoraak the Undying / Valthoraak\n" in text()
+    assert rica.get("/api/glossary").json()["changed"]["by"] == "Rica"
+    s = seif.post("/api/lore/suggestions", json={"kind": "npc", "target": "chris", "fields": {"name": "Chris Hale"}}).json()
+    effects = next(x for x in rica.get("/api/lore/suggestions").json()["suggestions"] if x["id"] == s["suggestion"]["id"])["effects"]
+    assert any(e["text"].startswith("The glossary calls them Chris: it will call them Chris Hale") for e in effects)
+    rica.post(f"/api/lore/suggestions/{s['suggestion']['id']}/accept")
+    assert "Chris Hale, Hareedy's right hand man" in text() and "Chris Hale / Chris\n" in text()
+    rica.post(f"/api/lore/history/{lore.history('npc', 'chris')[0]['id']}/undo")          # undoing it puts it back
+    assert "\nChris, Hareedy's right hand man" in text() and "Chris / Chris Hale\n" in text()
+
+    # renamed before the glossary followed: the page is newer. Found under a misheard name: the glossary is right
+    follows, lore.on_rename = lore.on_rename, None
+    lore.accept(lore.suggest("npc", "hareedy", {"name": "Hareedy the Trader"}, "Seif")["id"], "Rica")
+    lore.on_rename = follows
+    g = rica.get("/api/glossary").json()
+    advice = {x["name"]: (x["to"], x["advice"]) for x in g["renames"]}
+    assert advice == {"Hareedy the Trader": ("Hareedy", "page"), "Dahrak": ("Dharak", "glossary")}
+    assert next(x for x in g["renames"] if x["advice"] == "page")["named_by"] == "Seif"
+    assert [x["name"] for x in g["missing"]] == ["Ilsa"] and "Campaign names" in g["name_sections"]
+
+    assert seif.post("/api/glossary/sync").status_code == 403
+    r = rica.post("/api/glossary/sync").json()
+    assert r["synced"] == {"glossary": ["Hareedy the Trader"], "pages": ["Dharak"]} and not r["renames"]
+    assert "Hareedy the Trader / Hareedy / Haridy / هريدي" in text() and lore.npc("dahrak")["name"] == "Dharak"
+
+    # both sides were written by people: Sync leaves it, and someone picks
+    follows, lore.on_rename = lore.on_rename, None
+    lore.accept(lore.suggest("npc", "dahrak", {"name": "Dahrak"}, "Seif")["id"], "Rica")
+    lore.on_rename = follows
+    g = rica.post("/api/glossary/sync").json()
+    assert [(x["name"], x["advice"]) for x in g["renames"]] == [("Dahrak", "conflict")] and g["synced"] == {"glossary": [], "pages": []}
+    g = rica.post("/api/glossary/renames", json={"npc": "dahrak", "to": "Dharak", "keep": "page"}).json()
+    assert "Dahrak / Dharak" in text() and not g["renames"]
+
+    # NPCs the glossary doesn't have yet: a line each, and their other spellings
+    lore.accept(lore.suggest("npc", "ilsa", {"aliases": "إلسا"}, "Rica")["id"], "Rica")
+    assert rica.post("/api/glossary/npcs", json={"npcs": ["ilsa"], "section": "Other spellings"}).status_code == 422
+    g = rica.post("/api/glossary/npcs", json={"npcs": ["ilsa"], "section": "Campaign names"}).json()
+    assert g["added"] == ["Ilsa"] and not g["missing"]
+    assert "\nIlsa, Ilsa is here\n" in text() and "Ilsa / إلسا" in text()

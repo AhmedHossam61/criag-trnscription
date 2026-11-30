@@ -23,6 +23,7 @@ Vaylor's player (seifeldien) is called "Modmen" (مدمن, e.g. "يا مدمن")
 
 ## Campaign names (NPCs, places, factions, items)
 The Nameless Beyond -- misheard as "The Nihilist Beyond" / "The Nemesis Beyond"
+The True Light Bearers -- the order in Solenia that healed Chris and Edgar; misheard as "True Right Pillars" / "True Life Pillars"
 celestial shards
 the guardians
 the cult

@@ -18,6 +18,9 @@ are refused.
     GET    /api/passages/{id}     one passage with its neighbours
     POST   /api/classify          {"question"} -> one-step or multi-step
     GET    /api/focus             what each chat can be focused on: sessions, documents, books
+    GET    /api/sessions         every session: number, date, name, who was there, the names it comes back to, rulings, notes
+    GET    /api/sessions/{id}/lines?at=&span=   its transcript, `span` seconds from `at`
+    PUT    /api/sessions/{id}    {"number": 19, "date": "2026-11-21", "time": "19:15", "name": "..."}: what's sent
     PUT    /api/sessions/{id}/number  {"number": 19} (null takes it away), then re-index
     GET    /api/users             who can sign in (admins);  DELETE /api/users/{name} takes a login away
     PUT    /api/users/{name}/character  {"character": "kael"} links a login to who they play ("" unlinks)
@@ -77,6 +80,7 @@ from __future__ import annotations
 
 import html
 import json
+import math
 import re
 import os
 import threading
@@ -92,16 +96,19 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from ..rag import prompts
-from ..rag.documents import DOCUMENT_TYPES
+from ..rag.documents import DOCUMENT_TYPES, fmt_clock
 from ..rag.engine import SCOPES, RagEngine
-from ..rag.glossary import add_line, add_spelling, glossary_sections, write_glossary
+from ..rag.glossary import add_line, add_spelling, glossary_sections, name_sections, rename_in_glossary, write_glossary
 from ..llm.base import LLMUnavailable
 from ..rag.lore import CHARACTER_FIELDS, FIELDS, TOPICS, check_suggestion, draft_merge, find_npcs, plan_npc_search
 from ..rag.art import TYPES as ART_TYPES
 from ..rag.party import PORTRAIT_TYPES, VIDEO_TYPES, image_version, pick_picture, pick_voice
 from ..rag.rules import _read_json, _write_json, extract_sessions, plan_extraction
 from ..rag.stories import Stories, read_story, story_status, with_links
-from ..sessions import parse_number, session_number, session_title, set_session_number
+from ..sessions import (parse_date, parse_name, parse_number, parse_time, session_date, session_name, session_number,
+                        session_time, session_title, set_session_number, update_session)
+from ..transcription.filters import normalize_arabic
+from ..transcription.speakers import default_speaker_map, is_skipped, load_speaker_map, map_speaker
 from .auth import Auth, TooManyAttempts
 from .comics import cast, load_comics
 from .plans import FIELDS as PLAN_FIELDS, STATUSES as PLAN_STATUSES, Plans, Viewer
@@ -135,6 +142,14 @@ class ChatRequest(BaseModel):
 
 class SessionNumberRequest(BaseModel):
     number: int | None = None  # None takes the number away
+
+
+class SessionRequest(BaseModel):
+    """What to change about a session; a field left out stays as it is, null or "" takes it away."""
+    number: int | str | None = None
+    date: str | None = None    # 2026-11-21
+    time: str | None = None    # 19:15, the table's own clock
+    name: str | None = None    # "The siege of Dawn"
 
 
 class RuleRequest(BaseModel):
@@ -267,6 +282,12 @@ class GlossaryRename(BaseModel):
     npc: str
     to: str
     skip: bool = False                        # it isn't them: stop offering it
+    keep: str = ""                            # "page": the glossary takes the page's name instead
+
+
+class GlossaryNpcs(BaseModel):
+    npcs: list[str]
+    section: str
 
 
 class ArtChoice(BaseModel):
@@ -338,6 +359,7 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
         """Scan the transcripts and shrink the images now, not on someone's first visit."""
         try:
             engine.party.warm(engine.index.passages)
+            _talked_about()                         # the names each session comes back to, for Home
             engine.rules.books(engine.index)        # each rulebook's contents, read from the index
             portraits = [p for p in map(engine.party.portrait, engine.party.characters) if p]
             pictures = [p for c in engine.party.characters if (p := engine.party.full_picture(c, still=True))]
@@ -1016,6 +1038,152 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
         return _after_change({"session": session_id, "number": session_number(info),
                               "title": session_title(folder, info)})
 
+    def _speaker_names():
+        """
+        Who a transcript's speaker is, as config/speaker_map.txt calls them now: an old
+        transcript can still say "venom6469" or "Vaylor". None for a track the map skips.
+        """
+        path = default_speaker_map()
+        names = load_speaker_map(path) if path else {}
+
+        def shown(label: str) -> str | None:
+            to = map_speaker(label, names) if label else None
+            return None if is_skipped(to) else to or label or None
+        return shown
+
+    def _norm(text: str) -> str:
+        return normalize_arabic(text).lower()
+
+    def _names_to_count() -> tuple[dict[str, list[str]], dict[str, dict]]:
+        """
+        The names the sessions are searched for: the NPCs and the glossary's other names
+        (places, factions, gods), not the party's own, who come up in every session. A
+        glossary name that is another spelling of an NPC, or part of their name ("Riven"
+        of "Lord Riven"), counts for the NPC.
+        """
+        mine = {_norm(t) for c in engine.party.characters for t in c.terms}
+        names: dict[str, list[str]] = {}
+        shown: dict[str, dict] = {}
+        for npc in engine.lore.npcs():
+            terms = [npc["name"], *npc.get("aliases", [])]
+            if not any(_norm(t) in mine for t in terms):
+                names[f"npc:{npc['id']}"] = terms
+                shown[f"npc:{npc['id']}"] = {"name": npc["name"], "npc": npc["id"]}
+        words = {k: [f" {_norm(t)} " for t in terms] for k, terms in names.items()}
+        glossary = engine.glossary.current
+        for name in glossary.names:
+            group = next((g for g in glossary.spellings if name in g), [name])
+            if any(_norm(t) in mine for t in group):
+                continue
+            spelled = [f" {_norm(t)} " for t in group]
+            ours = next((k for k, ws in words.items() if any(a in b or b in a for a in spelled for b in ws)), None)
+            if ours:
+                names[ours] = [*names[ours], *group]
+            elif f"name:{name}" not in names:
+                names[f"name:{name}"] = group
+                shown[f"name:{name}"] = {"name": name, "npc": ""}
+        return names, shown
+
+    def _talked_about() -> dict[str, list[dict]]:
+        """Per session, the names it comes back to often and the other sessions less: what it was about."""
+        names, shown = _names_to_count()
+        counts = engine.party.talked_about(names)
+        seen_in: dict[str, int] = {}
+        for found in counts.values():
+            for key in found:
+                seen_in[key] = seen_in.get(key, 0) + 1
+        out = {}
+        for sid, found in counts.items():
+            weight = {k: n * math.log((len(counts) + 1) / seen_in[k]) for k, n in found.items() if n >= 2}
+            out[sid] = [shown[k] | {"lines": found[k]} for k in sorted(weight, key=lambda k: -weight[k])[:8]]
+        return out
+
+    @app.get("/api/sessions")
+    def sessions_list():
+        """
+        Every session, oldest first: its number, when it was played, its name, who was
+        at the table and for how long, the names it comes back to, the rulings found in
+        it, and the notes written about it. Notes for a session with no recording are a
+        session of their own.
+        """
+        root = config.path(config.sources.transcripts)
+        indexed = {d.get("path", k) for k, d in engine.index.docs.items() if d.get("passages")}
+        rulings = {s["id"]: s["rules"] for s in rules.sessions()}
+        notes = engine.party.session_notes()
+        speaker = _speaker_names()
+        try:
+            talked = _talked_about()
+        except Exception:  # noqa: BLE001 -- a broken glossary or NPC file must not hide the sessions
+            traceback.print_exc()
+            talked = {}
+        used: set[str] = set()
+        out = []
+        for s in engine.party.sessions():
+            path = (root / s["id"] / "transcript.json").resolve().relative_to(config.root.resolve()).as_posix()
+            talk: dict[str, float] = {}
+            for seg in s["segments"]:
+                who = speaker(seg.get("speaker", ""))
+                if who:
+                    talk[who] = talk.get(who, 0.0) + max(0.0, float(seg["end_s"]) - float(seg["start_s"]))
+            mine = [n for n in notes if (s["number"] is not None and n["number"] == s["number"])
+                    or (n["number"] is None and n["date"] and n["date"] == s["date"])]
+            used.update(n["path"] for n in mine)
+            out.append({"kind": "recording", "session": s["id"], "path": path, "indexed": path in indexed,
+                        "number": s["number"], "date": s["date"], "time": s["time"], "start": s["start"],
+                        "name": s["name"], "title": s["title"],
+                        "length_s": round(max((float(seg["end_s"]) for seg in s["segments"]), default=0.0)),
+                        "speakers": [name for name, _ in sorted(talk.items(), key=lambda kv: -kv[1])],
+                        "talked_about": talked.get(s["id"], []),
+                        "rulings": rulings.get(s["id"], 0),
+                        "notes": [{"path": n["path"], "title": n["title"], "text": n["text"]} for n in mine]})
+        for n in notes:
+            if n["path"] in used or n["number"] is None:
+                continue
+            title = f"Session {n['number']} ({n['date']})" if n["date"] else f"Session {n['number']}"
+            out.append({"kind": "notes", "session": "", "path": n["path"], "indexed": n["path"] in indexed,
+                        "number": n["number"], "date": n["date"], "time": "", "start": "", "name": "",
+                        "title": title, "length_s": 0, "speakers": [], "talked_about": [], "rulings": 0,
+                        "notes": [{"path": n["path"], "title": n["title"], "text": n["text"]}]})
+        return {"sessions": out}
+
+    @app.get("/api/sessions/{session_id}/lines")
+    def session_lines(session_id: str, at: float = 0.0, span: float = 600.0):
+        """A stretch of a session's transcript, to read on the Sessions page: `span` seconds from `at`."""
+        session = next((s for s in engine.party.sessions() if s["id"] == session_id), None)
+        if session is None:
+            raise HTTPException(404, "no such session")
+        at, span = max(0.0, at), min(max(span, 60.0), 1800.0)
+        speaker = _speaker_names()
+        lines = []
+        for seg in session["segments"]:
+            start = float(seg["start_s"])
+            who = speaker(seg.get("speaker", "")) if at <= start < at + span else None
+            if who:
+                lines.append({"start_s": start, "clock": fmt_clock(start), "speaker": who, "text": seg.get("text", "")})
+        length = max((float(seg["end_s"]) for seg in session["segments"]), default=0.0)
+        return {"session": session_id, "title": session["title"], "at": at, "until": min(at + span, length),
+                "length_s": round(length), "lines": lines}
+
+    @app.put("/api/sessions/{session_id}")
+    def change_session(request: Request, session_id: str, req: SessionRequest):
+        """Admins and the DM set a session's number, date, time and name; only what is sent changes."""
+        require_rules_editor(request, "change the sessions")
+        root = config.path(config.sources.transcripts)
+        folder = (root / session_id).resolve() if root else None
+        if folder is None or folder.parent != root.resolve() or not (folder / "transcript.json").is_file():
+            raise HTTPException(404, "no such session")
+        sent = req.model_fields_set
+        parsers = {"number": parse_number, "date": parse_date, "time": parse_time, "name": parse_name}
+        try:
+            changes = {k: parse(getattr(req, k)) for k, parse in parsers.items() if k in sent}
+            info = update_session(folder, **changes)
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+        result = {"session": session_id, "number": session_number(info), "date": session_date(info),
+                  "time": session_time(info), "name": session_name(info), "title": session_title(folder, info)}
+        # the number, date and name are in its title, which the chats read; the time is only for the page
+        return _after_change(result) if {"number", "date", "name"} & sent else result | {"indexed": True}
+
     # -- rules ----------------------------------------------------------------
 
     rules = engine.rules
@@ -1115,8 +1283,10 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
                 "location": e["location"], "text": e["text"], "prev": side(n - 1), "next": side(n + 1)}
 
     @app.get("/api/rules/search")
-    def rules_search(q: str = "", page: str = "books"):
-        return {"q": q, "results": rules.search(engine.index, q, page)}
+    def rules_search(q: str = "", page: str = "books", books: str = ""):
+        """books: the ids to search in, separated by commas ("house" for the rules added here); "" is all."""
+        picked = {b for b in books.split(",") if b} or None
+        return {"q": q, "results": rules.search(engine.index, q, page, books=picked)}
 
     @app.get("/api/rules/moment")
     def rules_moment(session: str, at: float):
@@ -1216,21 +1386,48 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
             label = path.resolve().relative_to(config.root.resolve()).as_posix()
         except ValueError:
             label = path.name
+        glossary = engine.glossary.current
+        renames = [x for x in lore.glossary_names(glossary) if (x["npc"], x["to"]) not in skipped]
         return {"text": raw, "version": image_version(path) if path.is_file() else "", "file": label,
-                "sections": glossary_sections(raw), "changed": meta.get("changed"),
-                "renames": [x for x in lore.glossary_names(engine.glossary.current) if (x["npc"], x["to"]) not in skipped]}
+                "sections": glossary_sections(raw), "name_sections": name_sections(raw), "changed": meta.get("changed"),
+                "renames": renames, "missing": lore.not_in_glossary(glossary, skip={x["npc"] for x in renames})}
 
-    def glossary_changed(path: Path, by: str) -> None:
-        """Keep the version being replaced (the last 30), and say who changed it."""
-        if path.is_file():
+    def glossary_changed(path: Path, by: str, before: bytes | None = None) -> None:
+        """Keep the version being replaced (the last 30), and say who changed it.
+        before: that version, when the file is written already."""
+        old = before if before is not None else path.read_bytes() if path.is_file() else b""
+        if old:
             versions = lore.dir / "glossary-versions"
             versions.mkdir(parents=True, exist_ok=True)
-            (versions / f"{time.strftime('%Y%m%d-%H%M%S')}.txt").write_bytes(path.read_bytes())
-            for old in sorted(versions.glob("*.txt"))[:-30]:
-                old.unlink()
+            kept = versions / f"{time.strftime('%Y%m%d-%H%M%S')}.txt"
+            if not kept.exists():          # several changes in one second: the version before all of them
+                kept.write_bytes(old)
+            for gone in sorted(versions.glob("*.txt"))[:-30]:
+                gone.unlink()
         meta = _read_json(glossary_meta)
         meta["changed"] = {"by": by, "when": time.strftime("%Y-%m-%d %H:%M")}
         _write_json(glossary_meta, meta)
+
+    def glossary_follows(old: str, new: str, by: str) -> list[dict]:
+        """An NPC renamed on the site: the glossary calls them that too, when it named them at all."""
+        path = engine.glossary.path
+        if path is None or not path.is_file():
+            return []
+        with glossary_lock:
+            before = path.read_bytes()
+            changed = rename_in_glossary(path, old, new)
+            if changed:
+                glossary_changed(path, by, before)
+        return changed
+
+    lore.on_rename = glossary_follows
+
+    def glossary_line(npc: dict) -> str:
+        """An NPC as a glossary line: "Name, the first sentence of their summary"."""
+        about = re.split(r"(?<=[.!?])\s", " ".join(npc.get("summary", "").split()), maxsplit=1)[0].rstrip(".")
+        if re.match(r"(A|An|The) ", about):         # "Thorin, a dwarf smith", as a glossary line reads
+            about = about[0].lower() + about[1:]
+        return f"{npc['name']}, {about[:140]}" if about else npc["name"]
 
     @app.get("/api/glossary")
     def glossary_get(request: Request):
@@ -1274,11 +1471,50 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
                 meta["skipped"] = [*meta.get("skipped", []), [change["npc"], change["to"]]]
                 _write_json(glossary_meta, meta)
             return glossary_view()
+        if req.keep == "page":
+            changed = glossary_follows(change["to"], change["name"], by)
+            if not changed:
+                raise HTTPException(422, f"no line of the glossary starts with {change['to']}: change it with Edit as text")
+            return glossary_view() | {"glossary_lines": changed}
         lore.rename_to_glossary(change, by)
         if not change["sure"]:             # so `scribe correct` and the search know that spelling too
             with glossary_lock:
                 add_spelling(glossary_file(), change["to"], change["name"])
         return _after_change(glossary_view() | {"renamed": change})
+
+    @app.post("/api/glossary/sync")
+    def glossary_sync(request: Request):
+        """Make the clear differences match: the glossary takes the names people gave on the NPC
+        pages, and NPCs found under a misheard name take the glossary's. The rest wait for a person."""
+        by = require_rules_editor(request, "sync the glossary and the NPC pages")
+        into_glossary, onto_pages = [], []
+        for x in glossary_view()["renames"]:
+            if x["advice"] == "page" and glossary_follows(x["to"], x["name"], by):
+                into_glossary.append(x["name"])
+            elif x["advice"] == "glossary" and not x["into"]:      # merging two pages is for a person to decide
+                lore.rename_to_glossary(x, by)
+                onto_pages.append(x["to"])
+        view = glossary_view() | {"synced": {"glossary": into_glossary, "pages": onto_pages}}
+        return _after_change(view) if onto_pages else view
+
+    @app.post("/api/glossary/npcs")
+    def glossary_add_npcs(request: Request, req: GlossaryNpcs):
+        """NPCs the glossary doesn't have yet: a line each in the section chosen, and their other spellings."""
+        by = require_rules_editor(request, "add to the glossary")
+        if not req.section.strip() or req.section.strip().lower().startswith("other spellings"):
+            raise HTTPException(422, "choose a section for names, not Other spellings")
+        found = [_npc(i) for i in dict.fromkeys(req.npcs)]
+        if not found:
+            raise HTTPException(422, "choose an NPC to add")
+        with glossary_lock:
+            path = glossary_file()
+            before = path.read_bytes() if path.is_file() else b""
+            for npc in found:
+                add_line(path, req.section, glossary_line(npc))
+                for alias in npc.get("aliases", []):
+                    add_spelling(path, npc["name"], alias)
+            glossary_changed(path, by, before)
+        return glossary_view() | {"added": [n["name"] for n in found]}
 
     def require_reviewer(request: Request) -> None:
         if not reviewer(request):
@@ -1286,7 +1522,9 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
 
     @app.get("/api/lore")
     def lore_overview(request: Request):
-        return {"notes": lore.notes(), "fields": FIELDS, "topics": TOPICS, "can_review": reviewer(request)}
+        changed = lore.last_changes("note")
+        return {"notes": [n | updated(n, changed.get(n["note"])) for n in lore.notes()],
+                "fields": FIELDS, "topics": TOPICS, "can_review": reviewer(request)}
 
     @app.post("/api/lore/suggestions")
     def lore_suggest(request: Request, req: SuggestionRequest):
@@ -1554,17 +1792,28 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
 
     # -- NPCs -------------------------------------------------------------------
 
-    def npc_card(npc: dict, starred: set, important: set, sessions: dict) -> dict:
-        """sessions: id -> (order, current title), so a session numbered since shows its new name."""
+    def updated(page: dict, last: dict | None) -> dict:
+        """When a page last changed and who changed it: added, edited, or its latest accepted change."""
+        stamps = [(page.get("added", ""), page.get("by", "")), (page.get("edited", ""), page.get("edited_by", ""))]
+        if last:
+            stamps.append((last["when"], last["by"]))   # to the minute, so it sorts above a plain day
+        when, by = max(stamps, key=lambda s: s[0])
+        return {"updated": when, "updated_by": by}
+
+    def npc_card(npc: dict, starred: set, important: set, sessions: dict, changed: dict | None = None) -> dict:
+        """sessions: id -> (order, current title), so a session numbered since shows its new name.
+        changed: each NPC's latest accepted change (lore.last_changes), read once for a whole list."""
         seen = npc.get("seen", [])
         ids = sorted(dict.fromkeys(s["session"] for s in seen), key=lambda i: sessions.get(i, (1e9, ""))[0])
         title = lambda i: sessions.get(i, (0, ""))[1]
+        changed = lore.last_changes("npc") if changed is None else changed
         return {"id": npc["id"], "name": npc["name"], "aliases": npc.get("aliases", []),
                 "summary": npc.get("summary", ""), "sessions": len(ids), "moments": len(seen),
                 "first": title(ids[0]) if ids else "", "last": title(ids[-1]) if ids else "",
-                "last_n": sessions.get(ids[-1], (-1, ""))[0] if ids else -1,
+                "last_n": sessions.get(ids[-1], (-1, ""))[0] if ids else -1, "session_ids": ids,
                 "starred": npc["id"] in starred, "important": npc["id"] in important,
-                "found": bool(npc.get("found")), "edited_by": npc.get("edited_by", ""), "by": npc.get("by", "")}
+                "found": bool(npc.get("found")), "edited_by": npc.get("edited_by", ""), "by": npc.get("by", ""),
+                "added": npc.get("added", "")} | updated(npc, changed.get(npc["id"]))
 
     def session_order() -> dict:
         return {s["id"]: (n, s["title"]) for n, s in enumerate(engine.party.sessions())}
@@ -1579,9 +1828,11 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
     def npc_list(request: Request):
         user = request.state.user
         starred, important = set(lore.starred(who(request))), set(lore.important())
-        order = session_order()
+        order, changed = session_order(), lore.last_changes("npc")
         read = lore.sessions_read()
-        return {"npcs": [npc_card(n, starred, important, order) for n in lore.npcs()],
+        return {"npcs": [npc_card(n, starred, important, order, changed) for n in lore.npcs()],
+                # newest first, for the "mentioned in" filter
+                "session_list": [{"id": i, "n": n, "title": t} for i, (n, t) in sorted(order.items(), key=lambda kv: -kv[1][0])],
                 "can_mark": not auth.enabled or bool(user and user.rules_editor), "can_edit": not auth.enabled or bool(user and user.rules_editor),
                 "sessions": len(read), "sessions_read": sum(bool(s["total"]) and s["done"] >= s["total"] for s in read),
                 "extraction": lore.extraction}

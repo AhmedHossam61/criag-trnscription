@@ -59,6 +59,7 @@ def _norm(name: str) -> str:
 
 
 SOUNDS_ALIKE = 0.8   # how close two names must sound for one to be the other misheard
+GLOSSARY_WHY = "The glossary spells it"   # the reason on an NPC renamed to the glossary's spelling
 
 
 def _sound(name: str) -> str:
@@ -156,6 +157,9 @@ class Lore:
         self._lock = threading.RLock()
         self._npc_files: dict[Path, tuple[tuple[int, int], dict]] = {}
         self.extraction: dict = {"running": False}
+        self.glossary = None      # the GlossaryFile, so a waiting rename can say what it does to it
+        # (old, new, by): called when an NPC is renamed; the site has the glossary follow
+        self.on_rename: Callable[[str, str, str], None] | None = None
 
     # -- files ----------------------------------------------------------------
 
@@ -244,16 +248,36 @@ class Lore:
 
     # -- names as the glossary spells them ----------------------------------------
 
+    def _named(self) -> dict[str, dict]:
+        """Who named each NPC on the site, from the accepted changes: {id: {by, when, before}}."""
+        out: dict[str, dict] = {}
+        for c in self.changes():
+            if c["kind"] != "npc" or "name" not in c.get("fields", {}):
+                continue
+            if c.get("why", "").startswith(GLOSSARY_WHY):
+                out.pop(c["target"], None)                       # the glossary named them after all
+            else:
+                out[c["target"]] = {"by": c["by"], "when": c["when"], "before": c["fields"]["name"]["before"]}
+        return out
+
     def glossary_names(self, glossary) -> list[dict]:
         """
-        NPCs not called what config/glossary.txt calls them: {npc, name, to, line, sure, into}.
+        NPCs not called what config/glossary.txt calls them: {npc, name, to, line, sure, into,
+        named_by, named_when, advice}.
         Sure: its "Other spellings" lists the NPC's name as another way of writing `to`.
         Not sure: the name sounds like one of its names (Falorak, Valthoraak), so
         someone should look first. `into`: the NPC already called `to`, to merge with.
+        named_by: who gave the page its name on the site ("" when the sessions did).
+        advice, which side to believe:
+          "page"      someone renamed the page away from the glossary's name: the glossary is behind
+          "glossary"  the name came from the transcripts, and the glossary says how it's spelled
+          "conflict"  someone named the page one way, and the glossary says another
+          "check"     the names only sound alike
         """
         listed = {_norm(v): g[0] for g in glossary.spellings for v in g[1:]}
         names = list(glossary.names)
         exact = {_norm(n) for n in names}
+        named = self._named()
         out = []
         for npc in self.npcs():
             if _norm(npc["name"]) in exact:
@@ -268,9 +292,28 @@ class Lore:
             if to is None or _norm(to) == _norm(npc["name"]):
                 continue
             into = self.find_npc(to)
+            who = named.get(npc["id"]) or ({"by": npc["by"], "when": npc.get("added", ""), "before": ""}
+                                           if npc.get("by") and not npc.get("found") else None)
+            misheard = _norm(listed.get(_norm(npc["name"]), "")) == _norm(to)   # the glossary says this name is `to` misheard
+            advice = ("page" if who and _norm(who["before"]) == _norm(to) and not misheard
+                      else "conflict" if who else "glossary" if sure else "check")
             out.append({"npc": npc["id"], "name": npc["name"], "to": to, "line": glossary.names.get(to, ""),
-                        "sure": sure, "into": into if into != npc["id"] else None})
+                        "sure": sure, "into": into if into != npc["id"] else None,
+                        "named_by": who["by"] if who else "", "named_when": who["when"] if who else "", "advice": advice})
         return out
+
+    def not_in_glossary(self, glossary, skip: set[str] | None = None) -> list[dict]:
+        """NPCs the glossary doesn't name in any spelling: the important ones first, then the most seen."""
+        known = {_norm(n) for n in glossary.names} | {_norm(v) for g in glossary.spellings for v in g}
+        important = set(self.important())
+        out = []
+        for npc in self.npcs():
+            if npc["id"] in (skip or set()) or any(_norm(t) in known for t in [npc["name"], *npc.get("aliases", [])]):
+                continue
+            out.append({"npc": npc["id"], "name": npc["name"], "summary": npc.get("summary", ""),
+                        "aliases": npc.get("aliases", []), "important": npc["id"] in important,
+                        "sessions": len({s.get("session") for s in npc.get("seen", [])})})
+        return sorted(out, key=lambda x: (not x["important"], -x["sessions"], x["name"].lower()))
 
     def rename_to_glossary(self, change: dict, by: str) -> str:
         """
@@ -280,7 +323,7 @@ class Lore:
         Each change is recorded, so it can be undone from the page's history.
         """
         old, to = change["name"], change["to"]
-        why = f"The glossary spells it {to}"
+        why = f"{GLOSSARY_WHY} {to}"
         with self._lock:
             if change.get("into"):
                 target = self.merge_npcs(change["npc"], change["into"])["id"]
@@ -550,6 +593,10 @@ class Lore:
         """The accepted changes to one character, NPC or note, newest first."""
         return [c for c in self.changes() if c["kind"] == kind and c["target"] == target][::-1][:limit]
 
+    def last_changes(self, kind: str) -> dict[str, dict]:
+        """Each page's latest accepted change, by its id."""
+        return {c["target"]: c for c in self.changes() if c["kind"] == kind}
+
     def _record(self, s: dict, final: dict, now: dict, by: str, other: dict | None, new: bool) -> str:
         after = self.current(s["kind"], s["target"])
         names = s["by"] if not other or other["by"].lower() == s["by"].lower() else f"{s['by']} and {other['by']}"
@@ -715,6 +762,8 @@ class Lore:
         npc["aliases"] = [a for a in npc.get("aliases", []) if _norm(a) != _norm(npc["name"])]
         npc |= {"edited_by": author, "edited": _today()}
         self._save_npc(npc)
+        if npc["name"] != old_name and self.on_rename:
+            self.on_rename(old_name, npc["name"], by)
         return target
 
     def effects(self, s: dict, others: list[dict] | None = None) -> list[dict]:
@@ -766,6 +815,9 @@ class Lore:
                 if "name" in fields and _norm(fields["name"]) != _norm(npc["name"]):
                     say(f"Renames {npc['name']} to {fields['name']} everywhere on the site. "
                         f"“{npc['name']}” stays as another spelling, so the chats and the transcripts still find them")
+                    if self.glossary is not None and _norm(npc["name"]) in {_norm(n) for n in self.glossary.current.names}:
+                        say(f"The glossary calls them {npc['name']}: it will call them {fields['name']} too, "
+                            f"and keep “{npc['name']}” under Other spellings")
             if "aliases" in fields:
                 before, after = split_aliases(now.get("aliases", "")), split_aliases(fields["aliases"])
                 added = [a for a in after if _norm(a) not in {_norm(x) for x in before}]

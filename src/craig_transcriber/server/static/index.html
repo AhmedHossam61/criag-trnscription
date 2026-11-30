@@ -33,7 +33,10 @@
       </span>
     </a>
 
-    <button class="btn btn-primary new-chat" id="new-chat" type="button">New question</button>
+    <button class="btn btn-primary new-chat" id="new-chat" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.5h14v10H10l-4 3.5v-3.5H5z"/><path d="M12 8.5v4M10 10.5h4"/></svg>
+      Ask a question
+    </button>
 
     <nav class="nav" id="nav" aria-label="Pages">
       <div class="nav-top">
@@ -51,11 +54,15 @@
         </a>
       </div>
       <details class="nav-group" id="group-party" open>
-        <summary>The party</summary>
+        <summary>Party</summary>
         <ul class="party-list" id="party-list"></ul>
       </details>
+      <details class="nav-group" id="group-chronicle" open>
+        <summary>Chronicle</summary>
+        <ul class="party-list" id="chronicle-list"></ul>
+      </details>
       <details class="nav-group" id="group-world" open>
-        <summary>The world</summary>
+        <summary>World</summary>
         <ul class="party-list" id="world-list"></ul>
       </details>
       <details class="nav-group" id="group-reference" open>
@@ -63,7 +70,7 @@
         <ul class="party-list" id="rules-list"></ul>
       </details>
       <details class="nav-group" id="group-questions" open>
-        <summary>Recent questions</summary>
+        <summary>Your questions</summary>
         <ol class="chat-list" id="chat-list"></ol>
       </details>
     </nav>
@@ -83,16 +90,19 @@
 
   <main class="desk">
     <header class="topbar">
-      <button class="icon-btn" id="open-rail" type="button" aria-label="Show or hide the left panel" title="Show or hide the left panel">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M9 5v14"/></svg>
+      <button class="icon-btn menu-btn" id="open-rail" type="button" aria-label="Show or hide the left panel" title="Show or hide the left panel">
+        <svg class="panel-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M9 5v14"/></svg>
+        <svg class="menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7h15M4.5 12h15M4.5 17h15"/></svg>
+        <span class="menu-label" aria-hidden="true">Menu</span>
       </button>
       <button class="home-btn" id="go-home" type="button" title="Back to the home page">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4.5l8 6.5"/><path d="M6.5 9.5v10h11v-10"/><path d="M10.2 19.5v-5h3.6v5"/></svg>
         <span>Home</span>
       </button>
       <h1 class="chat-title" id="chat-title">Home</h1>
-      <button class="icon-btn" id="open-catalog" type="button" aria-label="Show or hide sources" title="Show or hide sources">
+      <button class="icon-btn panel-btn" id="open-catalog" type="button" aria-label="Show or hide sources" title="Show or hide sources">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M15 5v14"/></svg>
+        <span class="panel-long" id="panel-long" aria-hidden="true">Sources</span><span class="panel-short" id="panel-short" aria-hidden="true">Sources</span>
       </button>
       <button class="icon-btn" id="theme" type="button" aria-label="Switch theme" title="Theme: system">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 5a7 7 0 0 1 0 14z" class="fill"/></svg>
@@ -104,6 +114,7 @@
 
     <form class="composer" id="composer" autocomplete="off">
       <div class="focus-pop" id="focus-pop" role="group" aria-label="Search only in" hidden></div>
+      <div class="focus-chips" id="focus-chips" hidden></div>
       <label class="visually-hidden" for="question">Your question</label>
       <textarea id="question" rows="1" dir="auto"
         placeholder="Ask about the lore or what happened in a session…"></textarea>
@@ -112,15 +123,17 @@
           <label title="The story: your notes, sheets and sessions"><input type="radio" name="scope" value="story" checked><span>Story</span></label>
           <label title="The rules: rulebooks, house rules and rulings, with the story when it helps"><input type="radio" name="scope" value="rules"><span>Rules</span></label>
         </fieldset>
-        <fieldset class="segmented" id="mode" aria-label="Search mode">
-          <label title="The router decides"><input type="radio" name="mode" value="auto" checked><span>Auto</span></label>
-          <label title="One search"><input type="radio" name="mode" value="single"><span>One-step</span></label>
-          <label title="Plan several searches"><input type="radio" name="mode" value="multi"><span>Multi-step</span></label>
-        </fieldset>
         <button class="focus-btn" id="focus-btn" type="button" aria-expanded="false" aria-controls="focus-pop">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16l-6 7.5V19l-4-2v-4.5z"/></svg>
           <span id="focus-label">Everything</span>
         </button>
+        <button class="advanced-btn" id="advanced-btn" type="button" aria-expanded="false" aria-controls="mode"
+          title="How the chat searches: one search, or several planned ones">Advanced</button>
+        <fieldset class="segmented" id="mode" aria-label="Search mode" hidden>
+          <label title="The router decides"><input type="radio" name="mode" value="auto" checked><span>Auto</span></label>
+          <label title="One search"><input type="radio" name="mode" value="single"><span>One-step</span></label>
+          <label title="Plan several searches"><input type="radio" name="mode" value="multi"><span>Multi-step</span></label>
+        </fieldset>
         <span class="hint small muted">Enter to send · Shift+Enter for a new line</span>
         <button class="btn btn-primary send" id="send" type="submit">Ask</button>
       </div>

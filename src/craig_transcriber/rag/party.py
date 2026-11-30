@@ -17,7 +17,8 @@ import tomllib
 from dataclasses import dataclass, field, fields
 from pathlib import Path
 
-from ..sessions import read_info, session_number, session_title
+from ..sessions import (notes_session, read_info, session_date, session_name, session_number, session_time,
+                        session_title, started)
 from ..transcription.filters import normalize_arabic
 from .art import Art
 from .config import RagConfig
@@ -150,6 +151,37 @@ def _matcher(terms: list[str]) -> re.Pattern | None:
     return re.compile("|".join(parts), re.IGNORECASE) if parts else None
 
 
+def _count_names(sessions: list[dict], names: dict[str, list[str]]) -> dict[str, dict[str, int]]:
+    """
+    Every name in one pattern, so each line is read once: as _matcher, whole words, an
+    Arabic one with its prefix. The longest spelling first, so "Lord Riven" wins over "Riven".
+    """
+    owner: dict[str, str] = {}
+    for key, terms in names.items():
+        for term in terms:
+            t = normalize_arabic(term).lower()
+            if len(t) > 2:
+                owner.setdefault(t, key)
+    latin = sorted((t for t in owner if t.isascii()), key=len, reverse=True)
+    arabic = sorted((t for t in owner if not t.isascii()), key=len, reverse=True)
+    parts = []
+    if latin:
+        parts.append(rf"(?<![^\W\d_])(?:{'|'.join(map(re.escape, latin))})(?![^\W\d_])")
+    if arabic:
+        parts.append(rf"{_AR_PREFIX}({'|'.join(map(re.escape, arabic))})(?![{_AR}])")
+    if not parts:
+        return {}
+    pattern = re.compile("|".join(parts))
+    out = {}
+    for session in sessions:
+        counts: dict[str, int] = {}
+        for norm in session["norm"]:
+            for key in {owner[m.group(1) if m.lastindex else m.group(0)] for m in pattern.finditer(norm.lower())}:
+                counts[key] = counts.get(key, 0) + 1
+        out[session["id"]] = counts
+    return out
+
+
 class Party:
     def __init__(self, config: RagConfig):
         self.config = config
@@ -161,6 +193,7 @@ class Party:
         # kept until a transcript (or the passage list) changes.
         self._sessions_cache: tuple[tuple, list[dict]] = ((), [])
         self._appearances: dict[tuple, list[dict]] = {}
+        self._talked: tuple[tuple, dict[str, dict[str, int]]] = ((), {})
         self._documents: tuple[object, dict[tuple, list[dict]]] = (None, {})
         self._lock = threading.RLock()   # the start-up warm-up and page requests share these
 
@@ -301,11 +334,12 @@ class Party:
             segments = [s for s in data.get("segments", []) if not s.get("dropped")]
             info = read_info(path.parent)
             sessions.append({"id": path.parent.name, "title": session_title(path.parent, info),
-                             "number": session_number(info),
-                             "date": (info.get("Start time") or "")[:10], "segments": segments,
+                             "number": session_number(info), "date": session_date(info),
+                             "time": session_time(info), "name": session_name(info),
+                             "start": info.get("Start time") or "", "order": started(path.parent, info), "segments": segments,
                              # normalized once here, not once per character per page view
                              "norm": [normalize_arabic(s.get("text", "")) for s in segments]})
-        sessions.sort(key=lambda s: (s["date"], s["id"]))
+        sessions.sort(key=lambda s: s["order"])
         self._sessions_cache = (stamp, sessions)
         self._appearances.clear()
         return sessions
@@ -314,6 +348,47 @@ class Party:
         """Every session: id, title, date and its spoken lines."""
         with self._lock:
             return self._sessions()
+
+    def session_notes(self) -> list[dict]:
+        """
+        The notes in data/documents/sessions, each with the session its name says
+        it is about ('Session 20.md' is session 20; a date in the name works too).
+        """
+        docs = self.config.path(self.config.sources.documents)
+        folder = docs / "sessions" if docs else None
+        if folder is None or not folder.is_dir():
+            return []
+        out = []
+        for path in sorted(folder.iterdir()):
+            kind = DOCUMENT_TYPES.get(path.suffix.lower())
+            if not path.is_file() or kind is None:
+                continue
+            number, date = notes_session(path.stem)
+            if number is None and not date:
+                continue
+            label = path.resolve().relative_to(self.config.root.resolve()).as_posix()
+
+            def load(p: Path, label=label, kind=kind):
+                return "\n\n".join(s.text.strip() for s in read_sections(SourceFile(label, p, kind, p.stem)) if s.text.strip())
+            try:
+                with self._lock:
+                    text = self._cached(path, load)
+            except Exception:  # noqa: BLE001 -- a file that can't be read just isn't shown as notes
+                continue
+            out.append({"path": label, "title": path.stem, "number": number, "date": date, "text": text})
+        return out
+
+    def talked_about(self, names: dict[str, list[str]]) -> dict[str, dict[str, int]]:
+        """
+        How many lines of each session name each of `names` ({key: its spellings}):
+        {"v3owGZBtlLQA": {"npc:hareedy": 33, ...}}. Kept until a transcript or the names change.
+        """
+        with self._lock:
+            sessions = self._sessions()
+            key = (self._sessions_cache[0], tuple(sorted((k, tuple(v)) for k, v in names.items())))
+            if self._talked[0] != key:
+                self._talked = (key, _count_names(sessions, names))
+            return self._talked[1]
 
     # -- what a page shows --------------------------------------------------
 

@@ -13,7 +13,7 @@ def test_scan_finds_documents_and_transcripts(archive):
         "data/transcripts/ABC123/transcript.json": "transcript",
     }
     transcript = next(s for s in sources if s.kind == "transcript")
-    assert transcript.title == "Session 2026-08-29 (ABC123)"
+    assert transcript.title == "Session 2026-08-29"
 
 
 def test_markdown_sections_keep_heading_path(tmp_path):
