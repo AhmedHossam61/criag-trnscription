@@ -1,0 +1,24 @@
+{
+ "npc": "big-jimmy",
+ "id": "big-jimmy",
+ "name": "Big Jimmy",
+ "aliases": [
+  "جيمي الكبير"
+ ],
+ "summary": "The tavern master in sweet gallows.",
+ "details": "",
+ "seen": [
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 2026-11-21 (v3owGZBtlLQA)",
+   "at": 8803.219,
+   "clock": "02:26:43",
+   "who": "The tavern master in sweet gallows.",
+   "what": "He is mentioned during the session.",
+   "quote": "جيمي الكبير"
+  }
+ ],
+ "found": true,
+ "added": "2026-11-30",
+ "title": "NPC: Big Jimmy"
+}

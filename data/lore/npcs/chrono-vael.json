@@ -3,7 +3,10 @@
  "id": "chrono-vael",
  "name": "Chrono'vael",
  "aliases": [
-  "Cronovail"
+  "Cronovail",
+  "كرونو فيل",
+  "Chronovile",
+  "Cronovile"
  ],
  "summary": "A guardian who protects the shard of eternity, which preserves the balance of time. He is a powerful being.",
  "details": "",
@@ -16,6 +19,42 @@
    "who": "A guardian who protects the shard of eternity, which preserves the balance of time. He is a powerful being.",
    "what": "The Dungeon Master warns the party that if they rush, they might face a being like Chrono'vael, or even stronger.",
    "quote": "الshard اللي أنتوا شفتوها بيحميها جار Cronovail دي، دي الshard of eternity، دي اللي بتحفظ الbalance بتاع time."
+  },
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 2026-11-21 (v3owGZBtlLQA)",
+   "at": 8803.219,
+   "clock": "02:26:43",
+   "who": "The guardian that protects the shard of Eternity.",
+   "what": "He is mentioned by the participants.",
+   "quote": "Cronovail"
+  },
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 2026-11-21 (v3owGZBtlLQA)",
+   "at": 15204.003,
+   "clock": "04:13:24",
+   "who": "The guardian that protects the shard of Eternity, who appears as a creature in the majestic realm above the clouds.",
+   "what": "He confronts the party after they ascend, questions their presence and intentions, and declares that they will not leave in peace.",
+   "quote": "انتوا مش مسمحلوكم مش مسمحلوكم ان تخرجوا من هنا عايشين انا انا كرونو انا كرونو فيل انا الشخص كرونو فيل"
+  },
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 2026-11-21 (v3owGZBtlLQA)",
+   "at": 17100.733,
+   "clock": "04:45:00",
+   "who": "A powerful celestial entity and guardian who protects the shard of eternity, commanding copies and manipulating time against the party.",
+   "what": "He fights the party, attacks Vaylor and Arnok with massive force damage, and uses his powers to nullify attacks and warp time.",
+   "quote": "Chronovile will actually hit with one of the one of the two Eldritch blasts"
+  },
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 2026-11-21 (v3owGZBtlLQA)",
+   "at": 18854.344,
+   "clock": "05:14:14",
+   "who": "A powerful guardian and time-warping entity who tests the party in combat, creating clones and casting powerful force-damage spells against them.",
+   "what": "He fights the party, knocks them down multiple times, shows them dark potential future visions of themselves through a rift, and is eventually stopped by the old man.",
+   "quote": "it's Cronovile was able to nimbly avoid the center of explosion of the fireball"
   }
  ],
  "found": true,

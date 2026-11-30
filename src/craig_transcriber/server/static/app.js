@@ -3442,16 +3442,25 @@ async function renderNpc(id) {
 
   const known = el("section", { class: "written" });
   const suggest = async (only = ["details"], draft = null) => {
-    const open = known.querySelector(".suggest-form");
-    if (open && !draft) { open.openParts(only); return; }
-    if (open) open.remove();
-    let form = null;
-    form = await suggestForm({ kind: "npc", target: n.id, now, only, draft,
-      title: `${reviewer() ? "Change" : "Suggest a change to"} ${n.name}`,
-      onCancel: () => form.remove(),
-      onDone: (note) => { state.loreNote = note; renderNpc(id); } });
-    known.append(form);
+    let form = known.querySelector(".suggest-form");
+    if (form && !draft) form.openParts(only);
+    else {
+      if (form) form.remove();
+      form = await suggestForm({ kind: "npc", target: n.id, now, only, draft,
+        title: `${reviewer() ? "Change" : "Suggest a change to"} ${n.name}`,
+        onCancel: () => form.remove(),
+        onDone: (note) => { state.loreNote = note; renderNpc(id); } });
+      known.append(form);
+    }
+    if (draft) return;
+    // The pencils by the name and the summary are far above the form: it comes to them
+    form.scrollIntoView({ block: "nearest", behavior: calm() ? "auto" : "smooth" });
+    const box = form.querySelector(`[name="${only[0]}"]`);
+    if (box) toEnd(box);
   };
+  const pencil = (what, only) => el("button", { class: "part-edit head-edit", type: "button", html: PENCIL, title: what,
+    "aria-label": what, onclick: () => suggest(only) });
+  const edit = reviewer() ? "Change" : "Suggest a change to";
   known.append(el("h3", { class: "section-label" }, "What we know",
     el("button", { class: "btn label-btn", type: "button", onclick: () => suggest() }, reviewer() ? "Change it" : "Suggest a change")));
   const now = { name: n.name, aliases: n.aliases.join(", "), summary: n.summary, details: n.details };
@@ -3519,11 +3528,16 @@ async function renderNpc(id) {
   box.replaceChildren(el("div", { class: "profile-inner npc-page" },
     el("header", { class: "page-head" },
       el("div", { class: "eyebrow", text: n.important ? "Important NPC" : "NPC" }),
-      el("div", { class: "npc-title" }, el("h2", { dir: "auto", text: n.name }), starButton(n, redraw), importantButton(n, redraw)),
+      el("div", { class: "npc-title" }, el("h2", { dir: "auto", text: n.name }),
+        pencil(`${edit} the name and other spellings`, ["name", "aliases"]), starButton(n, redraw), importantButton(n, redraw)),
       n.aliases.length ? el("div", { class: "aliases" }, "Also written ", ...n.aliases.flatMap((a, i) => [i ? ", " : "", el("bdi", { text: a })])) : null,
       facts.length ? el("div", { class: "facts" }, facts.map((f) => el("span", { class: "chip", text: f }))) : null),
     takeLoreNote(),
-    n.summary ? el("p", { class: "summary", dir: "auto", text: n.summary }) : null,
+    n.summary
+      ? el("div", { class: "summary-row" }, el("p", { class: "summary", dir: "auto", text: n.summary }),
+        pencil(`${edit} the summary`, ["summary"]))
+      : el("p", { class: "muted note" }, "No summary yet. ",
+        el("button", { class: "inline-btn", type: "button", onclick: () => suggest(["summary"]) }, "Say who they are in a sentence or two"), "."),
     el("div", { class: "ask-row" }, el("span", { class: "meet-label", text: "Ask" }),
       npcQuestions(n).map((q) => el("button", { class: "ask-chip", type: "button", onclick: () => askFresh(q) }, q))),
     known, moments, tools));

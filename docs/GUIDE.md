@@ -563,7 +563,7 @@ It also reminds them that the players read everything on the site, so the world'
 
 **Suggesting a change.** Change only the part that's wrong or missing:
 - **On a character's page**, the parts (Looks, Personality, Backstory…) are folded to one line each; click one to read it. **Open all** / **Close all** is remembered in that browser. The pencil beside a part opens a form with just that part, already filled in with what's there. The parts not written yet are listed under them, and each opens its own box.
-- **On an NPC's page**, **Suggest a change** opens "What we know". On a lore note, it opens the note's text.
+- **On an NPC's page**, **Suggest a change** opens "What we know", and the pencils beside the name and the summary open those (the name's pencil opens the other spellings too). On a lore note, it opens the note's text.
 - **Other parts** are buttons under the boxes (**Also change:**). The send button counts the changes ("Send 2 changes for review"). Only what differs from what's there now is sent.
 - **Why, or where it comes from** is optional. The reviewer sees it at the top of the suggestion.
 - **Writing about your own character** (from Home, **Write about …**) opens the parts still unwritten, all of them the first time, with the "Be as detailed as you can" box and the word meter. The chats can only answer from what is written.

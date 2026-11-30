@@ -2,7 +2,9 @@
  "npc": "helios",
  "id": "helios",
  "name": "Helios",
- "aliases": [],
+ "aliases": [
+  "الرجل العجوز"
+ ],
  "summary": "A deity of knowledge and insight, identified by Vaylor as the entity who spoke to them (The Nameless Beyond).",
  "details": "",
  "seen": [
@@ -14,6 +16,24 @@
    "who": "A deity of knowledge and insight, identified by Vaylor as the entity who spoke to them (The Nameless Beyond).",
    "what": "Vaylor identifies the speaker as Helios, confirming his identity as The Nameless Beyond, based on his name and divine sensor.",
    "quote": "أول ما قال Helios، استنى بس، أول ما قال Helios، أنا التأكيد اللي قدامي ده اتنقل من 100% لمليون في المية، لأن الdeities Helios ده..."
+  },
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 2026-11-21 (v3owGZBtlLQA)",
+   "at": 8803.219,
+   "clock": "02:26:43",
+   "who": "An old man that appears in the Temple of Dawn.",
+   "what": "He is referenced in the discussion.",
+   "quote": "Helios"
+  },
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 2026-11-21 (v3owGZBtlLQA)",
+   "at": 21243.803,
+   "clock": "05:54:03",
+   "who": "An old man associated with the Temple of Dawn who appears out of nowhere to stop the test and address the party and Chronovile.",
+   "what": "He appears at the end of the battle, declares that the party's test is over, confirms they are the heroes who can prevent the return of Valthoraak, and leaves them waking up back at the temple.",
+   "quote": "appears the same old man That has met you in the temple"
   }
  ],
  "found": true,

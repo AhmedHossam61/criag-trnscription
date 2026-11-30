@@ -1216,6 +1216,9 @@ a.tome:hover { border-color: var(--brass); }
 .imp-btn.on { border: 1px solid var(--brass); background: var(--brass-soft); color: var(--brass); }
 .npc-title { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; }
 .npc-title h2 { margin-inline-end: 4px; }
+/* The pencil beside an NPC's name or summary: in the line, not on a part's row */
+.part-edit.head-edit { position: static; flex: none; }
+.summary-row { display: flex; align-items: flex-start; gap: 4px; }
 .npc-page .page-head .aliases { font-size: 0.75rem; color: var(--ink-3); }
 .npc-page .page-head .facts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
 .npc-moments { display: flex; flex-direction: column; gap: 14px; }

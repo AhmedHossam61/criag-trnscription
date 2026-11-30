@@ -16,6 +16,15 @@
    "who": "The front desk man who works for Hareedy, described as a frail assistant.",
    "what": "The party interacts with him at Hareedy's shop. He is busy with customers, then informs Hareedy of the party's arrival. He also evaluates a diamond Arnok tries to sell, determining its value is lower than Arnok claims.",
    "quote": "ما هو ده أبو الوفا يا أسطى"
+  },
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 2026-11-21 (v3owGZBtlLQA)",
+   "at": 8803.219,
+   "clock": "02:26:43",
+   "who": "The front desk man who works for Hareedy.",
+   "what": "He is mentioned in conversation.",
+   "quote": "أبو الوفا"
   }
  ],
  "found": true,
