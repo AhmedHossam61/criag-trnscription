@@ -1,0 +1,124 @@
+# Glossary for llm_correct.py -- sent to Gemini with every window.
+#
+# Write it the way you'd explain it to a friend joining the game. Anything
+# goes: one term per line, or "Term -- what it is / how it gets misheard".
+# Names and campaign words matter most; Gemini already knows the D&D rules.
+# Keep it to a page or two.
+# (These '#' lines are sent too; that's fine.)
+# A name the voice clones say wrong: add  sounds like "Val thor awk"  to its line,
+# written as an English reader would say it.
+
+## Players and their characters
+Kael (player ahmedhoss61)
+Vaylor (player seifeldien) -- sometimes transcribed "velor"
+Thalion (player hazemonsif)
+Arnok (player abdoo_) -- written أرنوك in Arabic; often misheard as ارضك / الارض / قرنق / ارنق
+Dungeon Master / DM (geniusgamerm) -- narrates and voices NPCs; sometimes speaks in a Sa'idi accent for a character
+
+## Companions
+Hasaneen (حسنين)
+Ronald Raddish the Third -- called Ronald Raddish or Raddish, said "Ronald Radish the Third", written رونالد / راديش / رادش; nicknamed "مخلل" (pickle), keep it as مخلل
+
+## Nicknames (keep them as said)
+Arnok's player is called "Noob" (نوب, e.g. "يا نوب")
+Vaylor's player (seifeldien) is called "Modmen" (مدمن, e.g. "يا مدمن")
+
+## Campaign names (NPCs, places, factions, items)
+The Nameless Beyond -- misheard as "The Nihilist Beyond" / "The Nemesis Beyond"
+The True Light Bearers -- the order in Solenia that healed Chris and Edgar; misheard as "True Right Pillars" / "True Life Pillars"
+celestial shards
+the guardians
+the cult
+Arthur, the cruiser captain
+Elena the bartender from the cruiser bar
+vergil, the tiefling from the cruiser 
+lord riven blackthorne, one of the previous party members, carrier of a mysterious black ring, a fallen noble still clinging to his non-existent noble status
+village of Klifra, the first village where the party started their adventure.
+Ge'eady جعيدي the owner of the tavern in Klifra, also the current landlord for the party
+Clark the mayor of Klifra
+Marco the owner of the stable of horses
+Urlock the red orc leading a camp of orcs that the party have beaten and claimed his head
+the old man Jenkins, the party met him during their first journey to Danafor
+his sons, Aurelias and Malachar
+master Hareedy هريدي, the most famous trader in Danafor, well known across all Eldathor
+Farco, Marco's counterpart in Danafor
+Avarol Holdens, the traitor that was killed by the kingdom who used to live in Danafor
+abo-el wafa أبو الوفا the front desk man who works for Hareedy
+Chris, Hareedy's right hand man, and his protege
+Edgar and Otto, both are some of Hareedy's employees
+Sweet gallows, a village in the south west of Danafor
+big jimmy/جيمي الكبير the tavern master in sweet gallows
+Jonathan, the delivery guy in sweet gallows
+Alfonse von Asteria, the old man living alone in house in the outskirts of sweet gallows, the "last member alive of the von asteria family"
+echo shard, man-made stones that are used to channel magic to help people gain access to the arcane weaves
+the watchtower, a massive tower located near sweet gallows
+Valthoraak, the BBEG (probably)
+the primordial vestiges
+Solenia, the city with no crown
+The verdant Circle
+The Karmesin Reich
+The veiled horizon
+Dharak
+The BattleMaster
+Placcido (the Archmage of the veiled horizon)
+Regulus (the second disciple of Dharak)
+Lionel Messi (an adventurer Elf)
+Leo, a little kid who loves the party and chases their news to draw it in his little coloring book
+Helios, an old man that appears in the Temple of Dawn
+Chrono'vael, the guardian that protects the shard of Eternity
+Lafayette, The woman that Thalion Dated in Klifra
+starsh, The man that owns the tavern in Klifra, the one that prepared a room for thalion for the Date with Lafayette
+Gil, The one that the party met in sweet gallows and told them to give him a some gems from the watchtower
+Jenkins, an old man living in Danafor, father of Aurelias and Malachar
+Lord Riven, a previous party member and fallen noble carrying a mysterious black ring, who enters the scene later during the fight
+Gaffar, Thalion's owl familiar who scouts ahead for the party
+Warden, an enemy construct or creature that has a crystal shield and glowing core, fought by the party
+Weasel, a creature or being that Thalion can communicate with telepathically and give orders to
+Shiva, a human who achieved a form of ascension, mentioned as an example of someone gaining power
+Tyr, a deity who supposedly gave Vaelor a blessing at birth but 'abandoned' him
+
+
+
+
+
+
+## Other spellings
+# One name per line, every way it gets written, separated by " / "; the first
+# is the spelling to use. The lore site searches for all of them whenever a
+# question uses any one. (Party members' spellings live in config/party.toml.)
+Hareedy / Haridy / هريدي
+Dharak / Dahrak
+Solenia / Solenya / سولينيا
+Chrono'vael / Chronovael / Chronovail / كرونو
+Riven / Raven / ريفين / ريفن
+Regulus / ريجولس / ريجيلس / ريجولاس
+Klifra / كليفرا / كليفره
+Danafor / دنفور
+Ge'eady / جعيدي
+Abo el Wafa / أبو الوفا
+Big Jimmy / جيمي الكبير
+Aurelias / Aurelius
+Valthoraak / Falorak
+Chris / Kris
+Jenkins / جينكنز
+Lord Riven / لورد ريفن / اللورد ريفين بلاكفورد / اللورد ريفين / الورد ريفين / اللورد ريفن / اللورد
+Gaffar / جعفر
+Warden / الوردن / وردن
+Weasel / تيمون / يتمون
+Shiva / شيفا
+Tyr / تير
+
+## Game terms the players say in English
+religion check (and other checks: perception check, insight check, ...)
+spell slots
+long rest / short rest
+Ritual Adept / ritual -- "ريتشوال", "ritual" is often misheard as ريت شوال / ريتشارد
+feature
+deity
+altar -- "الألتر"
+detect magic
+dark vision
+session 19 -- sessions are numbered
+
+## Egyptian expressions that get misheard
+يا اسطى -- often misheard as "master", "قسطه", "قسط"

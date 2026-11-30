@@ -71,6 +71,13 @@ starsh, The man that owns the tavern in Klifra, the one that prepared a room for
 Gil, The one that the party met in sweet gallows and told them to give him a some gems from the watchtower
 Jenkins, an old man living in Danafor, father of Aurelias and Malachar
 Lord Riven, a previous party member and fallen noble carrying a mysterious black ring, who enters the scene later during the fight
+Gaffar, Thalion's owl familiar who scouts ahead for the party
+Warden, an enemy construct or creature that has a crystal shield and glowing core, fought by the party
+Weasel, a creature or being that Thalion can communicate with telepathically and give orders to
+Shiva, a human who achieved a form of ascension, mentioned as an example of someone gaining power
+Tyr, a deity who supposedly gave Vaelor a blessing at birth but 'abandoned' him
+Mimic, a monster disguised as a chest that attacks the party and can generate pseudopods and mirror images
+Tiamat, a known entity or deity in Dungeons & Dragons lore
 
 
 
@@ -97,6 +104,13 @@ Valthoraak / Falorak
 Chris / Kris
 Jenkins / جينكنز
 Lord Riven / لورد ريفن / اللورد ريفين بلاكفورد / اللورد ريفين / الورد ريفين / اللورد ريفن / اللورد
+Gaffar / جعفر
+Warden / الوردن / وردن
+Weasel / تيمون / يتمون
+Shiva / شيفا
+Tyr / تير
+Mimic / الميميك
+Tiamat / تيامات
 
 ## Game terms the players say in English
 religion check (and other checks: perception check, insight check, ...)
