@@ -829,7 +829,10 @@ class Lore:
                         "won't link those spellings to this page", warn=True)
         else:
             if not target:
-                say(f"A new note in Lore notes, under {fields.get('topic') or 'Other'}")
+                topic = fields.get("topic") or "Other"
+                say("A new place on the Places page" if topic == "Place" else f"A new note in Lore notes, under {topic}")
+            elif now.get("topic") == "Place":
+                say(f"The place “{now.get('title', name)}” on the Places page")
             else:
                 say(f"The note “{now.get('title', name)}” in Lore notes")
                 if "topic" in fields:

@@ -285,7 +285,7 @@ The speech model gets names, D&D terms and fast slang wrong: "religion check" co
   ```
   Get keys at https://aistudio.google.com/apikey. When one key runs out of quota, the next takes over. `.env` is kept out of git.
 - **Glossary:** edit `config\glossary.txt` with your campaign's names and words (NPCs, places, items, how names get misheard). Names matter most; Gemini knows the D&D rules already.
-  The lore site reads it too. Its answering model gets the glossary as background, so it knows who an NPC is. Under `## Other spellings`, list a name's spellings on one line, separated by ` / ` (`Hareedy / Haridy / هريدي`), the preferred one first. A question that uses any of them then searches for all of them. Changes apply on the next question, with no restart or re-index. The DM and admins can also read it and add to it on the site (**Glossary**, D.15).
+  The lore site reads it too. Its answering model gets the glossary as background, so it knows who an NPC is. Under `## Other spellings`, list a name's spellings on one line, separated by ` / ` (`Hareedy / Haridy / هريدي`), the preferred one first. A question that uses any of them then searches for all of them. Changes apply on the next question, with no restart or re-index. Everyone can read it on the site, and the DM and admins add to it there (**Glossary**, D.15).
 
 ### C.2 Run it
 
@@ -638,7 +638,9 @@ It also lists names that only sound alike, so read the list before `--apply`. A 
 
 **It works the other way too.** When a new name for an NPC goes in on their page (an admin's or the DM's own change, or an accepted suggestion), the glossary follows: its line for them starts with the new name, and `## Other spellings` lists the old one after it. The card the reviewer accepts says so first. Undoing the rename puts the glossary back. A glossary that never named the NPC isn't touched. The Glossary page's **The glossary and the NPC pages** (D.15) catches what's left: renames from before this, and names written differently on each side.
 
-**Lore notes.** Places, factions, legends and events, written on the **Lore notes** page and accepted the same way. **Sort** orders them by newest, last updated or title.
+**Places.** The **Places** page (under **World**) lists the places the party has been to or heard of, each with its name and what it's like. **Add a place** writes one, and it's accepted the same way. A place is a lore note under the topic Place, so both chats answer from it and its history and undo work as for any note. **Sort** orders them by newest, last updated or name.
+
+**Lore notes.** Factions, legends and events, written on the **Lore notes** page and accepted the same way. Notes under Place are on the Places page instead. **Sort** orders them by newest, last updated or title.
 
 ### D.14 Plans: the guild's, and your own
 
@@ -655,7 +657,7 @@ Everything is kept in `data\plans\` (`plans.json`, `changes.json`, and `seen.jso
 
 ### D.15 The glossary on the site
 
-**Glossary** (under **Reference**) shows `config\glossary.txt` by section: the campaign's names and what they are, and their other spellings. Only the DM and admins see it.
+**Glossary** (under **Reference**) shows `config\glossary.txt` by section: the campaign's names and what they are, and their other spellings, with a search box. Every player can read and search it. Adding to it, **Edit as text** and **The glossary and the NPC pages** are for the DM and admins.
 - **Add to the glossary**: pick a section, write the name first and then what it is or how it gets misheard (`Valthoraak -- the BBEG; misheard as Falorak`), and press **Add**. It goes at the end of that section. Under **Other spellings**, write every way the name gets written, separated by `/`, the one to use first.
 - **Edit as text** opens the whole file, its `#` notes too, to change or delete anything. If someone else saved it while you were editing, saving says so instead of overwriting their change.
 - **The glossary and the NPC pages** lists every NPC the two name differently, with both names side by side, and which side to believe:

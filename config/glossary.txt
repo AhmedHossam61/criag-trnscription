@@ -69,6 +69,8 @@ Chrono'vael, the guardian that protects the shard of Eternity
 Lafayette, The woman that Thalion Dated in Klifra
 starsh, The man that owns the tavern in Klifra, the one that prepared a room for thalion for the Date with Lafayette
 Gil, The one that the party met in sweet gallows and told them to give him a some gems from the watchtower
+Jenkins, an old man living in Danafor, father of Aurelias and Malachar
+Lord Riven, a previous party member and fallen noble carrying a mysterious black ring, who enters the scene later during the fight
 
 
 
@@ -93,6 +95,8 @@ Big Jimmy / جيمي الكبير
 Aurelias / Aurelius
 Valthoraak / Falorak
 Chris / Kris
+Jenkins / جينكنز
+Lord Riven / لورد ريفن / اللورد ريفين بلاكفورد / اللورد ريفين / الورد ريفين / اللورد ريفن / اللورد
 
 ## Game terms the players say in English
 religion check (and other checks: perception check, insight check, ...)

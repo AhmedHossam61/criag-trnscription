@@ -922,7 +922,7 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
                                            "character": user.character or None} if user else None,
                                   "lore": lore.counts(who(request)) | {"review": reviewer(request)},
                                   "plans": plans.counts(viewer(request)),
-                                  "glossary": glossary_count() if reviewer(request) else None}
+                                  "glossary": glossary_count()}
 
     @app.get("/api/documents")
     def documents():
@@ -1366,7 +1366,7 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
 
     # -- what the players write -------------------------------------------------
 
-    # -- the glossary: the DM and admins read it and add to it ----------------------
+    # -- the glossary: everyone reads it; the DM and admins add to it -------------
 
     glossary_meta = lore.dir / "glossary.json"       # who changed it last; NPCs someone said aren't the glossary's
     glossary_lock = threading.Lock()
@@ -1383,6 +1383,7 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
         return engine.glossary.path
 
     def glossary_view() -> dict:
+        """The glossary as its editors see it: every change to it answers with this."""
         path = glossary_file()
         raw = path.read_text(encoding="utf-8") if path.is_file() else ""
         meta = _read_json(glossary_meta)
@@ -1395,7 +1396,8 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
         renames = [x for x in lore.glossary_names(glossary) if (x["npc"], x["to"]) not in skipped]
         return {"text": raw, "version": image_version(path) if path.is_file() else "", "file": label,
                 "sections": glossary_sections(raw), "name_sections": name_sections(raw), "changed": meta.get("changed"),
-                "renames": renames, "missing": lore.not_in_glossary(glossary, skip={x["npc"] for x in renames})}
+                "renames": renames, "missing": lore.not_in_glossary(glossary, skip={x["npc"] for x in renames}),
+                "can_edit": True}
 
     def glossary_changed(path: Path, by: str, before: bytes | None = None) -> None:
         """Keep the version being replaced (the last 30), and say who changed it.
@@ -1436,8 +1438,10 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
 
     @app.get("/api/glossary")
     def glossary_get(request: Request):
-        require_rules_editor(request, "see the glossary")
-        return glossary_view()
+        """The glossary for everyone; what the NPC pages name differently is for whoever can change it."""
+        if reviewer(request):
+            return glossary_view()
+        return glossary_view() | {"can_edit": False, "renames": [], "missing": []}
 
     @app.post("/api/glossary/lines")
     def glossary_add(request: Request, req: GlossaryLine):

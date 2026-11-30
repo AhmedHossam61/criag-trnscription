@@ -92,6 +92,7 @@ const state = {
   npcSeen: "",        // when they last came up: "" | latest | recent | quiet | never | "s:" and a session's id
   npcUpdated: "",     // when their page last changed: "" | today | week | month | older
   noteQuery: "",
+  placeQuery: "",
   noteTopic: "",
   noteSort: storage.get(SORTS_KEY, {}).notes || "newest",    // newest | updated | title
   loreNote: null,     // a note about the last suggestion, shown once
@@ -1087,7 +1088,7 @@ function loreRoom() {
   if (!l) return null;
   return room("Lore notes", l.notes.length > 4 ? el("a", { class: "room-link", href: "#lore" }, `All ${l.notes.length}`) : null,
     el("div", { class: "room-body" },
-      l.notes.length ? el("ul", { class: "shelf-list" }, l.notes.slice(0, 4).map((n) => el("li", {}, el("a", { href: "#lore" },
+      l.notes.length ? el("ul", { class: "shelf-list" }, l.notes.slice(0, 4).map((n) => el("li", {}, el("a", { href: isPlace(n) ? "#places" : "#lore" },
         el("span", { class: "shelf-title", dir: "auto", text: n.title }), el("span", { class: "shelf-sub", text: n.topic })))))
         : el("p", { class: "room-empty", text: "Places, factions, legends: write down what the party learns, and the chats can answer from it." }),
       el("button", { class: "btn", type: "button", onclick: () => { state.openNote = true; navigate("lore"); } }, "Write a note")));
@@ -1305,7 +1306,7 @@ async function loadDocuments() {
 
 /* --------------------------------------------------------------- glossary */
 // config/glossary.txt, the campaign's names: Gemini reads it when it corrects a transcript,
-// and the AI with every question. The DM and admins read it here, add to it, or edit it as text.
+// and the AI with every question. Everyone reads it here; the DM and admins add to it, or edit it as text.
 
 function renderGlossary() {
   pageTitle("Glossary");
@@ -1313,7 +1314,7 @@ function renderGlossary() {
     el("header", { class: "page-head" },
       el("div", { class: "eyebrow", text: "Reference" }),
       el("h2", { text: "Glossary" }),
-      el("p", { class: "muted", text: "The campaign's names and words, spelled the way the table wants them. Gemini reads it when it corrects a transcript, and the AI reads it with every question. Only the DM and admins see this page." })),
+      el("p", { class: "muted", text: "The campaign's names and words, spelled the way the table wants them. Gemini reads it when it corrects a transcript, and the AI reads it with every question. The DM and admins add to it." })),
     el("p", { class: "muted small", text: "Opening the glossary…" }));
   $("#profile").replaceChildren(page);
   api("/api/glossary").then((g) => drawGlossary(page, g))
@@ -1326,8 +1327,12 @@ function drawGlossary(page, g, note = null, lit = "") {
   const redraw = (next, n, l) => { drawGlossary(page, next, n, l); refreshStatus(); };
   const say = el("p", { class: "library-note" + (note && note.error ? " error" : ""), role: "status", text: note ? note.text : "" });
   const fail = (e) => { say.className = "library-note error"; say.textContent = e.message; };
-  page.replaceChildren(...[page.firstChild, say, glossarySync(g, redraw, fail), glossaryAdd(g, redraw, fail),
-    ...glossaryList(g, () => glossaryEditor(page, g, redraw))].filter(Boolean));
+  // the NPCs still missing stay open, under the same section, while the DM adds them one by one
+  const was = page.querySelector(".glossary-missing");
+  const kept = was && { open: was.open, section: was.querySelector("select").value };
+  const tools = g.can_edit ? [glossarySync(g, redraw, fail, kept), glossaryAdd(g, redraw, fail)] : [];
+  page.replaceChildren(...[page.firstChild, say, ...tools,
+    ...glossaryList(g, g.can_edit ? () => glossaryEditor(page, g, redraw) : null)].filter(Boolean));
   const line = lit && [...page.querySelectorAll(".glossary-lines li")].find((li) => li.dataset.text === lit);
   if (line) {
     line.scrollIntoView({ block: "center", behavior: calm() ? "auto" : "smooth" });
@@ -1338,7 +1343,7 @@ function drawGlossary(page, g, note = null, lit = "") {
 // Where the glossary and the NPC pages name someone differently, which side to believe,
 // and the NPCs the glossary doesn't have yet. A name changed on an NPC's page changes
 // the glossary by itself; what's left here is older, or was written differently on each side.
-function glossarySync(g, redraw, fail) {
+function glossarySync(g, redraw, fail, kept) {
   const diffs = g.renames, missing = g.missing || [];
   const post = async (url, body, button, said) => {
     button.disabled = true;
@@ -1399,18 +1404,19 @@ function glossarySync(g, redraw, fail) {
       : "They agree on every NPC's name. A name changed on an NPC's page changes here too." }),
     sync,
     diffs.length ? el("ul", { class: "rename-list" }, diffs.map(row)) : null,
-    missing.length ? glossaryMissing(g, missing, post) : null);
+    missing.length ? glossaryMissing(g, missing, post, kept) : null);
 }
 
 // NPCs the glossary has no line for: adding one helps Gemini spell them in the next transcript
-function glossaryMissing(g, missing, post) {
+function glossaryMissing(g, missing, post, kept) {
   const sections = g.name_sections || [];
   const pick = el("select", {}, (sections.length ? sections : ["Campaign names"]).map((t, i, all) =>
-    el("option", { value: t, selected: t === (all.find((x) => /npc|campaign/i.test(x)) || all[0]) }, t)));
+    el("option", { value: t, selected: t === (all.includes(kept && kept.section) ? kept.section
+      : all.find((x) => /npc|campaign/i.test(x)) || all[0]) }, t)));
   const add = (ids) => (e) => post("/api/glossary/npcs", { npcs: ids, section: pick.value }, e.currentTarget,
     (next) => `Added ${listOf(next.added)} under ${pick.value}, with their other spellings. Gemini and the chats use them from the next transcript and question.`);
   const important = missing.filter((x) => x.important);
-  return el("details", { class: "glossary-missing" },
+  return el("details", { class: "glossary-missing", open: Boolean(kept && kept.open) },
     el("summary", {}, "NPCs the glossary doesn't have yet", el("span", { class: "label-meta", text: missing.length })),
     el("p", { class: "muted small", text: "Adding one writes their name and the first sentence of their summary, and their other spellings under Other spellings." }),
     el("div", { class: "form-row missing-tools" },
@@ -1483,9 +1489,10 @@ function glossaryList(g, edit) {
   const changed = g.changed ? ` Last changed on the site by ${g.changed.by || "someone"} on ${g.changed.when}.` : "";
   return [
     el("div", { class: "rule-tools" }, el("div", { class: "rule-search" }, search),
-      el("button", { class: "btn", type: "button", onclick: edit }, "Edit as text")),
-    g.sections.length ? box : el("p", { class: "muted", text: "The glossary is empty. Add the campaign's names above." }), none,
-    el("p", { class: "glossary-foot muted small", text: `Saved in ${g.file}.${changed} Its notes (lines starting with #) aren't shown here; Edit as text has them.` })];
+      edit ? el("button", { class: "btn", type: "button", onclick: edit }, "Edit as text") : null),
+    g.sections.length ? box : el("p", { class: "muted", text: edit ? "The glossary is empty. Add the campaign's names above." : "The glossary is empty." }), none,
+    edit ? el("p", { class: "glossary-foot muted small", text: `Saved in ${g.file}.${changed} Its notes (lines starting with #) aren't shown here; Edit as text has them.` })
+      : el("p", { class: "glossary-foot muted small", text: `${changed.trim()} A name missing or spelled wrong? Tell the DM.`.trim() })];
 }
 
 function glossaryLine(l, spellings) {
@@ -1846,13 +1853,15 @@ function renderPartyList() {
   $("#party-list").replaceChildren(...items);
   const npcs = state.npcs && state.npcs.npcs, starred = npcs ? npcs.filter((n) => n.starred).length : 0;
   const notes = state.lore && state.lore.notes, sessions = state.sessions, comics = state.comics;
+  const places = notes ? notes.filter(isPlace).length : 0;
   // what happened at the table, and the world it happened in
   $("#chronicle-list").replaceChildren(
     navRow("#sessions", "Sessions", !sessions ? "" : sessions.length ? plural(chronicle(sessions).length, "session") : "none yet"),
     navRow("#comics", "Comics", !comics ? "" : comics.length ? plural(comics.length, "comic") : "none yet"));
   $("#world-list").replaceChildren(
     navRow("#npcs", "NPCs", !npcs ? "" : !npcs.length ? "none yet" : `${plural(npcs.length, "NPC")}${starred ? `, ${starred} starred by you` : ""}`),
-    navRow("#lore", "Lore notes", !notes ? "" : notes.length ? plural(notes.length, "note") : "none yet"));
+    navRow("#places", "Places", !notes ? "" : places ? plural(places, "place") : "none yet"),
+    navRow("#lore", "Lore notes", !notes ? "" : notes.length > places ? plural(notes.length - places, "note") : "none yet"));
   markNav();
 }
 
@@ -2705,7 +2714,7 @@ function renderRulesList() {
     items.push(navRow("#rules", "Books & house rules"), navRow("#rules/sessions", "Rulings from the sessions"));
   }
   items.push(navRow("#library", "Library", s ? plural(s.documents, "file") : ""));
-  if (s && s.glossary != null) items.push(navRow("#glossary", "Glossary", plural(s.glossary, "name")));   // the DM and admins
+  if (s && s.glossary != null) items.push(navRow("#glossary", "Glossary", plural(s.glossary, "name")));
   $("#rules-list").replaceChildren(...items);
   markNav();
 }
@@ -3344,14 +3353,17 @@ function detailMeter(form) {
 // from what is there now is sent.
 // `draft`, a suggestion started elsewhere: its `source`, and a line to `append`
 // to the first part opened (with no part open, it waits for one to be chosen).
-async function suggestForm({ kind, target = "", now = {}, title, onDone, onCancel, suggestion = null, only = null, draft = null }) {
+// `look`, a kind of note with its own words, like a place: its `fixed` fields go in
+// as they are, without a box, and its `labels` and `prompts` name the boxes.
+async function suggestForm({ kind, target = "", now = {}, title, onDone, onCancel, suggestion = null, only = null, draft = null, look = null }) {
   const lore = await loadLore();
-  const labels = lore.fields[kind], keys = Object.keys(labels);
+  const fixed = (look && look.fixed) || {};
+  const labels = { ...lore.fields[kind], ...(look && look.labels) }, keys = Object.keys(labels).filter((k) => !(k in fixed));
   const open = new Set(suggestion ? Object.keys(suggestion.fields) : only || keys);
   const note = el("span", { class: "form-note", role: "status" });
   let quote = draft && draft.append;
   const control = (key) => {
-    const before = now[key] || "", placeholder = PROMPTS[`${kind}.${key}`] || PROMPTS[key] || "";
+    const before = now[key] || "", placeholder = (look && look.prompts[key]) || PROMPTS[`${kind}.${key}`] || PROMPTS[key] || "";
     let value = suggestion && key in suggestion.fields ? suggestion.fields[key] : before;
     if (quote && LONG_FIELDS.has(key)) { value = value ? `${value}\n\n${quote}` : quote; quote = null; }
     if (key === "topic") {
@@ -3417,7 +3429,7 @@ async function suggestForm({ kind, target = "", now = {}, title, onDone, onCance
     try {
       const res = suggestion
         ? await api(`/api/lore/suggestions/${encodeURIComponent(suggestion.id)}`, jsonBody("PUT", { fields: changed, source: source.value }))
-        : await api("/api/lore/suggestions", jsonBody("POST", { kind, target, fields: changed, source: source.value }));
+        : await api("/api/lore/suggestions", jsonBody("POST", { kind, target, fields: target ? changed : { ...fixed, ...changed }, source: source.value }));
       refreshStatus();
       loadParty.reset(); loadNpcs.reset(); loadLore.reset(); loadFocusOptions.reset();
       onDone(suggestion ? { text: "Changed. Whoever reviews it sees your new version." }
@@ -3444,7 +3456,7 @@ async function suggestForm({ kind, target = "", now = {}, title, onDone, onCance
 // or a line of a session. (Already there: draw it again, which opens the form.)
 function writeUp(draft) {
   state.draft = draft;
-  const hash = draft.kind === "character" ? draft.target : draft.kind === "npc" ? `npcs/${draft.target}` : "lore";
+  const hash = draft.kind === "character" ? draft.target : draft.kind === "npc" ? `npcs/${draft.target}` : placeNote(draft.target) ? "places" : "lore";
   if (decodeURIComponent(location.hash.slice(1)) !== hash) { navigate(hash); return; }
   if (draft.kind === "character") renderProfile(draft.target);
   else if (draft.kind === "npc") renderNpc(draft.target);
@@ -4025,48 +4037,65 @@ async function renderNpc(id) {
   if (draft) suggest(draft.only || ["details"], draft);
 }
 
-/* ------------------------------------------------------------- lore notes */
+/* ------------------------------------------------------- places and lore notes */
+// A place is a lore note under Place: the Places page has those, Lore notes the rest.
+// Both are written, reviewed, indexed and undone the same way.
+
+const AS_PLACE = { fixed: { topic: "Place" }, labels: { title: "Name", text: "What it's like" },
+  prompts: { title: "Solania", text: "Where it is, what it looks like, who lives or rules there, and what the party did there and in which session. Name names." } };
+
+function isPlace(note) { return note.topic === "Place"; }
+
+function placeNote(id) { return Boolean(id && state.lore && state.lore.notes.some((n) => n.note === id && isPlace(n))); }
 
 async function renderLoreNotes() {
-  pageTitle("Lore notes");
+  const kind = state.view.kind, places = kind === "places", query = places ? "placeQuery" : "noteQuery";
+  pageTitle(places ? "Places" : "Lore notes");
   const box = $("#profile");
   let lore;
   try { loadLore.reset(); lore = await loadLore(); }
   catch (e) { box.replaceChildren(el("div", { class: "profile-inner" }, el("div", { class: "error-box", role: "alert", text: e.message }))); return; }
-  if (state.view.kind !== "lore") return;
+  if (state.view.kind !== kind) return;
   renderPartyList();
   const draft = takeDraft("note");
-  if (draft && draft.target) { state.noteQuery = ""; state.noteTopic = ""; }     // so its card shows
+  if (draft && draft.target) { state[query] = ""; state.noteTopic = ""; }     // so its card shows
+  const notes = lore.notes.filter((n) => isPlace(n) === places);
   const slot = el("div"), list = el("div", { class: "rule-list" }), chips = el("div", { class: "cat-row" });
-  const topics = [...new Set(lore.notes.map((n) => n.topic).filter(Boolean))].sort();
+  const topics = places ? [] : [...new Set(notes.map((n) => n.topic).filter(Boolean))].sort();
+  if (!topics.includes(state.noteTopic)) state.noteTopic = "";
   const fill = () => {
-    const words = state.noteQuery.toLowerCase().split(/\s+/).filter(Boolean);
+    const words = state[query].toLowerCase().split(/\s+/).filter(Boolean);
     chips.replaceChildren(...["", ...topics].map((t) => el("button", { class: "cat-chip" + (state.noteTopic === t ? " on" : ""), type: "button",
       "aria-pressed": String(state.noteTopic === t), onclick: () => { state.noteTopic = t; fill(); } }, t || "All")));
-    const shown = lore.notes.filter((n) => (!state.noteTopic || n.topic === state.noteTopic)
+    const shown = notes.filter((n) => (!state.noteTopic || n.topic === state.noteTopic)
       && words.every((w) => `${n.title} ${n.text}`.toLowerCase().includes(w)));
     if (NOTE_ORDER[state.noteSort]) shown.sort(NOTE_ORDER[state.noteSort]);     // else newest first, as they come
-    list.replaceChildren(...(shown.length ? shown.map(noteCard) : [el("p", { class: "muted note", text: lore.notes.length
-      ? "No note matches that." : "No notes yet. Write the first one: a place you visited, a faction you met, a legend someone told." })]));
+    list.replaceChildren(...(shown.length ? shown.map(noteCard) : [el("p", { class: "muted note", text: notes.length
+      ? `No ${places ? "place" : "note"} matches that.`
+      : places ? "No places yet. Add the first one: a town, a temple, a road the party took."
+      : "No notes yet. Write the first one: a faction you met, a legend someone told, something that happened." })]));
   };
   const write = async (from = null) => {
     if (slot.firstChild) return;
-    slot.append(await suggestForm({ kind: "note", draft: from, title: reviewer() ? "Write a lore note" : "Write a lore note for review",
+    slot.append(await suggestForm({ kind: "note", look: places ? AS_PLACE : null, draft: from,
+      title: places ? (reviewer() ? "Add a place" : "Add a place for review") : reviewer() ? "Write a lore note" : "Write a lore note for review",
       onCancel: () => slot.replaceChildren(), onDone: (note) => { state.loreNote = note; renderLoreNotes(); } }));
   };
-  const search = el("input", { type: "search", class: "rule-search-input", value: state.noteQuery, dir: "auto",
-    "aria-label": "Search the notes", placeholder: "Search the notes…" });
-  search.addEventListener("input", () => { state.noteQuery = search.value; fill(); });
+  const search = el("input", { type: "search", class: "rule-search-input", value: state[query], dir: "auto",
+    "aria-label": places ? "Search the places" : "Search the notes", placeholder: places ? "Search the places…" : "Search the notes…" });
+  search.addEventListener("input", () => { state[query] = search.value; fill(); });
   fill();
   box.replaceChildren(el("div", { class: "profile-inner" },
     el("header", { class: "page-head" },
       el("div", { class: "eyebrow", text: partyName() }),
-      el("h2", { text: "Lore notes" }),
-      el("p", { class: "muted", text: "Places, factions, legends and events worth remembering, written by the players and checked by an admin or the DM. Both chats answer from them." })),
+      el("h2", { text: places ? "Places" : "Lore notes" }),
+      places ? el("p", { class: "muted", text: "Where the party has been or heard of, and what they know of each place, written by the players and checked by an admin or the DM. Both chats answer from them." })
+        : el("p", { class: "muted" }, "Factions, legends and events worth remembering, written by the players and checked by an admin or the DM. Both chats answer from them. Places have ",
+          el("a", { href: "#places" }, "their own page"), ".")),
     takeLoreNote(),
     el("div", { class: "rule-tools" }, el("div", { class: "rule-search" }, search),
-      lore.notes.length > 1 ? toolPick("Sort", NOTE_SORTS, state.noteSort, (v) => { state.noteSort = v; keepSort("notes", v); fill(); }) : null,
-      el("button", { class: "btn", type: "button", onclick: () => write() }, "Write a note")),
+      notes.length > 1 ? toolPick("Sort", places ? PLACE_SORTS : NOTE_SORTS, state.noteSort, (v) => { state.noteSort = v; keepSort("notes", v); fill(); }) : null,
+      el("button", { class: "btn", type: "button", onclick: () => write() }, places ? "Add a place" : "Write a note")),
     slot,
     topics.length > 1 ? chips : null,
     list));
@@ -4078,6 +4107,7 @@ async function renderLoreNotes() {
 }
 
 const NOTE_SORTS = [["newest", "Newest"], ["updated", "Last updated"], ["title", "Title"]];
+const PLACE_SORTS = [["newest", "Newest"], ["updated", "Last updated"], ["title", "Name"]];
 const NOTE_ORDER = {
   updated: (a, b) => (b.updated || "").localeCompare(a.updated || ""),
   title: (a, b) => a.title.localeCompare(b.title),
@@ -4086,11 +4116,13 @@ const NOTE_ORDER = {
 function noteCard(note) {
   const meta = [`from ${note.by}`, note.added];
   if (note.edited_by) meta.push(`changed by ${note.edited_by}`);
+  const place = isPlace(note);
   const card = el("article", { class: "rule-card note-card", "data-note": note.note });
   card.suggest = async (draft = null) => {
     if (card.querySelector(".suggest-form")) return;
     let form = null;
-    form = await suggestForm({ kind: "note", target: note.note, now: note, only: ["text"], draft, title: `${reviewer() ? "Change" : "Suggest a change to"} this note`,
+    form = await suggestForm({ kind: "note", look: place ? AS_PLACE : null, target: note.note, now: note, only: ["text"], draft,
+      title: `${reviewer() ? "Change" : "Suggest a change to"} this ${place ? "place" : "note"}`,
       onCancel: () => form.remove(), onDone: (n) => { state.loreNote = n; renderLoreNotes(); } });
     card.append(form);
   };
@@ -4106,7 +4138,7 @@ function noteCard(note) {
     }));
   }
   card.append(
-    el("div", { class: "rule-head" }, el("span", { class: "rule-kind house", text: note.topic || "Other" })),
+    ...(place ? [] : [el("div", { class: "rule-head" }, el("span", { class: "rule-kind house", text: note.topic || "Other" }))]),
     el("h3", { dir: "auto", text: note.title }),
     el("p", { class: "rule-text", dir: "auto", text: note.text }),
     el("div", { class: "rule-foot" }, el("span", { class: "rule-meta", text: meta.join(", ") }), el("span", { class: "rule-actions" }, actions)));
@@ -4784,7 +4816,8 @@ function effectsBox(effects) {
 function suggestionCard(s, fields, review, all) {
   const labels = fields[s.kind] || {};
   const pending = s.status === "pending";
-  const link = s.kind === "character" ? `#${s.target}` : s.kind === "npc" ? (s.target ? `#npcs/${s.target}` : "#npcs") : "#lore";
+  const link = s.kind === "character" ? `#${s.target}` : s.kind === "npc" ? (s.target ? `#npcs/${s.target}` : "#npcs")
+    : s.fields.topic === "Place" || placeNote(s.target) ? "#places" : "#lore";
   const name = s.target ? s.target_name : `New ${KIND_NAME[s.kind].toLowerCase()}: ${s.target_name}`;
   const final = s.accepted_fields || null;          // what went in, when it isn't what was sent
   const keys = Object.keys(labels).filter((k) => k in s.fields || (final && k in final));
@@ -5117,14 +5150,14 @@ function yourActions(s, card) {
 /* ---------------------------------------------------------------- routing */
 
 // The address bar holds the page: "" is Home, #chat, #companions, #comics, #comics/<id>, #rules,
-// #rules/sessions, #rules/book/<id>[/<n>], #npcs, #npcs/<id>, #lore, #sessions, #library, #glossary, #plans[/<id>],
+// #rules/sessions, #rules/book/<id>[/<n>], #npcs, #npcs/<id>, #places, #lore, #sessions, #library, #glossary, #plans[/<id>],
 // #suggestions, #people, or #<character>.
 function applyView() {
   const v = state.view, chat = v.kind === "chat", home = v.kind === "home";
   // the question box stays under the sessions, where clicking one fills it in
   $("#thread").hidden = !chat; $("#composer").hidden = !chat && !home && v.kind !== "sessions"; $("#profile").hidden = chat;
   // Home and the shelf of books have nothing for the side panel
-  const bare = home || ["people", "suggestions", "npcs", "lore", "plans", "library", "glossary", "sessions", "art"].includes(v.kind) || (v.kind === "rules" && v.page === "books");
+  const bare = home || ["people", "suggestions", "npcs", "places", "lore", "plans", "library", "glossary", "sessions", "art"].includes(v.kind) || (v.kind === "rules" && v.page === "books");
   app.classList.toggle("bare", bare);
   $("#open-catalog").hidden = bare;
   $("#go-home").hidden = home;
@@ -5191,6 +5224,7 @@ async function route() {
     : hash === "npcs" ? { kind: "npcs" }
     : hash.startsWith("npcs/") ? { kind: "npc", id: hash.slice(5) }
     : hash === "lore" ? { kind: "lore" }
+    : hash === "places" ? { kind: "places" }
     : hash === "sessions" ? { kind: "sessions" }
     : hash.startsWith("sessions/") ? { kind: "sessions", id: hash.slice(9) }
     : hash === "library" ? { kind: "library" }
@@ -5239,7 +5273,7 @@ async function route() {
   }
   if (state.view.kind === "npcs") return renderNpcs();
   if (state.view.kind === "npc") return renderNpc(state.view.id);
-  if (state.view.kind === "lore") return renderLoreNotes();
+  if (state.view.kind === "lore" || state.view.kind === "places") return renderLoreNotes();
   if (state.view.kind === "companions") renderCompanions();
   else if (state.view.kind === "character") await renderProfile(state.view.id);
 }

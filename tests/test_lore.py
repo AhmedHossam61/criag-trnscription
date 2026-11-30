@@ -522,9 +522,11 @@ def test_the_dm_reads_and_adds_to_the_glossary_on_the_site(lore_archive):
     engine = RagEngine(lore_archive, embedder=FakeEmbedder(), reranker=FakeReranker(), llm=FakeLLM())
     engine.reindex(progress=lambda _: None)
     seif, rica, ahmed = client(engine, "Seif"), client(engine, "Rica"), client(engine, "Ahmed")
-    assert seif.get("/api/glossary").status_code == 403 and seif.get("/api/status").json()["glossary"] is None
-    assert rica.get("/api/status").json()["glossary"] == 3                              # Valthoraak, Chris, Hareedy
+    assert seif.get("/api/status").json()["glossary"] == rica.get("/api/status").json()["glossary"] == 3
+    read = seif.get("/api/glossary").json()                             # every player reads it, Valthoraak, Chris, Hareedy
+    assert not read["can_edit"] and read["renames"] == read["missing"] == [] and read["sections"]
     g = rica.get("/api/glossary").json()
+    assert g["can_edit"]
     assert [s["title"] for s in g["sections"]] == ["Campaign names", "Other spellings"]
     assert g["sections"][0]["lines"][0] == {"text": "Valthoraak, the BBEG (probably)", "head": "Valthoraak"}
     assert "notes for whoever" in g["text"] and g["file"] == "config/glossary.txt" and not g["changed"]
@@ -532,6 +534,7 @@ def test_the_dm_reads_and_adds_to_the_glossary_on_the_site(lore_archive):
     assert seif.post("/api/glossary/lines", json={"section": "Campaign names", "line": "Sera"}).status_code == 403
     g = rica.post("/api/glossary/lines", json={"section": "Campaign names", "line": "Sera  Anton -- Kael's sister"}).json()
     assert g["sections"][0]["lines"][-1]["text"] == "Sera Anton -- Kael's sister" and g["changed"]["by"] == "Rica"
+    assert g["can_edit"]                                                # the page keeps its tools after a change
     assert "Chris, Hareedy's right hand man\r\nSera Anton -- Kael's sister\r\n\r\n## Other spellings" \
            in path.read_bytes().decode("utf-8")
     assert "Sera Anton" in engine._system("")                                           # the next answer knows her
@@ -618,5 +621,5 @@ def test_the_glossary_and_the_npc_pages_stay_in_step(lore_archive):
     lore.accept(lore.suggest("npc", "ilsa", {"aliases": "إلسا"}, "Rica")["id"], "Rica")
     assert rica.post("/api/glossary/npcs", json={"npcs": ["ilsa"], "section": "Other spellings"}).status_code == 422
     g = rica.post("/api/glossary/npcs", json={"npcs": ["ilsa"], "section": "Campaign names"}).json()
-    assert g["added"] == ["Ilsa"] and not g["missing"]
+    assert g["added"] == ["Ilsa"] and not g["missing"] and g["can_edit"]
     assert "\nIlsa, Ilsa is here\n" in text() and "Ilsa / إلسا" in text()
