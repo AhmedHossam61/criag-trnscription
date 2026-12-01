@@ -1,17 +1,59 @@
-// A character greets their player: their picture (moving, if it is a video or a
-// GIF) and their voice, over the page. The sign-in page shows it right after
-// signing in, and Home when they come back after a while.
+// A character greets their player after signing in, and on Home when they come
+// back after a while. How is theirs to choose, under Sound (bottom left):
+//   voice  their voice only, with nothing over the page (the default)
+//   full   their picture (moving, if it is a video or a GIF) and voice, over the page
+//   off    no greeting
 //
 // Browsers only let a page play sound once someone has clicked or typed on it.
-// The sign-in page brings an audio element its click has unlocked, so the voice
-// plays at once. On Home the browser may hold it back; then "Hear …" becomes the
-// main button, ready for Enter, and plays it.
+// The voice alone then waits for their first click, tap or key anywhere. The full
+// greeting on the sign-in page brings an audio element its click has unlocked; on
+// Home "Hear …" becomes its main button, ready for Enter.
+//
+// window.sound holds their sound settings: the server keeps them (sound.py), so
+// they follow them to their phone, and this browser keeps a copy, so the sign-in
+// page knows them before Home has asked. Its volume and mute count for every
+// sound the site plays.
 (() => {
   const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
   const make = (tag, props = {}, ...children) => {
     const node = Object.assign(document.createElement(tag), props);
     node.append(...children.filter(Boolean));
     return node;
+  };
+
+  const SOUND_KEY = "lorekeeper.sound";
+  const DEFAULTS = { volume: 100, mute: false, greeting: "voice", answers: true, voice: "", voice_name: "" };
+  window.sound = {
+    get() {
+      let kept = null;
+      try { kept = JSON.parse(localStorage.getItem(SOUND_KEY)); } catch (e) {}
+      return { ...DEFAULTS, ...(kept && typeof kept === "object" ? kept : {}) };
+    },
+    keep(settings) {        // the server's copy, or a change on its way there
+      try { localStorage.setItem(SOUND_KEY, JSON.stringify({ ...window.sound.get(), ...settings })); } catch (e) {}
+    },
+    level() {               // how loud to play: 0 when muted
+      const s = window.sound.get();
+      return s.mute ? 0 : Math.min(1, Math.max(0, Number(s.volume) / 100 || 0));
+    },
+  };
+  window.greeting = () => (window.sound.get().mute ? "off" : window.sound.get().greeting);
+
+  // The voice alone. Held back, it plays at their first click, tap or key; Escape stops it.
+  window.greetVoice = (w) => {
+    if (!w.voice) return;
+    const voice = new Audio(w.voice);
+    voice.volume = window.sound.level();
+    const events = ["pointerdown", "pointerup", "keydown"];   // a touch counts once lifted
+    const stopWaiting = () => events.forEach((e) => document.removeEventListener(e, unlock, true));
+    function unlock(e) {
+      if (e.key === "Escape") return stopWaiting();
+      voice.play().then(stopWaiting, () => {});
+    }
+    const hush = (e) => { if (e.key === "Escape") { voice.pause(); stopWaiting(); } };
+    document.addEventListener("keydown", hush);
+    voice.addEventListener("ended", () => document.removeEventListener("keydown", hush));
+    voice.play().catch(() => events.forEach((e) => document.addEventListener(e, unlock, true)));
   };
 
   // w: what /api/welcome (or signing in) answers. voice: the audio element to
@@ -74,6 +116,7 @@
     });
     hear.addEventListener("click", () => { voice.currentTime = 0; speak(); });
     voice.src = w.voice;
+    voice.volume = window.sound.level();
     speak();
   };
 })();

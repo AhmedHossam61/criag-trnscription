@@ -1,3 +1,5 @@
+import json
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -103,6 +105,64 @@ def test_admins_remove_people_on_the_site(engine, archive):
         assert admin.delete("/api/users/Ahmed").status_code == 400                 # not yourself
 
 
+def test_admins_set_what_each_role_may_do(engine, archive):
+    path = make_users(archive, Ahmed=("admin", "keeper-of-lore"), Gnedy=("dm", "runs-the-world"),
+                      Rica=("editor", "rules-lawyer"), Seif=("member", "modmen-rules"))
+    saved = path.parent / "privileges.json"
+    with TestClient(create_app(engine, warm_up=False)) as admin, TestClient(create_app(engine, warm_up=False)) as seif, \
+            TestClient(create_app(engine, warm_up=False)) as rica, TestClient(create_app(engine, warm_up=False)) as dm:
+        for c, name, pw in ((admin, "Ahmed", "keeper-of-lore"), (seif, "Seif", "modmen-rules"),
+                            (rica, "Rica", "rules-lawyer"), (dm, "Gnedy", "runs-the-world")):
+            sign_in(c, name, pw)
+        assert seif.get("/api/privileges").status_code == rica.get("/api/privileges").status_code == 403
+        view = admin.get("/api/privileges").json()
+        roles = {r["key"]: r["can"] for r in view["roles"]}
+        assert list(roles) == ["admin", "dm", "editor", "member"] and len(roles["admin"]) == len(view["privileges"])
+        assert "rules" in roles["dm"] and "library" not in roles["dm"] and "see_plans" not in roles["dm"]
+        assert "glossary" in roles["editor"] and "art" not in roles["editor"] and roles["member"] == ["listen", "see_plans"]
+        assert seif.get("/api/status").json()["can"] == ["listen", "see_plans"]
+        assert "rules" in rica.get("/api/status").json()["can"]
+
+        # a switch counts from the next click, and is kept beside users.toml
+        assert seif.post("/api/rules", json={"title": "Flanking", "text": "Advantage."}).status_code == 403
+        turn = {"role": "member", "privilege": "rules", "on": True}
+        assert seif.put("/api/privileges", json=turn).status_code == 403
+        r = admin.put("/api/privileges", json=turn).json()
+        assert next(x for x in r["roles"] if x["key"] == "member") == {
+            "key": "member", "about": "A player: reads, asks and suggests.", "can": ["rules", "listen", "see_plans"],
+            "changed": True}
+        assert seif.get("/api/rules").json()["can_edit"]
+        assert json.loads(saved.read_text(encoding="utf-8")) == {"member": {"on": ["rules"]}}   # what differs
+        admin.put("/api/privileges", json={"role": "member", "privilege": "see_plans", "on": False})
+        assert seif.get("/api/plans").json()["player"] is False                # the guild's plans are hidden now
+        admin.put("/api/privileges", json={"role": "dm", "privilege": "see_plans", "on": True})
+        assert dm.get("/api/plans").json()["player"] is True                    # and the DM may see them
+        assert admin.put("/api/privileges", json=turn | {"role": "admin", "on": False}).status_code == 422
+        assert admin.put("/api/privileges", json=turn | {"privilege": "fly"}).status_code == 404
+        admin.post("/api/privileges/member/reset")
+        assert not seif.get("/api/rules").json()["can_edit"] and "member" not in json.loads(saved.read_text(encoding="utf-8"))
+
+        # roles are given here too, never your own
+        assert seif.put("/api/users/Seif/role", json={"role": "admin"}).status_code == 403
+        assert admin.put("/api/users/Ahmed/role", json={"role": "member"}).status_code == 400
+        assert admin.put("/api/users/Seif/role", json={"role": "wizard"}).status_code == 422
+        r = admin.put("/api/users/seif/role", json={"role": "editor"}).json()
+        assert {"name": "Seif", "role": "editor", "you": False} in r["users"]
+        assert load_users(path)["seif"].role == "editor" and "glossary" in seif.get("/api/status").json()["can"]
+
+        # A file from before kept whole lists: what they leave out of the privileges of then is off,
+        # and one added since starts as its defaults say
+        saved.write_text(json.dumps({"dm": ["review", "characters", "npcs", "sessions", "rules", "glossary"]}),
+                         encoding="utf-8")
+        dm_can = dm.get("/api/status").json()["can"]
+        assert "art" not in dm_can and "rules" in dm_can and "listen" in dm_can
+        admin.put("/api/privileges", json={"role": "dm", "privilege": "listen", "on": False})
+        assert json.loads(saved.read_text(encoding="utf-8"))["dm"] == {"off": ["art", "listen"]}
+
+        saved.write_text("{not json", encoding="utf-8")                        # a broken file keeps the site shut
+        assert seif.get("/api/status").status_code == 503
+
+
 def test_broken_users_file_keeps_the_site_shut(engine, archive):
     (archive.root / "config").mkdir()
     (archive.root / "config" / "users.toml").write_text('[[user]]\nname = "X"\nrole = "wizard"\npassword = "x"\n',
@@ -128,10 +188,11 @@ def test_users_command(archive, tmp_path, monkeypatch, capsys):
     assert "Ahmed                admin" in capsys.readouterr().out
 
     users_cli.main(["--config", str(config), "add", "Hazem", "--dm"])
+    users_cli.main(["--config", str(config), "add", "Rica", "--editor"])
     users_cli.main(["--config", str(config), "role", "ahmed", "member"])
     assert "Ahmed is now a member" in capsys.readouterr().out
     users = load_users(tmp_path / "users.toml")
-    assert users["hazem"].role == "dm" and users["hazem"].rules_editor and not users["hazem"].admin
-    assert not users["ahmed"].rules_editor
+    assert users["hazem"].role == "dm" and not users["hazem"].admin and users["rica"].role == "editor"
+    assert users["ahmed"].role == "member" and not users["ahmed"].admin
     with pytest.raises(SystemExit):
         users_cli.main(["--config", str(config), "role", "nobody", "dm"])

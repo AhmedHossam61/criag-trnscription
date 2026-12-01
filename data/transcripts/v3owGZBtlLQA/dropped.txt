@@ -34,11 +34,86 @@
 [03:35:43.015] Kael (llm-no-speech): انا انا برجع لورا عامه او بيموت بروتوكول
 [03:46:48.143] Arnok (boilerplate-hallucination): انا بحبك يا حبيبي
 [03:51:12.404] Dungeon Master (boilerplate-hallucination): انا بحبك انت بحبني انت ب
+[04:01:13.659] Arnok (llm-no-speech): مش
+[04:01:37.604] Vaylor (llm-no-speech): انا برضه بنيك
+[04:02:08.544] Kael (llm-no-speech): انا بحبك
+[04:02:08.980] Arnok (llm-no-speech): امم
+[04:02:18.124] Kael (llm-no-speech): ما بتفتحيش طول
+[04:02:31.299] Kael (llm-no-speech): طب انا
+[04:03:20.999] Vaylor (llm-no-speech): أه ممكن
+[04:03:25.644] Thalion (llm-no-speech): امم
+[04:04:36.979] Kael (llm-no-speech): مش
+[04:04:50.400] Vaylor (llm-no-speech): ممكن ناس
+[04:05:10.284] Kael (llm-no-speech): ايوه
+[04:05:48.164] Kael (llm-no-speech): ايه يا ريك
+[04:06:38.099] Dungeon Master (llm-no-speech): لا
+[04:07:03.120] Arnok (llm-no-speech): امم
+[04:07:10.719] Kael (llm-no-speech): تمام
+[04:07:40.523] Thalion (llm-no-speech): امم
+[04:07:58.279] Thalion (llm-no-speech): ايه
+[04:08:01.763] Vaylor (llm-no-speech): روماجيك
+[04:08:08.939] Vaylor (llm-no-speech): هو الcredit card هو الcredit card
+[04:08:18.724] Thalion (llm-no-speech): انا بقى انا
+[04:08:58.903] Thalion (llm-no-speech): اوكي
+[04:10:21.239] Arnok (llm-no-speech): نعم
+[04:10:50.384] Dungeon Master (llm-no-speech): انا بس انا
+[04:10:59.903] Kael (llm-no-speech): ده بيجو
+[04:10:59.943] Vaylor (llm-no-speech): ده اللي هينقنا
+[04:11:07.739] Dungeon Master (llm-no-speech): ولا انا بعمل ايه في الـ career دي انا بفكر في الـ business اللي انا بعمله
+[04:11:19.200] Dungeon Master (llm-no-speech): مش عارف ايه بس
+[04:12:15.379] Dungeon Master (llm-no-speech): طب ايه انت بتحب
+[04:13:54.599] Vaylor (llm-no-speech): أنا فرطت نحاتي وبلش كده حبيبي
+[04:13:57.964] Kael (llm-no-speech): اه اه
+[04:13:58.883] Thalion (llm-no-speech): ههه
+[04:14:45.359] Kael (llm-no-speech): يبقى اكتب الاسم بقى مش
+[04:15:23.459] Vaylor (llm-no-speech): اه ها
+[04:16:27.963] Kael (llm-no-speech): مساء الخير
 [04:16:41.764] Arnok (token-loop): بصوا بقى احنا بنعمل ايه ده احنا بنعمل ايه ده احنا بنعمل ايه ده احنا بنعمل ايه ده احنا بنعمل ايه ده احنا بنعمل ايه ده احنا بنعمل ايه ده احنا بنعمل ايه ده احنا بنعمل ايه ده احنا بنعمل ايه ده احنا بنعمل ايه ده احنا بنعمل ايه ده ا
 [04:16:49.224] Dungeon Master (ngram-loop): اتفضل يا عم نور اتفضل يا عم نور يا عم اتفضل يا عم نور
+[04:16:53.685] Thalion (llm-no-speech): يا دكتور انا
+[04:16:57.363] Thalion (llm-no-speech): طب انت فاكره
+[04:17:14.447] Kael (llm-no-speech): بصراحة
 [04:17:26.243] Dungeon Master (token-loop): يا سيدي والله انا بحبك بجد يا سيدي انا بحبك بجد يا سيدي انا بحبك بجد يا سيدي انا بحبك بجد يا سيدي انا بحبك بجد يا سيدي انا بحبك بجد يا سيدي انا بحبك بجد يا سيدي انا بحبك بجد يا سيدي انا بحبك بجد يا سيدي انا بحبك بجد يا سيدي انا بحبك بجد يا سيدي انا بحبك بجد يا سيدي انا بحبك بجد يا سيدي انا بحبك بجد يا سيدي انا بحبك بجد يا سيدي انا بحبك بجد يا سيدي انا بحبك بجد يا سيدي انا بحبك بجد يا سيدي انا بحبك بجد يا سيدي انا بحبك بجد يا سيدي انا بحبك بجد يا سيدي انا بحبك بجد يا سيدي انا بحبك بجد يا سيدي انا بحبك بجد
+[04:17:51.059] Dungeon Master (llm-no-speech): يا مين م
 [04:17:52.099] Kael (boilerplate-hallucination): بصراحة أنا مش متأكد إن أنا بحبك
+[04:17:59.724] Kael (llm-no-speech): هم
+[04:18:44.664] Dungeon Master (llm-no-speech): طب ده
+[04:19:15.483] Thalion (llm-no-speech): يا عم انا بقول
+[04:19:17.184] Vaylor (llm-no-speech): لما قال عامله combo عليه
+[04:19:24.859] Dungeon Master (llm-no-speech): يا حبيبي
+[04:19:49.484] Vaylor (llm-no-speech): مش عارفه العيبه
+[04:19:57.004] Arnok (llm-no-speech): ايه في الهوا
+[04:20:23.799] Dungeon Master (llm-no-speech): انا بفكر ازاي
+[04:20:24.063] Arnok (llm-no-speech): ريكا صدق
 [04:20:25.403] Thalion (boilerplate-hallucination): بصراحة انا مش عارف اعمل ايه
+[04:20:30.223] Thalion (llm-no-speech): او في
+[04:20:57.864] Thalion (llm-no-speech): ايه ده
+[04:21:14.224] Dungeon Master (llm-no-speech): هو اللي لا
+[04:22:01.603] Dungeon Master (llm-no-speech): طب عايز فين
+[04:22:31.439] Arnok (llm-no-speech): لا هو
+[04:23:08.283] Thalion (llm-no-speech): مش تمام مش
+[04:23:20.244] Thalion (llm-no-speech): انا بدي
+[04:23:20.320] Arnok (llm-no-speech): انا ادستان
+[04:23:26.524] Arnok (llm-no-speech): انا شغال اغنيه
+[04:23:36.499] Kael (llm-no-speech): لا مديهم
+[04:23:41.199] Kael (llm-no-speech): لا انا ميت يا ابني
+[04:23:41.384] Vaylor (llm-no-speech): نوب ميديا مش فاهم
+[04:24:08.659] Arnok (llm-no-speech): اسمها الاغنيه دي
+[04:24:14.544] Thalion (llm-no-speech): ايه
+[04:25:05.143] Kael (llm-no-speech): يلا ها
+[04:25:33.485] Dungeon Master (llm-no-speech): مش مش مش
+[04:25:50.079] Dungeon Master (llm-no-speech): ايوه
+[04:25:55.063] Vaylor (llm-no-speech): برو لي بجد
+[04:25:55.279] Dungeon Master (llm-no-speech): ده انا
+[04:26:25.819] Dungeon Master (llm-no-speech): it doesn't work like this
+[04:26:51.083] Thalion (llm-no-speech): يا ده بليفلين ده مش
+[04:27:10.219] Kael (llm-no-speech): زميل
+[04:27:19.664] Kael (llm-no-speech): هي
+[04:28:17.644] Arnok (llm-no-speech): بس انسى
+[04:28:57.259] Vaylor (llm-no-speech): اه
+[04:29:02.619] Arnok (llm-no-speech): الخطبة ايه ايه البلاء
+[04:29:59.264] Thalion (llm-no-speech): 17 بريفاتش 17 بريفاتش واللقط اقولك بويتس من فروش ده ابن عرس
+[04:29:59.384] Kael (llm-no-speech): isbelletu في السكن ده زي ما انت قلت
 [04:37:02.404] Arnok (boilerplate-hallucination): 你最近啥呀？
 [04:37:37.343] Arnok (llm-no-speech): يا جماعة انا قاعد في الـ cafe وانا بفكر في حاجات كتير
 [04:38:12.784] Arnok (token-loop): يلا يا جماعة، انتوا بتعملوا ايه في الـ game دي، انتوا بتعملوا ايه في الـ game دي، انتوا بتعملوا ايه في الـ game دي، انتوا بتعملوا ايه في الـ game دي، انتوا بتعملوا ايه في الـ game دي، انتوا بتعملوا ايه في الـ game دي، انتوا بتعملوا ايه في الـ game دي، انتوا بتعملوا ايه في الـ game دي، انتوا بتعملوا ايه في الـ game دي، انتوا بتعملوا ايه في الـ game دي، انتوا بتعملوا ايه في الـ game دي، انتوا بتعملوا ايه في الـ game دي، انتوا بتعملوا ايه في الـ game دي، انتوا

@@ -1,0 +1,82 @@
+{
+ "note": "the-watchtower",
+ "topic": "Place",
+ "title": "the watchtower",
+ "text": "A massive tower located near sweet gallows, surrounded by magic pressure and dead bodies with growing crystals.",
+ "aliases": [
+  "التاور",
+  "الواتش تاور",
+  "الوتش طاور",
+  "البرج",
+  "watch tower"
+ ],
+ "kind": "dungeon",
+ "seen": [
+  {
+   "session": "2026-06-27",
+   "session_title": "Session 2026-06-27",
+   "at": 819.2,
+   "clock": "00:13:39",
+   "been": true,
+   "what": "The party approaches and discusses entering this tower to find answers and escape.",
+   "quote": "كل الحاجات اللي بتقول او الاسباب او الحلول ان احنا نخرج هتبقى في الطاور دا"
+  },
+  {
+   "session": "2026-06-27",
+   "session_title": "Session 2026-06-27",
+   "at": 22455.6,
+   "clock": "06:14:15",
+   "been": true,
+   "what": "The party approaches the watchtower, discusses its dangers, checks for traps, and descends its old staircase into the underground area below.",
+   "quote": "احنا عايزين نخرج برة الفج اللي احنا فيه ... احنا رايحين على الطاول تاني زي ما كنتوا صح?"
+  },
+  {
+   "session": "2026-06-27",
+   "session_title": "Session 2026-06-27",
+   "at": 25893.0,
+   "clock": "07:11:33",
+   "been": false,
+   "what": "The party mentions seeing a barrier resembling the one outside the watchtower when they open doors in the dungeon.",
+   "quote": "شبه الحاجز اللي انت شفته برا المنطقة بتاعت الواتش تاور"
+  },
+  {
+   "session": "2026-06-29",
+   "session_title": "Session 2026-06-29",
+   "at": 6254.0,
+   "clock": "01:44:14",
+   "been": true,
+   "what": "The party is near or outside it where crystals are growing on things and magic is emanating.",
+   "quote": "كريستالز دي اه بنفس نوع الماجيك. اللي كان طالع من الكريستالز اللي كان بتنمو على الاكسام اللي موجودة برا الوتش طاور"
+  },
+  {
+   "session": "nzvn2MK67jmS",
+   "session_title": "Session 2026-07-04",
+   "at": 454.24,
+   "clock": "00:07:34",
+   "been": true,
+   "what": "The party investigates the tower's lower chamber, fights the Warden, solves a puzzle, steps through a glass door onto a balcony where the tower appears fully restored and glowing, and then decides to leave.",
+   "quote": "رجعنا الاوضاع الاخيرة اللي قتلنا فيها ديت ودخلنا من الباب. فلما رجعنا في بعد ما دخلنا من الباب السحري دوت. لقينا نفسنا في اوضاع شبه الاوضاع اللي احنا كنا فيها في البداية."
+  },
+  {
+   "session": "nzvn2MK67jmS",
+   "session_title": "Session 2026-07-04",
+   "at": 2773.84,
+   "clock": "00:46:13",
+   "been": true,
+   "what": "The party sees the tower glowing in the distance after the mist lifts, and they discuss it with Alfonse.",
+   "quote": "عينه بتروح على البرج"
+  },
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 19, part 1 (2026-11-21)",
+   "at": 16463.309,
+   "clock": "04:34:23",
+   "been": false,
+   "what": "The party recalls seeing celestials there that resemble the creature they are currently fighting.",
+   "quote": "بواحد من ال two celestials اللي انتوا شفتوهم في في ال watch tower او الرسومات اللي كانت في ال watch tower"
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-01"
+}

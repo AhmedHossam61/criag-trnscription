@@ -173,7 +173,8 @@ def test_full_pictures_voices_and_the_greeting_at_sign_in(party):
     with TestClient(create_app(engine, warm_up=False)) as c:
         # Their character has no picture or voice: nobody greets them
         r = c.post("/login", data={"name": "seif", "password": "halo-sword"}, headers={"Accept": "application/json"})
-        assert r.json() == {"next": "/", "welcome": None}
+        assert r.json() == {"next": "/", "welcome": None, "sound": r.json()["sound"]}
+        assert r.json()["sound"]["greeting"] == "voice"                    # how the sign-in page greets them
         assert c.get("/api/welcome").json() == {"welcome": None}
         # Without the page's script (no JSON asked for), the form works as before
         r = c.post("/login", data={"name": "seif", "password": "halo-sword"}, follow_redirects=False)

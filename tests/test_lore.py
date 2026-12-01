@@ -9,7 +9,7 @@ from craig_transcriber.cli import users as users_cli
 from craig_transcriber.llm.base import LLMUnavailable
 from craig_transcriber.rag import prompts
 from craig_transcriber.rag.engine import RagEngine
-from craig_transcriber.rag.lore import find_npcs, plan_npc_search
+from craig_transcriber.rag.lore import find_npcs, find_places, plan_npc_search, plan_place_search
 from craig_transcriber.server.app import create_app
 from craig_transcriber.server.auth import User, hash_password, load_users, save_users
 
@@ -275,6 +275,99 @@ def test_finding_npcs_in_sessions_resumes_and_keeps_edits(lore_archive):
     engine.lore.suggest("character", "vaelor", {"title": "Goliath barbarian"}, "Ahmed")
     engine.lore.accept(engine.lore.suggestions()[-1]["id"], "Ahmed")
     assert "Vaelor (Goliath barbarian)" in engine._system("")
+
+
+class PlaceLLM(FakeLLM):
+    """Finds the Silver Inn, Solania and the Old Mill in every part, and Kael (one of the party) too."""
+
+    def __init__(self, fail_after=None):
+        super().__init__()
+        self.fail_after = fail_after
+        self.calls = 0
+
+    def complete(self, system, prompt, *, schema=None, temperature=0.2):
+        if "List the places" not in system:
+            return super().complete(system, prompt, schema=schema, temperature=temperature)
+        self.calls += 1
+        self.prompts.append((system, prompt))
+        if self.fail_after is not None and self.calls > self.fail_after:
+            raise LLMUnavailable("daily limit reached")
+        clock = prompt.split("Transcript:\n")[1][1:9]
+        return json.dumps({"places": [
+            {"name": "The Silver Inn", "spelled": "سيلفر إن", "kind": "Tavern", "about": "An inn by the river.",
+             "what": "The party sleeps there.", "been": "yes", "at": clock, "quote": "سيلفر"},
+            {"name": "Solania", "spelled": "", "kind": "city", "about": "A city to the north.",
+             "what": "A trader speaks of it.", "been": "no", "at": clock, "quote": ""},
+            {"name": "The Old Mill", "spelled": "", "kind": "mill", "about": "", "what": "Kael hides there.",
+             "been": "yes", "at": clock, "quote": ""},
+            {"name": "Kael", "spelled": "كايل", "kind": "", "about": "", "what": "", "been": "no", "at": clock, "quote": ""}]})
+
+
+def test_finding_places_in_sessions(lore_archive):
+    lore_archive.lore.session_words = 6               # three parts, as for the NPCs
+    llm = PlaceLLM(fail_after=1)
+    engine = RagEngine(lore_archive, embedder=FakeEmbedder(), reranker=FakeReranker(), llm=llm)
+    engine.reindex(progress=lambda _: None)
+    lore = engine.lore
+    # a place written by hand before: it gets the moments, and keeps what was written and who wrote it
+    lore.suggest("note", "", {"title": "Solania", "topic": "Place", "text": "Our home city."}, "Seif")
+    lore.accept(lore.suggestions()[-1]["id"], "Ahmed")
+    assert [len(p["batches"]) for p in plan_place_search(lore)] == [3]
+    assert plan_npc_search(lore)                                      # a separate run from the NPCs'
+
+    result = find_places(engine)                                      # quota runs out after the first call
+    assert result["calls_done"] == 1 and result["new"] == 2 and "carry on" in result["error"]
+    assert plan_place_search(lore)[0]["start"] == 1
+    llm.fail_after = None
+    result = find_places(engine)
+    assert result["calls_done"] == 2 and not result["error"] and not plan_place_search(lore)
+    known = llm.prompts[-1][1].split("\n")[0]                          # the next part knew their names
+    assert known.startswith("Places already known: ") and "The Silver Inn (سيلفر إن)" in known and "Solania" in known
+    places = {n["note"]: n for n in lore.places()}
+    assert set(places) == {"solania", "the-silver-inn", "the-old-mill"}               # Kael is one of the party
+    inn, solania, mill = places["the-silver-inn"], places["solania"], places["the-old-mill"]
+    assert inn["aliases"] == ["سيلفر إن"] and inn["kind"] == "tavern" and inn["text"] == "An inn by the river."
+    assert inn["found"] and inn["by"] == "" and len(inn["seen"]) == 3 and all(m["been"] for m in inn["seen"])
+    assert solania["text"] == "Our home city." and solania["by"] == "Seif" and not solania.get("found")
+    assert len(solania["seen"]) == 3 and not any(m["been"] for m in solania["seen"]) and solania["kind"] == "city"
+    assert mill["text"] == "Kael hides there."                                         # no "about": what happened
+
+    # reading again keeps what people changed, and the places written by hand
+    lore.suggest("note", "the-silver-inn", {"text": "The innkeeper owes Vaelor a favour."}, "Seif")
+    lore.accept(lore.suggestions()[-1]["id"], "Ahmed")
+    find_places(engine, redo=True)
+    places = {n["note"]: n for n in lore.places()}
+    assert places["the-silver-inn"]["text"] == "The innkeeper owes Vaelor a favour."
+    assert len(places["the-silver-inn"]["seen"]) == 3 and len(places["solania"]["seen"]) == 3
+    engine.reindex(progress=lambda _: None)
+    assert "(the party was there): The party sleeps there." in lore_text(engine)        # the chats know when
+
+    seif, rica, ahmed = client(engine, "Seif"), client(engine, "Rica"), client(engine, "Ahmed")
+    assert seif.get("/api/lore").json()["places"]["can_find"] is False
+    listing = rica.get("/api/lore").json()["places"]
+    assert listing["can_find"] and listing["sessions"] == listing["sessions_read"] == 1
+    assert seif.post("/api/places/find", json={"dry_run": True}).status_code == 403
+    assert rica.post("/api/places/find", json={"dry_run": True}).json() == {"started": False, "sessions": 0, "calls": 0}
+    assert rica.post("/api/places/find", json={"dry_run": True, "redo": True}).json()["calls"] == 3
+
+    # the DM takes off a place found by mistake, though not one a player wrote
+    assert seif.delete("/api/lore/notes/the-old-mill").status_code == 403
+    assert rica.delete("/api/lore/notes/solania").status_code == 403
+    assert rica.delete("/api/lore/notes/the-old-mill").status_code == 200
+    find_places(engine, redo=True)
+    assert lore.find_place("The Old Mill") is None                                    # not brought back
+    other = {"id": "another-session", "title": "Another session"}
+    assert lore.add_place({"name": "Old Mill", "what": "A real mill."}, other, [{"start_s": 3.0}]) == "new"
+
+    # one place found under two names
+    assert seif.post("/api/lore/notes/the-silver-inn/merge", json={"into": "solania"}).status_code == 403
+    assert rica.post("/api/lore/notes/the-silver-inn/merge", json={"into": "the-silver-inn"}).status_code == 422
+    assert rica.post("/api/lore/notes/the-silver-inn/merge", json={"into": "solania"}).json()["indexed"]
+    solania = lore.note("solania")
+    assert solania["aliases"] == ["The Silver Inn", "سيلفر إن"] and len(solania["seen"]) == 6
+    assert solania["text"] == "Our home city.\n\nThe innkeeper owes Vaelor a favour." and solania["by"] == "Seif"
+    assert lore.find_place("silver inn") == "solania"
+    assert ahmed.get("/api/lore").json()["places"]["can_find"]                         # admins can always
 
 
 GLOSSARY = """\

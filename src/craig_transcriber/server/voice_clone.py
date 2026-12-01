@@ -13,6 +13,9 @@ first learns it from the same samples. .env is read on each use, so a new key
 needs no restart. Instant cloning needs a paid ElevenLabs plan, and every
 phrase costs its length in characters from that account's quota. The voice on
 this PC (server/voice_local.py) is free, and joins the list first or last.
+
+A player's own keys alone also read the chat's answers aloud (server/listen.py),
+in one of the account's ready-made voices or in their character's clone.
 """
 
 from __future__ import annotations
@@ -44,15 +47,25 @@ def _plain(name: str) -> str:
     return re.sub(r"[^a-z0-9]", "", name.lower())
 
 
+def key_owner(var: str) -> str | None:
+    """Whose ElevenLabs key a name in .env is ("kael"; "" for everyone's), or None if it isn't one."""
+    prefix = next((p for p in PREFIXES if var.upper() == p or var.upper().startswith(p + "_")), None)
+    return None if prefix is None else _plain(re.sub(r"_?\d+$", "", var[len(prefix):]))   # ..._kael_2 is Kael's
+
+
+def owns(var: str, names: list[str]) -> bool:
+    """Whether the key is one of theirs: ELEVEN_API_KEY_<one of the names>."""
+    return bool(owner := key_owner(var)) and owner in {_plain(n) for n in names}
+
+
 def find_keys(names: list[str], env_file: Path = ENV_FILE) -> list[tuple[str, str]]:
     """Every ElevenLabs key as (its name in .env, the key): their own first, then everyone's, then the others'."""
     found = read_dotenv(env_file) | dict(os.environ)
     wanted = {_plain(n) for n in names}
     ranked = []
     for var, value in found.items():
-        prefix = next((p for p in PREFIXES if var.upper() == p or var.upper().startswith(p + "_")), None)
-        if prefix and value:
-            owner = _plain(re.sub(r"_?\d+$", "", var[len(prefix):]))      # ELEVEN_API_KEY_kael_2 is Kael's
+        owner = key_owner(var)
+        if owner is not None and value:
             ranked.append((0 if owner in wanted else 1 if not owner else 2, var.lower(), var, value))
     keys: list[tuple[str, str]] = []
     for *_, var, value in sorted(ranked):
@@ -127,6 +140,23 @@ class ElevenLabs:
             text = " ".join(re.sub(r"\[[^\[\]\n]{1,80}\]", " ", text).split())
         return self._call("POST", f"/text-to-speech/{voice_id}", params={"output_format": "mp3_44100_128"},
                           json={"text": text, "model_id": self.model}).content
+
+    def voices(self) -> list[dict]:
+        """
+        The account's ready-made voices (not clones), to read with: id, name, a few
+        words about each ("female, american, calm") and a sample to hear first.
+        """
+        body = self._call("GET", "/voices").json()
+        out = []
+        for v in body.get("voices", []):
+            if v.get("category") == "cloned" or not v.get("voice_id"):
+                continue
+            labels = v.get("labels") or {}
+            about = [str(labels[k]).replace("_", " ") for k in ("gender", "age", "accent", "description", "use_case")
+                     if labels.get(k)]
+            out.append({"id": v["voice_id"], "name": v.get("name") or v["voice_id"], "about": ", ".join(about),
+                        "preview": v.get("preview_url") or None})
+        return sorted(out, key=lambda v: v["name"].lower())
 
     def forget(self, voice_id: str) -> None:
         """Let go of a voice made before, so it doesn't take up a slot. Not worth an error if it fails."""

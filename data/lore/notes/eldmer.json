@@ -1,0 +1,33 @@
+{
+ "note": "eldmer",
+ "topic": "Place",
+ "title": "Eldmer",
+ "text": "A city mentioned as the hometown of the masked card dealer, Dealer Greed.",
+ "aliases": [
+  "إلدمر"
+ ],
+ "kind": "city",
+ "seen": [
+  {
+   "session": "undated-session",
+   "session_title": "Session undated-session",
+   "at": 3667.463,
+   "clock": "01:01:07",
+   "been": false,
+   "what": "The card dealer mentions he is from Eldmer and grew up in a small house in the east of the city.",
+   "quote": "مدينة إلدمر"
+  },
+  {
+   "session": "2026-06-27",
+   "session_title": "Session 2026-06-27",
+   "at": 3.0,
+   "clock": "00:00:03",
+   "been": false,
+   "what": "Listed among the known places.",
+   "quote": "Eldmer"
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-01"
+}

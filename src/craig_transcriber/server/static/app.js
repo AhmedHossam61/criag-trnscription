@@ -99,6 +99,7 @@ const state = {
   openWriting: null,  // a character whose page should open with the writing form (from Home)
   openNote: false,    // open the Lore notes page with a new note's form
   suggKind: "",       // the kind of suggestion the review queue shows ("" = all of them)
+  privRole: "",       // the role open on the Privileges page
   draft: null,        // a suggestion to start on the page being opened: {kind, target, only, append, source}
 };
 
@@ -284,6 +285,7 @@ function renderTurn(conv, i) {
     body = el("div", { class: "answer pending", dir: "auto", text: step });
   }
   const foot = el("div", { class: "answer-foot" });
+  if (msg.content && !msg.pending && mayListen()) foot.append(listenButton(conv, i));
   if (nSources) {
     foot.append(el("button", { type: "button", onclick: () => selectMessage(i, true) },
       `${nSources} source${nSources > 1 ? "s" : ""}`));
@@ -404,6 +406,7 @@ function renderThread() {
   const thread = $("#thread");
   const conv = current();
   syncScope();
+  if (reading && !reading.key.startsWith(`${conv && conv.id}:`)) stopReading();   // another chat now
   thread.replaceChildren();
   $("#chat-title").textContent = conv && conv.title ? conv.title : "New question";
   if (!conv || !conv.messages.length) { thread.append(renderWelcome()); return; }
@@ -576,6 +579,7 @@ function navKey(v) {
   }
   if (v.kind === "art") return v.id === "dm" ? "#" : navKey({ kind: "character", id: v.id });
   if (v.kind === "npc") return "#npcs";
+  if (v.kind === "map") return "#maps";
   if (v.kind === "comic") return "#comics";
   if (v.kind === "book") return `#rules/book/${v.id}`;
   if (v.kind === "rules") return v.page === "sessions" ? "#rules/sessions" : "#rules";
@@ -609,6 +613,144 @@ function restoreNav() {
   const show = (open) => { grid.hidden = !open; toggle.setAttribute("aria-expanded", open); };
   show(Boolean(saved.status));
   toggle.addEventListener("click", () => { saved.status = grid.hidden; show(saved.status); keep(); });
+  soundMenu();
+}
+
+// Sound, beside Sign out: how loud the site is, how their character greets them
+// (greeting.js), and who reads the chat's answers aloud. The server keeps it
+// (sound.py), so it follows them to their phone.
+let soundInfo = null;           // /api/sound's "listen": their own keys, and their own voice
+
+function soundMenu() {
+  const button = $("#sound-toggle"), panel = $("#sound-panel");
+  if (!button || !window.sound) return;
+  button.addEventListener("click", () => showSound(panel.hidden));
+  // it closes the way a menu does too: Escape, or a click anywhere else
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !panel.hidden) { showSound(false); button.focus(); }
+  });
+  document.addEventListener("click", (e) => {
+    if (!panel.hidden && e.target.isConnected && !panel.contains(e.target) && !button.contains(e.target)) showSound(false);
+  });
+}
+
+function showSound(open) {
+  $("#sound-panel").hidden = !open;
+  $("#sound-toggle").setAttribute("aria-expanded", String(open));
+  if (open) drawSound();
+}
+
+async function saveSound(changes, redraw = false) {
+  sound.keep(changes);                       // here at once, then on the server
+  try {
+    const r = await api("/api/sound", jsonBody("PUT", changes));
+    sound.keep(r.settings);
+    soundInfo = r.listen;
+  } catch (e) {
+    soundSaid(`Not kept: ${e.message}`, true);
+    await refreshStatus();
+    redraw = true;
+  }
+  if (redraw) drawSound();
+  if (("answers" in changes || "mute" in changes) && state.view.kind === "chat") {
+    if (sound.level() === 0 || !sound.get().answers) stopReading();
+    renderThread();
+  }
+}
+
+function soundSaid(text, error = false) {
+  const line = $("#sound-panel .sound-said");
+  if (!line) return;
+  line.className = "sound-said" + (error ? " error" : "");
+  line.textContent = text;
+}
+
+async function drawSound() {
+  const panel = $("#sound-panel");
+  if (!soundInfo) {
+    try { soundInfo = (await api("/api/sound")).listen; } catch (e) { soundInfo = { can: false }; }
+  }
+  const s = sound.get(), uid = (name) => `sound-${name}`;
+
+  const volume = el("input", { type: "range", id: uid("volume"), min: 0, max: 100, step: 5, value: s.volume });
+  const loud = el("span", { class: "num sound-value", text: `${s.volume}%` });
+  volume.addEventListener("input", () => { loud.textContent = `${volume.value}%`; });
+  volume.addEventListener("change", () => saveSound({ volume: Number(volume.value) }));
+  const mute = el("input", { type: "checkbox", checked: s.mute });
+  mute.addEventListener("change", () => saveSound({ mute: mute.checked }, true));
+
+  const greetings = [["voice", "Voice only"], ["full", "Picture and voice"], ["off", "Off"]].map(([value, label]) => {
+    const radio = el("input", { type: "radio", name: "greeting", value, checked: s.greeting === value });
+    radio.addEventListener("change", () => saveSound({ greeting: value }));
+    return el("label", {}, radio, ` ${label}`);
+  });
+
+  const close = el("button", { class: "link-btn", type: "button", text: "Close" });
+  close.addEventListener("click", () => { showSound(false); $("#sound-toggle").focus(); });
+
+  panel.replaceChildren(...[
+    el("div", { class: "sound-head" }, el("span", { text: "Sound" }), close),
+    el("div", { class: "sound-row" }, el("label", { for: uid("volume"), text: "Volume" }), volume, loud),
+    el("label", { class: "sound-check" }, mute, " Mute everything"),
+    el("fieldset", { disabled: s.mute },
+      el("legend", { text: "Your greeting" }), greetings,
+      el("p", { text: "When you sign in, and when you come back after a while. A browser may hold the voice back until your first click." })),
+    answersSound(s),
+    el("p", { class: "sound-said", role: "status" }),
+  ].filter(Boolean));
+}
+
+// Who reads the answers: their character's clone, or a ready-made voice of their ElevenLabs account.
+function answersSound(s) {
+  const info = soundInfo || {};
+  if (!info.can) {
+    return can("listen") && state.status && state.status.user
+      ? el("p", { class: "sound-hint", text: "Answers can be read aloud with an ElevenLabs key of your own: ask whoever runs the site to add one." })
+      : null;
+  }
+  const on = el("input", { type: "checkbox", checked: s.answers });
+  on.addEventListener("change", () => saveSound({ answers: on.checked }, true));
+  const pick = el("select", { "aria-label": "Who reads the answers", disabled: !s.answers || s.mute });
+  const own = info.own;
+  if (own) pick.append(el("option", { value: "own", disabled: !own.made, selected: s.voice === "own" },
+    own.made ? `${own.name}'s own voice` : `${own.name}'s own voice (not made yet)`));
+  const loading = el("option", { value: s.voice && s.voice !== "own" ? s.voice : "", selected: s.voice !== "own" },
+    s.voice_name || "Loading ElevenLabs' voices…");
+  pick.append(loading);
+  let voices = [];
+  const preview = el("button", { class: "link-btn", type: "button", text: "Hear it" });
+  preview.addEventListener("click", () => {
+    const v = voices.find((x) => x.id === pick.value);
+    const src = pick.value === "own" ? own && own.hear : v && v.preview;
+    if (!src) return soundSaid(pick.value === "own" ? `${own.name} has no greeting voice to hear yet.` : "That voice has no sample to hear.");
+    if (soundLevel() === 0) return soundSaid("Sound is off: turn it up first.");
+    const sample = new Audio(src);
+    sample.volume = soundLevel();
+    sample.play().catch(() => soundSaid("The browser didn't let it play."));
+  });
+  pick.addEventListener("change", () => {
+    const v = voices.find((x) => x.id === pick.value);
+    saveSound({ voice: pick.value, voice_name: pick.value === "own" ? "" : v ? v.name : "" });
+    hint.textContent = voiceHint(pick.value);
+  });
+  const voiceHint = (value) => (value === "own"
+    ? `ElevenLabs first learns ${own.name}'s voice from their samples, with your key: that needs a paid ElevenLabs plan.`
+    : `Read with your own key (${info.keys[0]}): an answer costs its length in characters of your allowance, once; heard again, nothing.`);
+  const hint = el("p", { text: voiceHint(s.voice) });
+  api("/api/sound/voices").then((r) => {
+    voices = r.voices;
+    const chosen = s.voice && s.voice !== "own" ? s.voice : "";
+    loading.remove();
+    for (const v of voices) {
+      pick.append(el("option", { value: v.id, selected: s.voice !== "own" && (v.id === chosen || (!chosen && v === voices[0])) },
+        v.about ? `${v.name} · ${v.about}` : v.name));
+    }
+  }, (e) => { loading.textContent = s.voice_name || "A ready-made voice"; soundSaid(e.message, true); });
+  return el("fieldset", { disabled: s.mute },
+    el("legend", { text: "Answers read aloud" }),
+    el("label", { class: "sound-check" }, on, " A Listen button under each answer"),
+    el("div", { class: "sound-row" }, pick, preview),
+    hint);
 }
 
 // Every question, in the left panel: slide it in on phones, unhide it on wide screens.
@@ -969,18 +1111,29 @@ function room(title, link, body, extra = "") {
     el("header", { class: "room-head" }, el("h3", { text: title }), link), body);
 }
 
-// A login lasts weeks, so their character also greets them on Home when they
-// come back after a while (greeting.js), not only when they sign in.
+// A login lasts weeks, so their character also greets them when they come back
+// after a while (greeting.js), not only when they sign in. The voice alone (the
+// default) speaks on whichever page opens, and says the sign-in greeting too;
+// the picture and voice wait for Home.
 const GREET_AFTER_MS = 6 * 3600_000;
 async function greetOnReturn() {
   if (!window.greet || !(state.status && state.status.user)) return;
+  let signedIn = false;
   try {
-    if (Date.now() - (Number(localStorage.getItem("lorekeeper.greeted")) || 0) < GREET_AFTER_MS) return;
+    signedIn = sessionStorage.getItem("lorekeeper.greet-now") === "1";
+    sessionStorage.removeItem("lorekeeper.greet-now");
+  } catch (e) {}
+  const mode = greeting();
+  if (mode === "off" || (mode === "full" && state.view.kind !== "home")) return;
+  try {
+    if (!signedIn && Date.now() - (Number(localStorage.getItem("lorekeeper.greeted")) || 0) < GREET_AFTER_MS) return;
     localStorage.setItem("lorekeeper.greeted", String(Date.now()));
   } catch (e) { return; }      // nowhere to remember it: rather never than on every page
   let w;
   try { w = (await api("/api/welcome")).welcome; } catch (e) { return; }
-  if (!w || state.view.kind !== "home") return;
+  if (!w) return;
+  if (mode === "voice") return greetVoice(w);
+  if (state.view.kind !== "home") return;
   const back = document.activeElement;
   greet(w, { done: () => { if (back && back.isConnected) back.focus({ preventScroll: true }); } });
 }
@@ -1853,7 +2006,7 @@ function renderPartyList() {
   $("#party-list").replaceChildren(...items);
   const npcs = state.npcs && state.npcs.npcs, starred = npcs ? npcs.filter((n) => n.starred).length : 0;
   const notes = state.lore && state.lore.notes, sessions = state.sessions, comics = state.comics;
-  const places = notes ? notes.filter(isPlace).length : 0;
+  const places = notes ? notes.filter(isPlace).length : 0, maps = state.maps && state.maps.maps;
   // what happened at the table, and the world it happened in
   $("#chronicle-list").replaceChildren(
     navRow("#sessions", "Sessions", !sessions ? "" : sessions.length ? plural(chronicle(sessions).length, "session") : "none yet"),
@@ -1861,6 +2014,7 @@ function renderPartyList() {
   $("#world-list").replaceChildren(
     navRow("#npcs", "NPCs", !npcs ? "" : !npcs.length ? "none yet" : `${plural(npcs.length, "NPC")}${starred ? `, ${starred} starred by you` : ""}`),
     navRow("#places", "Places", !notes ? "" : places ? plural(places, "place") : "none yet"),
+    navRow("#maps", "Maps", !maps ? "" : maps.length ? plural(maps.length, "map") : "none yet"),
     navRow("#lore", "Lore notes", !notes ? "" : notes.length > places ? plural(notes.length - places, "note") : "none yet"));
   markNav();
 }
@@ -2296,12 +2450,117 @@ function hearButton(src, label, { timed = false } = {}) {
   audio.addEventListener("pause", () => playing(false));
   button.addEventListener("click", () => {
     if (!audio.paused) return audio.pause();
+    stopReading();
     for (const other of document.querySelectorAll(".voice-btn audio")) if (other !== audio) other.pause();
+    if (soundLevel() === 0) {        // muted under Sound: say so rather than play nothing
+      text.textContent = "Sound is off";
+      setTimeout(() => { if (audio.paused) text.textContent = label; }, 1800);
+      return;
+    }
+    audio.volume = soundLevel();
     audio.currentTime = 0;
     audio.play().then(() => playing(true), () => playing(false));
   });
   return button;
 }
+
+const soundLevel = () => (window.sound ? sound.level() : 1);
+
+/* ------------------------------------------------------------ read aloud */
+// The Listen button under an answer: ElevenLabs reads it with their own key, in the
+// voice chosen under Sound (listen.py). A long answer comes in parts, the next one
+// fetched while this one plays. Stop, or Escape, stops it.
+
+let reading = null;     // the answer being read now: {key, button, audio, state, note, done}
+const SILENCE = "data:audio/wav;base64,UklGRnQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YVAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==";
+
+const mayListen = () => Boolean(state.status && state.status.listen && window.sound && sound.get().answers);
+
+function listenButton(conv, i) {
+  const key = `${conv.id}:${i}`;
+  const button = el("button", { class: "voice-btn listen-btn", type: "button", "aria-pressed": "false",
+                                title: "Read it aloud, with your own ElevenLabs key" },
+    el("span", { class: "voice-icon", html: SPEAKER }), el("span", { class: "voice-label", text: "Listen" }));
+  if (reading && reading.key === key) {        // drawn again while it reads: the same one
+    reading.button = button;
+    paintReading(reading);
+  }
+  button.addEventListener("click", () => (reading && reading.key === key ? stopReading() : readAloud(conv, i, key, button)));
+  return button;
+}
+
+function paintReading(r, error = "") {
+  const b = r.button;
+  if (!b) return;
+  const on = reading === r;
+  b.classList.toggle("playing", on && r.state === "playing");
+  b.classList.toggle("loading", on && r.state === "loading");
+  b.setAttribute("aria-pressed", String(on));
+  b.querySelector(".voice-label").textContent = !on ? "Listen" : r.state === "loading" ? "Getting it ready…" : "Stop";
+  let note = b.nextElementSibling && b.nextElementSibling.classList.contains("listen-note") ? b.nextElementSibling : null;
+  const say = error || (on ? r.note : "");
+  if (!say) { if (note) note.remove(); return; }
+  if (!note) { note = el("span", { class: "listen-note", role: "status" }); b.after(note); }
+  note.className = "listen-note" + (error ? " error" : "");
+  note.textContent = say;
+}
+
+function stopReading() {
+  if (!reading) return;
+  const r = reading;
+  reading = null;
+  r.audio.pause();
+  if (r.done) r.done(false);
+  paintReading(r);
+}
+
+async function readAloud(conv, i, key, button) {
+  stopReading();
+  for (const other of document.querySelectorAll(".voice-btn audio")) other.pause();
+  const me = reading = { key, button, audio: new Audio(), state: "loading", note: "" };
+  if (soundLevel() === 0) { reading = null; return paintReading(me, "Sound is off: turn it up under Sound, bottom left."); }
+  // A phone plays only what a tap started: a moment of silence now lets the answer play once it's ready
+  me.audio.src = SILENCE;
+  me.audio.play().catch(() => {});
+  paintReading(me);
+  let job;
+  try { job = await api("/api/listen", jsonBody("POST", { text: conv.messages[i].content })); }
+  catch (e) { if (reading === me) { reading = null; paintReading(me, e.message); } return; }
+  if (reading !== me) return;
+  me.note = `${job.voice} reads it · ` + (job.characters
+    ? `${job.characters.toLocaleString()} characters of your ElevenLabs allowance`
+    : "heard before, so it costs nothing");
+  const part = (n) => fetch(`/api/listen/${job.id}/${n}`).then(async (res) => {
+    if (!res.ok) throw new Error((await res.json().catch(() => ({}))).detail || `It couldn't be read (${res.status}).`);
+    return URL.createObjectURL(await res.blob());
+  });
+  let next = part(0);
+  for (let n = 0; n < job.parts; n++) {
+    let src;
+    try { src = await next; }
+    catch (e) { if (reading === me) { reading = null; paintReading(me, e.message); } return; }
+    if (reading !== me) { URL.revokeObjectURL(src); return; }
+    if (n + 1 < job.parts) { next = part(n + 1); next.catch(() => {}); }    // the next, while this one plays
+    me.audio.src = src;
+    me.audio.volume = soundLevel();
+    me.state = "playing";
+    paintReading(me);
+    const finished = new Promise((done) => { me.done = done; me.audio.onended = () => done(true); });
+    try { await me.audio.play(); }
+    catch (e) {
+      URL.revokeObjectURL(src);
+      if (reading === me) { reading = null; paintReading(me, "The browser didn't let it play: press Listen again."); }
+      return;
+    }
+    const whole = await finished;
+    URL.revokeObjectURL(src);
+    if (!whole || reading !== me) return;
+  }
+  reading = null;
+  paintReading(me);
+}
+
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && reading) stopReading(); });
 
 const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
@@ -3219,7 +3478,8 @@ async function refreshRules() {
 
 // Admins see who can sign in and take a login away. Adding people and setting
 // passwords stays on the server (scribe users), so no password passes through the site.
-const ROLE_NAMES = { admin: "Admin", dm: "DM", member: "Member" };
+const ROLE_NAMES = { admin: "Admin", dm: "DM", editor: "Editor", member: "Member" };
+const ROLE_A = { admin: "an admin", dm: "the DM", editor: "an editor", member: "a member" };
 
 async function renderPeople(note = null) {
   pageTitle("People");
@@ -3260,7 +3520,8 @@ async function renderPeople(note = null) {
   box.replaceChildren(el("div", { class: "profile-inner" },
     el("header", { class: "page-head" },
       el("h2", { text: "People" }),
-      el("p", { class: "muted", text: "Who can sign in to the site, and who each of them plays: their Home shows that character, and they can write about them. Removing someone signs them out at once." })),
+      el("p", { class: "muted", text: "Who can sign in to the site, and who each of them plays: their Home shows that character, and they can write about them. Removing someone signs them out at once." }),
+      el("p", { class: "muted" }, "Roles, and what each role may do, are on ", el("a", { href: "#privileges" }, "Privileges"), ".")),
     status,
     res.users.length ? el("ul", { class: "people" }, res.users.map(row))
       : el("p", { class: "muted note", text: "Nobody has a login, so the site is open on this computer only." }),
@@ -3268,11 +3529,150 @@ async function renderPeople(note = null) {
       el("h3", { text: "Adding people and passwords" }),
       el("p", { class: "muted", text: "These run on the computer the site runs on, so passwords never pass through the site:" }),
       el("pre", {}, el("code", { text: [
-        "scribe users add NAME          # a member; --dm or --admin for those roles",
+        "scribe users add NAME          # a member; --dm, --editor or --admin for those roles",
         "scribe users passwd NAME       # a new password, if they forgot theirs",
-        "scribe users role NAME dm      # admin, dm or member",
+        "scribe users role NAME dm      # admin, dm, editor or member (or on Privileges)",
         "scribe users character NAME vaelor   # who they play; none to unlink",
-      ].join("\n") })))));
+      ].join("\n") }))),
+    backupsSection()));
+}
+
+// The nightly backups (backup.py): when they're made, the ones kept, and one now.
+const fileSize = (n) => (n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
+
+function backupsSection() {
+  const box = el("section", { class: "backups", "aria-labelledby": "backups-title" },
+    el("h3", { id: "backups-title", text: "Backups" }), el("p", { class: "muted", text: "Loading…" }));
+  const draw = (b, note = null) => {
+    const said = el("p", { class: "library-note" + (note && note.error ? " error" : ""), role: "status", text: note ? note.text : "" });
+    if (!b.on) {
+      box.replaceChildren(box.firstChild, el("p", { class: "muted", text: "Backups are off: set backups under [server] in config\\rag.toml, then restart the site." }));
+      return;
+    }
+    const now = el("button", { class: "btn", type: "button", text: "Back up now" });
+    now.addEventListener("click", async () => {
+      now.disabled = true;
+      now.textContent = "Backing up…";
+      try {
+        const r = await api("/api/backups", { method: "POST" });
+        draw(r, { text: `Backed up: ${r.made.name}, ${fileSize(r.made.size)}.` });
+      } catch (e) { draw(b, { text: e.message, error: true }); }
+    });
+    const when = (iso) => `${ago(iso)}, ${iso.slice(11, 16)}`;
+    box.replaceChildren(...[box.firstChild,
+      el("p", { class: "muted", text: `Every night at ${String(b.hour).padStart(2, "0")}:00 by this computer's clock, a zip of everything the site changes: the lore, NPCs, places, plans, rules, glossary, privileges, logins, the library, the sessions, and the pictures and voices put up. The newest ${b.kept} stay in ${b.folder}. Your keys in .env aren't in it: keep your own copy of that.` }),
+      b.error ? el("div", { class: "error-box", role: "alert", text: b.error }) : null,
+      el("div", { class: "backup-actions" }, now, said),
+      b.backups.length
+        ? el("ul", { class: "backup-list" }, b.backups.map((x) => el("li", {},
+            el("span", { class: "backup-when", text: when(x.made) }),
+            el("span", { class: "muted small", text: `${fileSize(x.size)} · ${x.files} files · ${x.by}` }),
+            el("a", { class: "link-btn", href: `/api/backups/${encodeURIComponent(x.name)}`, download: x.name, text: "Download" }))))
+        : el("p", { class: "muted note", text: "None yet: the first is made tonight, or now with Back up now." }),
+      el("p", { class: "muted small", text: "To bring one back: stop scribe serve, unzip it into the project folder so its config and data folders replace those there, and start the site again." }),
+    ].filter(Boolean));
+  };
+  api("/api/backups").then((b) => draw(b), (e) => box.replaceChildren(box.firstChild, el("div", { class: "error-box", role: "alert", text: e.message })));
+  return box;
+}
+
+/* ------------------------------------------------------------- privileges */
+// What each role may do, like a Discord server's roles: a switch for each privilege,
+// kept by the server (privileges.py), and who has which role. Admins may do everything,
+// always, and alone see People and this page. A switch counts from their next click.
+
+const ROLE_GROUP = { admin: "Admins", dm: "The DM", editor: "Editors", member: "Members" };
+
+async function renderPrivileges(note = null) {
+  pageTitle("Privileges");
+  const box = $("#profile");
+  let p;
+  try { p = await api("/api/privileges"); }
+  catch (e) { box.replaceChildren(el("div", { class: "profile-inner" }, el("div", { class: "error-box", role: "alert", text: e.message }))); return; }
+  if (state.view.kind === "privileges") drawPrivileges(box, p, note);
+}
+
+function drawPrivileges(box, p, note = null) {
+  const pick = p.roles.find((r) => r.key === state.privRole) || p.roles.find((r) => r.key !== "admin") || p.roles[0];
+  state.privRole = pick.key;
+  const redraw = (next, n = null) => { drawPrivileges(box, next, n); refreshStatus(); };
+  const say = el("p", { class: "library-note" + (note && note.error ? " error" : ""), role: "status", text: note ? note.text : "" });
+  const fail = (e) => { say.className = "library-note error"; say.textContent = e.message; };
+  const holders = (role) => p.users.filter((u) => u.role === role);
+  const people = (n) => (n === 1 ? "1 person" : `${n} people`);
+  const admin = pick.key === "admin", name = ROLE_NAMES[pick.key], group = ROLE_GROUP[pick.key];
+
+  const tabs = el("div", { class: "role-tabs", role: "tablist", "aria-label": "Roles" }, p.roles.map((r) =>
+    el("button", { class: `role-tab ${r.key}` + (r === pick ? " on" : ""), type: "button", role: "tab", "aria-selected": String(r === pick),
+      onclick: () => { state.privRole = r.key; drawPrivileges(box, p); } },
+      el("span", { class: "role-dot", "aria-hidden": "true" }),
+      el("span", { class: "role-tab-name", text: ROLE_NAMES[r.key] }),
+      el("span", { class: "role-tab-count", text: people(holders(r.key).length) + (r.changed ? " · changed" : "") }))));
+
+  // one switch for each privilege, by group; the admins' stay on
+  const has = new Set(pick.can);
+  const row = (label, about, input) => el("label", { class: "priv-row" + (input.disabled ? " locked" : "") },
+    el("span", { class: "priv-text" }, el("span", { class: "priv-label", text: label }), el("span", { class: "priv-about", text: about })), input);
+  const toggle = (x) => {
+    const input = el("input", { type: "checkbox", class: "switch", role: "switch", checked: has.has(x.key), disabled: admin,
+      "aria-label": `${name}: ${x.label}` });
+    input.addEventListener("change", async () => {
+      input.disabled = true;
+      try {
+        const next = await api("/api/privileges", jsonBody("PUT", { role: pick.key, privilege: x.key, on: input.checked }));
+        redraw(next, { text: `${group}: “${x.label}” is ${input.checked ? "on" : "off"}, from their next click.` });
+      } catch (e) { input.checked = !input.checked; input.disabled = false; fail(e); }
+    });
+    return row(x.label, x.about, input);
+  };
+  const groups = [...new Set(p.privileges.map((x) => x.group))].map((title) => el("section", { class: "priv-group" },
+    el("h3", { class: "section-label", text: title }), p.privileges.filter((x) => x.group === title).map(toggle)));
+  const theirs = el("section", { class: "priv-group" }, el("h3", { class: "section-label", text: "Admins only" }),
+    row("Manage people and privileges", "See who can sign in, link them to their characters, remove them, give roles, and this page. It has no switch, so the admins can never be locked out.",
+      el("input", { type: "checkbox", class: "switch", role: "switch", checked: admin, disabled: true, "aria-label": `${name}: manage people and privileges` })));
+
+  // who has it; everyone has one role, so giving it moves them here
+  const here = holders(pick.key), others = p.users.filter((u) => u.role !== pick.key && !u.you);
+  const give = others.length ? el("select", { class: "give-role", "aria-label": `Give the ${name} role to someone` },
+    el("option", { value: "" }, `Make someone ${ROLE_A[pick.key]}…`),
+    others.map((u) => el("option", { value: u.name }, `${u.name} (${ROLE_NAMES[u.role]} now)`))) : null;
+  if (give) {
+    give.addEventListener("change", async () => {
+      const who = give.value;
+      if (!who) return;
+      give.disabled = true;
+      try {
+        redraw(await api(`/api/users/${encodeURIComponent(who)}/role`, jsonBody("PUT", { role: pick.key })),
+          { text: `${who} is ${ROLE_A[pick.key]} now, from their next click.` });
+      } catch (e) { give.disabled = false; give.value = ""; fail(e); }
+    });
+  }
+  const members = el("section", { class: "role-people" },
+    el("h3", { class: "section-label" }, "Who has it", el("span", { class: "label-meta", text: here.length })),
+    here.length ? el("ul", { class: "role-names" }, here.map((u) => el("li", { class: "chip", text: u.you ? `${u.name} (you)` : u.name })))
+      : el("p", { class: "muted small", text: "Nobody yet." }),
+    give,
+    p.users.length ? el("p", { class: "muted small", text: "Everyone has one role, so this takes them out of their old one. Another admin changes yours." }) : null);
+
+  const reset = !admin && pick.changed ? el("button", { class: "btn", type: "button", onclick: async (e) => {
+    e.currentTarget.disabled = true;
+    try { redraw(await api(`/api/privileges/${pick.key}/reset`, { method: "POST" }), { text: `${group} have the defaults again.` }); }
+    catch (err) { e.currentTarget.disabled = false; fail(err); }
+  } }, "Back to the defaults") : null;
+  const panel = el("div", { class: `role-panel ${pick.key}`, role: "tabpanel", "aria-label": name },
+    el("div", { class: "role-head" },
+      el("div", {}, el("h3", { class: "role-name" }, el("span", { class: "role-dot", "aria-hidden": "true" }), name),
+        el("p", { class: "muted", text: pick.about })), reset),
+    members, ...groups, theirs);
+
+  box.replaceChildren(el("div", { class: "profile-inner wide privileges-page" },
+    el("header", { class: "page-head" },
+      el("div", { class: "eyebrow", text: "Admin" }),
+      el("h2", { text: "Privileges" }),
+      el("p", { class: "muted", text: "What each role may do, and who has which role. A change counts from their next click; nobody has to sign in again." })),
+    say,
+    p.users.length ? null : el("p", { class: "muted note", text: "Nobody has a login yet, so the site is open on this computer and whoever is at it may do everything. These switches count once there are logins (scribe users add)." }),
+    el("div", { class: "privileges" }, tabs, panel)));
 }
 
 /* ------------------------------------------------------------------- lore */
@@ -3284,6 +3684,8 @@ async function renderPeople(note = null) {
 const loadLore = once(async () => (state.lore = await api("/api/lore")));
 const loadNpcs = once(async () => (state.npcs = await api("/api/npcs")));
 const reviewer = () => Boolean(state.status && state.status.lore && state.status.lore.review);
+// What their role may do (the Privileges page sets it): "library", "sessions", "delete_notes", ...
+const can = (key) => Boolean(state.status && state.status.can && state.status.can.includes(key));
 const jsonBody = (method, body) => ({ method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
 const KIND_NAME = { character: "Character", npc: "NPC", note: "Lore note" };
 const DETAIL_KEYS = ["appearance", "personality", "backstory", "goals", "bonds", "notes"];
@@ -4089,7 +4491,7 @@ async function renderLoreNotes() {
     el("header", { class: "page-head" },
       el("div", { class: "eyebrow", text: partyName() }),
       el("h2", { text: places ? "Places" : "Lore notes" }),
-      places ? el("p", { class: "muted", text: "Where the party has been or heard of, and what they know of each place, written by the players and checked by an admin or the DM. Both chats answer from them." })
+      places ? el("p", { class: "muted", text: "Where the party has been or heard of, and what they know of each place: found in the sessions, or written by the players and checked by an admin or the DM. Both chats answer from them." })
         : el("p", { class: "muted" }, "Factions, legends and events worth remembering, written by the players and checked by an admin or the DM. Both chats answer from them. Places have ",
           el("a", { href: "#places" }, "their own page"), ".")),
     takeLoreNote(),
@@ -4098,7 +4500,9 @@ async function renderLoreNotes() {
       el("button", { class: "btn", type: "button", onclick: () => write() }, places ? "Add a place" : "Write a note")),
     slot,
     topics.length > 1 ? chips : null,
-    list));
+    list,
+    // finding them is the DM's and editors' job, after the list everyone came for
+    places && lore.places && lore.places.can_find ? placeFindBox(lore.places) : null));
   if (draft && draft.target) {
     const card = list.querySelector(`[data-note="${CSS.escape(draft.target)}"]`);
     if (card) { card.suggest(draft); card.scrollIntoView({ block: "start" }); }
@@ -4114,9 +4518,10 @@ const NOTE_ORDER = {
 };
 
 function noteCard(note) {
-  const meta = [`from ${note.by}`, note.added];
+  const meta = [note.by ? `from ${note.by}` : "found in the sessions", note.added];
   if (note.edited_by) meta.push(`changed by ${note.edited_by}`);
-  const place = isPlace(note);
+  const place = isPlace(note), seen = note.seen || [];
+  const finder = place && Boolean(state.lore && state.lore.places && state.lore.places.can_find);
   const card = el("article", { class: "rule-card note-card", "data-note": note.note });
   card.suggest = async (draft = null) => {
     if (card.querySelector(".suggest-form")) return;
@@ -4129,20 +4534,148 @@ function noteCard(note) {
   const actions = [
     el("button", { type: "button", onclick: () => askFresh(`${note.title}: what do we know about it?`) }, "Ask about this"),
     el("button", { type: "button", onclick: () => card.suggest() }, reviewer() ? "Change it" : "Suggest a change")];
-  if (state.canEdit) {
-    actions.push(confirmButton(el("button", { type: "button", text: "Delete" }), "Delete it", async () => {
-      try { await api(`/api/lore/notes/${encodeURIComponent(note.note)}`, { method: "DELETE" }); state.loreNote = { text: "Deleted." }; }
+  if (finder && state.lore.notes.filter(isPlace).length > 1) {
+    actions.push(el("button", { type: "button", onclick: () => samePlace(card, note) }, "Same place as…"));
+  }
+  const found = place && seen.length > 0;
+  if (can("delete_notes") || (finder && note.found)) {
+    // a place found in the sessions is remembered as not one there, so reading them again doesn't bring it back
+    actions.push(confirmButton(el("button", { type: "button", text: found ? "Not a place" : "Delete" }), found ? "Take it off" : "Delete it", async () => {
+      try { await api(`/api/lore/notes/${encodeURIComponent(note.note)}`, { method: "DELETE" }); state.loreNote = { text: found ? `${note.title} is off the Places page.` : "Deleted." }; }
       catch (e) { state.loreNote = { text: `Could not delete: ${e.message}`, error: true }; }
-      loadLore.reset(); loadFocusOptions.reset();
+      loadLore.reset(); loadFocusOptions.reset(); loadMaps.reset();     // its pins came off the maps
       renderLoreNotes();
     }));
   }
-  card.append(
-    ...(place ? [] : [el("div", { class: "rule-head" }, el("span", { class: "rule-kind house", text: note.topic || "Other" }))]),
+  const been = seen.some((m) => m.been);
+  const about = [note.kind, found ? (been ? "the party has been there" : "heard of, not visited yet") : ""].filter(Boolean).join(" · ");
+  card.append(...[
+    place ? null : el("div", { class: "rule-head" }, el("span", { class: "rule-kind house", text: note.topic || "Other" })),
     el("h3", { dir: "auto", text: note.title }),
-    el("p", { class: "rule-text", dir: "auto", text: note.text }),
-    el("div", { class: "rule-foot" }, el("span", { class: "rule-meta", text: meta.join(", ") }), el("span", { class: "rule-actions" }, actions)));
+    about || (note.aliases && note.aliases.length)
+      ? el("p", { class: "place-about muted small", dir: "auto" }, about, note.aliases && note.aliases.length ? `${about ? " · " : ""}also written ${note.aliases.join(", ")}` : "")
+      : null,
+    note.text ? el("p", { class: "rule-text", dir: "auto", text: note.text }) : null,
+    place ? placeMaps(note) : null,
+    found ? placeMoments(note, seen) : null,
+    el("div", { class: "rule-foot" }, el("span", { class: "rule-meta", text: meta.join(", ") }), el("span", { class: "rule-actions" }, actions)),
+  ].filter(Boolean));
   return card;
+}
+
+// Where a place is on the maps: each pin opens its map there; a place with a map of its own links it too.
+function placeMaps(note) {
+  const on = note.maps || [];
+  if (!on.length && !note.own_map) return null;
+  const links = on.map((x) => el("a", { href: `#maps/${x.map}/${x.pin}`, text: x.name }));
+  return el("p", { class: "place-maps small" },
+    on.length ? ["On the map: ", ...links.flatMap((a, i) => (i ? [", ", a] : [a]))] : null,
+    note.own_map ? [on.length ? " · " : "", el("a", { href: `#maps/${note.own_map}` }, "Its own map")] : null);
+}
+
+// Where a place comes up in the sessions, as on an NPC's page; folded away, so the list stays short.
+function placeMoments(note, seen) {
+  const groups = new Map();
+  for (const m of seen) groups.set(m.session_title, [...(groups.get(m.session_title) || []), m]);
+  return el("details", { class: "place-moments" },
+    el("summary", {}, `In the sessions · ${plural(seen.length, "moment")}`),
+    [...groups].map(([title, items]) => el("div", { class: "moment-group" }, el("h4", { text: title }),
+      el("ol", { class: "moments" }, items.map((m) => el("li", {},
+        el("span", { class: "clock", text: m.clock }),
+        el("div", { class: "moment-body" },
+          m.what ? el("p", { dir: "auto", text: m.what }) : null,
+          m.quote ? el("blockquote", { class: "rule-quote", dir: "auto", text: m.quote }) : null,
+          el("div", { class: "moment-actions" },
+            el("button", { class: "link-btn", type: "button", onclick: () => showMoment({ session: m.session, at: m.at, title: note.title }, null) }, "Show the moment")))))))));
+}
+
+// One place found under two names: this one goes into the one chosen, moments, spellings and all.
+function samePlace(card, note) {
+  if (card.querySelector(".same-place")) return;
+  const others = state.lore.notes.filter((n) => isPlace(n) && n.note !== note.note).sort((a, b) => a.title.localeCompare(b.title));
+  const into = el("select", { "aria-label": `Which place ${note.title} really is` },
+    el("option", { value: "" }, "Choose the same place…"), others.map((n) => el("option", { value: n.note }, n.title)));
+  const go = el("button", { class: "btn btn-primary", type: "button", disabled: true }, "Merge them");
+  const said = el("span", { class: "form-note", role: "status" });
+  into.addEventListener("change", () => {
+    go.disabled = !into.value;
+    const other = others.find((n) => n.note === into.value);
+    said.textContent = other ? `${note.title} becomes another spelling of ${other.title}, with its moments and what was written.` : "";
+  });
+  const box = el("div", { class: "same-place form-actions" }, into, go,
+    el("button", { class: "btn", type: "button", onclick: () => box.remove() }, "Cancel"), said);
+  go.addEventListener("click", async () => {
+    go.disabled = true;
+    try {
+      await api(`/api/lore/notes/${encodeURIComponent(note.note)}/merge`, jsonBody("POST", { into: into.value }));
+      state.loreNote = { text: `Merged ${note.title} into ${others.find((n) => n.note === into.value).title}.` };
+    } catch (e) { state.loreNote = { text: `Could not merge: ${e.message}`, error: true }; }
+    loadLore.reset(); loadFocusOptions.reset(); loadMaps.reset();     // its pins now stand for the place kept
+    renderLoreNotes();
+  });
+  card.append(box);
+  into.focus();
+}
+
+// Finding places in the sessions, like the NPCs: one LLM call per part of a transcript.
+function placeFindBox(data) {
+  const x = data.extraction || {}, unread = data.sessions - data.sessions_read;
+  const box = el("div", { class: "extract-box", id: "place-find" });
+  if (x.running) {
+    const pct = x.calls ? Math.round((100 * (x.calls_done || 0)) / x.calls) : 0;
+    box.append(
+      el("div", { class: "extract-line" }, el("span", { class: "dot busy" }),
+        `Reading ${x.session || "the sessions"}${x.batch ? `, part ${x.batch} of ${x.batches}` : ""}…`),
+      el("div", { class: "progress", role: "progressbar", "aria-valuenow": pct, "aria-valuemin": 0, "aria-valuemax": 100 }, el("i", { style: `width:${pct}%` })),
+      el("div", { class: "muted small", text: `${x.calls_done || 0} of ${plural(x.calls || 0, "call")} done · ${plural(x.new || 0, "new place")} so far` }));
+    pollPlaceFind();
+    return box;
+  }
+  box.append(el("div", { class: "extract-line" }, el("span", { class: "dot" + (unread ? "" : " ok") }),
+    !data.sessions ? "No sessions to read yet." : unread ? `${plural(unread, "session")} not read for places yet.` : "Every session has been read for places."));
+  if (x.error) box.append(el("p", { class: "note error", text: x.error }));
+  else if (x.finished) box.append(el("p", { class: "note", text: `The last run finished at ${x.finished} and found ${plural(x.new || 0, "new place")}.` }));
+  if (unread) {
+    const start = el("button", { class: "btn btn-primary", type: "button" }, "Find the places in them");
+    start.addEventListener("click", () => confirmPlaceFind(start));
+    box.append(el("div", { class: "form-actions" }, start));
+  }
+  box.append(el("p", { class: "muted small", text: "The language model reads each transcript in parts, one call per part, and writes down every place the party goes to or hears of, with the moments it comes up. Places written by hand get those moments too, and keep what was written." }));
+  return box;
+}
+
+// It spends the day's LLM calls, so say how many first.
+async function confirmPlaceFind(button) {
+  button.disabled = true;
+  let plan;
+  try { plan = await api("/api/places/find", jsonBody("POST", { dry_run: true })); }
+  catch (e) { button.disabled = false; button.after(el("p", { class: "note error", text: e.message })); return; }
+  const go = el("button", { class: "btn btn-primary", type: "button" }, `Start: ${plural(plan.calls, "call")}`);
+  button.parentNode.replaceWith(el("div", { class: "form-actions" }, go,
+    el("button", { class: "btn", type: "button", onclick: () => renderLoreNotes() }, "Cancel"),
+    el("span", { class: "form-note", text: `${plural(plan.sessions, "session")}. Answers come from ${(state.status && state.status.llm) || "the language model"}.` })));
+  go.addEventListener("click", async () => {
+    go.disabled = true;
+    try { await api("/api/places/find", jsonBody("POST", {})); }
+    catch (e) { state.loreNote = { text: e.message, error: true }; }
+    renderLoreNotes();
+  });
+}
+
+let placeFindTimer = null;
+function pollPlaceFind() {
+  clearTimeout(placeFindTimer);
+  placeFindTimer = setTimeout(async () => {
+    let x;
+    try { x = await api("/api/places/find"); } catch (e) { pollPlaceFind(); return; }
+    const here = state.view.kind === "places";
+    if (x.running) {
+      if (here && $("#place-find") && state.lore && state.lore.places) {
+        state.lore.places.extraction = x;
+        $("#place-find").replaceWith(placeFindBox(state.lore.places));
+      } else pollPlaceFind();
+    } else if (here) renderLoreNotes();        // the places it found, and how far it got
+  }, 3000);
 }
 
 /* ------------------------------------------------------------------ plans */
@@ -5147,17 +5680,427 @@ function yourActions(s, card) {
   }));
 }
 
+/* ------------------------------------------------------------------- maps */
+// The campaign's maps (every picture in data/Maps): a pin for each place on them, and
+// pins that open another map. Drag, scroll or pinch to look around, on any screen.
+// The DM and editors (the "maps" privilege) add maps and drop, move and take off pins;
+// everyone sees every pin.
+
+const loadMaps = once(async () => {
+  state.maps = await api("/api/maps");
+  renderPartyList();
+  return state.maps;
+});
+
+function takeMapNote() {
+  const n = state.mapNote;
+  state.mapNote = null;
+  return n ? el("p", { class: "note" + (n.error ? " error" : " ok"), role: "status", text: n.text }) : null;
+}
+
+function placeIndex(lore) {
+  return new Map(lore.notes.filter(isPlace).map((n) => [n.note, n]));
+}
+
+async function renderMaps() {
+  pageTitle("Maps");
+  const box = $("#profile");
+  let data, lore;
+  try { [data, lore] = await Promise.all([loadMaps(), loadLore()]); }
+  catch (e) { box.replaceChildren(el("div", { class: "profile-inner" }, el("div", { class: "error-box", role: "alert", text: e.message }))); return; }
+  if (state.view.kind !== "maps") return;
+  const places = placeIndex(lore);
+  const grid = el("div", { class: "map-grid" }, data.maps.map((m) => el("a", { class: "map-tile", href: `#maps/${m.id}` },
+    el("img", { class: "map-thumb", src: sizedImage(m.url, 800), alt: "", loading: "lazy", width: m.w, height: m.h }),
+    el("div", { class: "cc-body" },
+      el("h3", { dir: "auto", text: m.name }),
+      el("div", { class: "cc-meta", text: [m.pins.length ? plural(m.pins.length, "pin") : "no pins yet",
+        places.has(m.place) ? `the map of ${places.get(m.place).title}` : ""].filter(Boolean).join(" · ") }),
+      m.about ? el("p", { dir: "auto", text: m.about }) : null))));
+  box.replaceChildren(el("div", { class: "profile-inner maps-page" },
+    el("header", { class: "page-head" },
+      el("div", { class: "eyebrow", text: partyName() }),
+      el("h2", { text: "Maps" }),
+      el("p", { class: "muted" }, "The world, its regions and its towns. Each pin opens its place on the ",
+        el("a", { href: "#places" }, "Places"), " page; drag, scroll or pinch to look around.")),
+    takeMapNote(),
+    data.maps.length ? grid : el("p", { class: "muted note", text: "No maps yet. Put a picture in data\\Maps on the server's PC, or add one here." }),
+    data.can_edit ? addMapBox(data) : null));
+}
+
+function addMapBox(data) {
+  const file = el("input", { type: "file", accept: "image/png,image/jpeg,image/webp,.jfif", "aria-label": "The map's picture" });
+  const name = el("input", { type: "text", maxlength: 80, dir: "auto", placeholder: "Its name: the world, a region, a town…", "aria-label": "The map's name" });
+  const said = el("span", { class: "form-note", role: "status" });
+  const go = el("button", { class: "btn btn-primary", type: "button" }, "Add the map");
+  go.addEventListener("click", async () => {
+    const f = file.files[0];
+    if (!f) { said.textContent = "Choose the map's picture first."; return; }
+    if (f.size > data.max_mb * 1024 * 1024) { said.textContent = `${f.name} is larger than ${data.max_mb} MB.`; return; }
+    const form = new FormData();
+    form.append("file", f, f.name);
+    form.append("name", name.value);
+    go.disabled = true;
+    said.textContent = `Putting up ${f.name}…`;
+    try {
+      const r = await api("/api/maps", { method: "POST", body: form });
+      loadMaps.reset();
+      state.maps = r;
+      state.mapNote = { text: "Added. Press Edit pins, then click the map where each place is." };
+      navigate(`maps/${r.added}`);
+    } catch (e) { said.textContent = `Not added: ${e.message}`; go.disabled = false; }
+  });
+  return el("details", { class: "map-add" }, el("summary", {}, "Add a map"),
+    el("div", { class: "map-add-body" }, file, name, el("div", { class: "form-actions" }, go, said)),
+    el("p", { class: "muted small", text: "A picture: PNG, JPEG or WebP. It goes in data\\Maps, so it's in the nightly backup too." }));
+}
+
+async function renderMap(id, pinId) {
+  const box = $("#profile");
+  let data, lore;
+  try { [data, lore] = await Promise.all([loadMaps(), loadLore()]); }
+  catch (e) { box.replaceChildren(el("div", { class: "profile-inner" }, el("div", { class: "error-box", role: "alert", text: e.message }))); return; }
+  if (state.view.kind !== "map" || state.view.id !== id) return;
+  const m = data.maps.find((x) => x.id === id);
+  if (!m) {
+    pageTitle("Maps");
+    box.replaceChildren(el("div", { class: "profile-inner" },
+      el("p", { class: "muted note", text: "That map isn't in data\\Maps any more." }), el("a", { href: "#maps", text: "All maps" })));
+    return;
+  }
+  pageTitle(m.name);
+  const places = placeIndex(lore);
+  const viewer = mapViewer(m, data, places);
+  const shows = places.get(m.place);
+  box.replaceChildren(el("div", { class: "profile-inner map-page" },
+    el("header", { class: "page-head" },
+      el("div", { class: "eyebrow" }, el("a", { href: "#maps", text: "Maps" })),
+      el("h2", { dir: "auto", text: m.name }),
+      m.about || shows ? el("p", { class: "muted", dir: "auto" }, m.about,
+        shows ? el("span", {}, m.about ? " · " : "", "the map of ", el("button", { class: "inline-btn", type: "button",
+          onclick: () => { state.placeQuery = shows.title; navigate("places"); } }, shows.title)) : null) : null),
+    takeMapNote(),
+    viewer.node,
+    data.can_edit ? mapEditBox(m, data, places) : null));
+  viewer.start(pinId);
+}
+
+// The map itself: the picture and its pins on a stage that zooms and moves inside a window.
+// Pins stay the same size whatever the zoom; their place is a share of the picture's size.
+function mapViewer(m, data, places) {
+  let W = m.w || 1600, H = m.h || 1000;
+  let s = 1, tx = 0, ty = 0, fit = 1, fitted = true, editing = false, openId = null, gesture = null;
+  const pointers = new Map();
+  const img = el("img", { class: "map-img", src: sizedImage(m.url, 1600), alt: m.name, draggable: "false" });
+  const layer = el("div", { class: "map-pins" });
+  const stage = el("div", { class: "map-stage" }, img, layer);
+  const card = el("div", { class: "map-pop", role: "region", "aria-label": "The pin", hidden: true });
+  const view = el("div", { class: "map-view", tabindex: "0", "aria-label": `${m.name}. Drag to move, scroll or pinch to zoom; + and − zoom, 0 shows it all.` }, stage, card);
+  const said = el("span", { class: "form-note", role: "status" });
+  const tell = (text, error = false) => { said.textContent = text; said.classList.toggle("error", error); };
+  const editBtn = data.can_edit ? el("button", { class: "btn", type: "button", "aria-pressed": "false" }, "Edit pins") : null;
+  const tools = el("div", { class: "map-tools" },
+    el("button", { class: "btn icon-only", type: "button", title: "Zoom in", "aria-label": "Zoom in", onclick: () => zoomBy(1.5) }, "+"),
+    el("button", { class: "btn icon-only", type: "button", title: "Zoom out", "aria-label": "Zoom out", onclick: () => zoomBy(1 / 1.5) }, "−"),
+    el("button", { class: "btn", type: "button", onclick: () => fitAll() }, "Whole map"),
+    editBtn, said);
+
+  const size = () => { stage.style.width = `${W}px`; stage.style.height = `${H}px`; };
+  const rect = () => view.getBoundingClientRect();
+  const most = () => Math.max(fit * 6, 2.5);
+  const apply = () => {
+    stage.style.transform = `translate(${tx}px, ${ty}px) scale(${s})`;
+    stage.style.setProperty("--pin", String(1 / s));
+  };
+  const keepIn = () => {
+    const r = rect(), w = W * s, h = H * s;
+    tx = w <= r.width ? (r.width - w) / 2 : Math.min(0, Math.max(r.width - w, tx));
+    ty = h <= r.height ? (r.height - h) / 2 : Math.min(0, Math.max(r.height - h, ty));
+  };
+  const fitAll = () => {
+    const r = rect();
+    if (!r.width || !r.height) return;
+    fit = Math.min(r.width / W, r.height / H);
+    s = fit; fitted = true;
+    keepIn(); apply();
+  };
+  const zoomAt = (to, cx, cy) => {
+    const ns = Math.min(Math.max(to, fit), most());
+    tx = cx - (cx - tx) * ns / s;
+    ty = cy - (cy - ty) * ns / s;
+    s = ns; fitted = s === fit;
+    keepIn(); apply();
+  };
+  const zoomBy = (k) => { const r = rect(); zoomAt(s * k, r.width / 2, r.height / 2); };
+  const spot = (cx, cy) => {
+    const r = rect(), clip = (v) => Math.min(1, Math.max(0, v));
+    return { x: clip((cx - r.left - tx) / (s * W)), y: clip((cy - r.top - ty) / (s * H)) };
+  };
+  const centreOn = (p, zoom) => {
+    const r = rect();
+    s = Math.min(Math.max(zoom, fit), most()); fitted = false;
+    tx = r.width / 2 - p.x * W * s;
+    ty = r.height / 2 - p.y * H * s;
+    keepIn(); apply();
+  };
+
+  // -- pins
+  const pinName = (p) => (p.place ? (places.get(p.place) || {}).title : (data.maps.find((x) => x.id === p.map) || {}).name) || "?";
+  const drawPins = () => layer.replaceChildren(...m.pins.map((p) => el("button", {
+    class: "map-pin" + (p.map ? " to-map" : "") + (p.id === openId ? " on" : ""), type: "button", "data-pin": p.id,
+    style: `left:${p.x * 100}%;top:${p.y * 100}%`, "aria-label": pinName(p),
+    // a tap is read from the pointer (below); this is Enter or Space on the pin
+    onclick: (e) => { if (e.detail === 0) openPin(p.id); } },
+    el("span", { class: "pin-mark", "aria-hidden": "true" }), el("span", { class: "pin-label", dir: "auto", text: pinName(p) }))));
+  const closeCard = () => {
+    openId = null; card.hidden = true; card.replaceChildren();
+    layer.querySelector(".map-pin.new")?.remove();
+    drawPins();
+    history.replaceState(null, "", `#maps/${m.id}`);
+  };
+  const openPin = (pinId) => {
+    const p = m.pins.find((x) => x.id === pinId);
+    if (!p) return;
+    openId = pinId;
+    drawPins();
+    card.replaceChildren(...pinCard(p));
+    card.hidden = false;
+    history.replaceState(null, "", `#maps/${m.id}/${pinId}`);
+  };
+  const head = (title) => el("div", { class: "map-pop-head" }, el("h3", { dir: "auto", text: title }),
+    el("button", { class: "link-btn", type: "button", "aria-label": "Close", onclick: closeCard }, "Close"));
+  const pinCard = (p) => {
+    const n = p.place ? places.get(p.place) : null;
+    const other = p.map ? data.maps.find((x) => x.id === p.map) : n ? data.maps.find((x) => x.place === n.note && x.id !== m.id) : null;
+    const seen = (n && n.seen) || [];
+    const about = n ? [n.kind, seen.length ? (seen.some((x) => x.been) ? "the party has been there" : "heard of, not visited yet") : ""].filter(Boolean).join(" · ")
+      : "Opens another map";
+    const text = n && n.text ? (n.text.length > 280 ? `${n.text.slice(0, 270).trimEnd()}…` : n.text) : "";
+    return [
+      head(pinName(p)),
+      about ? el("p", { class: "muted small", dir: "auto", text: about }) : null,
+      text ? el("p", { class: "map-pop-text", dir: "auto", text }) : n ? el("p", { class: "muted small", text: "Nothing written about it yet." }) : null,
+      el("div", { class: "map-pop-actions" },
+        other ? el("a", { class: "btn btn-primary", href: `#maps/${other.id}` }, p.map ? `Open ${other.name}` : `Its map: ${other.name}`) : null,
+        n ? el("button", { class: "btn", type: "button", onclick: () => { state.placeQuery = n.title; navigate("places"); } }, "Read about it") : null,
+        n ? el("button", { class: "btn", type: "button", onclick: () => askFresh(`${n.title}: what do we know about it?`) }, "Ask about it") : null),
+      data.can_edit ? el("div", { class: "map-pop-edit" },
+        el("button", { class: "link-btn", type: "button", onclick: () => { card.replaceChildren(...pinForm(p)); } }, "Change"),
+        confirmButton(el("button", { class: "link-btn", type: "button", text: "Take it off" }), "Take it off the map", () => removePin(p)),
+        el("span", { class: "muted small", text: editing ? "Drag the pin to move it." : "Edit pins to move it." })) : null,
+    ].filter(Boolean);
+  };
+  // What a pin stands on: a place (those not on this map yet first), another map, or a new place.
+  const pinForm = (p, at = null) => {
+    const used = new Set(m.pins.filter((x) => x.place && (!p || x.id !== p.id)).map((x) => x.place));
+    const all = [...places.values()].sort((a, b) => a.title.localeCompare(b.title));
+    const option = (value, label, on) => el("option", { value, selected: on }, label);
+    const fresh = all.filter((n) => !used.has(n.note)), again = all.filter((n) => used.has(n.note));
+    const maps = data.maps.filter((x) => x.id !== m.id);
+    const pick = el("select", { "aria-label": "What this pin stands on" },
+      option("", "Choose a place…", !p),
+      fresh.length ? el("optgroup", { label: "Places" }, fresh.map((n) => option(`place:${n.note}`, n.title, p && p.place === n.note))) : null,
+      again.length ? el("optgroup", { label: "Already on this map" }, again.map((n) => option(`place:${n.note}`, n.title, p && p.place === n.note))) : null,
+      maps.length ? el("optgroup", { label: "Opens another map" }, maps.map((x) => option(`map:${x.id}`, x.name, p && p.map === x.id))) : null,
+      option("new", "A new place…", false));
+    const name = el("input", { type: "text", maxlength: 140, dir: "auto", placeholder: "The new place's name", "aria-label": "The new place's name", hidden: true });
+    const ok = el("button", { class: "btn btn-primary", type: "button", disabled: !p }, p ? "Save" : "Pin it");
+    const ready = () => { name.hidden = pick.value !== "new"; ok.disabled = !pick.value || (pick.value === "new" && !name.value.trim()); };
+    pick.addEventListener("change", () => { ready(); if (!name.hidden) name.focus(); });
+    name.addEventListener("input", ready);
+    ok.addEventListener("click", async () => {
+      const [kind, value] = pick.value.split(/:(.*)/s);
+      const body = kind === "new" ? { new_place: name.value } : kind === "place" ? { place: value, map: "" } : { place: "", map: value };
+      ok.disabled = true;
+      try {
+        const next = p ? await api(`/api/maps/${m.id}/pins/${p.id}`, jsonBody("PUT", body))
+          : await api(`/api/maps/${m.id}/pins`, jsonBody("POST", { ...body, ...at }));
+        await refresh(next, kind === "new");
+        tell(kind === "new" ? `${name.value.trim()} is on the Places page now, to write about.` : "");
+        openPin(next.pin);
+      } catch (e) { tell(`Not pinned: ${e.message}`, true); ok.disabled = false; }
+    });
+    return [head(p ? `Change ${pinName(p)}` : "A new pin"),
+      el("div", { class: "map-pin-form" }, pick, name),
+      el("div", { class: "form-actions" }, ok, el("button", { class: "btn", type: "button", onclick: () => (p ? openPin(p.id) : closeCard()) }, "Cancel"))];
+  };
+  const newPin = (at) => {
+    closeCard();
+    layer.append(el("span", { class: "map-pin new", style: `left:${at.x * 100}%;top:${at.y * 100}%`, "aria-hidden": "true" },
+      el("span", { class: "pin-mark" })));
+    card.replaceChildren(...pinForm(null, at));
+    card.hidden = false;
+    card.querySelector("select").focus();
+  };
+  const refresh = async (next, newPlace = false) => {
+    state.maps = next;
+    loadMaps.reset();
+    data = next;
+    m = next.maps.find((x) => x.id === m.id) || m;
+    if (newPlace) { loadLore.reset(); places = placeIndex(await loadLore()); }
+    drawPins();
+  };
+  const movePin = async (pinId, at) => {
+    try { await refresh(await api(`/api/maps/${m.id}/pins/${pinId}`, jsonBody("PUT", at))); tell("Moved."); }
+    catch (e) { tell(`Not moved: ${e.message}`, true); drawPins(); }
+  };
+  const removePin = async (p) => {
+    try { await refresh(await api(`/api/maps/${m.id}/pins/${p.id}`, { method: "DELETE" })); closeCard(); tell(`${pinName(p)} is off the map.`); }
+    catch (e) { tell(`Not taken off: ${e.message}`, true); }
+  };
+
+  // -- moving around: one pointer drags (or, editing, moves a pin), two pinch
+  view.addEventListener("pointerdown", (e) => {
+    if (e.target.closest(".map-pop") || (e.pointerType === "mouse" && e.button !== 0)) return;
+    view.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.size === 1) {
+      const pin = e.target.closest(".map-pin[data-pin]");
+      gesture = { x: e.clientX, y: e.clientY, tx, ty, moved: 0, pin: pin ? pin.dataset.pin : null, drag: Boolean(pin && editing) };
+    } else if (pointers.size === 2) {
+      const [a, b] = [...pointers.values()], r = rect();
+      gesture = { pinch: true, d: Math.hypot(a.x - b.x, a.y - b.y) || 1, s, tx, ty,
+                  mx: (a.x + b.x) / 2 - r.left, my: (a.y + b.y) / 2 - r.top, moved: Infinity };
+    }
+  });
+  view.addEventListener("pointermove", (e) => {
+    if (!pointers.has(e.pointerId) || !gesture) return;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (gesture.pinch) {
+      if (pointers.size < 2) return;
+      const [a, b] = [...pointers.values()], r = rect(), g = gesture;
+      const ns = Math.min(Math.max(g.s * Math.hypot(a.x - b.x, a.y - b.y) / g.d, fit), most());
+      const px = (g.mx - g.tx) / g.s, py = (g.my - g.ty) / g.s;    // the point first between the fingers stays between them
+      s = ns; fitted = false;
+      tx = (a.x + b.x) / 2 - r.left - px * s;
+      ty = (a.y + b.y) / 2 - r.top - py * s;
+      keepIn(); apply();
+      return;
+    }
+    const dx = e.clientX - gesture.x, dy = e.clientY - gesture.y;
+    gesture.moved = Math.max(gesture.moved, Math.hypot(dx, dy));
+    if (gesture.moved < 5) return;
+    if (gesture.drag) {
+      const at = spot(e.clientX, e.clientY), pin = layer.querySelector(`[data-pin="${gesture.pin}"]`);
+      if (pin) { pin.style.left = `${at.x * 100}%`; pin.style.top = `${at.y * 100}%`; pin.classList.add("moving"); }
+      gesture.at = at;
+      return;
+    }
+    tx = gesture.tx + dx; ty = gesture.ty + dy; fitted = false;
+    keepIn(); apply();
+  });
+  const end = (e) => {
+    if (!pointers.delete(e.pointerId)) return;
+    const g = gesture;
+    if (pointers.size === 1 && g && g.pinch) {      // one finger lifted: the other drags on, and it was no tap
+      const [p] = [...pointers.values()];
+      gesture = { x: p.x, y: p.y, tx, ty, moved: Infinity };
+      return;
+    }
+    if (pointers.size) return;
+    gesture = null;
+    if (!g || e.type === "pointercancel") return;
+    if (g.drag && g.at) return movePin(g.pin, g.at);
+    if (g.moved >= 5) return;
+    if (g.pin) return openPin(g.pin);
+    if (editing) return newPin(spot(e.clientX, e.clientY));
+    if (!card.hidden) closeCard();
+  };
+  view.addEventListener("pointerup", end);
+  view.addEventListener("pointercancel", end);
+  view.addEventListener("wheel", (e) => {
+    if (e.target.closest(".map-pop")) return;
+    e.preventDefault();
+    const r = rect();
+    zoomAt(s * Math.exp(-e.deltaY * (e.deltaMode === 1 ? 0.05 : 0.0015)), e.clientX - r.left, e.clientY - r.top);
+  }, { passive: false });
+  view.addEventListener("dblclick", (e) => {
+    if (editing || e.target.closest(".map-pop, .map-pin")) return;
+    const r = rect();
+    zoomAt(s * 2, e.clientX - r.left, e.clientY - r.top);
+  });
+  view.addEventListener("keydown", (e) => {
+    if (e.target.closest(".map-pop") && e.key !== "Escape") return;
+    const step = 80, keys = { ArrowLeft: [step, 0], ArrowRight: [-step, 0], ArrowUp: [0, step], ArrowDown: [0, -step] };
+    if (e.key === "+" || e.key === "=") zoomBy(1.5);
+    else if (e.key === "-" || e.key === "_") zoomBy(1 / 1.5);
+    else if (e.key === "0") fitAll();
+    else if (keys[e.key]) { tx += keys[e.key][0]; ty += keys[e.key][1]; fitted = false; keepIn(); apply(); }
+    else if (e.key === "Escape" && !card.hidden) { closeCard(); view.focus(); }
+    else return;
+    e.preventDefault();
+  });
+  new ResizeObserver(() => { if (fitted) fitAll(); else { keepIn(); apply(); } }).observe(view);
+
+  if (editBtn) editBtn.addEventListener("click", () => {
+    editing = !editing;
+    editBtn.setAttribute("aria-pressed", String(editing));
+    editBtn.classList.toggle("on", editing);
+    view.classList.toggle("editing", editing);
+    tell(editing ? "Click the map where a place is to pin it; drag a pin to move it." : "");
+    if (!editing) closeCard();
+  });
+  if (!m.w) img.addEventListener("load", () => { W = img.naturalWidth; H = img.naturalHeight; size(); fitAll(); }, { once: true });
+  size();
+  drawPins();
+  return {
+    node: el("div", { class: "map-box" }, tools, view),
+    start(pinId) {
+      requestAnimationFrame(() => {
+        fitAll();
+        const p = pinId && m.pins.find((x) => x.id === pinId);
+        if (p) { centreOn(p, fit * 2.5); openPin(p.id); }
+      });
+    },
+  };
+}
+
+// For the DM and editors, under the map: its name, the line under it, the place it shows, or delete it.
+function mapEditBox(m, data, places) {
+  const name = el("input", { type: "text", maxlength: 80, dir: "auto", value: m.name, "aria-label": "The map's name" });
+  const about = el("input", { type: "text", maxlength: 300, dir: "auto", value: m.about, placeholder: "A line about it (optional)", "aria-label": "A line about the map" });
+  const shows = el("select", { "aria-label": "The place this map shows" },
+    el("option", { value: "" }, "No one place"),
+    [...places.values()].sort((a, b) => a.title.localeCompare(b.title))
+      .map((n) => el("option", { value: n.note, selected: n.note === m.place }, n.title)));
+  const said = el("span", { class: "form-note", role: "status" });
+  const save = el("button", { class: "btn btn-primary", type: "button" }, "Save");
+  save.addEventListener("click", async () => {
+    save.disabled = true;
+    try {
+      state.maps = await api(`/api/maps/${m.id}`, jsonBody("PUT", { name: name.value, about: about.value, place: shows.value }));
+      loadMaps.reset();
+      state.mapNote = { text: "Saved." };
+      renderMap(m.id);
+    } catch (e) { said.textContent = `Not saved: ${e.message}`; save.disabled = false; }
+  });
+  const remove = confirmButton(el("button", { class: "btn", type: "button", text: "Delete the map" }), "Delete it", async () => {
+    try {
+      await api(`/api/maps/${m.id}`, { method: "DELETE" });
+      loadMaps.reset();
+      state.mapNote = { text: `${m.name} is deleted. Its picture is in data\\Maps\\deleted, to bring back by hand.` };
+      navigate("maps");
+    } catch (e) { said.textContent = `Not deleted: ${e.message}`; }
+  });
+  return el("details", { class: "map-add" }, el("summary", {}, "Change this map"),
+    el("div", { class: "map-add-body" },
+      el("label", {}, "Name", name), el("label", {}, "About", about),
+      el("label", {}, "The map of", shows),
+      el("p", { class: "muted small", text: "A place's pin on the other maps opens this one." }),
+      el("div", { class: "form-actions" }, save, remove, said)));
+}
+
 /* ---------------------------------------------------------------- routing */
 
 // The address bar holds the page: "" is Home, #chat, #companions, #comics, #comics/<id>, #rules,
-// #rules/sessions, #rules/book/<id>[/<n>], #npcs, #npcs/<id>, #places, #lore, #sessions, #library, #glossary, #plans[/<id>],
-// #suggestions, #people, or #<character>.
+// #rules/sessions, #rules/book/<id>[/<n>], #npcs, #npcs/<id>, #places, #maps, #maps/<id>[/<pin>], #lore, #sessions, #library, #glossary, #plans[/<id>],
+// #suggestions, #people, #privileges, or #<character>.
 function applyView() {
   const v = state.view, chat = v.kind === "chat", home = v.kind === "home";
   // the question box stays under the sessions, where clicking one fills it in
   $("#thread").hidden = !chat; $("#composer").hidden = !chat && !home && v.kind !== "sessions"; $("#profile").hidden = chat;
   // Home and the shelf of books have nothing for the side panel
-  const bare = home || ["people", "suggestions", "npcs", "places", "lore", "plans", "library", "glossary", "sessions", "art"].includes(v.kind) || (v.kind === "rules" && v.page === "books");
+  const bare = home || ["people", "privileges", "suggestions", "npcs", "places", "maps", "map", "lore", "plans", "library", "glossary", "sessions", "art"].includes(v.kind) || (v.kind === "rules" && v.page === "books");
   app.classList.toggle("bare", bare);
   $("#open-catalog").hidden = bare;
   $("#go-home").hidden = home;
@@ -5218,6 +6161,7 @@ async function route() {
   state.view = !hash ? { kind: "home" }
     : hash === "chat" ? { kind: "chat" }
     : hash === "people" ? { kind: "people" }
+    : hash === "privileges" ? { kind: "privileges" }
     : hash === "suggestions" ? { kind: "suggestions" }
     : hash === "plans" ? { kind: "plans" }
     : hash.startsWith("plans/") ? { kind: "plans", id: hash.slice(6) }
@@ -5225,6 +6169,8 @@ async function route() {
     : hash.startsWith("npcs/") ? { kind: "npc", id: hash.slice(5) }
     : hash === "lore" ? { kind: "lore" }
     : hash === "places" ? { kind: "places" }
+    : hash === "maps" ? { kind: "maps" }
+    : hash.startsWith("maps/") ? { kind: "map", id: hash.split("/")[1], pin: hash.split("/")[2] || null }
     : hash === "sessions" ? { kind: "sessions" }
     : hash.startsWith("sessions/") ? { kind: "sessions", id: hash.slice(9) }
     : hash === "library" ? { kind: "library" }
@@ -5248,6 +6194,7 @@ async function route() {
   if (state.view.kind === "chat") { renderAll(); renderPartyList(); return; }
   if (state.view.kind === "home") { syncScope(); renderChatList(); renderHome(); renderPartyList(); return; }
   if (state.view.kind === "people") { $("#profile").scrollTop = 0; renderPeople(); return; }
+  if (state.view.kind === "privileges") { $("#profile").scrollTop = 0; renderPrivileges(); return; }
   if (state.view.kind === "suggestions") { $("#profile").scrollTop = 0; renderSuggestions(); return; }
   if (state.view.kind === "plans") { $("#profile").scrollTop = 0; renderPartyList(); renderPlans(true); return; }
   if (state.view.kind === "library") { $("#profile").scrollTop = 0; renderLibrary(); return; }
@@ -5274,6 +6221,8 @@ async function route() {
   if (state.view.kind === "npcs") return renderNpcs();
   if (state.view.kind === "npc") return renderNpc(state.view.id);
   if (state.view.kind === "lore" || state.view.kind === "places") return renderLoreNotes();
+  if (state.view.kind === "maps") return renderMaps();
+  if (state.view.kind === "map") return renderMap(state.view.id, state.view.pin);
   if (state.view.kind === "companions") renderCompanions();
   else if (state.view.kind === "character") await renderProfile(state.view.id);
 }
@@ -5295,9 +6244,12 @@ async function refreshStatus() {
   try {
     const s = await api("/api/status");
     const firstLoad = !state.status, files = state.status && state.status.documents, glossed = state.status && state.status.glossary;
+    const listened = state.status && state.status.listen;
     state.status = s;
-    const canEdit = !s.login || Boolean(s.user && s.user.admin);
-    const canNumber = !s.login || Boolean(s.user && ["admin", "dm"].includes(s.user.role));
+    if (window.sound && s.sound) sound.keep(s.sound);     // theirs, as the server keeps them (another phone may have changed them)
+    if (!firstLoad && listened !== s.listen && state.view.kind === "chat") renderThread();
+    const canEdit = (s.can || []).includes("library");
+    const canNumber = (s.can || []).includes("sessions");
     if (canNumber !== state.canNumber) {
       state.canNumber = canNumber;
       if (state.view.kind === "sessions") renderSessions();
@@ -5308,7 +6260,7 @@ async function refreshStatus() {
       if (state.view.kind === "library") loadDocuments();
     }
     $("#account").hidden = !s.user;
-    $("#people-link").hidden = !(s.user && s.user.admin);
+    $("#people-link").hidden = $("#privileges-link").hidden = !(s.user && s.user.admin);
     $("#suggest-link").hidden = !s.user;
     const lore = s.lore || {}, waiting = lore.review ? lore.pending : lore.news;
     $("#suggest-badge").hidden = !waiting;
@@ -5326,7 +6278,7 @@ async function refreshStatus() {
     if (state.mine !== undefined && state.mine !== mine && state.view.kind === "home") fillHome();
     state.mine = mine;
     if (s.user) {
-      $("#account-name").textContent = `${s.user.name}${({ admin: " · admin", dm: " · DM" })[s.user.role] || ""}`;
+      $("#account-name").textContent = `${s.user.name}${({ admin: " · admin", dm: " · DM", editor: " · editor" })[s.user.role] || ""}`;
       $("#account-name").title = `Signed in as ${s.user.name}`;
     }
     const dot = $("#status-dot"), main = $("#status-main");
@@ -5346,7 +6298,8 @@ async function refreshStatus() {
     if (s.warmup_error) rows.push(["Error", s.warmup_error]);
     $("#status-grid").replaceChildren(...rows.flatMap(([k, v]) => [el("dt", { text: k }), el("dd", { text: v })]));
     if (firstLoad && state.view.kind === "chat") { applyView(); if (!current()?.messages.length) renderThread(); }
-    if (firstLoad && state.view.kind === "home") { renderHome(); greetOnReturn(); }
+    if (firstLoad && state.view.kind === "home") renderHome();
+    if (firstLoad) greetOnReturn();
   } catch (e) {
     $("#status-dot").className = "dot bad";
     $("#status-main").textContent = "Server not reachable";
@@ -5479,5 +6432,5 @@ refreshStatus();
 Promise.all([loadParty(), loadComics()]).then(() => { if (state.view.kind === "chat" && !current()?.messages.length) renderThread(); });
 // what the left panel counts
 renderPartyList(); renderRulesList();
-Promise.allSettled([loadNpcs(), loadLore(), loadSessions()]).then(renderPartyList);
+Promise.allSettled([loadNpcs(), loadLore(), loadSessions(), loadMaps()]).then(renderPartyList);
 loadRules();

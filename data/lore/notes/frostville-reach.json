@@ -1,0 +1,31 @@
+{
+ "note": "frostville-reach",
+ "topic": "Place",
+ "title": "Frostville Reach",
+ "text": "A snowy region or settlement area located towards the north, where Hareedy trades once a month.",
+ "aliases": [],
+ "kind": "region",
+ "seen": [
+  {
+   "session": "undated-session",
+   "session_title": "Session undated-session",
+   "at": 14627.424,
+   "clock": "04:03:47",
+   "been": false,
+   "what": "Hareedy mentions he is heading north toward a small camp or village before entering Frostville Reach.",
+   "quote": "قبل ما ادخل ال Frostville Reach انا بتاجر هناك مره كل شهر"
+  },
+  {
+   "session": "2026-06-27",
+   "session_title": "Session 2026-06-27",
+   "at": 3.0,
+   "clock": "00:00:03",
+   "been": false,
+   "what": "Listed among the known places.",
+   "quote": "Frostville Reach"
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-01"
+}

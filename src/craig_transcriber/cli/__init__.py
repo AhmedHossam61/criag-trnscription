@@ -1,6 +1,8 @@
 """
 `scribe` -- one command for the whole project.
 
+    scribe update    everything after a session, in one command: transcribe, correct,
+                     find the rules, NPCs and places, read the stories, and index
     scribe craig     transcribe a Craig Bot recording (one track per player)
     scribe phone     transcribe one mixed recording (phone, Zoom), or --enroll voices
     scribe correct   fix misheard lines with Gemini, listening to the audio
@@ -8,6 +10,7 @@
     scribe rag       build the document index and ask questions from the terminal
     scribe rules     the rulebooks, and finding the rules in the session transcripts
     scribe npcs      finding the NPCs the party has met in the session transcripts
+    scribe places    finding the places the party has been or heard of in the transcripts
     scribe stories   reading each character's story for their timeline and the people in it
     scribe serve     start the chat UI at http://127.0.0.1:8000
     scribe users     who can sign in to the site (needed before sharing it)
@@ -21,6 +24,7 @@ import importlib
 import sys
 
 COMMANDS = {
+    "update": "craig_transcriber.cli.update",
     "craig": "craig_transcriber.cli.craig",
     "phone": "craig_transcriber.cli.phone",
     "correct": "craig_transcriber.cli.correct",
@@ -28,6 +32,7 @@ COMMANDS = {
     "rag": "craig_transcriber.cli.rag",
     "rules": "craig_transcriber.cli.rules",
     "npcs": "craig_transcriber.cli.npcs",
+    "places": "craig_transcriber.cli.places",
     "stories": "craig_transcriber.cli.stories",
     "serve": "craig_transcriber.cli.serve",
     "users": "craig_transcriber.cli.users",

@@ -2,11 +2,10 @@
 Logins for the lore site.
 
 With no user in config/users.toml the site is open, as it always was on
-127.0.0.1. With one or more, every page and API call needs a login, and only
-admins can upload, delete or re-index, and accept what members suggest. A DM
-can change the rules (add, edit, delete, find them in the sessions); an admin
-can too. Each login may be linked to the character its player plays.
-`scribe users` manages the file.
+127.0.0.1. With one or more, every page and API call needs a login. Each login
+has a role (admin, dm, editor or member), and what each role may do is set on
+the Privileges page (privileges.py); admins may do everything. Each login may
+be linked to the character its player plays. `scribe users` manages the file.
 
 Passwords are kept as scrypt hashes, never as text. A login is a signed cookie
 that lasts `session_days`; it carries a piece of the password hash, so changing
@@ -27,7 +26,7 @@ import tomllib
 from dataclasses import dataclass
 from pathlib import Path
 
-ROLES = ("admin", "dm", "member")
+ROLES = ("admin", "dm", "editor", "member")
 SECRET_ENV = "SCRIBE_SESSION_SECRET"
 _SCRYPT = {"n": 2 ** 14, "r": 8, "p": 1}
 MAX_FAILURES = 8           # wrong passwords per name ...
@@ -62,10 +61,6 @@ class User:
     def admin(self) -> bool:
         return self.role == "admin"
 
-    @property
-    def rules_editor(self) -> bool:
-        return self.role in ("admin", "dm")
-
 
 def load_users(path: Path | None) -> dict[str, User]:
     """Users by lower-cased name. Raises ValueError on a mistake in the file."""
@@ -86,7 +81,7 @@ def load_users(path: Path | None) -> dict[str, User]:
         if not name:
             raise ValueError(f"{path.name}: user {i} has no name")
         if role not in ROLES:
-            raise ValueError(f"{path.name}: {name}'s role must be admin, dm or member, not '{role}'")
+            raise ValueError(f"{path.name}: {name}'s role must be {', '.join(ROLES[:-1])} or {ROLES[-1]}, not '{role}'")
         if not entry.get("password"):
             raise ValueError(f"{path.name}: {name} has no password (scribe users passwd {name})")
         if name.lower() in users:
@@ -97,9 +92,9 @@ def load_users(path: Path | None) -> dict[str, User]:
 
 def save_users(path: Path, users: list[User]) -> None:
     lines = ["# Who can sign in to the lore site. Manage it with `scribe users`;",
-             "# passwords are stored as hashes. role: admin (can upload, delete and",
-             "# re-index, accept suggestions and change the rules), dm (changes the",
-             "# rules) or member (reads, asks and suggests). character: who they play.", ""]
+             "# passwords are stored as hashes. role: admin (may do everything), dm,",
+             "# editor or member; what each of those may do is set on the site's",
+             "# Privileges page (privileges.json). character: who they play.", ""]
     for u in users:
         lines += ["[[user]]", f"name = {json.dumps(u.name, ensure_ascii=False)}",
                   f"role = {json.dumps(u.role)}", f"password = {json.dumps(u.password)}"]

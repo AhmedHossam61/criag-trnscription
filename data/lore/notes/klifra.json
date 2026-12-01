@@ -1,0 +1,89 @@
+{
+ "note": "klifra",
+ "topic": "Place",
+ "title": "Klifra",
+ "text": "The first village where the party started their adventure.",
+ "aliases": [
+  "كليفرا",
+  "كليفره",
+  "جايدي"
+ ],
+ "kind": "village",
+ "seen": [
+  {
+   "session": "undated-session",
+   "session_title": "Session undated-session",
+   "at": 2659.239,
+   "clock": "00:44:19",
+   "been": true,
+   "what": "The Dungeon Master shifts the scene here to 7 AM, where Thalion wakes up and goes down to the tavern.",
+   "quote": "أنا هشيفت السين على كليفرا"
+  },
+  {
+   "session": "undated-session",
+   "session_title": "Session undated-session",
+   "at": 2902.399,
+   "clock": "00:48:22",
+   "been": true,
+   "what": "Thalion and Arnok discuss renting the second floor of a house in the village, and a masked card dealer is hanging out at the tavern.",
+   "quote": "قرية صغيرة زي كليفره"
+  },
+  {
+   "session": "undated-session",
+   "session_title": "Session undated-session",
+   "at": 15657.023,
+   "clock": "04:20:57",
+   "been": true,
+   "what": "Thalion meets Lafayette at the village gate, and they go to the tavern for an evening together.",
+   "quote": "في قرية كليفره"
+  },
+  {
+   "session": "2026-06-27",
+   "session_title": "Session 2026-06-27",
+   "at": 3.0,
+   "clock": "00:00:03",
+   "been": false,
+   "what": "Mentioned in the campaign glossary and backstory.",
+   "quote": "Klifra"
+  },
+  {
+   "session": "AqliOggnsXbo",
+   "session_title": "Session 2026-08-29",
+   "at": 2098.023,
+   "clock": "00:34:58",
+   "been": true,
+   "what": "Thalion wakes up with a hangover in a room here, talks with Lafayette, and orders breakfast.",
+   "quote": "في قرية كليفره"
+  },
+  {
+   "session": "AqliOggnsXbo",
+   "session_title": "Session 2026-08-29",
+   "at": 3829.523,
+   "clock": "01:03:49",
+   "been": true,
+   "what": "Thalion walks into the tavern here and finds an empty room with a mysterious letter left for him.",
+   "quote": "رايتي انت داخل على جايدي تاورن بتاعه... and actually the tavern is actually empty"
+  },
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 19, part 1 (2026-11-21)",
+   "at": 7683.084,
+   "clock": "02:08:03",
+   "been": false,
+   "what": "Thalion tells Hareedy to direct anyone with job requests for VAKT to their base in Ge'eady's house in Klifra.",
+   "quote": "قرية كليفرا في البيت بتاع جعيدي صاحب البار اللي هناك"
+  },
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 19, part 1 (2026-11-21)",
+   "at": 8871.963,
+   "clock": "02:27:51",
+   "been": false,
+   "what": "Vaylor mentions that greed exists even here in Klifra.",
+   "quote": "ده جشع التجار حتى هنا موجود في كليفرا."
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-01"
+}

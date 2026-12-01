@@ -1,9 +1,10 @@
 """
 The HTTP API behind the chat UI. Bound to 127.0.0.1 by default. To share it
 through a tunnel, add logins first (scribe users add): with any user in
-config/users.toml every route but the login page needs one, only admins can
-change the library and remove people, and admins and DMs can change the rules,
-number the sessions, accept what members suggest and mark NPCs important.
+config/users.toml every route but the login page needs one. Admins may do
+everything, and alone manage people and privileges; what the DM, editors and
+members may do (change the rules, number the sessions, accept what others
+suggest, ...) is each a switch on the Privileges page (privileges.py).
 Without users, requests that come through a proxy (an X-Forwarded-For header)
 are refused.
 
@@ -24,6 +25,9 @@ are refused.
     PUT    /api/sessions/{id}/number  {"number": 19} (null takes it away), then re-index
     GET    /api/users             who can sign in (admins);  DELETE /api/users/{name} takes a login away
     PUT    /api/users/{name}/character  {"character": "kael"} links a login to who they play ("" unlinks)
+    PUT    /api/users/{name}/role {"role": "editor"} (admins; not their own)
+    GET    /api/privileges        what each role may do, and who has which role (admins)
+    PUT    /api/privileges        {"role", "privilege", "on"};  POST /api/privileges/{role}/reset: its defaults
     GET    /api/party            the characters in config/party.toml
     GET    /api/party/{id}        one character's page: sheet, sessions, mentions, what the players wrote
     GET    /api/party/{id}/portrait, /picture, /voice   their portrait, full-body picture (or video), voice
@@ -37,6 +41,10 @@ are refused.
     PUT    /api/art/{who}/items/{id}  {"text"}: what a sample says;  DELETE puts one aside, POST .../restore
     POST   /api/art/{who}/clone   {"clean"}: ElevenLabs (or this PC) makes their voice from the samples;  .../say {"text"}
     GET    /api/welcome           who greets you (as at sign-in): Home shows it when you come back after a while
+    GET    /api/sound             your sound settings, and whether answers can be read to you;  PUT changes some
+    GET    /api/sound/voices      the ready-made voices of your own ElevenLabs account
+    POST   /api/listen            {"text"}: an answer to read aloud -> its parts;  GET /api/listen/{id}/{n} one, as MP3
+    GET    /api/backups           the nightly backups (admins);  POST makes one now;  /api/backups/{name} downloads it
     GET    /api/lore              lore notes, the fields each kind of suggestion has
     POST   /api/lore/suggestions  {"kind", "target", "fields", "source"}: waits for review (an admin's or DM's goes in)
     GET    /api/lore/suggestions  the queue (admins and DMs), or your own;  POST .../seen marks your answers read
@@ -49,8 +57,8 @@ are refused.
     PUT    /api/lore/suggestions/{id}/react  {"agree": true|false|null, "note"}: remember it the same way, or not
     POST   /api/lore/suggestions/accept-all  {"by", "reply"}: everything of theirs that needs no second look
     GET    /api/lore/history?kind=&target=   accepted changes, with what they replaced;  POST .../{id}/undo
-    DELETE /api/lore/notes/{id}   an admin removes a note
-    GET    /api/glossary          config/glossary.txt by section, and the NPCs it spells another way (DM and admins)
+    DELETE /api/lore/notes/{id}   removes a note
+    GET    /api/glossary          config/glossary.txt by section, and, for who may change it, the NPCs it spells another way
     POST   /api/glossary/lines    {"section", "line"};  PUT /api/glossary {"text", "version"}: the whole file
     POST   /api/glossary/renames  {"npc", "to", "skip"}: an NPC takes the glossary's spelling (or it isn't them)
     GET    /api/plans             the plans you may see (never the guild's for the DM), changes waiting, who to share with
@@ -64,6 +72,11 @@ are refused.
     GET    /api/npcs              every NPC, with your stars and the important ones;  GET /api/npcs/{id} one
     PUT    /api/npcs/{id}/star    {"on"}: your own star;  .../important: for everyone (admins and DMs)
     POST   /api/npcs/{id}/merge   {"into"} (admins);  DELETE /api/npcs/{id}
+    POST   /api/places/find       read the sessions for places, as for NPCs;  GET: how far it has got
+    POST   /api/lore/notes/{id}/merge   {"into"}: one place found under two names
+    GET    /api/maps              every map in data/Maps with its pins;  POST: a new one (multipart file, name)
+    GET    /api/maps/{id}/image   the picture (?w= a smaller copy);  PUT {name, about, place};  DELETE
+    POST   /api/maps/{id}/pins    {x, y, place | map | new_place};  PUT/DELETE /api/maps/{id}/pins/{pin}
     POST   /api/npcs/{id}/party   {"character"}: it was one of the party, called by race or looks (admins)
     POST   /api/npcs/find         find the NPCs in new sessions (LLM);  GET: how far it has got
     GET    /api/comics            the comics in assets/comics;  /api/comics/{id}/pages/{n}
@@ -100,7 +113,8 @@ from ..rag.documents import DOCUMENT_TYPES, fmt_clock
 from ..rag.engine import SCOPES, RagEngine
 from ..rag.glossary import add_line, add_spelling, glossary_sections, name_sections, rename_in_glossary, write_glossary
 from ..llm.base import LLMUnavailable
-from ..rag.lore import CHARACTER_FIELDS, FIELDS, TOPICS, check_suggestion, draft_merge, find_npcs, plan_npc_search
+from ..rag.lore import (CHARACTER_FIELDS, FIELDS, TOPICS, check_suggestion, draft_merge, find_npcs, find_places,
+                        plan_npc_search, plan_place_search)
 from ..rag.art import TYPES as ART_TYPES
 from ..rag.party import PORTRAIT_TYPES, VIDEO_TYPES, image_version, pick_picture, pick_voice
 from ..rag.rules import _read_json, _write_json, extract_sessions, plan_extraction
@@ -109,11 +123,15 @@ from ..sessions import (parse_date, parse_name, parse_number, parse_time, sessio
                         session_time, session_title, set_session_number, update_session)
 from ..transcription.filters import normalize_arabic
 from ..transcription.speakers import default_speaker_map, is_skipped, load_speaker_map, map_speaker
-from .auth import Auth, TooManyAttempts
+from .auth import ROLES, Auth, TooManyAttempts
+from .backup import Backups
 from .comics import cast, load_comics
+from .listen import Listening, Readings, parts, read_with, reading_key, speakable
 from .plans import FIELDS as PLAN_FIELDS, STATUSES as PLAN_STATUSES, Plans, Viewer
+from .privileges import PRIVILEGES, ROLE_ABOUT, Privileges
 from .images import sized
-from .voice_clone import ElevenLabs, VoiceCloneError, find_keys
+from .sound import Sound
+from .voice_clone import ElevenLabs, VoiceCloneError, find_keys, owns
 from .voice_local import LONGEST, SHORTEST, LocalVoice
 
 STATIC = Path(__file__).with_name("static")
@@ -214,8 +232,32 @@ class LinkRequest(BaseModel):
     character: str = ""        # "" unlinks
 
 
+class RoleRequest(BaseModel):
+    role: str
+
+
+class PrivilegeRequest(BaseModel):
+    role: str
+    privilege: str
+    on: bool
+
+
 class MergeRequest(BaseModel):
     into: str
+
+
+class MapChange(BaseModel):
+    name: str | None = None
+    about: str | None = None
+    place: str | None = None       # the place this map shows ("" for none)
+
+
+class PinRequest(BaseModel):
+    x: float | None = None         # where, as a share of the picture's width and height
+    y: float | None = None
+    place: str | None = None       # the place it stands on ...
+    map: str | None = None         # ... or the map it opens
+    new_place: str | None = None   # a place to make, under this name
 
 
 class ClassifyRequest(BaseModel):
@@ -309,6 +351,20 @@ class SayRequest(BaseModel):
     sample: str = ""                          # the sample to say it from (this PC); "" for the one in its [mood]
 
 
+class SoundChanges(BaseModel):
+    """Some of their sound settings (sound.py); what's left out stays as it is."""
+    volume: float | None = None
+    mute: bool | None = None
+    greeting: str | None = None
+    answers: bool | None = None
+    voice: str | None = None
+    voice_name: str | None = None
+
+
+class ListenRequest(BaseModel):
+    text: str = Field(max_length=40_000)      # the answer, as the chat shows it
+
+
 def safe_name(name: str) -> str:
     """Keep a file name readable but harmless: no folders, no odd characters."""
     stem = Path(name or "upload").name
@@ -375,10 +431,14 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
 
     @asynccontextmanager
     async def lifespan(_app):
+        stop = threading.Event()
         if warm_up:
             threading.Thread(target=_warm, daemon=True).start()
             threading.Thread(target=_warm_pages, daemon=True).start()
+            if backups:
+                threading.Thread(target=backups.run, args=(stop,), daemon=True).start()
         yield
+        stop.set()
 
     party = config.party.name or "The party"
     emblem = find_emblem(config.path(config.party.emblem))
@@ -418,8 +478,12 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
                             if banner else "")
 
     page, login_page = branded("index.html"), branded("login.html")
-    auth = Auth(config.path(config.server.users), config.root / "data" / ".session_secret",
-                config.server.session_days)
+    users_file = config.path(config.server.users)
+    auth = Auth(users_file, config.root / "data" / ".session_secret", config.server.session_days)
+    privileges = Privileges((users_file.parent if users_file else config.root / "config") / "privileges.json")
+    sound = Sound(config.root / "data" / "sound.json")
+    backup_dir = config.path(config.server.backups)
+    backups = Backups(config.root, backup_dir, config.server.backups_kept, config.server.backup_hour) if backup_dir else None
 
     app = FastAPI(title=f"{party} lore", lifespan=lifespan)
     app.mount("/static", VersionedStatic(directory=STATIC), name="static")
@@ -431,7 +495,8 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
         request.state.user = None
         try:
             enabled = auth.enabled
-        except ValueError as exc:      # a mistake in config/users.toml: stay shut
+            privileges.grid()
+        except ValueError as exc:      # a mistake in config/users.toml or privileges.json: stay shut
             return JSONResponse({"detail": str(exc)}, 503)
         if not enabled:
             if "x-forwarded-for" in request.headers:
@@ -445,16 +510,22 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
             return JSONResponse({"detail": "sign in first"}, 401)
         return RedirectResponse("/login", 303)
 
-    def require_admin(request: Request, what: str = "change the library") -> None:
+    def require_admin(request: Request, what: str) -> None:
+        """People and privileges are the admins' alone."""
         user = request.state.user
         if auth.enabled and not (user and user.admin):
             raise HTTPException(403, f"only an admin can {what}")
 
-    def require_rules_editor(request: Request, what: str = "change the rules") -> str:
-        """Admins and DMs change the rules (and number the sessions). Returns who, for the record."""
+    def can(request: Request, key: str) -> bool:
+        """What their role may do (privileges.py); without logins, whoever is at this computer may do anything."""
         user = request.state.user
-        if auth.enabled and not (user and user.rules_editor):
-            raise HTTPException(403, f"only the DM or an admin can {what}")
+        return not auth.enabled or bool(user and privileges.allows(user.role, key))
+
+    def require(request: Request, key: str, what: str) -> str:
+        """Refused unless their role has that privilege. Returns who, for the record."""
+        if not can(request, key):
+            raise HTTPException(403, f"your role can't {what}; an admin can allow it on the Privileges page")
+        user = request.state.user
         return user.name if user else ""
 
     def send_image(request: Request, original: Path, w: int | None, v: str) -> Response:
@@ -506,7 +577,8 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
             return JSONResponse({"detail": error}, status) if wants_json else login_form(error, name, status)
         # The sign-in page's script asks for JSON, and greets them with their character
         # before opening the site: sound may only start on the page they clicked on.
-        response = JSONResponse({"next": "/", "welcome": welcome(user)}) if wants_json else RedirectResponse("/", 303)
+        response = (JSONResponse({"next": "/", "welcome": welcome(user), "sound": sound.get(user.name)}) if wants_json
+                    else RedirectResponse("/", 303))
         https = request.url.scheme == "https" or request.headers.get("x-forwarded-proto") == "https"
         response.set_cookie(COOKIE, auth.token(user), max_age=auth.session_s, httponly=True,
                             samesite="lax", secure=https)
@@ -565,14 +637,18 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
         return user.name if user else ""
 
     def reviewer(request: Request) -> bool:
-        """Admins and the DM accept what others suggest; without logins, whoever is at this computer does."""
-        user = request.state.user
-        return not auth.enabled or bool(user and user.rules_editor)
+        """Whoever may accept what others suggest (an admin, and the DM until told otherwise)."""
+        return can(request, "review")
 
     def may_write_about(request: Request, character_id: str) -> bool:
-        """Their own character; an admin or the DM may write about anyone."""
+        """Their own character; a role with "characters" may write about anyone."""
         user = request.state.user
-        return not auth.enabled or bool(user and (user.rules_editor or user.character == character_id))
+        return bool(user and user.character == character_id) or can(request, "characters")
+
+    def may_change_art(request: Request, character_id: str) -> bool:
+        """Their own character's picture and voice; a role with "art" anyone's."""
+        user = request.state.user
+        return bool(user and user.character == character_id) or can(request, "art")
 
     def with_lore(card: dict) -> dict:
         """A title or summary the players wrote takes the place of the roster's."""
@@ -598,7 +674,7 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
             "story": story_view(request, c),
             "written": lore.character(c.id), "fields": CHARACTER_FIELDS,
             "can_suggest": may_write_about(request, c.id), "yours": bool(user and user.character == c.id),
-            "can_change_art": may_write_about(request, c.id),
+            "can_change_art": may_change_art(request, c.id),
             "waiting": len(waiting), "your_waiting": [s for s in waiting if s["by"].lower() == me]}
 
     # -- their story: the AI reads each character's sheet once ------------------
@@ -632,7 +708,8 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
     def party_story_read(request: Request, character_id: str):
         c = _character(character_id)
         if not may_write_about(request, c.id):
-            raise HTTPException(403, f"only {c.name}'s player, the DM or an admin can have their story read")
+            raise HTTPException(403, f"only {c.name}'s player, or a role that may write about any character, "
+                                     "can have their story read")
         if engine.party.sheet_path(c) is None:
             raise HTTPException(422, f"{c.name} has no story yet: add their sheet to data/documents/characters")
         if story_jobs.get(c.id, {}).get("running"):
@@ -734,14 +811,13 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
     def art_owner(request: Request, owner: str) -> dict:
         """Whose picture and voice, if they may change them, and the originals in assets/."""
         if owner == "dm":
-            user = request.state.user
-            if auth.enabled and not (user and user.rules_editor):
-                raise HTTPException(403, "only the DM or an admin can change the DM's picture and voice")
+            require(request, "art", "change the DM's picture and voice")
             return {"key": "dm", "name": "Dungeon Master", "names": ["dm"],
                     "picture": dm_file("picture", uploaded=False), "voice": dm_file("voice", uploaded=False)}
         c = _character(owner)
-        if not may_write_about(request, c.id):
-            raise HTTPException(403, f"only {c.name}'s player, the DM or an admin can change their picture and voice")
+        if not may_change_art(request, c.id):
+            raise HTTPException(403, f"only {c.name}'s player, or a role that may change anyone's picture and voice, "
+                                     "can change theirs")
         return {"key": c.id, "name": c.name, "names": [c.id, c.name],
                 "picture": engine.party.full_picture(c, uploaded=False), "voice": engine.party.voice(c, uploaded=False)}
 
@@ -899,6 +975,184 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
                                                  sample=req.sample, spoken=spoken))
         return art_page(o, said=item["id"], switched=switched(skipped, item["key"]))
 
+    # -- sound settings, and the chat's answers read aloud (sound.py, listen.py) -------
+    # Answers are read with the player's own ElevenLabs keys alone: theirs pay for it.
+
+    readings, listening = Readings(config.root / "data" / ".cache" / "readings"), Listening()
+    voice_lists: dict[str, tuple[float, list]] = {}      # a key's fingerprint -> (when, its ready-made voices)
+
+    def played(user):
+        """Who they play: their character, a DM's own art ("dm"), or nobody."""
+        try:
+            c = engine.party.get(user.character) if user and user.character else None
+        except ValueError:
+            c = None
+        if c:
+            return {"key": c.id, "name": c.name, "names": [c.id, c.name], "voice": engine.party.card(c)["voice"]}
+        if user and user.role == "dm":
+            return {"key": "dm", "name": "Dungeon Master", "names": ["dm"], "voice": (dm_art() or {}).get("voice")}
+        return None
+
+    def own_accounts(user) -> list:
+        """Their own ElevenLabs keys alone (ELEVEN_API_KEY_<who they play>, or _<their name>), in order."""
+        if not user:
+            return []
+        names = [user.name, *((played(user) or {}).get("names") or [])]
+        return [a for a in make_voice(names) if owns(a.label, names)]
+
+    def listen_accounts(request: Request) -> list:
+        require(request, "listen", "hear the answers read aloud")
+        accounts = own_accounts(request.state.user)
+        if not accounts:
+            user = request.state.user
+            mine = (played(user) or {}).get("key") or (user.name if user else "yourname")
+            raise HTTPException(422, "Answers are read with an ElevenLabs key of your own, and there's none yet: "
+                                     f"whoever runs the site adds ELEVEN_API_KEY_{mine.replace('-', '_')} to .env.")
+        return accounts
+
+    def listen_info(request: Request) -> dict:
+        """Whether answers can be read to them, with which keys, and whether their own voice can read."""
+        user = request.state.user
+        accounts = own_accounts(user) if can(request, "listen") else []
+        mine = played(user)
+        return {"can": bool(accounts), "keys": [a.label for a in accounts],
+                "own": {"name": mine["name"], "made": bool(art.clone_made(mine["key"])), "hear": mine["voice"],
+                        "art": f"#art/{mine['key']}"} if mine else None}
+
+    def ready_voices(accounts) -> list[dict]:
+        """Their account's ready-made voices, asked for once an hour."""
+        kept = voice_lists.get(accounts[0].fingerprint)
+        if kept and time.time() - kept[0] < 3600:
+            return kept[1]
+        voices = read_with(accounts, lambda a: a.voices())
+        voice_lists[accounts[0].fingerprint] = (time.time(), voices)
+        return voices
+
+    def reading_voice(user, settings: dict, accounts) -> dict:
+        """Who reads: their clone, or a ready-made voice (the one chosen, else their account's first)."""
+        if settings["voice"] == "own":
+            mine = played(user)
+            if not mine:
+                raise HTTPException(422, "You play no one, so there's no voice of your own: choose a ready-made one "
+                                         "under Sound.")
+            made = art.clone_made(mine["key"])
+            if not made:
+                raise HTTPException(422, f"{mine['name']}'s voice isn't made yet: make it on their Picture and voice "
+                                         "page, or choose a ready-made voice under Sound.")
+            return {"kind": "own", "who": mine["key"], "name": mine["name"], "made": made}
+        voice_id, name = settings["voice"], settings["voice_name"]
+        if not voice_id:
+            try:
+                voices = ready_voices(accounts)
+            except (ValueError, VoiceCloneError) as exc:
+                raise HTTPException(422, sentence(str(exc))) from exc
+            if not voices:
+                raise HTTPException(422, "Your ElevenLabs account has no ready-made voices to read with.")
+            voice_id, name = voices[0]["id"], voices[0]["name"]
+        return {"kind": "ready", "id": voice_id, "name": name or "a ready-made voice"}
+
+    def voice_key(voice: dict) -> str:
+        return f"own:{voice['who']}:{voice['made']}" if voice["kind"] == "own" else f"ready:{voice['id']}"
+
+    @app.get("/api/sound")
+    def sound_get(request: Request):
+        """Their sound settings, and whether the chat's answers can be read to them."""
+        return {"settings": sound.get(who(request)), "listen": listen_info(request)}
+
+    @app.put("/api/sound")
+    def sound_put(request: Request, req: SoundChanges):
+        try:
+            settings = sound.set(who(request), req.model_dump(exclude_unset=True))
+        except (KeyError, ValueError) as exc:
+            raise HTTPException(422, sentence(str(exc))) from exc
+        return {"settings": settings, "listen": listen_info(request)}
+
+    @app.get("/api/sound/voices")
+    def sound_voices(request: Request):
+        """The ready-made voices of their own ElevenLabs account, to choose who reads the answers."""
+        accounts = listen_accounts(request)
+        try:
+            return {"voices": ready_voices(accounts)}
+        except (ValueError, VoiceCloneError) as exc:
+            raise HTTPException(422, sentence(str(exc))) from exc
+
+    @app.post("/api/listen")
+    def listen_start(request: Request, req: ListenRequest):
+        """
+        An answer to read aloud, in the voice they chose under Sound: how many parts
+        to ask for, one after another (the first is short, so it starts soon), and
+        how many characters of their ElevenLabs allowance it costs (none, heard before).
+        """
+        accounts = listen_accounts(request)
+        settings = sound.get(who(request))
+        if settings["mute"]:
+            raise HTTPException(409, "Sound is muted: turn it on under Sound, bottom left.")
+        text = speakable(req.text)
+        if not text:
+            raise HTTPException(422, "There's nothing to read in that answer.")
+        voice = reading_voice(request.state.user, settings, accounts)
+        texts = parts(engine.glossary.current.spoken(text))
+        new = sum(len(t) for t in texts if not readings.find(reading_key(voice_key(voice), config.voices.model, t)))
+        return {"id": listening.start(who(request), voice, texts), "parts": len(texts), "voice": voice["name"],
+                "characters": new}
+
+    @app.get("/api/listen/{job_id}/{n}", include_in_schema=False)
+    def listen_part(request: Request, job_id: str, n: int):
+        """One part of a reading, read now with their own key if it hasn't been before."""
+        job = listening.get(job_id)
+        if job is None or job["who"].lower() != who(request).lower():
+            raise HTTPException(404, "That reading is gone: press Listen again.")
+        if not 0 <= n < len(job["parts"]):
+            raise HTTPException(404, "no such part")
+        voice, text = job["voice"], job["parts"][n]
+
+        def read() -> bytes:
+            accounts = listen_accounts(request)
+            if voice["kind"] == "own":
+                return art.speak(voice["who"], accounts, text, f"{party} · {voice['name']}")[0]
+            return read_with(accounts, lambda a: a.say(voice["id"], text))
+
+        try:
+            path = readings.get(reading_key(voice_key(voice), config.voices.model, text), read)
+        except (ValueError, VoiceCloneError) as exc:
+            raise HTTPException(422, sentence(str(exc))) from exc
+        return FileResponse(path, media_type="audio/mpeg", headers={"Cache-Control": "private, max-age=86400"})
+
+    # -- backups (backup.py): admins see them, make one now, and download one -------------
+
+    def backups_view() -> dict:
+        if backups is None:
+            return {"on": False, "backups": []}
+        return {"on": True, "backups": backups.list(), "hour": config.server.backup_hour,
+                "kept": config.server.backups_kept, "folder": config.server.backups, "error": backups.error}
+
+    @app.get("/api/backups")
+    def backups_list(request: Request):
+        require_admin(request, "see the backups")
+        return backups_view()
+
+    @app.post("/api/backups")
+    def backups_make(request: Request):
+        require_admin(request, "back up the site")
+        if backups is None:
+            raise HTTPException(400, "Backups are off: set `backups` under [server] in config/rag.toml.")
+        try:
+            made = backups.make(who(request))
+        except OSError as exc:
+            raise HTTPException(500, f"The backup didn't work: {exc}") from exc
+        return backups_view() | {"made": made}
+
+    @app.get("/api/backups/{name}", include_in_schema=False)
+    def backup_file(request: Request, name: str):
+        require_admin(request, "download a backup")
+        try:
+            path = backups.path(name) if backups else None
+        except KeyError:
+            path = None
+        if path is None or not path.is_file():
+            raise HTTPException(404, "no such backup")
+        return FileResponse(path, media_type="application/zip", filename=name)
+
     @app.get("/banner", include_in_schema=False)
     def banner_file(request: Request, w: int | None = None, v: str = ""):
         if not banner:
@@ -920,6 +1174,9 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
                                   "login": auth.enabled,
                                   "user": {"name": user.name, "admin": user.admin, "role": user.role,
                                            "character": user.character or None} if user else None,
+                                  "can": [k for k in PRIVILEGES if can(request, k)],
+                                  "sound": sound.get(who(request)),
+                                  "listen": can(request, "listen") and bool(own_accounts(user)),
                                   "lore": lore.counts(who(request)) | {"review": reviewer(request)},
                                   "plans": plans.counts(viewer(request)),
                                   "glossary": glossary_count()}
@@ -938,7 +1195,7 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
 
     @app.post("/api/documents")
     def upload(request: Request, files: list[UploadFile] = File(...)):
-        require_admin(request)
+        require(request, "library", "change the library")
         if docs_dir is None:
             raise HTTPException(400, "no documents folder configured in rag.toml")
         docs_dir.mkdir(parents=True, exist_ok=True)
@@ -960,7 +1217,7 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
 
     @app.delete("/api/documents")
     def delete_document(request: Request, path: str):
-        require_admin(request)
+        require(request, "library", "change the library")
         if docs_dir is None:
             raise HTTPException(400, "no documents folder configured")
         target = (config.root / path).resolve()
@@ -973,7 +1230,7 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
 
     @app.post("/api/reindex")
     def reindex(request: Request, req: ReindexRequest | None = None):
-        require_admin(request)
+        require(request, "library", "change the library")
         return _reindex(bool(req and req.rebuild))
 
     @app.get("/api/passages/{passage_id}")
@@ -1024,6 +1281,60 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
         auth.save(list(users.values()))
         return {"name": users[key].name, "character": character or None}
 
+    # -- privileges: what each role may do, and who has which role (admins) ------
+
+    def privileges_view(request: Request) -> dict:
+        grid, me = privileges.grid(), request.state.user
+        return {"privileges": [{"key": k, "group": p.group, "label": p.label, "about": p.about}
+                               for k, p in PRIVILEGES.items()],
+                "roles": [{"key": r, "about": ROLE_ABOUT[r], "can": grid[r],
+                           "changed": r != "admin" and privileges.changed(r)} for r in ROLES],
+                "users": [{"name": u.name, "role": u.role, "you": bool(me) and u.name == me.name}
+                          for u in auth.users.values()]}
+
+    @app.get("/api/privileges")
+    def privileges_get(request: Request):
+        require_admin(request, "see the privileges")
+        return privileges_view(request)
+
+    @app.put("/api/privileges")
+    def privileges_turn(request: Request, req: PrivilegeRequest):
+        """One switch: the role may do it from their next click on."""
+        require_admin(request, "change the privileges")
+        try:
+            privileges.turn(req.role, req.privilege, req.on)
+        except KeyError as exc:
+            raise HTTPException(404, f"no role or privilege called {exc.args[0]}") from exc
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+        return privileges_view(request)
+
+    @app.post("/api/privileges/{role}/reset")
+    def privileges_reset(request: Request, role: str):
+        require_admin(request, "change the privileges")
+        try:
+            privileges.reset(role)
+        except KeyError as exc:
+            raise HTTPException(404, f"no role called {role} to reset") from exc
+        return privileges_view(request)
+
+    @app.put("/api/users/{name}/role")
+    def change_role(request: Request, name: str, req: RoleRequest):
+        """An admin gives someone a role. Not their own, so there is always an admin left."""
+        require_admin(request, "give roles")
+        if req.role not in ROLES:
+            raise HTTPException(422, f"a role is {', '.join(ROLES[:-1])} or {ROLES[-1]}")
+        users = dict(auth.users)
+        key = name.strip().lower()
+        if key not in users:
+            raise HTTPException(404, f"no login called {name}")
+        me = request.state.user
+        if me and key == me.name.lower():
+            raise HTTPException(400, "you can't change your own role; another admin can")
+        users[key].role = req.role
+        auth.save(list(users.values()))
+        return privileges_view(request)
+
     @app.get("/api/focus")
     def focus_options():
         return engine.focus_options()
@@ -1031,7 +1342,7 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
     @app.put("/api/sessions/{session_id}/number")
     def number_session(request: Request, session_id: str, req: SessionNumberRequest):
         """Admins and the DM number the sessions; the archive renames it without re-embedding."""
-        require_rules_editor(request, "number the sessions")
+        require(request, "sessions", "number the sessions")
         root = config.path(config.sources.transcripts)
         folder = (root / session_id).resolve() if root else None
         if folder is None or folder.parent != root.resolve() or not (folder / "transcript.json").is_file():
@@ -1172,7 +1483,7 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
     @app.put("/api/sessions/{session_id}")
     def change_session(request: Request, session_id: str, req: SessionRequest):
         """Admins and the DM set a session's number, date, time and name; only what is sent changes."""
-        require_rules_editor(request, "change the sessions")
+        require(request, "sessions", "change the sessions")
         root = config.path(config.sources.transcripts)
         folder = (root / session_id).resolve() if root else None
         if folder is None or folder.parent != root.resolve() or not (folder / "transcript.json").is_file():
@@ -1243,7 +1554,6 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
 
     @app.get("/api/rules")
     def rules_overview(request: Request):
-        user = request.state.user
         stored = rules.stored()
         sessions = [{k: v for k, v in s.items() if k not in ("path", "transcript_sha256")}
                     for s in rules.sessions()]
@@ -1251,7 +1561,7 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
                 "house": [r for r in stored if r.get("page", "books") == "books"],
                 "rulings": sum(r.get("page") == "sessions" for r in stored),
                 "sessions": sessions, "categories": prompts.RULE_CATEGORIES, "kinds": prompts.RULE_KINDS,
-                "can_edit": not auth.enabled or bool(user and user.rules_editor),
+                "can_edit": can(request, "rules"),
                 "extraction": rules.extraction}
 
     @app.get("/api/rules/sessions")
@@ -1302,7 +1612,7 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
 
     @app.post("/api/rules")
     def rules_add(request: Request, req: RuleRequest):
-        by = require_rules_editor(request)
+        by = require(request, "rules", "change the rules")
         try:
             rule = rules.add(req.model_dump(), by)
         except ValueError as exc:
@@ -1311,7 +1621,7 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
 
     @app.put("/api/rules/{rule_id}")
     def rules_edit(request: Request, rule_id: str, req: RuleRequest):
-        by = require_rules_editor(request)
+        by = require(request, "rules", "change the rules")
         try:
             rule = rules.update(rule_id, req.model_dump(exclude_unset=True), by)
         except KeyError as exc:
@@ -1322,7 +1632,7 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
 
     @app.delete("/api/rules/{rule_id}")
     def rules_delete(request: Request, rule_id: str):
-        require_rules_editor(request)
+        require(request, "rules", "change the rules")
         try:
             rule = rules.delete(rule_id)
         except KeyError as exc:
@@ -1346,7 +1656,7 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
 
     @app.post("/api/rules/extract")
     def rules_extract(request: Request, req: ExtractRequest | None = None):
-        require_rules_editor(request)
+        require(request, "rules", "change the rules")
         req = req or ExtractRequest()
         if rules.extraction.get("running"):
             raise HTTPException(409, "already finding rules in the sessions")
@@ -1439,13 +1749,13 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
     @app.get("/api/glossary")
     def glossary_get(request: Request):
         """The glossary for everyone; what the NPC pages name differently is for whoever can change it."""
-        if reviewer(request):
+        if can(request, "glossary"):
             return glossary_view()
         return glossary_view() | {"can_edit": False, "renames": [], "missing": []}
 
     @app.post("/api/glossary/lines")
     def glossary_add(request: Request, req: GlossaryLine):
-        by = require_rules_editor(request, "add to the glossary")
+        by = require(request, "glossary", "add to the glossary")
         line = " ".join(req.line.split())
         if not line or line.startswith("#"):
             raise HTTPException(422, "write the name, then what it is or how it gets misheard")
@@ -1457,7 +1767,7 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
 
     @app.put("/api/glossary")
     def glossary_put(request: Request, req: GlossaryText):
-        by = require_rules_editor(request, "change the glossary")
+        by = require(request, "glossary", "change the glossary")
         with glossary_lock:
             path = glossary_file()
             if req.version != (image_version(path) if path.is_file() else ""):
@@ -1469,7 +1779,7 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
 
     @app.post("/api/glossary/renames")
     def glossary_rename(request: Request, req: GlossaryRename):
-        by = require_rules_editor(request, "rename NPCs to the glossary's spelling")
+        by = require(request, "glossary", "rename NPCs to the glossary's spelling")
         change = next((x for x in lore.glossary_names(engine.glossary.current)
                        if x["npc"] == req.npc and x["to"] == req.to), None)
         if change is None:
@@ -1495,7 +1805,7 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
     def glossary_sync(request: Request):
         """Make the clear differences match: the glossary takes the names people gave on the NPC
         pages, and NPCs found under a misheard name take the glossary's. The rest wait for a person."""
-        by = require_rules_editor(request, "sync the glossary and the NPC pages")
+        by = require(request, "glossary", "sync the glossary and the NPC pages")
         into_glossary, onto_pages = [], []
         for x in glossary_view()["renames"]:
             if x["advice"] == "page" and glossary_follows(x["to"], x["name"], by):
@@ -1509,7 +1819,7 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
     @app.post("/api/glossary/npcs")
     def glossary_add_npcs(request: Request, req: GlossaryNpcs):
         """NPCs the glossary doesn't have yet: a line each in the section chosen, and their other spellings."""
-        by = require_rules_editor(request, "add to the glossary")
+        by = require(request, "glossary", "add to the glossary")
         if not req.section.strip() or req.section.strip().lower().startswith("other spellings"):
             raise HTTPException(422, "choose a section for names, not Other spellings")
         found = [_npc(i) for i in dict.fromkeys(req.npcs)]
@@ -1526,14 +1836,28 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
         return glossary_view() | {"added": [n["name"] for n in found]}
 
     def require_reviewer(request: Request) -> None:
-        if not reviewer(request):
-            raise HTTPException(403, "only an admin or the DM can accept or decline suggestions")
+        require(request, "review", "accept or decline suggestions")
 
     @app.get("/api/lore")
     def lore_overview(request: Request):
-        changed = lore.last_changes("note")
-        return {"notes": [n | updated(n, changed.get(n["note"])) for n in lore.notes()],
-                "fields": FIELDS, "topics": TOPICS, "can_review": reviewer(request)}
+        changed, order = lore.last_changes("note"), session_order()
+
+        def titled(n: dict) -> dict:          # a moment under the session's name as it is now
+            if not n.get("seen"):
+                return n
+            return n | {"seen": [s | {"session_title": order.get(s["session"], (0, s.get("session_title", "")))[1]}
+                                 for s in n["seen"]]}
+
+        read, pinned = lore.sessions_read("places"), lore.maps.where()
+        own = {m["place"]: m["id"] for m in lore.maps.all() if m["place"]}
+        return {"notes": [titled(n) | updated(n, changed.get(n["note"]))
+                          | ({"maps": pinned.get(n["note"], []), "own_map": own.get(n["note"], "")}
+                             if n.get("topic") == "Place" else {})
+                          for n in lore.notes()],
+                "fields": FIELDS, "topics": TOPICS, "can_review": reviewer(request),
+                "places": {"can_find": can(request, "places"), "sessions": len(read),
+                           "sessions_read": sum(bool(s["total"]) and s["done"] >= s["total"] for s in read),
+                           "extraction": lore.place_extraction}}
 
     @app.post("/api/lore/suggestions")
     def lore_suggest(request: Request, req: SuggestionRequest):
@@ -1659,7 +1983,7 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
         user = request.state.user
         if not auth.enabled:
             return Viewer("", player=True, admin=True)
-        return Viewer(user.name, player=user.role != "dm", admin=user.admin)
+        return Viewer(user.name, player=can(request, "see_plans"), admin=can(request, "plans"))
 
     def plan_call(action):
         """Run a change to the plans; their errors as HTTP ones. A plan you can't see is a 404, as one that isn't there."""
@@ -1792,12 +2116,104 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
 
     @app.delete("/api/lore/notes/{note_id}")
     def lore_delete_note(request: Request, note_id: str):
-        require_admin(request, "delete notes")
         try:
-            lore.delete_note(note_id)
+            note = lore.note(note_id)
         except KeyError as exc:
             raise HTTPException(404, "no such note") from exc
+        if not (can(request, "delete_notes") or (note.get("found") and can(request, "places"))):
+            require(request, "delete_notes", "delete notes")
+        lore.delete_note(note_id)
         return _after_change({"deleted": note_id})
+
+    @app.post("/api/lore/notes/{note_id}/merge")
+    def lore_merge_places(request: Request, note_id: str, req: MergeRequest):
+        """One place found under two names: this one goes into `into`."""
+        require(request, "places", "merge places")
+        try:
+            kept = lore.merge_places(note_id, req.into)
+        except KeyError as exc:
+            raise HTTPException(404, "no such place") from exc
+        except ValueError as exc:
+            raise HTTPException(422, sentence(str(exc))) from exc
+        return _after_change({"merged": note_id, "into": kept["note"]})
+
+    # -- maps: pictures in data/Maps, with a pin for each place on them ------------
+
+    def maps_view(request: Request, **extra) -> dict:
+        maps = []
+        for m in lore.maps.all():
+            path = lore.maps.dir / m["file"]
+            size = lore.maps.size(path)
+            maps.append(m | {"url": f"/api/maps/{m['id']}/image?v={image_version(path)}",
+                             "w": size[0] if size else None, "h": size[1] if size else None})
+        return {"maps": maps, "can_edit": can(request, "maps"), "max_mb": config.server.max_upload_mb} | extra
+
+    def map_call(call):
+        try:
+            return call()
+        except KeyError as exc:
+            raise HTTPException(404, "no such map or pin") from exc
+        except ValueError as exc:
+            raise HTTPException(422, sentence(str(exc))) from exc
+
+    @app.get("/api/maps")
+    def maps_list(request: Request):
+        return maps_view(request)
+
+    @app.get("/api/maps/{map_id}/image", include_in_schema=False)
+    def map_image(request: Request, map_id: str, w: int | None = None, v: str = ""):
+        return send_image(request, map_call(lambda: lore.maps.path(map_id)), w, v)
+
+    @app.post("/api/maps")
+    def maps_add(request: Request, file: UploadFile = File(...), name: str = Form("")):
+        by = require(request, "maps", "add maps")
+        added = map_call(lambda: lore.maps.add(name, *read_upload(file), by))
+        return maps_view(request, added=added["id"])
+
+    @app.put("/api/maps/{map_id}")
+    def maps_change(request: Request, map_id: str, req: MapChange):
+        by = require(request, "maps", "change the maps")
+        map_call(lambda: lore.maps.change(map_id, req.model_dump(exclude_none=True), by))
+        return maps_view(request)
+
+    @app.delete("/api/maps/{map_id}")
+    def maps_delete(request: Request, map_id: str):
+        require(request, "maps", "delete maps")
+        map_call(lambda: lore.maps.delete(map_id))
+        return maps_view(request, deleted=map_id)
+
+    def pin_fields(req: PinRequest, by: str) -> tuple[dict, bool]:
+        """The pin's fields, making its place first when it's a new one. True when a place was made."""
+        fields = req.model_dump(exclude_none=True, exclude={"new_place"})
+        if not (req.new_place or "").strip():
+            return fields, False
+        before = {p["note"] for p in lore.places()}
+        fields["place"] = map_call(lambda: lore.new_place(req.new_place, by))
+        fields.pop("map", None)
+        return fields, fields["place"] not in before
+
+    @app.post("/api/maps/{map_id}/pins")
+    def pins_add(request: Request, map_id: str, req: PinRequest):
+        by = require(request, "maps", "pin places on the maps")
+        map_call(lambda: lore.maps.get(map_id))        # before making a place for a map that isn't there
+        fields, made = pin_fields(req, by)
+        pin = map_call(lambda: lore.maps.add_pin(map_id, fields, by))
+        view = maps_view(request, pin=pin["id"])
+        return _after_change(view) if made else view
+
+    @app.put("/api/maps/{map_id}/pins/{pin_id}")
+    def pins_change(request: Request, map_id: str, pin_id: str, req: PinRequest):
+        by = require(request, "maps", "move the pins")
+        fields, made = pin_fields(req, by)
+        map_call(lambda: lore.maps.change_pin(map_id, pin_id, fields, by))
+        view = maps_view(request, pin=pin_id)
+        return _after_change(view) if made else view
+
+    @app.delete("/api/maps/{map_id}/pins/{pin_id}")
+    def pins_delete(request: Request, map_id: str, pin_id: str):
+        require(request, "maps", "take pins off the maps")
+        map_call(lambda: lore.maps.delete_pin(map_id, pin_id))
+        return maps_view(request)
 
     # -- NPCs -------------------------------------------------------------------
 
@@ -1835,14 +2251,13 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
 
     @app.get("/api/npcs")
     def npc_list(request: Request):
-        user = request.state.user
         starred, important = set(lore.starred(who(request))), set(lore.important())
         order, changed = session_order(), lore.last_changes("npc")
         read = lore.sessions_read()
         return {"npcs": [npc_card(n, starred, important, order, changed) for n in lore.npcs()],
                 # newest first, for the "mentioned in" filter
                 "session_list": [{"id": i, "n": n, "title": t} for i, (n, t) in sorted(order.items(), key=lambda kv: -kv[1][0])],
-                "can_mark": not auth.enabled or bool(user and user.rules_editor), "can_edit": not auth.enabled or bool(user and user.rules_editor),
+                "can_mark": can(request, "npcs"), "can_edit": can(request, "npcs"),
                 "sessions": len(read), "sessions_read": sum(bool(s["total"]) and s["done"] >= s["total"] for s in read),
                 "extraction": lore.extraction}
 
@@ -1872,14 +2287,14 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
 
     @app.put("/api/npcs/{npc_id}/important")
     def npc_important(request: Request, npc_id: str, req: OnRequest):
-        require_rules_editor(request, "mark NPCs important for everyone")
+        require(request, "npcs", "mark NPCs important for everyone")
         _npc(npc_id)
         lore.mark(npc_id, req.on)
         return {"id": npc_id, "important": req.on}
 
     @app.post("/api/npcs/{npc_id}/merge")
     def npc_merge(request: Request, npc_id: str, req: MergeRequest):
-        require_rules_editor(request, "merge NPCs")
+        require(request, "npcs", "merge NPCs")
         try:
             kept = lore.merge_npcs(npc_id, req.into)
         except KeyError as exc:
@@ -1890,7 +2305,7 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
 
     @app.post("/api/npcs/{npc_id}/party")
     def npc_party(request: Request, npc_id: str, req: LinkRequest):
-        require_rules_editor(request, "say an NPC is one of the party")
+        require(request, "npcs", "say an NPC is one of the party")
         try:
             lore.delete_npc(npc_id, req.character)
         except KeyError as exc:
@@ -1899,42 +2314,57 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
 
     @app.delete("/api/npcs/{npc_id}")
     def npc_delete(request: Request, npc_id: str):
-        require_rules_editor(request, "delete NPCs")
+        require(request, "npcs", "delete NPCs")
         try:
             lore.delete_npc(npc_id)
         except KeyError as exc:
             raise HTTPException(404, "no such NPC") from exc
         return _after_change({"deleted": npc_id})
 
-    def _find(redo: bool, sessions: list[str]) -> None:
+    def _find(redo: bool, sessions: list[str], what: str = "npcs") -> None:
+        status, run = (lore.extraction, find_npcs) if what == "npcs" else (lore.place_extraction, find_places)
         try:
-            result = find_npcs(engine, sessions or None, redo, lambda s: lore.extraction.update(s, running=True))
-            lore.extraction.update(result)
+            result = run(engine, sessions or None, redo, lambda s: status.update(s, running=True))
+            status.update(result)
             try:
                 engine.reindex(progress=lambda _msg: None)
             except RuntimeError:               # someone else's re-index: go in after it
                 _reindex_soon()
         except Exception as exc:  # noqa: BLE001 -- shown on the page
             traceback.print_exc()
-            lore.extraction["error"] = f"{type(exc).__name__}: {exc}"
+            status["error"] = f"{type(exc).__name__}: {exc}"
         finally:
-            lore.extraction.update(running=False, finished=time.strftime("%H:%M"))
+            status.update(running=False, finished=time.strftime("%H:%M"))
 
-    @app.post("/api/npcs/find")
-    def npcs_find(request: Request, req: ExtractRequest | None = None):
-        require_rules_editor(request, "find the NPCs in the sessions")
+    def _start_finding(what: str, req: ExtractRequest | None) -> dict:
+        """Read the sessions for NPCs or places in the background: how many sessions and LLM calls first."""
         req = req or ExtractRequest()
-        if lore.extraction.get("running"):
-            raise HTTPException(409, "already finding the NPCs in the sessions")
-        plan = plan_npc_search(lore, req.sessions or None, req.redo)
+        status, planner = (lore.extraction, plan_npc_search) if what == "npcs" else (lore.place_extraction, plan_place_search)
+        if status.get("running"):
+            raise HTTPException(409, f"already finding the {'NPCs' if what == 'npcs' else 'places'} in the sessions")
+        plan = planner(lore, req.sessions or None, req.redo)
         calls = sum(len(p["batches"]) - p["start"] for p in plan)
         if not calls or req.dry_run:
             return {"started": False, "sessions": len(plan) if calls else 0, "calls": calls}
-        lore.extraction.clear()
-        lore.extraction.update(running=True, sessions=len(plan), calls=calls, calls_done=0, found=0, new=0,
-                               session="", error=None, started=time.strftime("%H:%M"))
-        threading.Thread(target=_find, args=(req.redo, req.sessions), daemon=True).start()
+        status.clear()
+        status.update(running=True, sessions=len(plan), calls=calls, calls_done=0, found=0, new=0,
+                      session="", error=None, started=time.strftime("%H:%M"))
+        threading.Thread(target=_find, args=(req.redo, req.sessions, what), daemon=True).start()
         return {"started": True, "sessions": len(plan), "calls": calls}
+
+    @app.post("/api/npcs/find")
+    def npcs_find(request: Request, req: ExtractRequest | None = None):
+        require(request, "npcs", "find the NPCs in the sessions")
+        return _start_finding("npcs", req)
+
+    @app.get("/api/places/find")
+    def places_find_status():
+        return lore.place_extraction
+
+    @app.post("/api/places/find")
+    def places_find(request: Request, req: ExtractRequest | None = None):
+        require(request, "places", "find the places in the sessions")
+        return _start_finding("places", req)
 
     @app.post("/api/chat")
     def chat(req: ChatRequest):

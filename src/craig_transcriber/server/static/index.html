@@ -80,9 +80,13 @@
         <span class="dot" id="status-dot"></span><span id="status-main" aria-live="polite">Connecting…</span>
       </button>
       <dl class="status-grid" id="status-grid" hidden></dl>
+      <!-- above its button, so opening it doesn't move the button away from the mouse -->
+      <div class="sound-panel" id="sound-panel" role="group" aria-label="Sound" hidden></div>
       <div class="account" id="account" hidden>
         <span class="account-name" id="account-name"></span>
         <a class="link-btn" id="people-link" href="#people" hidden>People</a>
+        <a class="link-btn" id="privileges-link" href="#privileges" hidden>Privileges</a>
+        <button class="link-btn" id="sound-toggle" type="button" aria-expanded="false" aria-controls="sound-panel">Sound</button>
         <form method="post" action="/logout"><button class="link-btn" type="submit">Sign out</button></form>
       </div>
     </footer>

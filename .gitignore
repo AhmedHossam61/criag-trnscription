@@ -237,3 +237,7 @@ data/.session_secret
 data/plans/
 # Pictures and voices put up on the lore site: the voice samples are the players' own
 data/art/
+# The nightly backups of the site (server/backup.py): they hold the logins and the players' plans
+data/backups/
+# Each player's sound settings on the lore site
+data/sound.json

@@ -1,0 +1,145 @@
+{
+ "note": "danafor",
+ "topic": "Place",
+ "title": "Danafor",
+ "text": "A kingdom or region where the party has been operating and where characters like Jenkins and Aurelias are located.",
+ "aliases": [
+  "دنفور",
+  "الضنافور",
+  "دنافور",
+  "نافور",
+  "تنافور"
+ ],
+ "kind": "kingdom",
+ "seen": [
+  {
+   "session": "undated-session",
+   "session_title": "Session undated-session",
+   "at": 1440.304,
+   "clock": "00:24:00",
+   "been": true,
+   "what": "The Dungeon Master shifts the scene back here, showing Hasaneen and others resting after eating.",
+   "quote": "انا هشوف السين على دنفور تاني"
+  },
+  {
+   "session": "undated-session",
+   "session_title": "Session undated-session",
+   "at": 4955.079,
+   "clock": "01:22:35",
+   "been": true,
+   "what": "Vaelor and the party talk about traveling toward Danafor and meeting Jenkins and Aurelias.",
+   "quote": "المملكة بتاعة الدوّتور"
+  },
+  {
+   "session": "undated-session",
+   "session_title": "Session undated-session",
+   "at": 5988.803,
+   "clock": "01:39:48",
+   "been": true,
+   "what": "The party is in Danafor, visiting the house of Avarol Holdings and talking with Aurelias about disappearances and the village's dark history.",
+   "quote": "واكتشفوا ان هو كان بيستخدم دنفور كده تمام كان لان هو يستخبى فيه"
+  },
+  {
+   "session": "undated-session",
+   "session_title": "Session undated-session",
+   "at": 19110.559,
+   "clock": "05:18:30",
+   "been": true,
+   "what": "The Dungeon Master shifts the scene back to Danafor, where Kael works on crafting an amulet and the party prepares for the evening.",
+   "quote": "انا محتاج اشيف السين باك تو دنور"
+  },
+  {
+   "session": "2026-06-27",
+   "session_title": "Session 2026-06-27",
+   "at": 3.0,
+   "clock": "00:00:03",
+   "been": false,
+   "what": "Mentioned in the context of the region and Sweet Gallows.",
+   "quote": "Danafor"
+  },
+  {
+   "session": "nzvn2MK67jmS",
+   "session_title": "Session 2026-07-04",
+   "at": 2381.1,
+   "clock": "00:39:41",
+   "been": false,
+   "what": "Mentioned in relation to the party's quests and tasks for Hareedy.",
+   "quote": "ونريح وناخد اوتو واتجار ونرجع ونشوف هاريدي هيعمل معنا ايه"
+  },
+  {
+   "session": "nzvn2MK67jmS",
+   "session_title": "Session 2026-07-04",
+   "at": 3543.62,
+   "clock": "00:59:03",
+   "been": false,
+   "what": "Chris and the party discuss returning to Danafor, and the party needs to head back there.",
+   "quote": "علشان نرجع الضنافور"
+  },
+  {
+   "session": "nzvn2MK67jmS",
+   "session_title": "Session 2026-07-04",
+   "at": 6382.4,
+   "clock": "01:46:22",
+   "been": true,
+   "what": "The DM mentions they will be back in the continent/region of Danafor in less than half a day.",
+   "quote": "نص يوم عشان نبقى تاني في قارة دنافور"
+  },
+  {
+   "session": "AqliOggnsXbo",
+   "session_title": "Session 2026-08-29",
+   "at": 96.463,
+   "clock": "00:01:36",
+   "been": true,
+   "what": "Meteors or magical projectiles fall from the sky near the village, creating burnt craters and causing the guards and party to investigate.",
+   "quote": "اللي بره ده نافور"
+  },
+  {
+   "session": "5oTKajQzwGEm",
+   "session_title": "Session 2026-10-24",
+   "at": 3885.723,
+   "clock": "01:04:45",
+   "been": false,
+   "what": "Vaelor mentions it while trying to locate the temple near it.",
+   "quote": "في مكان ما قريب من هنا جنبي دنفور"
+  },
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 19, part 1 (2026-11-21)",
+   "at": 121.023,
+   "clock": "00:02:01",
+   "been": false,
+   "what": "The party is traveling toward Danafor from Solenia.",
+   "quote": "As you know, the journey لـ Danafor من Solenia takes around two days."
+  },
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 19, part 1 (2026-11-21)",
+   "at": 4636.244,
+   "clock": "01:17:16",
+   "been": true,
+   "what": "The party visits to do some shopping, buy scrolls, acquire tools, visit merchants, and check in on contacts like Hariri and Aurelius.",
+   "quote": "so you will be arriving at Danafor على حوالي يعني 6 أو 7 بالليل مثلاً"
+  },
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 19, part 1 (2026-11-21)",
+   "at": 5947.124,
+   "clock": "01:39:07",
+   "been": true,
+   "what": "Mentioned as a place where you won't find certain bases unless you go to the guards' camp.",
+   "quote": "في تنافور أو مش هتلاقي حاجة زي اللي أنت بتدور عليها"
+  },
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 19, part 1 (2026-11-21)",
+   "at": 8876.339,
+   "clock": "02:27:56",
+   "been": true,
+   "what": "The party discusses being in Danafor, visiting shops, and sending the owl back to the inn there.",
+   "quote": "تنافور يا أسطى."
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-01"
+}

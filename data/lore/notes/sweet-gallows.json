@@ -1,0 +1,70 @@
+{
+ "note": "sweet-gallows",
+ "topic": "Place",
+ "title": "Sweet Gallows",
+ "text": "A village located to the south-west of Danafor.",
+ "aliases": [
+  "سويت جالوس",
+  "سويت جالوز"
+ ],
+ "kind": "village",
+ "seen": [
+  {
+   "session": "undated-session",
+   "session_title": "Session undated-session",
+   "at": 20141.503,
+   "clock": "05:35:41",
+   "been": false,
+   "what": "Mentioned as being located towards the south.",
+   "quote": "معاك one mile تضربها في المكان اللي انت عايزه انت كل اللي تعرفه ان ناحيه الجنوب شويه في سويت جالوس"
+  },
+  {
+   "session": "undated-session",
+   "session_title": "Session undated-session",
+   "at": 20526.223,
+   "clock": "05:42:06",
+   "been": true,
+   "what": "The party talks about returning to the village and guards move towards the impact area.",
+   "quote": "الورازن ده ريكة مش مش ده مش حاجه انا لو لو بقدر اشوف one mile يبقى انا اقدر اشوف من هنا شيراتون"
+  },
+  {
+   "session": "2026-06-27",
+   "session_title": "Session 2026-06-27",
+   "at": 3.0,
+   "clock": "00:00:03",
+   "been": false,
+   "what": "Mentioned as part of the region's context.",
+   "quote": "Sweet Gallows"
+  },
+  {
+   "session": "nzvn2MK67jmS",
+   "session_title": "Session 2026-07-04",
+   "at": 5490.09,
+   "clock": "01:31:30",
+   "been": true,
+   "what": "The party and Chris travel to this village and head to Alfonse's house.",
+   "quote": "كريسي بتتحرك اه ناحية الفيلج في سويت جالوس."
+  },
+  {
+   "session": "nzvn2MK67jmS",
+   "session_title": "Session 2026-07-04",
+   "at": 8503.36,
+   "clock": "02:21:43",
+   "been": true,
+   "what": "The party talks about entering the village at night to avoid suspicion and visiting places like Gil's location.",
+   "quote": "انا هخش القرية اجيب وقل يا باشا وانا مش عارف حاجة في القرية ده هي"
+  },
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 19, part 1 (2026-11-21)",
+   "at": 5783.624,
+   "clock": "01:36:23",
+   "been": true,
+   "what": "The party spends the night here in the tavern, working and resting before morning.",
+   "quote": "أنتوا تروحوا تناموا عامة"
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-01"
+}

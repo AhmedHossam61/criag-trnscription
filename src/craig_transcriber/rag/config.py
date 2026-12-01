@@ -41,6 +41,7 @@ class RulesConfig:
 class LoreConfig:
     store: str = "data/lore"           # what the players write on the site, and the NPCs
     session_words: int = 6000          # transcript words per LLM call when finding NPCs in sessions
+    maps: str = "data/Maps"            # the campaign's maps: every picture in it, and maps.json with their pins
 
 
 @dataclass
@@ -148,6 +149,9 @@ class ServerConfig:
     max_upload_mb: int = 50
     users: str = "config/users.toml"   # logins; none -> the site is open (this computer only)
     session_days: int = 30             # how long a login lasts
+    backups: str = "data/backups"      # a zip of what the site changes, every night (server/backup.py); "" for none
+    backup_hour: int = 3               # when, by this PC's clock (0-23)
+    backups_kept: int = 14
 
 
 @dataclass

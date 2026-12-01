@@ -4,6 +4,7 @@ Everything goes through one command, `scribe`:
 
 | You want to | Command | Part |
 |---|---|---|
+| **Do everything after a session, in one go** | `scribe update` | below |
 | Transcribe a Craig zip from Discord (one track per player) | `scribe craig` | A |
 | Transcribe one mixed recording (a phone on the table, a Zoom export, ...) | `scribe phone` | B |
 | Fix misheard names and terms with Gemini | `scribe correct` | C |
@@ -13,6 +14,30 @@ All commands below are for **PowerShell**, run from the project folder
 `G:\AI_ML\Projects\Criag_transcriber`. Recordings go in `data\recordings\`,
 transcripts land in `data\transcripts\<recording id>\`, and the documents the
 archive answers from go in `data\documents\`.
+
+### After a session: one command
+
+Put the Craig zip in `data\recordings\`, then:
+```powershell
+scribe update --dry-run      # what it would do, and how many calls: nothing runs
+scribe update                # do it
+```
+It runs every step below in order, and each does only what's new:
+
+1. **Transcribe** each Craig zip in `data\recordings\` that has no transcript yet (Part A).
+2. **Correct** each Craig session not fully corrected, with its zip (Part C).
+3. **Find the rules, the NPCs and the places** in the sessions not read yet (D.12, D.13).
+4. **Read the characters' stories** not read yet, or whose sheet changed (D.9).
+5. **Index** it all, so both chats find it (D.2).
+
+Run it whenever you like: what's done is skipped, so a second run straight after does nothing. When Gemini's daily quota runs out, that step stops. The end of the run says what's still to do, and the next run carries on there. A session whose correction isn't finished isn't read for rules, NPCs or places yet: read before its names are fixed, it would be read again after. A session corrected later is read again anyway, and what was edited on the site is kept.
+
+- **Number it as you go**: `scribe update data\recordings\craig-XYZ.sesx.zip --session 20` (or number it on the site's Sessions page later).
+- **Leave a step out**: `--skip correct`, or several: `--skip rules --skip stories`. The steps are `transcribe`, `correct`, `rules`, `npcs`, `places`, `stories`, `index`.
+- **A phone recording** needs `scribe phone` first (Part B: it asks how many speakers). Then `scribe update` does the rest.
+- **The site.** Transcribing shares the GPU with `scribe serve`, so stop the site for a long recording; the command warns you if it's running. Afterwards, restart `scribe serve` so the chats use the new index (the command says so).
+
+Each step is also its own command, as in the parts below.
 
 ---
 
@@ -443,9 +468,16 @@ To fill in a character, edit their entry in `config\party.toml` (title, summary,
 ```powershell
 ffmpeg -i kael.gif -movflags +faststart -pix_fmt yuv420p -vf "scale=trunc(iw/2)*2:trunc(ih/2)*2" -an -crf 24 assets\Kael\full.mp4
 ```
-Put `voice.mp3` (or `.m4a`, `.ogg`, `.wav`) in the folder too. The player linked to that character (`scribe users character NAME kael`, D.13) is greeted by them: the picture moves in the arch, the voice plays once, and the greeting goes a moment after it ends (or at **Continue**). It happens when they sign in, and since a login lasts weeks, also on Home whenever they come back after 6 hours or more away. Their page gets a **Hear Kael** button too. Keep the voice short: a line or two.
+Put `voice.mp3` (or `.m4a`, `.ogg`, `.wav`) in the folder too. The player linked to that character (`scribe users character NAME kael`, D.13) is greeted by them: their voice plays, with nothing over the page. It happens when they sign in, and since a login lasts weeks, also whenever they come back after 6 hours or more away. Their page gets a **Hear Kael** button too. Keep the voice short: a line or two.
 
-Browsers only play sound after someone clicks or types on the page. At sign-in, pressing **Sign in** is that click, so the voice plays at once. On Home the browser often holds it back. Then **Hear Kael** is the greeting's main button, already selected, so one tap or Enter plays it. The moving picture always plays, since a silent video may start by itself. (The 6 hours is `GREET_AFTER_MS` in `app.js`.)
+**Sound**, next to **Sign out** (bottom left), holds each player's sound settings. The site keeps them for each login, so they follow the player to their phone:
+- **Volume**, for everything the site plays: greetings, **Hear** buttons, answers read aloud and voice samples. **Mute everything** silences it all.
+- **Your greeting**: **Voice only** (the default), **Picture and voice**, or **Off**. With picture and voice, the picture moves in an arch over the page, the voice plays once, and the greeting goes a moment after it ends (or at **Continue**); it shows on Home only.
+- **Answers read aloud**, for players with an ElevenLabs key of their own (below).
+
+Each player's settings are kept in `data\sound.json` (not in git).
+
+Browsers only play sound after someone clicks or types on the page. At sign-in, pressing **Sign in** counts, so the voice usually plays at once. When the browser holds it back, the voice plays at the first click, tap or key anywhere, and Escape stops it. (With picture and voice, **Hear Kael** becomes the greeting's main button instead.) The moving picture always plays, since a silent video may start by itself. (The 6 hours is `GREET_AFTER_MS` in `app.js`.)
 
 **Changing them on the site.** A character's player, the DM or an admin can change the picture and the greeting without touching the folder: **Change picture or voice** on the character's page opens their **Picture and voice** page (the DM's own is **Your picture and voice**, on their Home). There they put up a new full-body picture (a picture, a GIF or a short video), choose which voice greets the player, or go back to the original from `assets\`. Nothing in `assets\` changes. What's put up is kept in `data\art\<character>\`, which isn't in git because the voice samples are the players' own. Every earlier picture and voice stays there to choose again, and **Delete** only puts one aside: **Restore**, under **Deleted**, brings it back.
 
@@ -456,6 +488,12 @@ ELEVEN_API_KEY_vaelor_2=...   # and a second one
 ELEVEN_API_KEY=...            # one for everyone (ELEVEN_API_KEY_2, ... more; ELEVEN_API_KEY_dm is the DM's own)
 ```
 As with the Gemini keys, when one is out of credits (or refused) the next takes over: the character's own keys first, then everyone's, then the other characters' own. A voice lives in the ElevenLabs account that made it, so the next account first learns it from the same samples (a few seconds, once). The page lists the keys in that order, says when one was skipped and why, and shows which key said each phrase. The site reads `.env` each time, so a new key needs no restart. Instant cloning needs a paid ElevenLabs plan, and each phrase costs its length in characters from that account's quota. Good samples are one voice with no music or anyone talking over it; a minute or two of clips in all is plenty. New or deleted samples don't change a voice already made: the page says so, and **Make it again** makes a new one and removes the old one from ElevenLabs. Which ElevenLabs model speaks is `model` under `[voices]` in `config\rag.toml`: `eleven_multilingual_v2`, or `eleven_v3` for more feeling.
+
+**Answers read aloud (ElevenLabs).** A player with a key of their own in `.env` (`ELEVEN_API_KEY_vaelor`, named after the character they play or their login) gets a **Listen** button under each chat answer. It reads the whole answer, and **Stop** (or Escape) stops it. Only their own keys read for them, so it costs their own account: the answer's length in characters, once. An answer heard before plays from what was kept (`data\.cache\readings\`, the newest 400) and costs nothing; the note beside the button says which. The everyone key (`ELEVEN_API_KEY`) never reads answers. Under **Sound** they choose who reads:
+- **a ready-made voice** from their ElevenLabs account, listed with **Hear it** to try one (the account's first voice until they choose);
+- **their character's own voice**, the clone from the Picture and voice page. ElevenLabs first learns it from the samples with their key, which needs a paid plan, as above. Without one, choose a ready-made voice: those work on the free plan.
+
+The reading skips the citation numbers, links and code, and says the campaign's names as the glossary's `sounds like` tells it to. A long answer comes in parts: the first is short, so it starts soon, and the next is fetched while one plays. **Hear answers read aloud** on the Privileges page (D.11) turns the button off for a role. **Answers read aloud** under Sound turns it off for one player.
 
 **A voice on this PC (free).** Without a paid ElevenLabs plan, the voice can be made on this computer, and nothing leaves it. Two models share the job: OmniVoice says English (and the rest), and VoiceTut-TTS, its Egyptian Arabic fine-tune (by the author of QwenCleo), says phrases with Arabic letters. Set it up once, from **cmd**:
 ```cmd
@@ -504,14 +542,22 @@ The site runs on your PC and Tailscale Funnel gives it a fixed `https://….ts.n
 
 **1. Logins (once).** Without any, the site refuses everything that comes through the tunnel.
 ```powershell
-scribe users add Ahmed --admin     # you: can upload, delete and re-index
-scribe users add Hazem --dm        # the DM: can add, edit and delete rules (D.12) and number sessions (D.3)
+scribe users add Ahmed --admin     # you: may do everything, and set what the others may
+scribe users add Hazem --dm        # the DM: changes the rules (D.12), numbers sessions (D.3), reviews ...
+scribe users add Rica --editor     # an editor: helps keep the lore in order
 scribe users add Seif              # members: read, browse the party, ask questions
 scribe users add Hazem
 scribe users add Abdo
 scribe users list
 ```
-Each asks for a password (8 characters or more), stored only as a hash in `config\users.toml` (not committed). `scribe users passwd NAME` sets a new one and signs that person out everywhere; `scribe users role NAME admin|dm|member` changes what someone may do; `scribe users remove NAME` takes a login away. Admins can also remove people on the site: **People** (next to **Sign out**, bottom left) lists who can sign in, with a **Remove** button (click twice) that signs that person out at once. A running server picks up changes at once.
+Each asks for a password (8 characters or more), stored only as a hash in `config\users.toml` (not committed). `scribe users passwd NAME` sets a new one and signs that person out everywhere; `scribe users role NAME admin|dm|editor|member` gives someone another role (so does the Privileges page, below); `scribe users remove NAME` takes a login away. Admins can also remove people on the site: **People** (next to **Sign out**, bottom left) lists who can sign in, with a **Remove** button (click twice) that signs that person out at once. A running server picks up changes at once.
+
+**Privileges.** What each role may do is set on the **Privileges** page (next to **People**, admins only), the way a Discord server sets its roles. Pick a role on the left: it shows who has it, with **Make someone a …** to give it to someone, and a switch for each privilege: review suggestions, write about any character, delete lore notes and places, manage the NPCs, find the places in the sessions, edit the maps, number the sessions, change the rules, change the glossary, manage the Library, change anyone's picture and voice, hear answers read aloud, see the guild's plans, and run them. A switch counts from that person's next click; nobody signs in again. **Back to the defaults** undoes a role's changes. The switches are kept in `config\privileges.json`, beside `users.toml`, as each role's changes from its defaults, so a privilege added later starts as its defaults say.
+
+- **Admin** may do everything, always, and alone sees People and Privileges. Their switches stay on, and nobody can change their own role, so there is always an admin.
+- **DM**, until you change it: reviews suggestions, writes about any character, manages the NPCs, finds the places in the sessions, edits the maps, numbers the sessions, changes the rules and the glossary, changes anyone's picture and voice, and hears answers read aloud. The guild's plans are hidden from them.
+- **Editor**, new: what the DM does with the lore, without the pictures and voices, and they see the guild's plans like a player.
+- **Member**: reads, asks and suggests, writes about their own character, hears answers read aloud (with a key of their own), and sees the guild's plans.
 
 If someone can't sign in: the name ignores capitals, but the password must match exactly. Phones don't capitalise the first letter in a password box, so `Moon2525` typed as `moon2525` fails. Eight wrong tries lock that name for 15 minutes (restarting `scribe serve` clears it). When in doubt, `scribe users passwd NAME` sets a fresh one.
 
@@ -527,7 +573,7 @@ scribe serve
 ```
 `tailscale funnel status` shows whether it is public; `tailscale funnel reset` takes it down.
 
-**After a new session:** transcribe and correct as usual, then press **Re-index** on the site's Library page (signed in as admin). Re-indexing from the site uses the models the server already has loaded; `scribe rag ingest` in a second terminal would load a second copy, and the server keeps answering from the old index until it restarts.
+**After a new session:** stop `scribe serve`, run `scribe update` (top of this guide), and start the site again. Or, with the site up: transcribe and correct as usual, then press **Re-index** on the site's Library page (signed in as admin), and **Find the … in them** on the Rules, NPCs and Places pages. Re-indexing from the site uses the models the server already has loaded. A command in a second terminal loads a second copy, and the server keeps answering from the old index until it restarts.
 
 **What a member sees:** both chats, the Party and Rules pages and the list of files. Uploading, deleting and Re-index are admin only; adding, editing and deleting rules is for admins and the DM. Both are checked in the page and in the API. Conversations stay in each person's own browser.
 
@@ -535,6 +581,8 @@ scribe serve
 - Every question uses your Gemini quota. If it runs out, answers come from Ollama on your GPU (D.5), or the site shows the sources without an answer.
 - Funnel addresses are public names: anyone can reach the sign-in page, so use real passwords. Eight wrong passwords for a name lock it for 15 minutes.
 - Transcribing on the GPU while the site is up is slow (see Troubleshooting). Stop `scribe serve` for long transcriptions.
+
+**Backups.** While `scribe serve` runs, it zips everything the site changes every night at 3:00 by this PC's clock: `config\` (logins, privileges, the glossary), and the lore, NPCs and places, the maps and their pins, plans, rules, the Library, the sessions, the pictures and voices put up, and the sound settings. It also makes one a minute after starting if the last is a day old. The newest 14 stay in `data\backups\` (not in git, since they hold the logins and the plans). The rulebook PDFs, the index, the recordings and `.env` aren't in them: keep your own copy of `.env`. Admins see the backups at the bottom of **People**, with **Back up now** and **Download** (keep one somewhere other than this PC now and then). Set `backups`, `backup_hour` and `backups_kept` under `[server]` in `config\rag.toml`; `backups = ""` turns them off. To bring one back: stop `scribe serve`, unzip it into the project folder so its `config` and `data` folders replace those there, and start the site again.
 
 To keep the site up while your PC is off, see the free-hosting plan in `docs\HOSTING-PLAN.md` (Option B).
 
@@ -640,6 +688,23 @@ It also lists names that only sound alike, so read the list before `--apply`. A 
 
 **Places.** The **Places** page (under **World**) lists the places the party has been to or heard of, each with its name and what it's like. **Add a place** writes one, and it's accepted the same way. A place is a lore note under the topic Place, so both chats answer from it and its history and undo work as for any note. **Sort** orders them by newest, last updated or name.
 
+The places fill from the transcripts too, the way the NPCs do, in a run of their own (about one call per 6000 words): press **Find the places in them** at the bottom of the Places page (it says how many calls first), or:
+```powershell
+scribe places find --dry-run    # which sessions, how many calls
+scribe places find              # read them, then index what was found
+scribe places list              # what's there now: been there, heard of, or written by hand
+```
+Each place found gets what kind it is (city, tavern, dungeon), what it's like, and **In the sessions**: every moment it comes up, with **Show the moment**. The card says whether the party has been there or only heard of it. Names are spelled as the glossary spells them. A place someone wrote by hand gets the moments too, and keeps what they wrote. The chats read the moments, so "Have we been to Solania?" can be answered. Finding them is for those with **Find the places in the sessions** (the DM and editors, until you change it on Privileges). They also get **Same place as…** on each card, for one place found under two names: its moments, spellings and text move to the other. **Not a place** takes off one found by mistake, and reading those sessions again won't bring it back. A run stopped by the quota carries on next time. `--redo` reads a session again and keeps the places someone edited or wrote.
+
+**Maps.** The **Maps** page (under **World**) shows the campaign's maps: every picture in `data\Maps` (PNG, JPEG or WebP) is one, named after its file until someone renames it. Open one to look around: drag it, scroll or pinch to zoom, or use **+**, **−** and **Whole map** (the keys +, − and 0 work too). Each pin stands on a place: it opens a card with what's written about it, **Read about it** (its card on the Places page) and **Ask about it**. A blue pin opens another map, and a place that has a map of its own says **Its map** on its card, so the region's map leads to the city's. Each place's card on the Places page says which maps it's on; the link opens the map at its pin. The address of an open pin (`#maps/<map>/<pin>`) can be sent to someone.
+
+Those with **Edit the maps** (the DM and editors, until you change it on Privileges) get:
+- **Add a map** at the bottom of the Maps page: the picture goes into `data\Maps`. Dropping a picture in the folder works too.
+- **Edit pins** above a map: click where a place is, then choose the place, another map the pin opens, or **A new place…**, which makes the place on the Places page to write about. Drag a pin to move it. A pin's card has **Change** and **Take it off**.
+- **Change this map** under it: its name, a line about it, the place it's the map of, and **Delete the map**, which moves the picture to `data\Maps\deleted`.
+
+Everyone sees every pin. Deleting a place takes its pins off the maps, and **Same place as…** moves them to the place kept. Names, pins and where they stand are in `data\Maps\maps.json`, which is in the nightly backup with the pictures.
+
 **Lore notes.** Factions, legends and events, written on the **Lore notes** page and accepted the same way. Notes under Place are on the Places page instead. **Sort** orders them by newest, last updated or title.
 
 ### D.14 Plans: the guild's, and your own
@@ -653,7 +718,7 @@ It also lists names that only sound alike, so read the list before `--apply`. A 
 - **What's new.** The Plans link counts plans with something new since you last opened the page (a new plan, a change, a tick, a comment), plus, for admins, changes waiting. Those plans are marked **New for you** until you leave the page.
 - Guild plans show **Ideas and underway** first; **Done** and **Dropped** are a click away.
 
-Everything is kept in `data\plans\` (`plans.json`, `changes.json`, and `seen.json` for what's new). It isn't in the lore folders, so re-indexing never reads it. It is also left out of git (`.gitignore`), since the DM might read the repository: back it up some other way.
+Everything is kept in `data\plans\` (`plans.json`, `changes.json`, and `seen.json` for what's new). It isn't in the lore folders, so re-indexing never reads it. It is also left out of git (`.gitignore`), since the DM might read the repository. The nightly backup (D.11) has it, so keep the backups where the DM can't open them.
 
 ### D.15 The glossary on the site
 
@@ -679,6 +744,7 @@ Changes reach the chats from the next question, and `scribe correct` uses them t
 |---|---|
 | `scribe` not found / `No module named 'qwencleo_asr'` | Wrong environment. Run `deactivate`, then `.\.venv-qwencleo\Scripts\Activate.ps1`. If it still isn't found, re-install the project (0.2). |
 | `ffmpeg not found` | `winget install Gyan.FFmpeg`, then open a new terminal. |
+| The Maps page shows empty boxes at first | The site is making smaller copies of big map pictures, a few seconds each, once; wait a moment and they appear. They're kept in `data\.cache\images`, so it's quick after that. |
 | `error: ... already holds recording X` | That folder belongs to another recording. Use a different `-o`. |
 | `error: ... was transcribed with --min-gap 0.45` | Old folder; see A.6. |
 | Very slow, GPU memory full | Windows spills VRAM into system RAM instead of crashing. Close other GPU apps (browser, games, `scribe serve`), or use `--batch-seconds 60`. |
@@ -690,8 +756,12 @@ Changes reach the chats from the next question, and `scribe correct` uses them t
 | **Check against the sessions** says no language model could check it | As for merging: Gemini out of quota or missing, and Ollama not running. Try again later; nothing was saved. |
 | **Undo** says a part "changed after this" | Someone changed that part again after the change you want to undo. Undoing would lose theirs too, so change it by hand. |
 | The DM says they can't see Plans | That's by design: the DM sees the Plans link only when a player has shared a private plan with them, and never the guild's plans. |
-| A character's voice didn't play | The browser held the sound back; the greeting's **Hear** button plays it. It plays only when the login is linked to that character (`scribe users character NAME kael`) and their folder has `voice.mp3`. |
-| The greeting doesn't show on Home | It shows once every 6 hours per browser, and only when the site opens on Home (not a link to another page). Signing in counts as one. |
+| A character's voice didn't play | The browser held the sound back: it plays at the first click or key (with picture and voice, at the greeting's **Hear** button). Check that **Sound** (bottom left) isn't **Off**. It plays only when the login is linked to that character (`scribe users character NAME kael`) and their folder has `voice.mp3`. |
+| The greeting doesn't show on Home | By default only the voice plays: **Sound** (bottom left) shows the picture too with **Picture and voice**. It comes once every 6 hours per browser, and signing in counts as one. The picture shows only when the site opens on Home (not a link to another page). |
+| No **Listen** under the answers | It needs an ElevenLabs key of the player's own in `.env` (`ELEVEN_API_KEY_vaelor`, D.9); the everyone key doesn't read answers. Check **Answers read aloud** under **Sound**, and **Hear answers read aloud** for their role on **Privileges**. |
+| **Listen** says the voice "isn't made yet", or fails with their own voice | Make the clone on the character's Picture and voice page first. Their own voice needs a paid ElevenLabs plan; on the free plan, choose a ready-made voice under **Sound**. |
+| Nothing plays at all | **Sound** (bottom left) may be muted, or the volume at 0%. |
+| The People page says the last backup didn't work | The reason follows it (often a full disk). Press **Back up now** to try again; the nightly one tries again too. |
 | The moving picture doesn't move | Some phones don't start videos in power-saving mode; the still shows instead. Otherwise check the file plays in a browser: an `.mp4` made with the `ffmpeg` line in D.9 always does. |
 | The spotlight on Home lights the wrong person | Fix their `banner_x` / `banner_y` in `config\party.toml` (percent from the picture's left and top). |
 | Wrong name on a phone speaker | Listen to `speaker_samples\`, then fix it with B.3. Enrolling more Craig sessions (B.1) improves future matches. |
@@ -699,8 +769,9 @@ Changes reach the chats from the next question, and `scribe correct` uses them t
 | UI says "The archive is empty" | Add files to `data\documents\` and press **Re-index** (or `scribe rag ingest`). |
 | A PDF gives 0 passages | It's scanned; see D.8. |
 | A rulebook says "No text in this PDF" | It's a scan. OCR it (`ocrmypdf --skip-text in.pdf out.pdf`), replace the file, re-index. |
-| No **Add** / **Edit** buttons on the Rules page | Only admins and the DM change rules: `scribe users role NAME dm`. |
-| "Find the rules" stopped part way | The daily quota ran out. Press it again tomorrow (or run `scribe rules extract`); it carries on. |
+| No **Add** / **Edit** buttons on the Rules page | Their role may not change the rules: turn on **Change the rules** for it on **Privileges**, or give them a role that has it. |
+| "Find the rules" stopped part way | The daily quota ran out. Press it again tomorrow (or run `scribe rules extract`); it carries on. The same goes for finding NPCs and places. |
+| The same place is listed twice (e.g. Arabic and English spellings) | **Same place as…** on one of them, choose the other, **Merge them**. Adding the other spelling to the glossary's `## Other spellings` keeps it from happening again. |
 | A member gets "an admin links your login to your character first" | Link them on **People** (**Plays**) or with `scribe users character NAME CHARACTER` (D.13). |
 | The same NPC is listed twice (e.g. Arabic and English spellings) | Open one, choose the other under **For the DM and admins**, press **Merge** twice. |
 | A player character is listed as an NPC ("Goliath" for Arnok) | Give the character a title with their race (D.13). Then open the entry, choose the character under **One of the party**, and press **Merge** twice. |
@@ -717,6 +788,9 @@ Changes reach the chats from the next question, and `scribe correct` uses them t
 
 ```powershell
 .\.venv-qwencleo\Scripts\Activate.ps1
+
+# Everything after a session (zip in data\recordings first)
+scribe update --dry-run           # then without --dry-run; --session 20 numbers the new recording
 
 # Craig zip (put it in data\recordings first); --session: the campaign's session number
 scribe craig "data\recordings\SESSION.zip" --session 19
@@ -741,11 +815,13 @@ scribe rules extract --dry-run    # then without --dry-run: rules from new sessi
 
 # NPCs and what the players write (D.13)
 scribe npcs find --dry-run        # then without --dry-run: NPCs from new sessions
+scribe places find --dry-run      # then without --dry-run: places from new sessions
+# maps: put the pictures in data\Maps, then pin the places on the site's Maps page
 scribe npcs names                 # then --apply: NPCs spelled as config\glossary.txt spells them
 scribe stories read --dry-run     # then without --dry-run: each character's timeline and people (D.9)
 scribe users character NAME vaelor   # who each login plays
 
 # Sharing it (D.11)
-scribe users add NAME [--admin|--dm]   # role NAME dm / passwd NAME / remove NAME / list
+scribe users add NAME [--admin|--dm|--editor]   # role NAME editor / passwd NAME / remove NAME / list
 tailscale funnel --bg 8000        # once; tailscale funnel reset turns it off
 ```

@@ -1,0 +1,9 @@
+{
+ "session": "AqliOggnsXbo",
+ "transcript_sha256": "0a1dd626e92cb03a8d236b15fd02c0a74dfda4e39e0652d4e51dcd3b3429ddbd",
+ "batch_words": 6000,
+ "batches_done": 2,
+ "batches_total": 2,
+ "model": "gemini-flash-lite-latest (992 calls left today)",
+ "extracted": "2026-12-01 15:41"
+}

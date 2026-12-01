@@ -1,0 +1,98 @@
+"""`scribe update`: every step after a session, in order, each doing only what's new."""
+
+import shutil
+
+import pytest
+
+from craig_transcriber.cli import correct as correct_cli
+from craig_transcriber.cli import craig as craig_cli
+from craig_transcriber.cli import npcs as npcs_cli
+from craig_transcriber.cli import places as places_cli
+from craig_transcriber.cli import rag as rag_cli
+from craig_transcriber.cli import rules as rules_cli
+from craig_transcriber.cli import stories as stories_cli
+from craig_transcriber.cli import update as update_cli
+
+
+@pytest.fixture
+def steps(archive, monkeypatch):
+    """The other commands, recorded instead of run; ABC123 is a Craig session with its zip, NEW1 a new zip."""
+    root = archive.root
+    (root / "data" / "transcripts" / "ABC123" / "segments.jsonl").write_text("", encoding="utf-8")
+    recordings = root / "data" / "recordings"
+    recordings.mkdir(parents=True)
+    for name in ("craig-ABC123-key.sesx.zip", "craig-NEW1-key.sesx.zip", "notes.zip"):
+        (recordings / name).write_bytes(b"zip")
+    calls, left = [], {"ABC123": 1, "NEW1": 3}
+
+    def recorder(name, then=None):
+        def main(argv):
+            calls.append((name, list(argv)))
+            if then:
+                then(argv)
+        return main
+
+    def transcribe(argv):                        # what scribe craig leaves behind
+        out = root / "data" / "transcripts" / "NEW1"
+        out.mkdir()
+        shutil.copy(root / "data" / "transcripts" / "ABC123" / "transcript.json", out / "transcript.json")
+        (out / "segments.jsonl").write_text("", encoding="utf-8")
+
+    def correct(argv):                           # ABC123 finishes; NEW1 runs out of quota
+        if "--dry-run" not in argv and argv[1].endswith("ABC123"):
+            left["ABC123"] = 0
+
+    monkeypatch.setattr(update_cli, "load_config", lambda _path: archive)
+    monkeypatch.setattr(update_cli, "server_running", lambda _config: False)
+    monkeypatch.setattr(craig_cli, "main", recorder("craig", transcribe))
+    monkeypatch.setattr(correct_cli, "main", recorder("correct", correct))
+    monkeypatch.setattr(correct_cli, "windows_left", lambda d: left[d.name])
+    for module, name in ((rules_cli, "rules"), (npcs_cli, "npcs"), (places_cli, "places"),
+                         (stories_cli, "stories"), (rag_cli, "rag")):
+        monkeypatch.setattr(module, "main", recorder(name))
+    return calls
+
+
+def run(*argv):
+    with pytest.raises(SystemExit) as stopped:
+        update_cli.main(list(argv))
+    return stopped.value.code
+
+
+def test_a_dry_run_runs_nothing(steps, capsys):
+    assert run("--dry-run") == 0
+    out = capsys.readouterr().out
+    assert "craig-NEW1-key.sesx.zip" in out and "After transcribing: NEW1." in out
+    assert [name for name, _ in steps] == ["correct", "rules", "npcs", "places", "stories"]   # no craig, no index
+    assert all("--dry-run" in argv for _, argv in steps)
+    correct = dict(steps)["correct"]
+    assert correct[:4] == ["-o", str(update_cli.Path(correct[1])), "--audio", correct[3]]
+    assert correct[1].endswith("ABC123") and correct[3].endswith("craig-ABC123-key.sesx.zip")
+
+
+def test_everything_in_order_holding_back_what_isnt_corrected(steps, capsys):
+    assert run("--session", "20") == 0
+    out = capsys.readouterr().out
+    names = [name for name, _ in steps]
+    assert names == ["craig", "correct", "correct", "rules", "npcs", "places", "stories", "rag"]
+    craig = steps[0][1]
+    assert craig[0].endswith("craig-NEW1-key.sesx.zip") and craig[1:3] == ["-o", craig[2]] and craig[-2:] == ["--session", "20"]
+    assert {argv[1].rsplit("\\", 1)[-1].rsplit("/", 1)[-1] for name, argv in steps if name == "correct"} == {"ABC123", "NEW1"}
+    # NEW1's correction stopped on the quota: the finders read ABC123 only, and leave NEW1 for the next run
+    rules = dict(steps)["rules"]
+    assert rules[-4:] == ["extract", "--no-index", "--session", "ABC123"] and "--dry-run" not in rules
+    assert dict(steps)["places"][-4:] == ["find", "--no-index", "--session", "ABC123"]
+    assert dict(steps)["rag"][-1] == "ingest"
+    assert "Not finished: NEW1" in out and "Still to do: correcting NEW1 (3 windows)" in out
+
+
+def test_skipping_steps_and_asking_for_the_wrong_thing(steps, archive, capsys):
+    assert run("--skip", "transcribe,correct", "--skip", "stories") == 0
+    assert [name for name, _ in steps] == ["rules", "npcs", "places", "rag"]
+    assert "--session" not in dict(steps)["rules"]                           # nothing held back
+    assert "Still to do: finding the rules" in capsys.readouterr().out       # the recorders found nothing
+
+    assert "no step called" in run("--skip", "lunch")
+    assert "scribe phone first" in run(str(archive.root / "session.m4a"))
+    (archive.root / "data" / "recordings" / "craig-NEW2-key.sesx.zip").write_bytes(b"zip")
+    assert "there are 2" in run("--session", "21")                           # which one would be 21?

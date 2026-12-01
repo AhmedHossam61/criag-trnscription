@@ -205,6 +205,56 @@ SESSION_NPCS_SCHEMA = {
 }
 
 
+SESSION_PLACES_SYSTEM = """\
+You read part of the transcript of a Dungeons & Dragons session, played in \
+Egyptian Arabic mixed with English game terms. The transcript is automatic, so \
+names can be misheard. Each line is "[hh:mm:ss] Speaker: text". The Dungeon \
+Master describes the world.
+
+List the places in this part: cities, towns, villages, regions, kingdoms, \
+roads, rivers, forests, mountains, dungeons, temples, inns, shops, ships and \
+planes, that the party goes to, is in, or hears about, and that have a name \
+or a clear identity of their own ("the ruined chapel on the hill"). Leave out \
+places in the players' own world (their homes, a café, a city they talk about \
+outside the game), places only in the rulebooks' rules ("difficult terrain"), \
+and ones too vague to find again ("a room", "the road"). If this part has none, \
+return an empty list.
+
+The players' glossary (at the end) spells the campaign's names the way the \
+players write them. A name in the transcript that sounds like one of those is \
+that one, misheard: use the glossary's spelling.
+
+For each place:
+- name: what the party calls it, in English letters (an Arabic-only name \
+written as it sounds), spelled as the glossary spells it if it lists it. If it \
+is one of the places already known, listed above the transcript, use exactly \
+that name;
+- spelled: the name as the transcript writes it, in its own script, or "" when \
+that is the same as name;
+- kind: what it is, in one or two English words (city, tavern, dungeon, forest, \
+plane, ...);
+- about: what it is like and where it is, in one or two plain English \
+sentences, from what this part says;
+- what: what happens there, or what is said about it, in this part, in one or \
+two English sentences;
+- been: "yes" when the party is there in this part, "no" when they only hear \
+or talk about it;
+- at: the timestamp of the first line where it comes up, exactly as written;
+- quote: the key words said about it, copied from the transcript in its own \
+language, at most 200 characters."""
+
+SESSION_PLACES_SCHEMA = {
+    "type": "OBJECT",
+    "properties": {"places": {"type": "ARRAY", "items": {
+        "type": "OBJECT",
+        "properties": {name: {"type": "STRING"}
+                       for name in ("name", "spelled", "kind", "about", "what", "been", "at", "quote")},
+        "required": ["name", "spelled", "kind", "about", "what", "been", "at", "quote"],
+    }}},
+    "required": ["places"],
+}
+
+
 MERGE_SYSTEM = """\
 You combine edits to one entry in the archive of a Dungeons & Dragons \
 campaign, written by its players. Two people changed the same text while \
@@ -403,6 +453,12 @@ def story_prompt(character: str, parts: list[dict]) -> str:
 def npc_prompt(known: list[str], lines: str) -> str:
     """The transcript part, after the NPCs found so far, so a known one keeps its name."""
     head = ("NPCs already known: " + "; ".join(known[:400]) + ".") if known else "No NPCs are known yet."
+    return f"{head}\n\nTranscript:\n{lines}"
+
+
+def place_prompt(known: list[str], lines: str) -> str:
+    """The transcript part, after the places known so far, so a known one keeps its name."""
+    head = ("Places already known: " + "; ".join(known[:400]) + ".") if known else "No places are known yet."
     return f"{head}\n\nTranscript:\n{lines}"
 
 

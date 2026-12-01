@@ -286,4 +286,4 @@ def test_only_admins_and_dms_number_sessions(engine, two_sessions):
             assert r.status_code == (200 if allowed else 403)
         c.post("/login", data={"name": "Seif", "password": "a-long-password"})
         detail = c.put("/api/sessions/ABC123/number", json={"number": 7}).json()["detail"]
-        assert detail == "only the DM or an admin can number the sessions"
+        assert detail == "your role can't number the sessions; an admin can allow it on the Privileges page"

@@ -132,6 +132,12 @@ max_upload_mb = 50
 # tunnel until a login exists.
 users = "config/users.toml"
 session_days = 30          # how long a login lasts before signing in again
+# Every night, a zip of everything the site changes (config\, and data\lore, plans,
+# rules, art, documents, transcripts and Maps): not the rulebooks, the index or the
+# recordings. Admins can also make one on the People page. "" for none.
+backups = "data/backups"
+backup_hour = 3            # when, by this PC's clock (0-23)
+backups_kept = 14          # the newest this many stay
 
 [voices]
 # Voice clones: on each character's Picture and voice page, their player puts

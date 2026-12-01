@@ -1,0 +1,18 @@
+{
+ "editor": [
+  "review",
+  "npcs",
+  "sessions",
+  "rules",
+  "glossary",
+  "see_plans"
+ ],
+ "dm": [
+  "review",
+  "characters",
+  "npcs",
+  "sessions",
+  "rules",
+  "glossary"
+ ]
+}

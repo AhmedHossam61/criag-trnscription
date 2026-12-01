@@ -47,6 +47,26 @@ from ..transcription.pipeline import load_done
 from ..transcription.speakers import default_speaker_map, load_speaker_map
 
 
+def split_windows(kept: list, window_s: float) -> list[tuple[int, list]]:
+    """The kept lines in windows of window_s seconds, one call each; empty windows are left out."""
+    windows = []
+    for w in range(int(kept[-1].start_s // window_s) + 1 if kept else 0):
+        lines = [s for s in kept if w * window_s <= s.start_s < (w + 1) * window_s]
+        if lines:
+            windows.append((w, lines))
+    return windows
+
+
+def windows_left(outdir: Path) -> int:
+    """How many windows of a transcript still wait for Gemini: 0 once it's all corrected."""
+    segments = list(load_done(outdir / "segments.jsonl").values())
+    refresh_drops(segments)
+    kept = sorted((s for s in segments if not s.dropped), key=lambda s: s.start_s)
+    progress = load_json(outdir / PROGRESS_FILE, {})
+    done = set(progress.get("done", []))
+    return sum(w not in done for w, _ in split_windows(kept, progress.get("window_s", 30 * 60.0)))
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(
         prog="scribe correct",
@@ -133,12 +153,7 @@ def main(argv: list[str] | None = None) -> None:
     done = set(progress.get("done", []))
     corrections = load_json(corrections_path, {})
 
-    n_windows = int(kept[-1].start_s // window_s) + 1
-    windows = []
-    for w in range(n_windows):
-        lines = [s for s in kept if w * window_s <= s.start_s < (w + 1) * window_s]
-        if lines:
-            windows.append((w, lines))
+    windows = split_windows(kept, window_s)
     pending = [(w, lines) for w, lines in windows if w not in done]
 
     pool = KeyPool(api_keys(args.api_key), args.daily_limit, args.model, make_client)

@@ -1,0 +1,97 @@
+{
+ "note": "solenia",
+ "topic": "Place",
+ "title": "Solenia",
+ "text": "A city mentioned by Arnok as a place with expert mages.",
+ "aliases": [
+  "سولينيا",
+  "Solenya"
+ ],
+ "kind": "city",
+ "seen": [
+  {
+   "session": "undated-session",
+   "session_title": "Session undated-session",
+   "at": 6198.824,
+   "clock": "01:43:18",
+   "been": false,
+   "what": "Arnok suggests the party's next destination should be Solenia to find expert mages and understand magical echo shards.",
+   "quote": "فتفتكر ان كونجيتنا الجاية ان احنا نروح سولينيا بما ان فيها خبر السحر اللي هناك"
+  },
+  {
+   "session": "2026-06-27",
+   "session_title": "Session 2026-06-27",
+   "at": 3.0,
+   "clock": "00:00:03",
+   "been": false,
+   "what": "Mentioned in the campaign glossary.",
+   "quote": "Solenia"
+  },
+  {
+   "session": "5oTKajQzwGEm",
+   "session_title": "Session 2026-10-24",
+   "at": 3354.103,
+   "clock": "00:55:54",
+   "been": false,
+   "what": "Vaelor mentions it while discussing the prevalence of serving higher entities in places like Solenia.",
+   "quote": "ده شيء شائع جدا في مكان زي سولينيا"
+  },
+  {
+   "session": "5oTKajQzwGEm",
+   "session_title": "Session 2026-10-24",
+   "at": 5209.239,
+   "clock": "01:26:49",
+   "been": false,
+   "what": "Mentioned by the DM as a point of reference for a large tower visible in the distance.",
+   "quote": "برج كبير اللي كان موجود في منتصف سولينيا"
+  },
+  {
+   "session": "5oTKajQzwGEm",
+   "session_title": "Session 2026-10-24",
+   "at": 10134.284,
+   "clock": "02:48:54",
+   "been": false,
+   "what": "Placcido mentions Solenia while talking to Kael about conducting his research there.",
+   "quote": "في الوقت انا موجود في سولينيا انك تسمحلي"
+  },
+  {
+   "session": "5oTKajQzwGEm",
+   "session_title": "Session 2026-10-24",
+   "at": 11856.599,
+   "clock": "03:17:36",
+   "been": false,
+   "what": "The Dungeon Master tells Kael that if he finds himself in Solenia, he can visit Alfonse von Asteria at any time.",
+   "quote": "لو لقيت نفسك في سولينيا تقدر تزورني في وقت"
+  },
+  {
+   "session": "5oTKajQzwGEm",
+   "session_title": "Session 2026-10-24",
+   "at": 13690.824,
+   "clock": "03:48:10",
+   "been": true,
+   "what": "The party rests here, and Vaelor suggests they will know more about the amulet when they leave the city.",
+   "quote": "اعتقد ان احنا ممكن نعرفه لما نيجي نمشي من سولينيا"
+  },
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 19, part 1 (2026-11-21)",
+   "at": 3.763,
+   "clock": "00:00:03",
+   "been": true,
+   "what": "The party is leaving Solenia to travel toward Danafor.",
+   "quote": "and you were leaving Solenya for Danafor I believe"
+  },
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 19, part 1 (2026-11-21)",
+   "at": 9871.043,
+   "clock": "02:44:31",
+   "been": false,
+   "what": "Vaylor and Kael mention spending two days there and two days traveling back from it.",
+   "quote": "مش هتطرق للموضوع ده بس احنا قعدنا يومين في Solenia قعدنا يومين راجعين"
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-01"
+}

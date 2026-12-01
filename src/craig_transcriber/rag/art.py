@@ -320,6 +320,19 @@ class Art:
         `spoken` is the text as the voice reads it (names written as they sound). On
         this PC it's said from the `sample` chosen, or the one whose mood suits it.
         """
+        audio, account, skipped, like = self.speak(who, accounts, text, name, sample, spoken)
+        mood = (like.get("mood") or like["name"]) if like and getattr(account, "per_line", False) else ""
+        return self.add(who, "phrase", "phrase.mp3", audio, by, text=text, key=account.label, like=mood), skipped
+
+    def clone_made(self, who: str) -> str:
+        """When their voice clone was made ("" without one): a new clone sounds different."""
+        return (self._data(who)["clone"] or {}).get("made", "")
+
+    def speak(self, who: str, accounts, text: str, name: str, sample: str = "", spoken: str = ""):
+        """
+        Their clone says it, as say() does, without keeping it: the audio, the account
+        that said it, the ones that couldn't first, and the sample it was said from.
+        """
         data = self._data(who)
         clone = data["clone"]
         if not clone:
@@ -341,8 +354,7 @@ class Art:
             return account.say(voices[account.fingerprint], spoken or text, sample=heard)
 
         audio, account, skipped = self._first(accounts, speak)
-        mood = (like.get("mood") or like["name"]) if like and getattr(account, "per_line", False) else ""
-        return self.add(who, "phrase", "phrase.mp3", audio, by, text=text, key=account.label, like=mood), skipped
+        return audio, account, skipped, like
 
     def _keep_voices(self, who: str, voices: dict) -> None:
         with self._lock:

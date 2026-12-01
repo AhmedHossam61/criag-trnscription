@@ -5,5 +5,75 @@
  "text": "the party knew this place existed from the map they got from Haredy.\n\nlater in solania the night before the party left, Vaelor had a vision about this place glowing in gold and covered in old runes in celestial language.\n\nthen they went to the temple of dawn later.",
  "by": "Seif",
  "added": "2026-11-28",
- "accepted_by": "Ahmed"
+ "accepted_by": "Ahmed",
+ "kind": "temple",
+ "seen": [
+  {
+   "session": "undated-session",
+   "session_title": "Session undated-session",
+   "at": 1271.284,
+   "clock": "00:21:11",
+   "been": false,
+   "what": "Arnok mentions hitting the altar when he gets angry.",
+   "quote": "يا سان انا لما اخضب الاهتر بقى هضربه بالاكس بتاعي ازاي لما اخضب"
+  },
+  {
+   "session": "undated-session",
+   "session_title": "Session undated-session",
+   "at": 20107.579,
+   "clock": "05:35:07",
+   "been": false,
+   "what": "Mentioned as being located somewhere towards the north of Danafor.",
+   "quote": "ما هو انا تحتي sweet galus وفوق ايه great temple of don"
+  },
+  {
+   "session": "2026-06-27",
+   "session_title": "Session 2026-06-27",
+   "at": 3.0,
+   "clock": "00:00:03",
+   "been": false,
+   "what": "Mentioned in the glossary.",
+   "quote": "The Temple of Dawn"
+  },
+  {
+   "session": "5oTKajQzwGEm",
+   "session_title": "Session 2026-10-24",
+   "at": 3899.885,
+   "clock": "01:04:59",
+   "been": false,
+   "what": "Vaelor discusses visiting it and asks about what is inside this temple.",
+   "quote": "جريت تمبيل اف دون"
+  },
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 19, part 1 (2026-11-21)",
+   "at": 8486.424,
+   "clock": "02:21:26",
+   "been": false,
+   "what": "The party asks Hareedy about it, and he warns them not to go because explorers lose their drive and spirit there.",
+   "quote": "احنا رايحين على المعبد. كان اسمه Temple of Tone. اه تعرف حاجة عنه؟"
+  },
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 19, part 1 (2026-11-21)",
+   "at": 9588.604,
+   "clock": "02:39:48",
+   "been": true,
+   "what": "The party travels to the temple, explores its ruins, sets an alarm, and attempts to solve the altar's puzzle before sleeping.",
+   "quote": "يلا على الـ Temple of Dawn"
+  },
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 19, part 1 (2026-11-21)",
+   "at": 21424.364,
+   "clock": "05:57:04",
+   "been": true,
+   "what": "The party comes back to the temple where they find themselves on the verge of death and wake up.",
+   "quote": "you you all come back to the temple that there is seven oh"
+  }
+ ],
+ "aliases": [
+  "don",
+  "Temple of Tone"
+ ]
 }

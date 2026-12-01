@@ -75,7 +75,13 @@
       return;
     }
     const next = data.next || "/";
-    if (!data.welcome) return location.replace(next);
+    if (data.sound && window.sound) sound.keep(data.sound);     // theirs, as the server keeps them
+    const mode = window.greeting ? greeting() : "full";
+    if (!data.welcome || mode === "off") return location.replace(next);
+    if (mode === "voice") {     // nothing over the page: Home says it (app.js reads it)
+      try { sessionStorage.setItem("lorekeeper.greet-now", "1"); } catch (e) {}
+      return location.replace(next);
+    }
     // so Home doesn't greet them again straight away (app.js reads it)
     try { localStorage.setItem("lorekeeper.greeted", String(Date.now())); } catch (e) {}
     document.querySelector("main.login").hidden = true;

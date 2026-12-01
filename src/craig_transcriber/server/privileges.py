@@ -1,0 +1,173 @@
+"""
+What each role may do on the lore site, as the admins set it on the Privileges page.
+
+Admins may do everything, always, so no switch can lock the admins out; People
+and the Privileges page are theirs alone. For the DM, editors and members every
+privilege is a switch. Until an admin turns one, a role keeps its defaults: what
+the DM and members could do before the page existed, and for an editor the DM's
+care of the lore without the DM's pictures and voices. The switches are kept
+beside config/users.toml, in privileges.json, as each role's changes from its
+defaults, so a privilege added later starts as its defaults say:
+
+    {"dm": {"off": ["art"]}, "member": {"on": ["rules"]}}
+
+A role the file doesn't name has its defaults. An older file listed all a role
+had ({"dm": ["review", ...]}); it's read as changes to the privileges of then.
+"""
+
+from __future__ import annotations
+
+import json
+import threading
+from dataclasses import dataclass
+from pathlib import Path
+
+from .auth import ROLES
+
+
+@dataclass(frozen=True)
+class Privilege:
+    group: str
+    label: str
+    about: str
+    roles: tuple[str, ...]      # who has it until an admin says otherwise (admins always do)
+
+
+PRIVILEGES = {
+    "review": Privilege("Lore", "Review suggestions",
+                        "Accept, decline and merge what others suggest, and undo accepted changes. "
+                        "What they write themselves goes in without review.", ("dm", "editor")),
+    "characters": Privilege("Lore", "Write about any character",
+                            "Change any character's page, not only the one they play.", ("dm", "editor")),
+    "delete_notes": Privilege("Lore", "Delete lore notes and places", "Take a note or a place off the site.", ()),
+    "npcs": Privilege("World", "Manage the NPCs",
+                      "Mark NPCs important for everyone, merge and delete them, and find them in the sessions.",
+                      ("dm", "editor")),
+    "places": Privilege("World", "Find the places in the sessions",
+                        "Read the sessions for the places the party went to or heard of, merge one found under two "
+                        "names, and take off one found by mistake.", ("dm", "editor")),
+    "maps": Privilege("World", "Edit the maps",
+                      "Add maps, rename and delete them, and drop, move and take off the pins on them. "
+                      "Everyone sees the maps and every pin.", ("dm", "editor")),
+    "sessions": Privilege("Chronicle", "Number and name the sessions",
+                          "Set a session's number, date, time and name.", ("dm", "editor")),
+    "rules": Privilege("Reference", "Change the rules",
+                       "Add, change and delete house rules, and find the rulings in the sessions.", ("dm", "editor")),
+    "glossary": Privilege("Reference", "Change the glossary",
+                          "Add names, edit it as text, and keep it in step with the NPC pages.", ("dm", "editor")),
+    "library": Privilege("Reference", "Manage the Library",
+                         "Upload and delete documents, and re-index the archive.", ()),
+    "art": Privilege("Pictures and voices", "Change anyone's picture and voice",
+                     "Every character's, and the DM's. Players always change their own character's.", ("dm",)),
+    "listen": Privilege("Pictures and voices", "Hear answers read aloud",
+                        "A Listen button under the chat's answers, read by ElevenLabs. Only for someone with a key "
+                        "of their own in .env, which pays for it.", ("dm", "editor", "member")),
+    "see_plans": Privilege("Plans", "See the guild's plans",
+                           "Read the guild's plans and take part in them. The chats never read them.",
+                           ("editor", "member")),
+    "plans": Privilege("Plans", "Run the guild's plans",
+                       "Change guild plans directly, accept the changes players ask for, and bring deleted ones back.",
+                       ()),
+}
+
+ROLE_ABOUT = {
+    "admin": "Can do everything, always, so their switches stay on. Only admins see People and this page.",
+    "dm": "Runs the world: plays no one unless linked to a character, and greets with the DM's picture and voice.",
+    "editor": "Helps keep the lore in order.",
+    "member": "A player: reads, asks and suggests.",
+}
+
+
+# The privileges when privileges.json listed all a role had: what such a list leaves out is off.
+FIRST = ("review", "characters", "delete_notes", "npcs", "sessions", "rules", "glossary", "library", "art",
+         "see_plans", "plans")
+
+
+def defaults(role: str) -> list[str]:
+    return list(PRIVILEGES) if role == "admin" else [k for k, p in PRIVILEGES.items() if role in p.roles]
+
+
+def _changes(saved) -> tuple[set, set]:
+    """A role's entry in the file: what's on and off beyond its defaults."""
+    if isinstance(saved, list):                 # the older file: everything the role had
+        return set(saved), set(FIRST) - set(saved)
+    if not isinstance(saved, dict):
+        raise ValueError("expected each role's changes, as {\"on\": [...], \"off\": [...]}")
+    return set(saved.get("on") or ()), set(saved.get("off") or ())
+
+
+class Privileges:
+    def __init__(self, path: Path):
+        self.path = path
+        self._saved: tuple[float, dict] | None = None
+        self._lock = threading.Lock()
+
+    def _read(self) -> dict:
+        """Re-read when the file changes. Raises ValueError on a broken file."""
+        mtime = self.path.stat().st_mtime if self.path.is_file() else 0.0
+        if self._saved is None or self._saved[0] != mtime:
+            data = {}
+            if mtime:
+                try:
+                    data = json.loads(self.path.read_text(encoding="utf-8"))
+                except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+                    raise ValueError(f"{self.path.name}: {exc}") from exc
+                if not isinstance(data, dict):
+                    raise ValueError(f"{self.path.name}: expected each role's privileges")
+                try:
+                    for saved in data.values():
+                        _changes(saved)
+                except ValueError as exc:
+                    raise ValueError(f"{self.path.name}: {exc}") from exc
+            self._saved = (mtime, data)
+        return self._saved[1]
+
+    def grid(self) -> dict[str, list[str]]:
+        """What each role may do now, in the order of PRIVILEGES."""
+        saved = self._read()
+        grid = {}
+        for role in ROLES:
+            on, off = _changes(saved[role]) if role != "admin" and role in saved else (set(), set())
+            have = (set(defaults(role)) | on) - off
+            grid[role] = [k for k in PRIVILEGES if k in have]
+        return grid
+
+    def allows(self, role: str, key: str) -> bool:
+        return role == "admin" or key in self.grid().get(role, [])
+
+    def changed(self, role: str) -> bool:
+        """Whether the role's privileges differ from its defaults."""
+        return set(self.grid()[role]) != set(defaults(role))
+
+    def turn(self, role: str, key: str, on: bool) -> None:
+        if role == "admin":
+            raise ValueError("admins can do everything, always")
+        if role not in ROLES:
+            raise KeyError(role)
+        if key not in PRIVILEGES:
+            raise KeyError(key)
+        with self._lock:
+            have = set(self.grid()[role])
+            have = have | {key} if on else have - {key}
+            self._write(role, [k for k in PRIVILEGES if k in have])
+
+    def reset(self, role: str) -> None:
+        """The role has its defaults again."""
+        if role not in ROLES or role == "admin":
+            raise KeyError(role)
+        with self._lock:
+            self._write(role, None)
+
+    def _write(self, role: str, keys: list[str] | None) -> None:
+        data = dict(self._read())
+        usual = defaults(role)
+        on, off = [k for k in keys or () if k not in usual], [k for k in usual if keys is not None and k not in keys]
+        if not (on or off):
+            data.pop(role, None)
+        else:
+            data[role] = {k: v for k, v in (("on", on), ("off", off)) if v}
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = self.path.with_suffix(".tmp")
+        tmp.write_text(json.dumps(data, indent=1) + "\n", encoding="utf-8")
+        tmp.replace(self.path)
+        self._saved = None
