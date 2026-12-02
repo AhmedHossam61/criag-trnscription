@@ -1,5 +1,5 @@
 // A character greets their player after signing in, and on Home when they come
-// back after a while. How is theirs to choose, under Sound (bottom left):
+// back after a while. How is theirs to choose, under Sound (the menu at the top right):
 //   voice  their voice only, with nothing over the page (the default)
 //   full   their picture (moving, if it is a video or a GIF) and voice, over the page
 //   off    no greeting
@@ -22,8 +22,15 @@
   };
 
   const SOUND_KEY = "lorekeeper.sound";
-  const DEFAULTS = { volume: 100, mute: false, greeting: "voice", answers: true, voice: "", voice_name: "" };
+  const DEFAULTS = { volume: 100, mute: false, greeting: "voice", answers: true, recaps: true, lines: true, voice: "", voice_name: "" };
+  const playing = new Set();      // the site's sounds playing now, so a page's line never talks over one
   window.sound = {
+    track(audio) {
+      audio.addEventListener("play", () => playing.add(audio));
+      for (const e of ["pause", "ended", "error"]) audio.addEventListener(e, () => playing.delete(audio));
+      return audio;
+    },
+    busy() { return [...playing].some((a) => !a.paused && !a.ended); },
     get() {
       let kept = null;
       try { kept = JSON.parse(localStorage.getItem(SOUND_KEY)); } catch (e) {}
@@ -42,7 +49,7 @@
   // The voice alone. Held back, it plays at their first click, tap or key; Escape stops it.
   window.greetVoice = (w) => {
     if (!w.voice) return;
-    const voice = new Audio(w.voice);
+    const voice = window.sound.track(new Audio(w.voice));
     voice.volume = window.sound.level();
     const events = ["pointerdown", "pointerup", "keydown"];   // a touch counts once lifted
     const stopWaiting = () => events.forEach((e) => document.removeEventListener(e, unlock, true));
@@ -59,6 +66,7 @@
   // w: what /api/welcome (or signing in) answers. voice: the audio element to
   // speak with. done: runs once the greeting has gone.
   window.greet = (w, { voice = new Audio(), done = () => {} } = {}) => {
+    window.sound.track(voice);
     let leaving = false, timer = null;
     const still = w.picture_still && `${w.picture_still}&w=800`;
     const figure = make("div", { className: "arch" + (w.wide ? " wide" : "") });

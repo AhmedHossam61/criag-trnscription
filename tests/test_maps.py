@@ -146,3 +146,22 @@ def test_everyone_sees_the_maps_and_the_dm_pins_them(world):
     assert rica.delete("/api/maps/the-reach").status_code == 200
     assert rica.get("/api/maps").json()["maps"][0]["pins"] == []
     assert rica.get("/api/maps/the-reach/image").status_code == 404
+
+
+def test_the_maps_keep_the_order_and_names_set_for_them(world):
+    lore = Lore(world, Party(world))
+    maps = lore.maps
+    first = maps.all()[0]["id"]
+    reach = maps.add("The Reach", "reach.png", picture(), "Rica")["id"]
+    city = maps.add("Arda", "arda.png", picture(), "Rica")["id"]
+    assert [m["id"] for m in maps.all()] == [city, first, reach]          # by name, before any order is set
+
+    maps.arrange([{"id": reach, "name": "The Frozen Reach"}, {"id": first}], "Rica")
+    assert [(m["id"], m["name"]) for m in maps.all()] == [
+        (reach, "The Frozen Reach"), (first, "Klifra and around"), (city, "Arda")]  # the one left out comes after
+    (world.root / "data" / "Maps" / "aaa.png").write_bytes(picture())       # new to the folder: last, whatever its name
+    assert maps.all()[-1]["id"] == "aaa"
+    with pytest.raises(ValueError):
+        maps.arrange([{"id": reach}, {"id": reach}], "Rica")
+    with pytest.raises(ValueError):
+        maps.arrange([{"id": "atlantis"}], "Rica")

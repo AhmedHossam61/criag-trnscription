@@ -1,0 +1,18 @@
+{
+ "happened": "After defeating the Warden, the party recovered crystal fragments and a dull stone sphere. Hasaneen revealed a hidden glass door, leading to a transformed tower with a glowing crystal. They found Edgar with an unconscious Otto at their camp. Chris arrived, punched Edgar, and blamed him for Master Hareedy's troubles. The party took Edgar and Otto to Alfonse, who examined Otto, the ancient book, and Kael's demon-possessed amulet. Thalion forcibly read a message from Hareedy, warning of a stolen horse and implicating Arnok, which sparked a heated argument. Chris relinquished carriage control. The party bought provisions in Sweet Gallows, but Thalion and Vaelor couldn't find Gil. They departed with Chris for Danafor, with Arnok worrying about the horse. Kael meditated, and Thalion assessed Otto's cursed condition during their journey.",
+ "stopped": "The party is currently resting inside their carriage, mid-journey on the road to Danafor.",
+ "open": [
+  "The true nature of the transformed tower and its glowing crystal.",
+  "Otto's magical affliction and the demon-possessed amulet.",
+  "The accusations against Arnok regarding the stolen horse in Danafor.",
+  "The undelivered jewel for Gil."
+ ],
+ "session": "nzvn2MK67jmS",
+ "parts": [
+  "nzvn2MK67jmS"
+ ],
+ "title": "Session 2026-07-04",
+ "model": "gemini-2.5-flash",
+ "written": "2026-12-01 20:57",
+ "calls": 3
+}

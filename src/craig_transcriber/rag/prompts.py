@@ -439,6 +439,68 @@ STORY_SCHEMA = {
 }
 
 
+LEVELS_SYSTEM = """You read a Dungeons & Dragons 5th edition character sheet, or the story a player wrote \
+about their character, and say the character's class or classes, the subclass of each, and their level in each.
+
+Only what the sheet says: a class it names, a subclass it names ("Bladesinging", "Path of the Berserker", \
+"Arcane Trickster"), a level it gives ("Level 5 Rogue", "Wizard 3 / Fighter 2"). Write each class the book's \
+way, in English (Wizard, Rogue, Blood Hunter). A subclass not named is "". When the sheet gives a class and no \
+level, give level 1. When it names no class at all, answer with no classes."""
+
+LEVELS_SCHEMA = {
+    "type": "OBJECT",
+    "properties": {
+        "classes": {"type": "ARRAY", "items": {
+            "type": "OBJECT",
+            "properties": {"name": {"type": "STRING"}, "subclass": {"type": "STRING"}, "level": {"type": "INTEGER"}},
+            "required": ["name", "subclass", "level"],
+        }},
+    },
+    "required": ["classes"],
+}
+
+
+RECAP_SYSTEM = """You write the "Previously on..." recap of one session of a Dungeons & Dragons campaign, \
+which the Dungeon Master reads aloud to the players at the start of the next session. You get the session's \
+transcript (the players speak Egyptian Arabic mixed with English; lines are "[time] Speaker: text"), and the recap \
+of the session before it.
+
+Write in English, as a storyteller: past tense, the characters by name (as the party's roster and glossary spell \
+them), never the players' real names, never "the transcript". Leave out the table talk: rules questions, jokes \
+about the game, breaks, who is late. Tell only what happened in this session, and only what the transcript \
+shows; don't make up what it doesn't say.
+
+- happened: what happened, in order, in 3 to 6 sentences (at most 120 words): where they went, whom they met, \
+what they fought, found or decided.
+- stopped: where and how the session ended, in 1 or 2 sentences: where the party is, and what they were about to do.
+- open: 1 to 4 short lines, each a thread still open: a promise, a mystery, a threat, a choice to make."""
+
+RECAP_SCHEMA = {
+    "type": "OBJECT",
+    "properties": {"happened": {"type": "STRING"}, "stopped": {"type": "STRING"}, "open": _STRING_LIST},
+    "required": ["happened", "stopped", "open"],
+}
+
+
+def recap_prompt(title: str, text: str, before: dict | None, notes: bool = False) -> str:
+    head = f"The session: {title}\n\n"
+    if before:
+        head += (f"The recap of the session before it ({before.get('title', '')}):\n{before.get('happened', '')} "
+                 f"{before.get('stopped', '')}\n\n")
+    what = "What happened in it, piece by piece (from the transcript)" if notes else "Its transcript"
+    return f"{head}{what}:\n{text}"
+
+
+def recap_notes_prompt(n: int, total: int, piece: str) -> str:
+    return (f"This is part {n} of {total} of one long session's transcript. List what happens in it, in order, "
+            f"in short lines: places, people met, fights, finds, decisions, and where this part ends. "
+            f"Leave out the table talk.\n\n{piece}")
+
+
+def levels_prompt(character: str, sheet: str) -> str:
+    return f"The character: {character}\n\nTheir sheet:\n{sheet}"
+
+
 def story_prompt(character: str, parts: list[dict]) -> str:
     """parts: the sheet's sections, numbered as the page shows them ({n, where, heading, text})."""
     out = [f"The character: {character}\n\nTheir story:"]

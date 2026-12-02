@@ -13,6 +13,11 @@ server/voice_clone.py, or this PC: server/voice_local.py), and what the clone
 says is kept beside the samples, to hear again, download or greet with.
 Deleting puts a file aside; Restore brings it back.
 
+Lines for each page: what a character says when their player opens a page (Home,
+NPCs, Places, Sessions, Comics), a recording or something their clone said. One
+is picked at random each time, never the same twice running; a line switched off
+stays, to switch on again.
+
 A sample can have a mood ("angry", "gentle"). The voice on this PC says each
 line from one sample, and takes its mood from it: a line with a mood in square
 brackets ("[Quiet anger, firm voice]") is said from the sample whose mood suits
@@ -21,6 +26,7 @@ it best, and one without, from the voice's usual sample.
 
 from __future__ import annotations
 
+import random
 import re
 import secrets
 import threading
@@ -32,8 +38,10 @@ from .rules import _read_json, _write_json
 # What can be put up: a picture moves if it's a GIF or a video. A phrase is what the clone said.
 TYPES = {"picture": (".png", ".jpg", ".jpeg", ".webp", ".gif", ".mp4", ".webm"),
          "sample": (".mp3", ".m4a", ".ogg", ".opus", ".wav", ".aac"),
-         "phrase": (".mp3",)}
-WHAT = {"picture": "picture", "sample": "voice sample", "phrase": "phrase"}
+         "phrase": (".mp3",),
+         "line": (".mp3", ".m4a", ".ogg", ".opus", ".wav", ".aac")}
+WHAT = {"picture": "picture", "sample": "voice sample", "phrase": "phrase", "line": "line"}
+PAGES = {"home": "Home", "npcs": "NPCs", "places": "Places", "sessions": "Sessions", "comics": "Comics"}
 MAX_SAMPLES = 25        # the newest ones go to the clone
 MAX_MOOD = 60
 
@@ -160,7 +168,7 @@ class Art:
             clone = {k: clone.get(k, "") for k in ("made", "by", "verify", "key", "note")} | {
                 "samples": len(used), "stale": used != {i["id"] for i in of("sample")[:MAX_SAMPLES]}}
         return {"picture": data["picture"], "voice": data["voice"], "pictures": of("picture"),
-                "samples": of("sample"), "phrases": of("phrase"), "clone": clone,
+                "samples": of("sample"), "phrases": of("phrase"), "lines": of("line"), "clone": clone,
                 "deleted": sorted((i for i in data["items"] if i.get("deleted")), key=lambda i: i["deleted"], reverse=True)}
 
     # -- changing it ---------------------------------------------------------------
@@ -216,6 +224,49 @@ class Art:
                     item["mood"] = " ".join(mood.split())[:MAX_MOOD]
             self._save(who, data)
             return item
+
+    # -- lines for each page ---------------------------------------------------------
+
+    def add_line(self, who: str, page: str, name: str, content: bytes, by: str, text: str = "") -> dict:
+        """A line said when their player opens `page`: a recording, or what their clone said."""
+        if page not in PAGES:
+            raise ValueError(f"a line is for one of these pages: {', '.join(PAGES.values())}")
+        item = self.add(who, "line", name, content, by, text=text)
+        with self._lock:
+            data = self._data(who)
+            self._find(data, item["id"])["page"] = page
+            self._save(who, data)
+        return item | {"page": page}
+
+    def line_from(self, who: str, phrase_id: str, page: str, by: str) -> dict:
+        """One of their clone's phrases as a line for that page (a copy: the phrase stays)."""
+        phrase = self._find(self._data(who), phrase_id)
+        if phrase["kind"] != "phrase":
+            raise KeyError(phrase_id)
+        return self.add_line(who, page, phrase["file"], self.path(who, phrase).read_bytes(), by, text=phrase.get("text", ""))
+
+    def set_line(self, who: str, item_id: str, on: bool | None = None, page: str | None = None) -> dict:
+        with self._lock:
+            data = self._data(who)
+            item = self._find(data, item_id)
+            if item["kind"] != "line":
+                raise KeyError(item_id)
+            if on is not None:
+                item.pop("off", None) if on else item.update(off=True)
+            if page is not None:
+                if page not in PAGES:
+                    raise ValueError("no such page")
+                item["page"] = page
+            self._save(who, data)
+            return item
+
+    def pick_line(self, who: str, page: str, last: str = "") -> dict | None:
+        """One of their lines for that page, switched on, at random; not `last` when there's another."""
+        lines = [i for i in self._data(who)["items"] if i["kind"] == "line" and i.get("page") == page
+                 and not i.get("deleted") and not i.get("off") and self.path(who, i).is_file()]
+        if len(lines) > 1:
+            lines = [i for i in lines if i["id"] != last]
+        return random.choice(lines) if lines else None
 
     def delete(self, who: str, item_id: str, by: str) -> dict:
         with self._lock:

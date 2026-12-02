@@ -1,0 +1,19 @@
+{
+ "happened": "The party journeyed to Danafor, where they acquired supplies and learned of new contract opportunities from Hareedy's shop, despite his warning against the Temple of Dawn. Undeterred, they traveled to the ancient temple, which awakened during their rest, revealing glowing runes and an old man named Helios. Helios transported them to a crystal tower where Chrono'vael, Guardian of the Shard of Eternity, attacked them, nearly defeating the party until Arnok seized the Shard to revive Vaelor. Chrono'vael then showed Thalion grim visions of the future before Helios intervened, revealing the entire ordeal was a test. Helios bestowed a powerful robe upon Thalion, explained the cult's plan to revive Valthoraak by collecting celestial shards, and hinted at someone awaiting Vaelor in his hometown.",
+ "stopped": "Helios, revealed as The Nameless Beyond, faded away, leaving VAKT exhausted but alive in the temple. The party was left to ponder their next move, considering new quests or Vaelor's return home.",
+ "open": [
+  "The cult's plan to revive Valthoraak and collect celestial shards.",
+  "The corrupting power of the celestial shards.",
+  "Who awaits Vaelor in his hometown?",
+  "Where will VAKT go next?"
+ ],
+ "session": "v3owGZBtlLQA",
+ "parts": [
+  "v3owGZBtlLQA",
+  "F4fL0XAStKft"
+ ],
+ "title": "Session 19",
+ "model": "gemini-2.5-flash",
+ "written": "2026-12-01 21:16",
+ "calls": 4
+}

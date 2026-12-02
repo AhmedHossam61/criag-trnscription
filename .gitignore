@@ -241,3 +241,5 @@ data/art/
 data/backups/
 # Each player's sound settings on the lore site
 data/sound.json
+# when each login was last here, for "what's new" (server/news.py)
+data/visits.json

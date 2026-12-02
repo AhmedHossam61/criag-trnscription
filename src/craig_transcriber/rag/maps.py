@@ -125,8 +125,9 @@ class Maps:
                     if (p.get("place") in places) or (not p.get("place") and p.get("map") in ids)]
             maps.append({"id": e["id"], "file": file, "name": e.get("name") or name_from_file(Path(file).stem),
                          "about": e.get("about", ""), "place": e.get("place") if e.get("place") in places else "",
-                         "pins": pins, "by": e.get("by", ""), "added": e.get("added", "")})
-        return sorted(maps, key=lambda m: m["name"].lower())
+                         "pins": pins, "by": e.get("by", ""), "added": e.get("added", ""), "order": e.get("order")})
+        # in the order set on the Maps page; a map new to the folder comes after those, by name
+        return sorted(maps, key=lambda m: (m["order"] is None, m["order"] or 0, m["name"].lower()))
 
     def get(self, map_id: str) -> dict:
         for m in self.all():
@@ -199,6 +200,25 @@ class Maps:
             entry["edited_by"], entry["edited"] = by, _today()
         self._change(map_id, apply)
         return self.get(map_id)
+
+    def arrange(self, items: list[dict], by: str) -> None:
+        """The maps in this order, each [{id, name}] with its name; maps left out keep theirs, after these."""
+        with self._lock:
+            entries = self._entries()
+            by_id = {e["id"]: e for e in entries.values()}
+            ids = [i.get("id") for i in items]
+            if len(set(ids)) != len(ids) or any(i not in by_id for i in ids):
+                raise ValueError("those aren't the maps here")
+            for n, item in enumerate(items):
+                entry = by_id[item["id"]]
+                entry["order"] = n
+                name = _line(item.get("name"), 80)
+                if name and name != entry.get("name"):
+                    entry["name"], entry["edited_by"], entry["edited"] = name, by, _today()
+            rest = sorted((e for e in entries.values() if e["id"] not in ids), key=lambda e: e.get("order", 10**6))
+            for n, entry in enumerate(rest, start=len(ids)):
+                entry["order"] = n
+            self._save(entries)
 
     def delete(self, map_id: str) -> dict:
         """Take a map off. Its picture moves to data/Maps/deleted, and pins that opened it go."""

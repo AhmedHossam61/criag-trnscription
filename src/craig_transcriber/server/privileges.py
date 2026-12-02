@@ -49,6 +49,15 @@ PRIVILEGES = {
     "maps": Privilege("World", "Edit the maps",
                       "Add maps, rename and delete them, and drop, move and take off the pins on them. "
                       "Everyone sees the maps and every pin.", ("dm", "editor")),
+    "levels": Privilege("Chronicle", "Level up the party",
+                        "Have the AI read the classes and levels from the sheets, level up the party (milestones) "
+                        "in the session it happened, correct a level by hand, and undo the last level-up.", ("dm",)),
+    "recaps": Privilege("Chronicle", "Edit the recaps",
+                        "Correct the \"Previously on...\" recap the AI writes for each session (the DM's voice reads "
+                        "it again), and have the AI write the ones still missing.", ("dm",)),
+    "comics": Privilege("Chronicle", "Add comics",
+                        "Add comics from pictures or a PDF, change their title, date, summary and characters, "
+                        "put their pages in order, and delete them.", ("dm",)),
     "sessions": Privilege("Chronicle", "Number and name the sessions",
                           "Set a session's number, date, time and name.", ("dm", "editor")),
     "rules": Privilege("Reference", "Change the rules",

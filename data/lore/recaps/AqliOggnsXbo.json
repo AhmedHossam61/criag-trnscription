@@ -1,0 +1,19 @@
+{
+ "happened": "The party, en route to Danafor, encountered mysterious lights. Arnok, Vaelor, and Chris's Knights investigated an explosion site, discovering four meteoric craters, burnt trees, and charred creatures. A Knight confirmed the magical nature of the impact using a celestial shard. Kael, separated, was warned by a Knight to stay safe in the village. Vaelor and Arnok reported their findings to Aurelias at the camp, while Kael returned to the tavern with Hasaneen. The three reunited at the tavern. Meanwhile, Thalion woke up in Klifra with Lafayette, who revealed her name. He promised her a luxurious life and gave her gold. Thalion then visited Ge'eady, who gave him a cryptic note from a mysterious man, addressing him as \"lord of whispers.\"",
+ "stopped": "Kael, Arnok, Vaelor, and Hasaneen are resting in Danafor, though only Kael has completed a long rest. Thalion is in Klifra, having just read the cryptic note.",
+ "open": [
+  "The magical meteoric impact and its source.",
+  "The identity of the \"lord of whispers\" and the note's sender.",
+  "The party's next steps regarding the Danafor incident.",
+  "Thalion's blossoming relationship with Lafayette.",
+  "The condition of Otto and Edgar."
+ ],
+ "session": "AqliOggnsXbo",
+ "parts": [
+  "AqliOggnsXbo"
+ ],
+ "title": "Session 2026-08-29",
+ "model": "gemini-2.5-flash",
+ "written": "2026-12-01 20:57",
+ "calls": 1
+}

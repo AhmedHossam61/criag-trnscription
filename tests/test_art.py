@@ -379,3 +379,35 @@ def test_what_is_sent_to_elevenlabs(tmp_path):
     with pytest.raises(VoiceCloneError, match="plan doesn't include it: Your subscription does not") as caught:
         free.clone("VAKT · Kael", [sample])
     assert caught.value.account
+
+
+def test_a_player_puts_up_lines_for_pages_and_hears_only_their_own(engine):
+    voice = FakeVoices("this-pc")
+    abdo, seif, rica = client(engine, "Abdo", voice), client(engine, "Seif", voice), client(engine, "Rica", voice)
+    assert seif.post("/api/art/arnok/lines", data={"page": "npcs"},
+                     files=[("files", ("hi.mp3", MP3, "audio/mpeg"))]).status_code == 403   # not Seif's character
+    assert abdo.post("/api/art/arnok/lines", data={"page": "the-moon"},
+                     files=[("files", ("hi.mp3", MP3, "audio/mpeg"))]).json()["rejected"]
+    page = abdo.post("/api/art/arnok/lines", data={"page": "npcs"},
+                     files=[("files", ("one.mp3", MP3 + b"1", "audio/mpeg")), ("files", ("two.mp3", MP3 + b"2", "audio/mpeg"))]).json()
+    one, two = page["added"]
+    assert [l["page"] for l in page["lines"]] == ["npcs", "npcs"] and page["pages"]["npcs"] == "NPCs"
+
+    # their clone says one, kept as a line rather than a phrase
+    abdo.post("/api/art/arnok/voices", files=[("files", ("s.mp3", MP3, "audio/mpeg"))])
+    assert abdo.post("/api/art/arnok/clone").status_code == 200
+    page = abdo.post("/api/art/arnok/lines", data={"page": "home", "text": "Back again?"}).json()
+    assert page["lines"][0]["text"] == "Back again?" and page["phrases"] == []
+
+    seen = {abdo.get("/api/lines/npcs", params={"last": one}).json()["line"]["id"] for _ in range(10)}
+    assert seen == {two}                                                    # never the same twice running
+    line = abdo.get("/api/lines/npcs").json()["line"]
+    assert abdo.get(line["url"]).content.startswith(b"ID3")
+    assert seif.get("/api/lines/npcs").json()["line"] is None               # Kael has none; Arnok's aren't Seif's
+    assert seif.get(line["url"]).status_code == 404
+
+    abdo.put(f"/api/art/arnok/lines/{two}", json={"on": False})
+    assert {abdo.get("/api/lines/npcs").json()["line"]["id"] for _ in range(10)} == {one}
+    abdo.delete(f"/api/art/arnok/items/{one}")
+    assert abdo.get("/api/lines/npcs").json()["line"] is None                # off and deleted: nothing to say
+    assert rica.get("/api/lines/comics").json()["line"] is None

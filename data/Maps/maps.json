@@ -1,108 +1,148 @@
 {
-  "maps": {
-    "Analope village where Leo stays.png": {
-      "id": "analope",
-      "name": "Analope",
-      "about": "The village where Leo stays",
-      "pins": []
-    },
-    "ChatGPT_Image_Jul_25_2026_09_31_44_AM.png": {
-      "id": "the-royal-heartlands",
-      "name": "The Royal Heartlands",
-      "about": "",
-      "pins": [
-        {
-          "id": "d381b187",
-          "x": 0.804,
-          "y": 0.22,
-          "place": "the-temple-of-dawn",
-          "map": "",
-          "by": "",
-          "added": "2026-12-01"
-        },
-        {
-          "id": "37df46df",
-          "x": 0.768,
-          "y": 0.493,
-          "place": "danafor",
-          "map": "",
-          "by": "",
-          "added": "2026-12-01"
-        },
-        {
-          "id": "2e504ed8",
-          "x": 0.7,
-          "y": 0.727,
-          "place": "sweet-gallows",
-          "map": "",
-          "by": "",
-          "added": "2026-12-01"
-        }
-      ]
-    },
-    "ChatGPT_Image_Jul_25_2026_09_43_22_AM.png": {
-      "id": "frostveil-reach",
-      "name": "Frostveil Reach",
-      "about": "",
-      "place": "frostville-reach",
-      "pins": [
-        {
-          "id": "aac2f968",
-          "x": 0.385,
-          "y": 0.952,
-          "place": "",
-          "map": "the-royal-heartlands",
-          "by": "",
-          "added": "2026-12-01"
-        }
-      ]
-    },
-    "Karmsin reich.jfif": {
-      "id": "the-karmesin-reich",
-      "name": "The Karmesin Reich",
-      "about": "",
-      "place": "the-karmesin-reich",
-      "pins": []
-    },
-    "Klifra,Solinia,Eldmore town of thalion.png": {
-      "id": "klifra-solenia-and-eldmer",
-      "name": "Klifra, Solenia and Eldmer",
-      "about": "Eldmer, the town of Thalion",
-      "pins": [
-        {
-          "id": "ee12bb13",
-          "x": 0.223,
-          "y": 0.312,
-          "place": "solenia",
-          "map": "",
-          "by": "",
-          "added": "2026-12-01"
-        },
-        {
-          "id": "ae9a7107",
-          "x": 0.253,
-          "y": 0.597,
-          "place": "klifra",
-          "map": "",
-          "by": "",
-          "added": "2026-12-01"
-        },
-        {
-          "id": "7557aeb5",
-          "x": 0.592,
-          "y": 0.455,
-          "place": "eldmer",
-          "map": "",
-          "by": "",
-          "added": "2026-12-01"
-        }
-      ]
-    },
-    "The remains of eryndor, Town home of vaelor.png": {
-      "id": "the-remains-of-eryndor",
-      "name": "The remains of Eryndor",
-      "about": "Vaelor's home town",
-      "pins": []
+ "maps": {
+  "Analope village where Leo stays.png": {
+   "id": "analope",
+   "name": "Analope",
+   "about": "The village where Leo stays",
+   "pins": [
+    {
+     "id": "14d12977",
+     "x": 0.69105,
+     "y": 0.81445,
+     "place": "the-village-of-analube",
+     "map": "",
+     "by": "Ahmed",
+     "added": "2026-12-01"
     }
+   ]
+  },
+  "ChatGPT_Image_Jul_25_2026_09_31_44_AM.png": {
+   "id": "the-royal-heartlands",
+   "name": "The Royal Heartlands",
+   "about": "",
+   "pins": [
+    {
+     "id": "d381b187",
+     "x": 0.804,
+     "y": 0.22,
+     "place": "the-temple-of-dawn",
+     "map": "",
+     "by": "",
+     "added": "2026-12-01"
+    },
+    {
+     "id": "37df46df",
+     "x": 0.768,
+     "y": 0.493,
+     "place": "danafor",
+     "map": "",
+     "by": "",
+     "added": "2026-12-01"
+    },
+    {
+     "id": "2e504ed8",
+     "x": 0.7,
+     "y": 0.727,
+     "place": "sweet-gallows",
+     "map": "",
+     "by": "",
+     "added": "2026-12-01"
+    }
+   ]
+  },
+  "ChatGPT_Image_Jul_25_2026_09_43_22_AM.png": {
+   "id": "frostveil-reach",
+   "name": "Frostveil Reach",
+   "about": "",
+   "place": "frostville-reach",
+   "pins": [
+    {
+     "id": "aac2f968",
+     "x": 0.385,
+     "y": 0.952,
+     "place": "",
+     "map": "the-royal-heartlands",
+     "by": "",
+     "added": "2026-12-01"
+    }
+   ]
+  },
+  "Karmsin reich.jfif": {
+   "id": "the-karmesin-reich",
+   "name": "solenia",
+   "about": "",
+   "place": "solenia",
+   "pins": [
+    {
+     "id": "92a51f17",
+     "x": 0.77193,
+     "y": 0.60625,
+     "place": "solenia",
+     "map": "",
+     "by": "Ahmed",
+     "added": "2026-12-01"
+    },
+    {
+     "id": "686a5dd5",
+     "x": 0.73511,
+     "y": 0.29079,
+     "place": "solenia",
+     "map": "",
+     "by": "Ahmed",
+     "added": "2026-12-01"
+    },
+    {
+     "id": "68cf997f",
+     "x": 0.19967,
+     "y": 0.2971,
+     "place": "solenia",
+     "map": "",
+     "by": "Ahmed",
+     "added": "2026-12-01"
+    }
+   ],
+   "edited_by": "Ahmed",
+   "edited": "2026-12-01"
+  },
+  "Klifra,Solinia,Eldmore town of thalion.png": {
+   "id": "klifra-solenia-and-eldmer",
+   "name": "Klifra, Solenia and Eldmer",
+   "about": "Eldmer, the town of Thalion",
+   "pins": [
+    {
+     "id": "ee12bb13",
+     "x": 0.223,
+     "y": 0.312,
+     "place": "solenia",
+     "map": "",
+     "by": "",
+     "added": "2026-12-01"
+    },
+    {
+     "id": "ae9a7107",
+     "x": 0.253,
+     "y": 0.597,
+     "place": "klifra",
+     "map": "",
+     "by": "",
+     "added": "2026-12-01"
+    },
+    {
+     "id": "7557aeb5",
+     "x": 0.592,
+     "y": 0.455,
+     "place": "eldmer",
+     "map": "",
+     "by": "",
+     "added": "2026-12-01"
+    }
+   ]
+  },
+  "The remains of eryndor, Town home of vaelor.png": {
+   "id": "the-remains-of-eryndor",
+   "name": "The remains of Eryndor",
+   "about": "Vaelor's home town",
+   "pins": []
   }
+ }
 }

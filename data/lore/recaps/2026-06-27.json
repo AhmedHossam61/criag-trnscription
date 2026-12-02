@@ -1,0 +1,18 @@
+{
+ "happened": "The party, joined by Hasaneen, found Edgar and then his transformed companion, Otto, whom Arnok grappled and Hasaneen knocked unconscious. Vaelor's Detect Thoughts revealed Otto's fragmented thoughts of being attacked by rats, before Edgar vowed to stay with his friend. Entering the Watchtower, they navigated crumbling stairs, where Lord Riven took damage and Arnok saved Vaelor from a fall. Inside, they retrieved gold and a cursed \"Foul Amulet\" from two illusionary side rooms. The party then faced a Mimic, which rendered Vaelor unconscious before Lord Riven arrived to deliver the final blow, yielding a Potion of Healing, gold, and a strange key. Following Lord Riven's theory, they moved books between rooms, causing statues in the previous room to point their swords upwards.",
+ "stopped": "The party is currently in the second room of the puzzle, having just moved the books and observed the statues in the previous room change their sword positions. They are contemplating their next move.",
+ "open": [
+  "What does the strange key unlock?",
+  "What is the purpose of the sword-wielding statues?",
+  "What new challenge awaits the party?",
+  "Can the party take a long rest in the dungeon?"
+ ],
+ "session": "2026-06-27",
+ "parts": [
+  "2026-06-27"
+ ],
+ "title": "Session 2026-06-27",
+ "model": "gemini-2.5-flash",
+ "written": "2026-12-01 20:45",
+ "calls": 4
+}

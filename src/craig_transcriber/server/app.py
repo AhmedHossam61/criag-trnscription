@@ -40,6 +40,8 @@ are refused.
     PUT    /api/art/{who}         {"picture"?, "voice"?}: which is used ("" the original in assets/)
     PUT    /api/art/{who}/items/{id}  {"text"}: what a sample says;  DELETE puts one aside, POST .../restore
     POST   /api/art/{who}/clone   {"clean"}: ElevenLabs (or this PC) makes their voice from the samples;  .../say {"text"}
+    POST   /api/art/{who}/lines   {page, files | phrase | text}: lines said as their player opens that page;  PUT .../lines/{id} {on, page}
+    GET    /api/lines/{page}      {last}: one of your own character's lines for that page, at random;  .../{id} its sound
     GET    /api/welcome           who greets you (as at sign-in): Home shows it when you come back after a while
     GET    /api/sound             your sound settings, and whether answers can be read to you;  PUT changes some
     GET    /api/sound/voices      the ready-made voices of your own ElevenLabs account
@@ -76,14 +78,23 @@ are refused.
     POST   /api/lore/notes/{id}/merge   {"into"}: one place found under two names
     GET    /api/maps              every map in data/Maps with its pins;  POST: a new one (multipart file, name)
     GET    /api/maps/{id}/image   the picture (?w= a smaller copy);  PUT {name, about, place};  DELETE
+    PUT    /api/maps/order        {maps: [{id, name}]}: their order and names
     POST   /api/maps/{id}/pins    {x, y, place | map | new_place};  PUT/DELETE /api/maps/{id}/pins/{pin}
     POST   /api/npcs/{id}/party   {"character"}: it was one of the party, called by race or looks (admins)
     POST   /api/npcs/find         find the NPCs in new sessions (LLM);  GET: how far it has got
     GET    /api/comics            the comics in assets/comics;  /api/comics/{id}/pages/{n}
+    POST   /api/comics            a new comic: title, summary, date, characters and files (pictures or a PDF)
+    PUT    /api/comics/{id}       {title, summary, date, characters, order};  DELETE;  POST .../pages: more pages
+    GET    /api/levels            the party's classes and levels, and the level-ups;  POST /api/levels/read {redo}: from the sheets
+    POST   /api/levels/up         {session, choices}: everyone up one;  POST /api/levels/undo/{id};  PUT /api/levels/{character}
+    GET    /api/recaps            every session's "Previously on...", oldest first;  POST /api/recaps/write: the missing ones (LLM)
+    PUT    /api/recaps/{session}  {happened, stopped, open};  POST .../voice: the DM's voice reads it;  GET .../audio
+    GET    /api/news              what's new since your last visit (sessions, NPCs, places, comics, level-ups, changes);  POST .../seen
     GET    /api/rules             the rulebooks, house rules and sessions;  POST adds a rule
     PUT    /api/rules/{id}        edit a rule;  DELETE removes it
     GET    /api/rules/sessions    the rules found in each session
     GET    /api/rules/books/{id}  a rulebook's contents;  /api/rules/books/{id}/{n} one of its rules
+    GET    /api/search?q=         the top bar's search: every page, glossary line, session line and rule with those words
     GET    /api/rules/search?q=   rules with those words;  /api/rules/moment?session=&at= the lines around one
     POST   /api/rules/extract     find the rules in new sessions (LLM);  GET: how far it has got
     POST   /api/chat              {"question", "history", "mode", "scope", "focus"} -> server-sent events
@@ -115,9 +126,11 @@ from ..rag.glossary import add_line, add_spelling, glossary_sections, name_secti
 from ..llm.base import LLMUnavailable
 from ..rag.lore import (CHARACTER_FIELDS, FIELDS, TOPICS, check_suggestion, draft_merge, find_npcs, find_places,
                         plan_npc_search, plan_place_search)
-from ..rag.art import TYPES as ART_TYPES
+from ..rag.art import PAGES as ART_PAGES, TYPES as ART_TYPES
 from ..rag.party import PORTRAIT_TYPES, VIDEO_TYPES, image_version, pick_picture, pick_voice
 from ..rag.rules import _read_json, _write_json, extract_sessions, plan_extraction
+from ..rag.levels import CLASSES as LEVEL_CLASSES, read_levels, sheet_text as level_sheet_text
+from ..rag.recaps import plan_recaps, previous, story_sessions, voiced_text, write_recap
 from ..rag.stories import Stories, read_story, story_status, with_links
 from ..sessions import (parse_date, parse_name, parse_number, parse_time, session_date, session_name, session_number,
                         session_time, session_title, set_session_number, update_session)
@@ -125,10 +138,12 @@ from ..transcription.filters import normalize_arabic
 from ..transcription.speakers import default_speaker_map, is_skipped, load_speaker_map, map_speaker
 from .auth import ROLES, Auth, TooManyAttempts
 from .backup import Backups
-from .comics import cast, load_comics
+from .comics import add_comic, cast, change_comic, delete_comic, load_comics
 from .listen import Listening, Readings, parts, read_with, reading_key, speakable
 from .plans import FIELDS as PLAN_FIELDS, STATUSES as PLAN_STATUSES, Plans, Viewer
 from .privileges import PRIVILEGES, ROLE_ABOUT, Privileges
+from .search import search as search_site
+from .news import Visits, whats_new
 from .images import sized
 from .sound import Sound
 from .voice_clone import ElevenLabs, VoiceCloneError, find_keys, owns
@@ -252,6 +267,53 @@ class MapChange(BaseModel):
     place: str | None = None       # the place this map shows ("" for none)
 
 
+class RecapEdit(BaseModel):
+    happened: str | None = None
+    stopped: str | None = None
+    open: list[str] | None = None
+
+
+class LevelsRead(BaseModel):
+    redo: bool = False             # read again the characters that have a level already
+
+
+class ClassLevel(BaseModel):
+    name: str
+    subclass: str = ""
+    level: int = 1
+
+
+class LevelsSet(BaseModel):
+    classes: list[ClassLevel]      # [] forgets their level
+
+
+class LevelChoice(BaseModel):
+    name: str = ""                 # the class they go up in ("" for their only one)
+    subclass: str = ""
+
+
+class LevelUp(BaseModel):
+    session: str                   # the session it happened in
+    choices: dict[str, LevelChoice] = {}   # character id -> the class they go up in, and its subclass
+
+
+class ComicChange(BaseModel):
+    title: str | None = None
+    summary: str | None = None
+    date: str | None = None
+    characters: list[str] | None = None
+    order: list[int] | None = None   # the pages kept, by their numbers now, in the order wanted
+
+
+class MapPlace(BaseModel):
+    id: str
+    name: str = ""
+
+
+class MapsOrder(BaseModel):
+    maps: list[MapPlace]           # in the order wanted, each with its name
+
+
 class PinRequest(BaseModel):
     x: float | None = None         # where, as a share of the picture's width and height
     y: float | None = None
@@ -346,6 +408,11 @@ class CloneRequest(BaseModel):
     clean: bool = False                       # the background noise comes out first
 
 
+class LineChange(BaseModel):
+    on: bool | None = None                    # off: kept, never said
+    page: str | None = None
+
+
 class SayRequest(BaseModel):
     text: str
     sample: str = ""                          # the sample to say it from (this PC); "" for the one in its [mood]
@@ -357,6 +424,8 @@ class SoundChanges(BaseModel):
     mute: bool | None = None
     greeting: str | None = None
     answers: bool | None = None
+    recaps: bool | None = None
+    lines: bool | None = None
     voice: str | None = None
     voice_name: str | None = None
 
@@ -653,7 +722,8 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
     def with_lore(card: dict) -> dict:
         """A title or summary the players wrote takes the place of the roster's."""
         written = lore.character(card["id"])["fields"]
-        return card | {k: written[k] for k in ("title", "summary") if written.get(k)} | {"written": sorted(written)}
+        return card | {k: written[k] for k in ("title", "summary") if written.get(k)} | {
+            "written": sorted(written), "levels": lore.levels.get(card["id"])}
 
     @app.get("/api/party")
     def party_list():
@@ -718,6 +788,88 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
         threading.Thread(target=_read_story, args=(c, who(request)), daemon=True).start()
         return story_view(request, c)
 
+    # -- classes and levels: read from the sheets once, then milestones -------------------
+    level_job: dict = {"running": False, "done": 0, "total": 0, "errors": [], "found": 0}
+
+    def levels_view(request: Request) -> dict:
+        try:
+            characters = engine.party.characters
+        except ValueError:
+            characters = []
+        found = {c.id: x for c in characters if (x := lore.levels.get(c.id))}
+        return {"characters": found, "party_level": lore.levels.party_level(c.id for c in characters if c.role == "main"),
+                "history": lore.levels.history(), "classes": list(LEVEL_CLASSES),
+                "with_sheet": [c.id for c in characters if engine.party.sheet_path(c) is not None],
+                "can_level": can(request, "levels"), "reading": dict(level_job)}
+
+    def _read_levels(characters, by: str) -> None:
+        for c in characters:
+            try:
+                sheet = engine.party.sheet(c)
+                if not sheet or sheet.get("error"):
+                    raise ValueError("its sheet can't be read")
+                classes = read_levels(engine.story_llm, level_sheet_text(sheet["sections"]), c.name)
+                if classes:
+                    lore.levels.set(c.id, classes, by, source="sheet")
+                    level_job["found"] += 1
+                else:
+                    level_job["errors"].append(f"{c.name}: the sheet doesn't say")
+            except Exception as exc:  # noqa: BLE001 -- shown on the page
+                traceback.print_exc()
+                level_job["errors"].append(f"{c.name}: {sentence(str(exc)) if isinstance(exc, (LLMUnavailable, ValueError)) else type(exc).__name__}")
+            finally:
+                level_job["done"] += 1
+        level_job["running"] = False
+
+    @app.get("/api/levels")
+    def levels_get(request: Request):
+        return levels_view(request)
+
+    @app.post("/api/levels/read")
+    def levels_read(request: Request, req: LevelsRead):
+        """The AI reads each character's class and level from their sheet (those not known yet, or all with redo)."""
+        by = require(request, "levels", "level up the party")
+        if level_job["running"]:
+            raise HTTPException(409, "already reading the sheets")
+        todo = [c for c in engine.party.characters if engine.party.sheet_path(c) is not None
+                and (req.redo or not lore.levels.get(c.id))]
+        if not todo:
+            raise HTTPException(422, "every character with a sheet has a level already")
+        level_job.update(running=True, done=0, total=len(todo), errors=[], found=0)
+        threading.Thread(target=_read_levels, args=(todo, by), daemon=True).start()
+        return levels_view(request)
+
+    @app.put("/api/levels/{character_id}")
+    def levels_set(request: Request, character_id: str, req: LevelsSet):
+        """A character's classes, subclasses and levels, corrected by hand."""
+        by = require(request, "levels", "change the levels")
+        c = _character(character_id)
+        try:
+            lore.levels.set(c.id, [x.model_dump() for x in req.classes], by)
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+        return levels_view(request)
+
+    @app.post("/api/levels/up")
+    def levels_up(request: Request, req: LevelUp):
+        """Everyone with a level goes up one, in the class chosen for them, in that session."""
+        by = require(request, "levels", "level up the party")
+        try:
+            lore.levels.level_up([c.id for c in engine.party.characters], req.session,
+                                 {k: v.model_dump() for k, v in req.choices.items()}, by)
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+        return levels_view(request)
+
+    @app.post("/api/levels/undo/{step_id}")
+    def levels_undo(request: Request, step_id: str):
+        require(request, "levels", "undo a level-up")
+        try:
+            lore.levels.undo(step_id)
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+        return levels_view(request)
+
     @app.get("/api/party/{character_id}/portrait", include_in_schema=False)
     def party_portrait(request: Request, character_id: str, w: int | None = None, v: str = ""):
         path = engine.party.portrait(_character(character_id))
@@ -743,7 +895,60 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
 
     @app.get("/api/comics")
     def comics_list():
-        return {"comics": [_comic(c) for c in _comics()]}
+        return {"comics": [_comic(c) for c in _comics()], "max_mb": config.server.max_upload_mb}
+
+    comics_root = config.path(config.party.comics) or config.root / "assets" / "comics"
+
+    def comic_call(change, folder: str | None = None) -> dict:
+        """Run a change to the comics; the list after it, with the id of the comic in `folder` (titles make ids)."""
+        try:
+            folder = change() or folder
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+        comics = _comics()
+        made = next((c.id for c in comics if c.folder.name == folder), None)
+        return {"comics": [_comic(c) for c in comics], "id": made, "max_mb": config.server.max_upload_mb}
+
+    def comic_uploads(files: list[UploadFile]) -> list[tuple[str, bytes]]:
+        try:
+            return [read_upload(f) for f in files if f.filename]
+        except ValueError as exc:
+            raise HTTPException(413, str(exc)) from exc
+
+    def find_comic(comic_id: str):
+        comic = next((c for c in _comics() if c.id == comic_id), None)
+        if comic is None:
+            raise HTTPException(404, "no such comic")
+        return comic
+
+    @app.post("/api/comics")
+    def comics_add(request: Request, title: str = Form(""), summary: str = Form(""), date: str = Form(""),
+                   characters: list[str] = Form([]), files: list[UploadFile] = File(...)):
+        """A new comic from its pages, in the order sent, or from one PDF."""
+        require(request, "comics", "add comics")
+        uploads = comic_uploads(files)
+        return comic_call(lambda: add_comic(comics_root, title, uploads, summary=summary, date=date, characters=characters))
+
+    @app.put("/api/comics/{comic_id}")
+    def comics_change(request: Request, comic_id: str, req: ComicChange):
+        require(request, "comics", "change comics")
+        comic = find_comic(comic_id)
+        return comic_call(lambda: change_comic(comic, fields=req.model_dump(exclude_unset=True, exclude={"order"}),
+                                               order=req.order), comic.folder.name)
+
+    @app.post("/api/comics/{comic_id}/pages")
+    def comics_add_pages(request: Request, comic_id: str, files: list[UploadFile] = File(...)):
+        """More pages, after the last one."""
+        require(request, "comics", "change comics")
+        comic = find_comic(comic_id)
+        uploads = comic_uploads(files)
+        return comic_call(lambda: change_comic(comic, uploads=uploads), comic.folder.name)
+
+    @app.delete("/api/comics/{comic_id}")
+    def comics_delete(request: Request, comic_id: str):
+        require(request, "comics", "delete comics")
+        comic = find_comic(comic_id)
+        return comic_call(lambda: delete_comic(comics_root, comic) and None)
 
     @app.get("/api/comics/{comic_id}/pages/{number}", include_in_schema=False)
     def comic_page(request: Request, comic_id: str, number: int, w: int | None = None, v: str = ""):
@@ -850,7 +1055,7 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
         """Everything on their Picture and voice page; `extra` names what was just put up or said."""
         key = o["key"]
         view = art.view(key)
-        for item in (*view["pictures"], *view["samples"], *view["phrases"], *view["deleted"]):
+        for item in (*view["pictures"], *view["samples"], *view["phrases"], *view["lines"], *view["deleted"]):
             path = art.path(key, item)
             item["url"] = f"/api/art/{key}/items/{item['id']}?v={image_version(path)}" if path.is_file() else None
             item["video"] = path.suffix.lower() in VIDEO_TYPES
@@ -863,7 +1068,8 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
             "keys": [a.label for a in make_voice(o["names"])], "clone_key": env_name(o),
             "local": {"label": LocalVoice.label, "ready": bool(local_voice and local_voice.ready()),
                       "setup": "scripts\\setup_voice.cmd", "shortest": SHORTEST, "longest": LONGEST},
-            "cloning": key in cloning, "max_phrase": config.voices.max_phrase}
+            "cloning": key in cloning, "max_phrase": config.voices.max_phrase,
+            "pages": ART_PAGES, "line_types": ART_TYPES["line"]}
 
     def read_upload(upload_file: UploadFile) -> tuple[str, bytes]:
         name = safe_name(upload_file.filename or "")
@@ -974,6 +1180,53 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
         item, skipped = art_call(lambda: art.say(o["key"], accounts, text, who(request), f"{party} · {o['name']}",
                                                  sample=req.sample, spoken=spoken))
         return art_page(o, said=item["id"], switched=switched(skipped, item["key"]))
+
+    # -- lines for each page: what your character says as you open a page ---------------
+
+    @app.post("/api/art/{owner}/lines")
+    def art_add_lines(request: Request, owner: str, page: str = Form(...), files: list[UploadFile] = File(default=[]),
+                      phrase: str = Form(""), text: str = Form("")):
+        """New lines for a page: recordings, one of their clone's phrases, or text their clone says now."""
+        o = art_owner(request, owner)
+        added, rejected = [], {}
+        if phrase:
+            added.append(art_call(lambda: art.line_from(o["key"], phrase, page, who(request))))
+        if text.strip():
+            said = art_say(request, owner, SayRequest(text=text))
+            added.append(art_call(lambda: art.line_from(o["key"], said["said"], page, who(request))))
+            art_call(lambda: art.delete(o["key"], said["said"], who(request)))   # it lives on as the line
+        for upload_file in files:
+            try:
+                added.append(art.add_line(o["key"], page, *read_upload(upload_file), who(request)))
+            except ValueError as exc:
+                rejected[safe_name(upload_file.filename or "")] = sentence(str(exc))
+        if not added and not rejected:
+            raise HTTPException(422, "Add a recording, choose a phrase, or write what they should say.")
+        return art_page(o, added=[i["id"] for i in added], rejected=rejected)
+
+    @app.put("/api/art/{owner}/lines/{item_id}")
+    def art_change_line(request: Request, owner: str, item_id: str, req: LineChange):
+        o = art_owner(request, owner)
+        art_call(lambda: art.set_line(o["key"], item_id, on=req.on, page=req.page))
+        return art_page(o)
+
+    @app.get("/api/lines/{page}")
+    def page_line(request: Request, page: str, last: str = ""):
+        """A line of your own character's for the page you just opened, if they have one: never someone else's."""
+        mine = played(request.state.user)
+        line = art.pick_line(mine["key"], page, last) if mine and page in ART_PAGES else None
+        if not line:
+            return {"line": None}
+        path = art.path(mine["key"], line)
+        return {"line": {"id": line["id"], "text": line.get("text", ""),
+                         "url": f"/api/lines/{page}/{line['id']}?v={image_version(path)}"}}
+
+    @app.get("/api/lines/{page}/{item_id}", include_in_schema=False)
+    def page_line_audio(request: Request, page: str, item_id: str, v: str = ""):
+        mine = played(request.state.user)
+        if not mine:
+            raise HTTPException(404, "no such line")
+        return send_image(request, art_call(lambda: art.file(mine["key"], item_id)), None, v)
 
     # -- sound settings, and the chat's answers read aloud (sound.py, listen.py) -------
     # Answers are read with the player's own ElevenLabs keys alone: theirs pay for it.
@@ -1086,7 +1339,7 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
         accounts = listen_accounts(request)
         settings = sound.get(who(request))
         if settings["mute"]:
-            raise HTTPException(409, "Sound is muted: turn it on under Sound, bottom left.")
+            raise HTTPException(409, "Sound is muted: turn it on under Sound, in the menu at the top right.")
         text = speakable(req.text)
         if not text:
             raise HTTPException(422, "There's nothing to read in that answer.")
@@ -1116,6 +1369,125 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
             path = readings.get(reading_key(voice_key(voice), config.voices.model, text), read)
         except (ValueError, VoiceCloneError) as exc:
             raise HTTPException(422, sentence(str(exc))) from exc
+        return FileResponse(path, media_type="audio/mpeg", headers={"Cache-Control": "private, max-age=86400"})
+
+    # -- "Previously on...": each session's recap, read in the DM's voice (rag/recaps.py) ----
+    recaps = lore.recaps
+    recap_job: dict = {"running": False, "done": 0, "total": 0, "errors": []}
+    voicing: dict[str, dict] = {}          # a recap being read by the DM's voice: {running, error}
+
+    def recap_view(r: dict) -> dict:
+        key = r["session"]
+        heard = recaps.voiced(key, party)
+        job = voicing.get(key, {})
+        return {k: r.get(k) for k in ("session", "parts", "title", "happened", "stopped", "open", "written",
+                                      "edited", "edited_by", "model")} | {
+            "audio": f"/api/recaps/{key}/audio?v={image_version(recaps.audio(key))}" if heard else None,
+            "voicing": bool(job.get("running")), "voice_error": job.get("error")}
+
+    def recaps_view(request: Request) -> dict:
+        sessions = engine.party.sessions()
+        order = {s["key"]: n for n, s in enumerate(story_sessions(sessions))}
+        found = sorted((r for r in recaps.all() if r.get("session") in order), key=lambda r: order[r["session"]])
+        return {"recaps": [recap_view(r) for r in found], "missing": len(plan_recaps(recaps, sessions)),
+                "can_edit": can(request, "recaps"), "writing": dict(recap_job)}
+
+    def _write_recaps(todo: list[dict]) -> None:
+        roster = "\n".join(x for x in (engine.party.describe(lore.titles()), lore.levels.describe(engine.party.characters)) if x)
+        sessions = engine.party.sessions()
+        for s in todo:
+            try:
+                recaps.save(write_recap(engine.story_llm, s, party=party, roster=roster,
+                                        glossary=engine.glossary.current.text, before=previous(recaps, sessions, s["key"])))
+            except Exception as exc:  # noqa: BLE001 -- shown on the page
+                traceback.print_exc()
+                recap_job["errors"].append(f"{s['title']}: {sentence(str(exc)) if isinstance(exc, (LLMUnavailable, ValueError)) else type(exc).__name__}")
+                if isinstance(exc, LLMUnavailable):
+                    break
+            finally:
+                recap_job["done"] += 1
+        recap_job["running"] = False
+
+    def dm_reader() -> list:
+        """The DM's voice on this PC, which is free; an ElevenLabs key is never spent on a recap."""
+        if not art.clone_made("dm"):
+            raise HTTPException(422, "The DM's voice isn't made yet: the DM makes it on their Picture and voice page.")
+        accounts = [a for a in make_voice(["dm"]) if not isinstance(a, ElevenLabs)]
+        if not accounts:
+            raise HTTPException(422, "The DM's voice reads the recaps on this PC, and it isn't set up here: whoever "
+                                     "runs the site runs scripts\\setup_voice.cmd (free).")
+        return accounts
+
+    def _voice_recap(key: str, accounts) -> None:
+        job = voicing[key]
+        try:
+            recap = recaps.get(key)
+            text = voiced_text(recap, party)
+            # names said the way the glossary's "sounds like" says; the voice on this PC reads it a sentence at a time
+            audio = art.speak("dm", accounts, text, f"{party} · Dungeon Master",
+                              spoken=engine.glossary.current.spoken(text))[0]
+            recaps.keep_audio(key, audio, text)
+        except Exception as exc:  # noqa: BLE001 -- shown on the page
+            traceback.print_exc()
+            job["error"] = sentence(str(exc)) if isinstance(exc, (ValueError, VoiceCloneError)) else f"{type(exc).__name__}: {exc}"
+        finally:
+            job["running"] = False
+
+    @app.get("/api/recaps")
+    def recaps_list(request: Request):
+        return recaps_view(request)
+
+    @app.post("/api/recaps/write")
+    def recaps_write(request: Request):
+        """The AI writes the recaps still missing, oldest first, one session after another."""
+        require(request, "recaps", "write the recaps")
+        if recap_job["running"]:
+            raise HTTPException(409, "already writing the recaps")
+        todo = plan_recaps(recaps, engine.party.sessions())
+        if not todo:
+            raise HTTPException(422, "every session has its recap")
+        recap_job.update(running=True, done=0, total=len(todo), errors=[])
+        threading.Thread(target=_write_recaps, args=(todo,), daemon=True).start()
+        return recaps_view(request)
+
+    @app.put("/api/recaps/{key}")
+    def recaps_edit(request: Request, key: str, req: RecapEdit):
+        by = require(request, "recaps", "edit the recaps")
+        try:
+            recap = recaps.edit(key, req.model_dump(exclude_unset=True), by)
+        except KeyError as exc:
+            raise HTTPException(404, "no recap for that session") from exc
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+        return recap_view(recap)
+
+    @app.post("/api/recaps/{key}/voice")
+    def recaps_voice(request: Request, key: str):
+        """The DM's voice reads it, once: the first press of play makes it, and it's kept."""
+        recap = recaps.get(key)
+        if recap is None:
+            raise HTTPException(404, "no recap for that session")
+        if not recaps.voiced(key, party) and not voicing.get(key, {}).get("running"):
+            accounts = dm_reader()
+            voicing[key] = {"running": True, "error": None}
+            threading.Thread(target=_voice_recap, args=(key, accounts), daemon=True).start()
+        return recap_view(recap)
+
+    @app.get("/api/recaps/{key}", include_in_schema=False)
+    def recaps_one(key: str):
+        recap = recaps.get(key)
+        if recap is None:
+            raise HTTPException(404, "no recap for that session")
+        return recap_view(recap)
+
+    @app.get("/api/recaps/{key}/audio", include_in_schema=False)
+    def recaps_audio(key: str):
+        try:
+            path = recaps.audio(key)
+        except KeyError as exc:
+            raise HTTPException(404, "no such recap") from exc
+        if not path.is_file():
+            raise HTTPException(404, "not read aloud yet")
         return FileResponse(path, media_type="audio/mpeg", headers={"Cache-Control": "private, max-age=86400"})
 
     # -- backups (backup.py): admins see them, make one now, and download one -------------
@@ -1596,6 +1968,82 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
         e = entries[n]
         return {"book": book_id, "book_title": doc["title"], "n": n, "heading": e["heading"],
                 "location": e["location"], "text": e["text"], "prev": side(n - 1), "next": side(n + 1)}
+
+    # -- what's new since your last visit (news.py) -------------------------------------
+
+    visits = Visits(config.root / "data" / "visits.json")
+
+    def news_items() -> dict[str, list[dict]]:
+        """Every session, NPC, place, comic, level-up and accepted suggestion there is, newest first."""
+        order = session_order()
+        notes = lore.notes()
+        places = {n["note"]: n for n in notes if n.get("topic") == "Place"}
+        names = {c.id: c.name for c in engine.party.characters}
+        npcs = sorted(lore.npcs(), key=lambda n: n.get("added", ""), reverse=True)
+
+        def change_href(c):
+            if c["kind"] == "npc":
+                return f"#npcs/{c['target']}"
+            if c["kind"] == "note":
+                return "#places" if c["target"] in places else "#lore"
+            return f"#{c['target']}"
+
+        return {
+            "sessions": [{"id": i, "title": t, "sub": "", "href": f"#sessions/{i}"}
+                         for i, (_n, t) in sorted(order.items(), key=lambda kv: -kv[1][0])],
+            "npcs": [{"id": n["id"], "title": n["name"], "sub": n.get("summary", ""), "href": f"#npcs/{n['id']}"} for n in npcs],
+            "places": [{"id": k, "title": n.get("title", ""), "sub": n.get("kind", ""), "href": "#places",
+                        "query": n.get("title", "")} for k, n in places.items()],
+            "comics": [{"id": c.id, "title": c.title, "sub": c.summary or c.date, "href": f"#comics/{c.id}"}
+                       for c in reversed(_comics())],
+            "levels": [{"id": h["id"], "title": ", ".join(f"{names.get(x['character'], x['character'])} to level {x['level']}"
+                                                       for x in h["changes"]),
+                        "sub": f"After {order.get(h['session'], (0, h['session']))[1]}" if h.get("session") else "",
+                        "href": f"#{h['changes'][0]['character']}"} for h in lore.levels.history() if h.get("changes")],
+            "changes": [{"id": c["id"], "title": c.get("target_name", c["target"]),
+                         "sub": ("New, " if c.get("new") else "") + ", ".join(c.get("fields", {})) + f" · by {c.get('by', '')}",
+                         "href": change_href(c)} for c in reversed(lore.changes()) if c.get("suggestion")],
+        }
+
+    @app.get("/api/news")
+    def news(request: Request):
+        """What's new since their last visit; each look counts as being here (VISIT_GAP)."""
+        items = news_items()
+        fresh, before = visits.look(who(request) or "", {k: [i["id"] for i in v] for k, v in items.items()})
+        return {"groups": whats_new(fresh, items), "since": before}
+
+    @app.post("/api/news/seen")
+    def news_seen(request: Request):
+        items = news_items()
+        visits.look(who(request) or "", {k: [i["id"] for i in v] for k, v in items.items()}, clear=True)
+        return {"groups": [], "since": None}
+
+    @app.get("/api/search")
+    def search_everything(request: Request, q: str = ""):
+        """The top bar's search: pages, glossary lines, session lines and rules with every word; no LLM."""
+        q = q.strip()[:200]
+        if len(q) < 2:
+            return {"q": q, "groups": []}
+        party = engine.party
+        try:
+            characters = party.characters
+        except ValueError:
+            characters = []
+        try:
+            comics = load_comics(config.path(config.party.comics))
+        except ValueError:
+            comics = []
+        gloss = engine.glossary.path
+        found_rules = rules.search(engine.index, q, "books", limit=8) + rules.search(engine.index, q, "sessions", limit=4)
+        return search_site(
+            q, characters=characters, titles={c.id: lore.character(c.id)["fields"].get("title", "") for c in characters},
+            npcs=lore.npcs(), notes=lore.notes(), maps=lore.maps.all(), comics=comics,
+            glossary=gloss.read_text(encoding="utf-8") if gloss and gloss.is_file() else "",
+            sessions=party.sessions(), rules=found_rules,
+            spellings=[*engine.glossary.current.spellings, *(c.terms for c in characters),
+                       *([n["name"], *n.get("aliases", [])] for n in lore.npcs()),
+                       *([p["title"], *p.get("aliases", [])] for p in lore.places())],
+            plans=plans.visible(viewer(request)) if can(request, "see_plans") or not auth.enabled else [])
 
     @app.get("/api/rules/search")
     def rules_search(q: str = "", page: str = "books", books: str = ""):
@@ -2169,6 +2617,13 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
         by = require(request, "maps", "add maps")
         added = map_call(lambda: lore.maps.add(name, *read_upload(file), by))
         return maps_view(request, added=added["id"])
+
+    @app.put("/api/maps/order")
+    def maps_arrange(request: Request, req: MapsOrder):
+        """The maps' order on the Maps page (and for Previous and Next), with their names."""
+        by = require(request, "maps", "change the maps")
+        map_call(lambda: lore.maps.arrange([m.model_dump() for m in req.maps], by))
+        return maps_view(request)
 
     @app.put("/api/maps/{map_id}")
     def maps_change(request: Request, map_id: str, req: MapChange):

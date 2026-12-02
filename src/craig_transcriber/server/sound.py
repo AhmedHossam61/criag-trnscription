@@ -1,5 +1,5 @@
 """
-Each player's sound settings, under Sound (bottom left of the site). They're kept
+Each player's sound settings, under Sound (the menu at the top right of the site). They're kept
 on the server, so they follow the player to their phone:
 
     volume     0 to 100, for every sound the site plays
@@ -7,6 +7,8 @@ on the server, so they follow the player to their phone:
     greeting   how their character greets them: "voice" (the default), "full"
                (picture and voice, over the page) or "off"
     answers    the Listen button under the chat's answers (listen.py)
+    recaps     the play button on "Previously on..." (the DM's voice reading the last session)
+    lines      their character saying a line when they open a page (NPCs, Places, ...)
     voice      who reads the answers: "own" (their character's clone), a ready-made
                ElevenLabs voice's id, or "" for their account's first ready-made one
 
@@ -24,7 +26,8 @@ import threading
 from pathlib import Path
 
 GREETINGS = ("voice", "full", "off")
-DEFAULTS = {"volume": 100, "mute": False, "greeting": "voice", "answers": True, "voice": "", "voice_name": ""}
+DEFAULTS = {"volume": 100, "mute": False, "greeting": "voice", "answers": True, "recaps": True, "lines": True,
+            "voice": "", "voice_name": ""}
 
 
 def _checked(key: str, value):
@@ -33,7 +36,7 @@ def _checked(key: str, value):
         if isinstance(value, bool) or not isinstance(value, (int, float)) or not 0 <= value <= 100:
             raise ValueError("the volume goes from 0 to 100")
         return round(value)
-    if key in ("mute", "answers"):
+    if key in ("mute", "answers", "recaps", "lines"):
         if not isinstance(value, bool):
             raise ValueError(f"{key} is on or off")
         return value

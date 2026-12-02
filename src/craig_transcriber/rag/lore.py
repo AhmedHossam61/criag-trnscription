@@ -40,7 +40,9 @@ from . import prompts
 from .config import RagConfig
 from .documents import fmt_clock
 from .index import file_hash
+from .levels import Levels
 from .maps import Maps
+from .recaps import Recaps
 from .party import add_spellings, slug
 from .rules import _read_json, _write_json, batches, parse_clock, transcript_lines
 
@@ -175,6 +177,8 @@ class Lore:
         # (old, new, by): called when an NPC is renamed; the site has the glossary follow
         self.on_rename: Callable[[str, str, str], None] | None = None
         self.maps = Maps(config.path(config.lore.maps) or config.root / "data" / "Maps", self)
+        self.levels = Levels(self.dir / "levels.json")
+        self.recaps = Recaps(self.dir / "recaps")
 
     # -- files ----------------------------------------------------------------
 

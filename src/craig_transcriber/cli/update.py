@@ -14,7 +14,9 @@ The steps, in order, each doing only what's new:
     rules       the rules in the sessions not read yet                    (scribe rules extract)
     npcs        the NPCs in them                                          (scribe npcs find)
     places      the places in them                                        (scribe places find)
+    recaps      a "Previously on..." for each session without one         (scribe recaps write)
     stories     the characters' stories not read yet, or changed          (scribe stories read)
+    levels      the class and level of a character without one yet       (scribe levels read)
     index       new or changed files and all of the above, for the chats  (scribe rag ingest)
 
 Run it again any time: what's done is skipped. When the daily Gemini quota runs
@@ -37,10 +39,10 @@ from pathlib import Path
 
 from ..rag.config import DEFAULT_CONFIG, load_config
 
-STEPS = ("transcribe", "correct", "rules", "npcs", "places", "stories", "index")
+STEPS = ("transcribe", "correct", "rules", "npcs", "places", "recaps", "stories", "levels", "index")
 TITLES = {"transcribe": "Transcribe new recordings", "correct": "Correct them with Gemini",
-          "rules": "Find the rules in the sessions", "npcs": "Find the NPCs", "places": "Find the places",
-          "stories": "Read the characters' stories", "index": "Index it all for the chats"}
+          "rules": "Find the rules in the sessions", "npcs": "Find the NPCs", "places": "Find the places", "recaps": "Write the recaps",
+          "stories": "Read the characters' stories", "levels": "Read the classes and levels", "index": "Index it all for the chats"}
 CRAIG_ZIP = re.compile(r"craig-([A-Za-z0-9]+)-.*\.zip$", re.IGNORECASE)
 
 
@@ -130,10 +132,12 @@ def correct_args(outdir: Path, audio: Path) -> list[str]:
 
 def update(args) -> int:
     from . import correct as correct_cli
+    from . import levels as levels_cli
     from . import craig as craig_cli
     from . import npcs as npcs_cli
     from . import places as places_cli
     from . import rag as rag_cli
+    from . import recaps as recaps_cli
     from . import rules as rules_cli
     from . import stories as stories_cli
 
@@ -229,9 +233,24 @@ def update(args) -> int:
             if not run(main, conf + [command, "--no-index", *only, *dry]):
                 trouble.append(TITLES[step].lower())
 
+        elif step == "recaps":     # a session still being corrected waits, like the finders
+            only = []
+            if held:
+                from ..rag.party import Party
+                only = [x for s in Party(config).sessions() if s["id"] not in held for x in ("--session", s["id"])]
+                if not only:
+                    print("Every session is still being corrected: nothing to recap yet.")
+                    continue
+            if not run(recaps_cli.main, conf + ["write", *only, *dry]):
+                trouble.append("writing the recaps")
+
         elif step == "stories":
             if not run(stories_cli.main, conf + ["read", *dry]):
                 trouble.append("reading the stories")
+
+        elif step == "levels":     # once each: after that they go up on the site, by milestones
+            if not run(levels_cli.main, conf + ["read", *dry]):
+                trouble.append("reading the levels")
 
         elif step == "index":
             if args.dry_run:

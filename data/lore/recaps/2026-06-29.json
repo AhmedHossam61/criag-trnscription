@@ -1,0 +1,18 @@
+{
+ "happened": "The party returned to the main room, where an altar with an unlit candle appeared. After failing to open a door, they lit the candle, causing a force wave and opening a new path. Thalion sent Gaffar to scout, revealing stairs leading to a platform with a spherical object and a stone statue. Descending, the party placed five colored stones, activating a crown projection and awakening the first Warden, which Lord Riven quickly destroyed. The platform then descended further into a familiar room with bookshelves and a figure whose hand Kael noted resembled Lord Riven's, but darker. Vaelor awakened this second construct, also a Warden and a beacon guardian, which the party, with Lord Riven's help, defeated after a fierce battle. Following this, the party engaged in an intense battle against several Wisps, eventually defeating them all without suffering any casualties.",
+ "stopped": "The session ended with the party victorious, standing in the room where the Wisps were defeated, about to determine the loot from the encounter.",
+ "open": [
+  "What is the connection between the defeated Wardens and Lord Riven's darker hand?",
+  "What is the nature of the \"beacon\" the Wardens were guarding?",
+  "What treasures await the party from the Wisp encounter?",
+  "What lies beyond the glass door in the Warden's room?"
+ ],
+ "session": "2026-06-29",
+ "parts": [
+  "2026-06-29"
+ ],
+ "title": "Session 2026-06-29",
+ "model": "gemini-2.5-flash",
+ "written": "2026-12-01 20:51",
+ "calls": 3
+}

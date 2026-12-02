@@ -1,7 +1,7 @@
 {
  "note": "eldmer",
  "topic": "Place",
- "title": "Eldmer",
+ "title": "Eldmore",
  "text": "A city mentioned as the hometown of the masked card dealer, Dealer Greed.",
  "aliases": [
   "إلدمر"
@@ -29,5 +29,8 @@
  ],
  "found": true,
  "by": "",
- "added": "2026-12-01"
+ "added": "2026-12-01",
+ "edited_by": "Ahmed",
+ "edited": "2026-12-01",
+ "accepted_by": "Ahmed"
 }

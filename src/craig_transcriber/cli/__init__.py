@@ -12,6 +12,8 @@
     scribe npcs      finding the NPCs the party has met in the session transcripts
     scribe places    finding the places the party has been or heard of in the transcripts
     scribe stories   reading each character's story for their timeline and the people in it
+    scribe levels    the party's classes and levels, read once from the sheets
+    scribe recaps    a "Previously on..." for each session, for the site's Home
     scribe serve     start the chat UI at http://127.0.0.1:8000
     scribe users     who can sign in to the site (needed before sharing it)
 
@@ -34,6 +36,8 @@ COMMANDS = {
     "npcs": "craig_transcriber.cli.npcs",
     "places": "craig_transcriber.cli.places",
     "stories": "craig_transcriber.cli.stories",
+    "levels": "craig_transcriber.cli.levels",
+    "recaps": "craig_transcriber.cli.recaps",
     "serve": "craig_transcriber.cli.serve",
     "users": "craig_transcriber.cli.users",
 }

@@ -10,6 +10,7 @@ A nightly backup of everything the site changes, as one zip in data/backups:
     data/transcripts/  the sessions, with the numbers and names given on the site
     data/Maps/         the maps, and the pins on them (maps.json)
     data/sound.json    each player's sound settings
+    assets/comics/     the comics, with the ones added on the site
 
 Left out: the rulebook PDFs (data/Books), the index (`scribe rag ingest` makes it
 again), the recordings, and what data/.cache keeps. It runs inside `scribe serve`
@@ -30,7 +31,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 INCLUDE = ("config", "data/lore", "data/plans", "data/rules", "data/art", "data/documents", "data/transcripts",
-           "data/Maps", "data/sound.json")
+           "data/Maps", "data/sound.json", "assets/comics")
 # Already squeezed: stored as they are, which is as small and much quicker
 STORED = {".png", ".jpg", ".jpeg", ".jfif", ".webp", ".gif", ".mp4", ".webm", ".mp3", ".m4a", ".ogg", ".opus", ".aac",
           ".pdf", ".docx", ".zip", ".npz"}

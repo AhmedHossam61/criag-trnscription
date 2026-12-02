@@ -17,9 +17,8 @@
 <body class="read-only">
 <div class="app" id="app">
 
-  <aside class="rail" id="rail" aria-label="Conversations and library">
-    <div class="resizer" id="rail-resizer" role="separator" aria-orientation="vertical" tabindex="0"
-         aria-label="Resize the left panel" title="Drag to resize · double-click to reset"></div>
+  <!-- One bar across the top: every page in a menu. On a phone the menus move to a bar along the bottom. -->
+  <header class="masthead" id="masthead">
     <a class="brand" id="brand" href="#" title="Home">
       <!--sigil--><!-- An eye inside a ward-stone: "vakt" is the watch, the one who keeps guard. -->
       <svg class="sigil" viewBox="0 0 32 32" aria-hidden="true">
@@ -33,77 +32,55 @@
       </span>
     </a>
 
-    <button class="btn btn-primary new-chat" id="new-chat" type="button">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.5h14v10H10l-4 3.5v-3.5H5z"/><path d="M12 8.5v4M10 10.5h4"/></svg>
-      Ask a question
-    </button>
-
     <nav class="nav" id="nav" aria-label="Pages">
-      <div class="nav-top">
-        <a class="party-row" id="home-link" href="#">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4.5l8 6.5"/><path d="M6.5 9.5v10h11v-10"/><path d="M10.2 19.5v-5h3.6v5"/></svg>
-          <span class="n">Home</span>
+      <a class="party-row nav-item" id="home-link" href="#">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4.5l8 6.5"/><path d="M6.5 9.5v10h11v-10"/><path d="M10.2 19.5v-5h3.6v5"/></svg><span class="nav-label">Home</span>
+      </a>
+      <details class="nav-group" id="group-party">
+        <summary><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="16.5" cy="9.5" r="2.4"/><path d="M15.6 14.1c2.5-.2 4.4 1.5 4.9 4.4"/></svg><span class="nav-label">Party</span></summary>
+        <div class="nav-panel"><ul class="party-list" id="party-list"></ul></div>
+      </details>
+      <details class="nav-group" id="group-chronicle">
+        <summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5h10.5a2 2 0 0 1 2 2v13H8a2 2 0 0 1-2-2z"/><path d="M6 17.5a2 2 0 0 1 2-2h10.5"/><path d="M9.5 8.5h5.5M9.5 11.5h4"/></svg><span class="nav-label">Chronicle</span></summary>
+        <div class="nav-panel"><ul class="party-list" id="chronicle-list"></ul></div>
+      </details>
+      <details class="nav-group" id="group-world">
+        <summary><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="m14.8 9.2-1.6 4-4 1.6 1.6-4z"/></svg><span class="nav-label">World</span></summary>
+        <div class="nav-panel"><ul class="party-list" id="world-list"></ul></div>
+      </details>
+      <details class="nav-group nav-extra" id="group-more">
+        <summary><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="1.4" class="fill"/><circle cx="12" cy="12" r="1.4" class="fill"/><circle cx="18" cy="12" r="1.4" class="fill"/></svg><span class="nav-label">More</span></summary>
+        <div class="nav-panel"></div>
+      </details>
+      <div class="nav-rest" id="nav-rest">
+      <details class="nav-group" id="group-reference">
+        <summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5.1 7.4 4.7 4.5 5v13c2.9-.3 5.5.1 7.5 1.5 2-1.4 4.6-1.8 7.5-1.5V5c-2.9-.3-5.5.1-7.5 1.5z"/><path d="M12 6.5v13"/></svg><span class="nav-label">Reference</span></summary>
+        <div class="nav-panel"><ul class="party-list" id="rules-list"></ul></div>
+      </details>
+      <details class="nav-group" id="group-questions">
+        <summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.5h14v10H10l-4 3.5v-3.5H5z"/><path d="M9 9.5h6M9 12h4"/></svg><span class="nav-label">Questions</span></summary>
+        <div class="nav-panel">
+          <button class="btn btn-primary new-chat" id="new-chat" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.5h14v10H10l-4 3.5v-3.5H5z"/><path d="M12 8.5v4M10 10.5h4"/></svg>
+            Ask a new question
+          </button>
+          <ol class="chat-list" id="chat-list"></ol>
+        </div>
+      </details>
+        <a class="party-row nav-item" id="plans-link" href="#plans" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 6.5h9M10.5 12h9M10.5 17.5h9"/><path d="m4 6.5 1.4 1.4L8 5.3M4 12l1.4 1.4L8 10.8M4 17.5l1.4 1.4L8 16.3"/></svg><span class="nav-label">Plans</span><span class="badge" id="plans-badge" hidden></span>
         </a>
-        <a class="party-row" id="plans-link" href="#plans" hidden>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 6.5h9M10.5 12h9M10.5 17.5h9"/><path d="m4 6.5 1.4 1.4L8 5.3M4 12l1.4 1.4L8 10.8M4 17.5l1.4 1.4L8 16.3"/></svg>
-          <span class="n">Plans</span><span class="badge" id="plans-badge" hidden></span>
-        </a>
-        <a class="party-row" id="suggest-link" href="#suggestions" hidden>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5h4l10.5-10.5-4-4L4.5 15.5z"/><path d="m13 7 4 4"/></svg>
-          <span class="n">Suggestions</span><span class="badge" id="suggest-badge" hidden></span>
+        <a class="party-row nav-item" id="suggest-link" href="#suggestions" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5h4l10.5-10.5-4-4L4.5 15.5z"/><path d="m13 7 4 4"/></svg><span class="nav-label">Suggestions</span><span class="badge" id="suggest-badge" hidden></span>
         </a>
       </div>
-      <details class="nav-group" id="group-party" open>
-        <summary>Party</summary>
-        <ul class="party-list" id="party-list"></ul>
-      </details>
-      <details class="nav-group" id="group-chronicle" open>
-        <summary>Chronicle</summary>
-        <ul class="party-list" id="chronicle-list"></ul>
-      </details>
-      <details class="nav-group" id="group-world" open>
-        <summary>World</summary>
-        <ul class="party-list" id="world-list"></ul>
-      </details>
-      <details class="nav-group" id="group-reference" open>
-        <summary>Reference</summary>
-        <ul class="party-list" id="rules-list"></ul>
-      </details>
-      <details class="nav-group" id="group-questions" open>
-        <summary>Your questions</summary>
-        <ol class="chat-list" id="chat-list"></ol>
-      </details>
     </nav>
 
-    <footer class="status" id="status">
-      <button class="status-line" id="status-toggle" type="button" aria-expanded="false" aria-controls="status-grid" title="The server's details">
-        <span class="dot" id="status-dot"></span><span id="status-main" aria-live="polite">Connecting…</span>
+    <div class="mast-tools">
+      <button class="search-btn" id="open-search" type="button" aria-label="Search everything (Ctrl+K)" title="Search everything (Ctrl+K)" aria-haspopup="dialog" aria-controls="search-pop">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg>
+        <span class="search-word">Search</span><kbd class="search-key">Ctrl K</kbd>
       </button>
-      <dl class="status-grid" id="status-grid" hidden></dl>
-      <!-- above its button, so opening it doesn't move the button away from the mouse -->
-      <div class="sound-panel" id="sound-panel" role="group" aria-label="Sound" hidden></div>
-      <div class="account" id="account" hidden>
-        <span class="account-name" id="account-name"></span>
-        <a class="link-btn" id="people-link" href="#people" hidden>People</a>
-        <a class="link-btn" id="privileges-link" href="#privileges" hidden>Privileges</a>
-        <button class="link-btn" id="sound-toggle" type="button" aria-expanded="false" aria-controls="sound-panel">Sound</button>
-        <form method="post" action="/logout"><button class="link-btn" type="submit">Sign out</button></form>
-      </div>
-    </footer>
-  </aside>
-
-  <main class="desk">
-    <header class="topbar">
-      <button class="icon-btn menu-btn" id="open-rail" type="button" aria-label="Show or hide the left panel" title="Show or hide the left panel">
-        <svg class="panel-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M9 5v14"/></svg>
-        <svg class="menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7h15M4.5 12h15M4.5 17h15"/></svg>
-        <span class="menu-label" aria-hidden="true">Menu</span>
-      </button>
-      <button class="home-btn" id="go-home" type="button" title="Back to the home page">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4.5l8 6.5"/><path d="M6.5 9.5v10h11v-10"/><path d="M10.2 19.5v-5h3.6v5"/></svg>
-        <span>Home</span>
-      </button>
-      <h1 class="chat-title" id="chat-title">Home</h1>
       <button class="icon-btn panel-btn" id="open-catalog" type="button" aria-label="Show or hide sources" title="Show or hide sources">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M15 5v14"/></svg>
         <span class="panel-long" id="panel-long" aria-hidden="true">Sources</span><span class="panel-short" id="panel-short" aria-hidden="true">Sources</span>
@@ -111,7 +88,44 @@
       <button class="icon-btn" id="theme" type="button" aria-label="Switch theme" title="Theme: system">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 5a7 7 0 0 1 0 14z" class="fill"/></svg>
       </button>
-    </header>
+      <details class="nav-group account-menu" id="account-menu">
+        <summary title="You, Sound, and the server">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5c.9-3.6 3.6-5.5 7-5.5s6.1 1.9 7 5.5"/></svg><span class="nav-label" id="account-short">Site</span><span class="dot" id="account-dot"></span>
+        </summary>
+        <div class="nav-panel">
+          <footer class="status" id="status">
+            <div class="account" id="account" hidden>
+              <span class="account-name" id="account-name"></span>
+              <a class="link-btn" id="people-link" href="#people" hidden>People</a>
+              <a class="link-btn" id="privileges-link" href="#privileges" hidden>Privileges</a>
+              <form method="post" action="/logout"><button class="link-btn" type="submit">Sign out</button></form>
+            </div>
+            <button class="link-btn sound-btn" id="sound-toggle" type="button" aria-expanded="false" aria-controls="sound-panel">Sound</button>
+            <div class="sound-panel" id="sound-panel" role="group" aria-label="Sound" hidden></div>
+            <button class="status-line" id="status-toggle" type="button" aria-expanded="false" aria-controls="status-grid" title="The server's details">
+              <span class="dot" id="status-dot"></span><span id="status-main" aria-live="polite">Connecting…</span>
+            </button>
+            <dl class="status-grid" id="status-grid" hidden></dl>
+          </footer>
+        </div>
+      </details>
+    </div>
+  </header>
+
+  <main class="desk">
+    <h1 class="chat-title visually-hidden" id="chat-title">Home</h1>
+
+    <div class="search-pop" id="search-pop" role="dialog" aria-modal="true" aria-label="Search everything" hidden>
+      <div class="search-box">
+        <div class="search-row">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg>
+          <input id="search-input" type="search" dir="auto" autocomplete="off" spellcheck="false"
+                 placeholder="Names, places, rules, what was said…" aria-label="Search everything" aria-controls="search-results">
+          <button class="link-btn" id="close-search" type="button">Close</button>
+        </div>
+        <div class="search-results" id="search-results" aria-live="polite"></div>
+      </div>
+    </div>
 
     <div class="thread" id="thread" aria-live="polite"></div>
     <div class="profile" id="profile" hidden></div>

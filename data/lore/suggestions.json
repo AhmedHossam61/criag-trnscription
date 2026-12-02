@@ -387,6 +387,50 @@
    "decided": "2026-11-29 23:14",
    "reply": "",
    "seen": true
+  },
+  {
+   "id": "s-2bf036dc",
+   "kind": "note",
+   "target": "eldmer",
+   "target_name": "Eldmer",
+   "fields": {
+    "title": "Eldmore"
+   },
+   "before": {
+    "title": "Eldmer"
+   },
+   "source": "",
+   "by": "Ahmed",
+   "created": "2026-12-01 19:05",
+   "status": "accepted",
+   "change": "h-20138238",
+   "new": false,
+   "decided_by": "Ahmed",
+   "decided": "2026-12-01 19:05",
+   "reply": "",
+   "seen": true
+  },
+  {
+   "id": "s-076300ce",
+   "kind": "note",
+   "target": "the-village-of-analube",
+   "target_name": "The village of Analube",
+   "fields": {
+    "text": "This is Where Leo the small by told the Party that he lives in."
+   },
+   "before": {
+    "text": ""
+   },
+   "source": "",
+   "by": "Ahmed",
+   "created": "2026-12-01 19:06",
+   "status": "accepted",
+   "change": "h-d0c87c1d",
+   "new": false,
+   "decided_by": "Ahmed",
+   "decided": "2026-12-01 19:06",
+   "reply": "",
+   "seen": true
   }
  ]
 }

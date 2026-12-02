@@ -95,7 +95,7 @@ def test_whose_key_it_is():
 def test_sound_settings_are_kept_for_each_player(engine):
     with client(engine, "Seif") as seif, client(engine, "Abdo") as abdo:
         assert seif.get("/api/status").json()["sound"] == {"volume": 100, "mute": False, "greeting": "voice",
-                                                         "answers": True, "voice": "", "voice_name": ""}
+                                                         "answers": True, "recaps": True, "lines": True, "voice": "", "voice_name": ""}
         r = seif.put("/api/sound", json={"volume": 40, "greeting": "full"}).json()
         assert r["settings"]["volume"] == 40 and r["settings"]["greeting"] == "full" and r["settings"]["answers"]
         assert abdo.get("/api/sound").json()["settings"]["volume"] == 100          # each their own

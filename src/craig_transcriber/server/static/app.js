@@ -212,7 +212,7 @@ function confirmButton(button, label, action) {
 
 const xIcon = () => el("span", { html: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>' });
 
-const RECENT_QUESTIONS = 5;   // listed in the left panel before "All"
+const RECENT_QUESTIONS = 5;   // listed under Questions before "All"
 
 function renderChatList() {
   const list = $("#chat-list");
@@ -496,11 +496,10 @@ function renderAll() {
 
 const app = $("#app");
 
-// Side panel widths and which are hidden, remembered per browser. Wide screens
-// only: below 1180px the sources, and below 760px the left panel, slide over
-// the page instead.
+// The side panel's width and whether it's hidden, remembered per browser. Wide
+// screens only: below 1180px it slides over the page instead.
 const LAYOUT_KEY = "lorekeeper.layout";
-const LAYOUT_DEFAULT = { rail: 272, catalog: 380, railHidden: false, catalogHidden: false };
+const LAYOUT_DEFAULT = { catalog: 380, catalogHidden: false };
 const layout = { ...LAYOUT_DEFAULT, ...storage.get(LAYOUT_KEY, {}) };
 const WIDE = "(min-width: 1181px)", NARROW = "(max-width: 760px)";
 const DESK_MIN = 360;   // the questions column never gets narrower than this
@@ -508,25 +507,21 @@ const DESK_MIN = 360;   // the questions column never gets narrower than this
 // Beside the questions a panel shares the width with them; sliding over the page (on
 // small screens) it keeps its own, and the CSS fits it to the screen.
 function clampWidths() {
-  const room = innerWidth - DESK_MIN, wide = matchMedia(WIDE).matches, narrow = matchMedia(NARROW).matches;
-  layout.rail = Math.round(Math.min(Math.max(layout.rail, 200), 480, narrow ? 480 : room - (wide ? 280 : 0)));
-  layout.catalog = Math.round(Math.min(Math.max(layout.catalog, 280), wide ? room - (layout.railHidden ? 0 : layout.rail) : 900));
+  layout.catalog = Math.round(Math.min(Math.max(layout.catalog, 280), matchMedia(WIDE).matches ? innerWidth - DESK_MIN : 900));
 }
 
 function applyLayout(save = true) {
   clampWidths();
-  app.style.setProperty("--rail-w", `${layout.rail}px`);
   app.style.setProperty("--catalog-w", `${layout.catalog}px`);
-  app.classList.toggle("rail-collapsed", layout.railHidden);
   app.classList.toggle("catalog-collapsed", layout.catalogHidden);
-  const widened = layout.catalog >= Math.round((innerWidth - (layout.railHidden ? 0 : layout.rail)) * 0.55) - 1;
+  const widened = layout.catalog >= Math.round(innerWidth * 0.55) - 1;
   $("#widen-catalog").classList.toggle("on", widened);
   $("#widen-catalog").title = $("#widen-catalog").ariaLabel = widened ? "Narrow this panel" : "Widen this panel";
   if (save) storage.set(LAYOUT_KEY, layout);
 }
 
 function makeResizer(handle, side) {
-  const widthAt = (x) => (side === "rail" ? x : innerWidth - x);
+  const widthAt = (x) => innerWidth - x;
   handle.addEventListener("pointerdown", (e) => {
     e.preventDefault();
     handle.setPointerCapture(e.pointerId);
@@ -546,7 +541,7 @@ function makeResizer(handle, side) {
   handle.addEventListener("dblclick", () => { layout[side] = LAYOUT_DEFAULT[side]; applyLayout(); });
   handle.addEventListener("keydown", (e) => {
     const step = e.shiftKey ? 80 : 24;
-    const grow = side === "rail" ? "ArrowRight" : "ArrowLeft", shrink = side === "rail" ? "ArrowLeft" : "ArrowRight";
+    const grow = "ArrowLeft", shrink = "ArrowRight";
     if (e.key !== grow && e.key !== shrink) return;
     e.preventDefault();
     layout[side] += e.key === grow ? step : -step;
@@ -554,16 +549,60 @@ function makeResizer(handle, side) {
   });
 }
 
-function closePanels() { app.classList.remove("rail-open", "catalog-open"); $("#scrim").hidden = true; }
-function openRail() { if (matchMedia("(max-width: 760px)").matches) { app.classList.add("rail-open"); $("#scrim").hidden = false; } }
+function closePanels() { app.classList.remove("catalog-open"); $("#scrim").hidden = true; closeMenus(); }
 // The side panel opens only when asked for: a source, a citation, a moment, a page of a comic.
 function openCatalog() {
   if (matchMedia("(max-width: 1180px)").matches) { app.classList.add("catalog-open"); $("#scrim").hidden = false; }
   else if (layout.catalogHidden) { layout.catalogHidden = false; applyLayout(); }
 }
 
-/* ------------------------------------------------------------- left panel */
-// Every page in one list, in groups that fold; the page open now is marked in it.
+/* ------------------------------------------------------------------ menus */
+// Every page is in the bar across the top: Home, then menus (Party, Chronicle,
+// World, Reference, Questions), Plans and Suggestions; you, Sound and the server
+// in the menu at the right. One menu is open at a time; Escape, a click anywhere
+// else or going to a page closes it. On a phone the menus sit in a bar along the
+// bottom, and Reference, Questions, Plans and Suggestions move under More.
+
+const menus = () => [...document.querySelectorAll("#masthead details.nav-group")];
+
+function closeMenus(except = null) {
+  for (const d of menus()) if (d.open && d !== except && !d.contains(except)) d.open = false;
+}
+
+function wireMenus() {
+  for (const d of menus()) {
+    d.addEventListener("toggle", () => { if (d.open) closeMenus(d); });
+  }
+  document.addEventListener("click", (e) => {
+    if (!e.target.isConnected) return;          // a list drawn again under the click
+    if (!e.target.closest("#masthead details.nav-group[open]")) closeMenus();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || !$("#sound-panel").hidden) return;
+    const open = menus().filter((d) => d.open).pop();      // the innermost
+    if (!open) return;
+    open.open = false;
+    open.querySelector("summary").focus();
+  }, true);
+  // a phone: the rest of the menus under More, and back on a wider screen
+  const narrow = matchMedia(NARROW);
+  const place = () => {
+    const rest = $("#nav-rest");
+    if (narrow.matches) $("#group-more .nav-panel").append(rest);
+    else $("#group-more").after(rest);
+    closeMenus();
+  };
+  narrow.addEventListener("change", place);
+  place();
+}
+
+// On a phone, More shows when Plans or Suggestions have something waiting.
+function markMore() {
+  $("#group-more").classList.toggle("has-news", !$("#plans-badge").hidden || !$("#suggest-badge").hidden);
+}
+
+/* ------------------------------------------------------------- page lists */
+// Every page in its menu; the page open now is marked in it, and its menu in the bar.
 
 function navRow(href, name, sub = "") {
   return el("li", {}, el("a", { class: "party-row", href },
@@ -580,6 +619,7 @@ function navKey(v) {
   if (v.kind === "art") return v.id === "dm" ? "#" : navKey({ kind: "character", id: v.id });
   if (v.kind === "npc") return "#npcs";
   if (v.kind === "map") return "#maps";
+  if (v.kind === "recaps") return "#sessions";
   if (v.kind === "comic") return "#comics";
   if (v.kind === "book") return `#rules/book/${v.id}`;
   if (v.kind === "rules") return v.page === "sessions" ? "#rules/sessions" : "#rules";
@@ -598,17 +638,16 @@ function markNav() {
   for (const item of document.querySelectorAll("#chat-list .chat-item")) {
     item.classList.toggle("active", state.view.kind === "chat" && item.dataset.id === String(state.currentId));
   }
+  for (const d of menus()) {
+    d.querySelector("summary").classList.toggle("active", Boolean(d.querySelector("a.party-row.active, .chat-item.active")));
+  }
 }
 
-// Folded groups, and whether the server's details are open, stay that way in this browser.
+// Whether the server's details are open stays that way in this browser.
 function restoreNav() {
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem("lorekeeper.nav")) || {}; } catch (e) {}
   const keep = () => { try { localStorage.setItem("lorekeeper.nav", JSON.stringify(saved)); } catch (e) {} };
-  for (const group of document.querySelectorAll(".nav-group")) {
-    if (saved[group.id] === false) group.open = false;
-    group.addEventListener("toggle", () => { saved[group.id] = group.open; keep(); });
-  }
   const toggle = $("#status-toggle"), grid = $("#status-grid");
   const show = (open) => { grid.hidden = !open; toggle.setAttribute("aria-expanded", open); };
   show(Boolean(saved.status));
@@ -685,6 +724,12 @@ async function drawSound() {
     return el("label", {}, radio, ` ${label}`);
   });
 
+  const switchBox = (key, label) => {
+    const box = el("input", { type: "checkbox", checked: s[key], disabled: s.mute });
+    box.addEventListener("change", () => saveSound({ [key]: box.checked }));
+    return el("label", { class: "sound-check" }, box, ` ${label}`);
+  };
+
   const close = el("button", { class: "link-btn", type: "button", text: "Close" });
   close.addEventListener("click", () => { showSound(false); $("#sound-toggle").focus(); });
 
@@ -695,6 +740,8 @@ async function drawSound() {
     el("fieldset", { disabled: s.mute },
       el("legend", { text: "Your greeting" }), greetings,
       el("p", { text: "When you sign in, and when you come back after a while. A browser may hold the voice back until your first click." })),
+    switchBox("recaps", "The recap's play button (Previously on…, in the DM's voice)"),
+    switchBox("lines", "Your character speaks when you open a page"),
     answersSound(s),
     el("p", { class: "sound-said", role: "status" }),
   ].filter(Boolean));
@@ -724,7 +771,7 @@ function answersSound(s) {
     const src = pick.value === "own" ? own && own.hear : v && v.preview;
     if (!src) return soundSaid(pick.value === "own" ? `${own.name} has no greeting voice to hear yet.` : "That voice has no sample to hear.");
     if (soundLevel() === 0) return soundSaid("Sound is off: turn it up first.");
-    const sample = new Audio(src);
+    const sample = sound.track(new Audio(src));
     sample.volume = soundLevel();
     sample.play().catch(() => soundSaid("The browser didn't let it play."));
   });
@@ -753,15 +800,13 @@ function answersSound(s) {
     hint);
 }
 
-// Every question, in the left panel: slide it in on phones, unhide it on wide screens.
+// Every question, in the Questions menu (under More, on a phone).
 function revealQuestions() {
-  const group = $("#group-questions");
-  group.open = true;
   state.allQuestions = true;
   renderChatList();
-  if (matchMedia(NARROW).matches) openRail();
-  else if (layout.railHidden) { layout.railHidden = false; applyLayout(); }
-  group.scrollIntoView({ block: "nearest", behavior: calm() ? "auto" : "smooth" });
+  if (matchMedia(NARROW).matches) $("#group-more").open = true;
+  $("#group-questions").open = true;
+  $("#group-questions summary").focus();
 }
 
 function selectMessage(i, reveal = false) {
@@ -1040,7 +1085,7 @@ function renderHome() {
     seal, el("div", { class: "rooms", id: "rooms" })));
   $("#profile").scrollTop = 0;
   fillHome();
-  Promise.allSettled([loadParty(), loadComics(), loadRules(), loadSessions(), loadNpcs(), loadLore()]).then(fillHome);
+  Promise.allSettled([loadParty(), loadComics(), loadRules(), loadSessions(), loadNpcs(), loadLore(), loadLevels(), loadRecaps(), loadNews()]).then(fillHome);
 }
 
 function fillHome() {
@@ -1049,7 +1094,7 @@ function fillHome() {
   $("#census").textContent = census();
   bannerFigures();
   if (planOpen() && !state.plansAsked) { state.plansAsked = true; loadPlans().then(fillHome, () => {}); }
-  rooms.replaceChildren(...[partyRoom(), youRoom(), plansRoom(), sessionsRoom(), npcRoom(), rulesRoom(), loreRoom(), questionsRoom(),
+  rooms.replaceChildren(...[newsRoom(), recapRoom(), partyRoom(), levelsRoom(), youRoom(), plansRoom(), sessionsRoom(), npcRoom(), rulesRoom(), loreRoom(), questionsRoom(),
     comicsRoom(), libraryRoom()].filter(Boolean));
 }
 
@@ -1737,7 +1782,7 @@ async function renderSessions() {
   const box = $("#profile");
   loadSessions.reset();
   let all;
-  try { [all] = await Promise.all([loadSessions(), loadParty().catch(() => null), loadNpcs().catch(() => null)]); }
+  try { [all] = await Promise.all([loadSessions(), loadParty().catch(() => null), loadNpcs().catch(() => null), loadLevels().catch(() => null), loadRecaps().catch(() => null)]); }
   catch (e) { box.replaceChildren(el("div", { class: "profile-inner" }, el("div", { class: "error-box", role: "alert", text: e.message }))); return; }
   if (state.view.kind !== "sessions") return;
   renderPartyList();
@@ -1802,6 +1847,8 @@ function sessionCard(d, top) {
       ? el("p", { class: "muted small", text: `No notes for it yet. A file in data/documents/sessions named “Session ${d.number}” shows here.` }) : null,
     table.length ? el("div", { class: "session-row" }, el("span", { class: "meet-label", text: "At the table" }), el("div", { class: "seats" }, table)) : null,
     named.length ? el("div", { class: "session-row" }, el("span", { class: "meet-label", text: "Comes up" }), comesUp(named)) : null,
+    sessionRecap(d),
+    sessionLevels(d),
     d.rulings ? el("div", { class: "session-row" }, el("span", { class: "meet-label", text: "Rulings" }),
       el("a", { href: "#rules/sessions", onclick: () => { state.nextRuleSession = d.session; } }, plural(d.rulings, "ruling"))) : null,
   ];
@@ -2001,7 +2048,7 @@ function renderPartyList() {
     el("a", { class: "party-row", href: `#${c.id}` }, avatar(c, "sm"),
       el("span", { class: "who-text" },
         el("span", { class: "n", text: c.name }),
-        el("span", { class: "s", text: c.title || (c.player ? `played by ${c.player}` : "") }))))));
+        el("span", { class: "s", text: (levelOf(c) && levelOf(c).text) || c.title || (c.player ? `played by ${c.player}` : "") }))))));
   items.push(navRow("#companions", "Companions", companions().length ? plural(companions().length, "companion") : "none yet"));
   $("#party-list").replaceChildren(...items);
   const npcs = state.npcs && state.npcs.npcs, starred = npcs ? npcs.filter((n) => n.starred).length : 0;
@@ -2363,7 +2410,8 @@ async function renderProfile(id) {
     el("p", { class: "muted", text: "Opening the page…" })));
   renderAppearances(null);
   let c;
-  try { c = await api(`/api/party/${encodeURIComponent(id)}`); }
+  const levelsReady = loadLevels().catch(() => null);     // the level's history, and the DM's Correct
+  try { c = await api(`/api/party/${encodeURIComponent(id)}`); await levelsReady; }
   catch (e) {
     box.replaceChildren(el("div", { class: "profile-inner" }, el("div", { class: "error-box", role: "alert", text: e.message })));
     return;
@@ -2379,6 +2427,7 @@ async function renderProfile(id) {
     el("div", { class: "profile-top" + (c.picture ? " has-figure" : "") },
       el("div", { class: "profile-main" },
         profileHero(c, face || flyTo(avatar(c, "xl"))),
+        levelBlock(c),
         c.summary ? el("p", { class: "summary", dir: "auto", text: c.summary }) : null,
         el("div", { class: "ask-row" }, el("span", { class: "meet-label", text: "Ask" }),
           characterQuestions(c).map((q) => el("button", { class: "ask-chip", type: "button", onclick: () => askFresh(q) }, q)))),
@@ -2436,7 +2485,7 @@ const SPEAKER = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5
 
 // A voice to hear, and stop again. With `timed`, how long it is shows once known.
 function hearButton(src, label, { timed = false } = {}) {
-  const audio = el("audio", { src, preload: timed ? "metadata" : "none" });
+  const audio = sound.track(el("audio", { src, preload: timed ? "metadata" : "none" }));
   const text = el("span", { class: "voice-label", text: label });
   const time = timed ? el("span", { class: "voice-time" }) : null;
   const button = el("button", { class: "voice-btn", type: "button", "aria-pressed": "false" },
@@ -2517,8 +2566,8 @@ function stopReading() {
 async function readAloud(conv, i, key, button) {
   stopReading();
   for (const other of document.querySelectorAll(".voice-btn audio")) other.pause();
-  const me = reading = { key, button, audio: new Audio(), state: "loading", note: "" };
-  if (soundLevel() === 0) { reading = null; return paintReading(me, "Sound is off: turn it up under Sound, bottom left."); }
+  const me = reading = { key, button, audio: sound.track(new Audio()), state: "loading", note: "" };
+  if (soundLevel() === 0) { reading = null; return paintReading(me, "Sound is off: turn it up under Sound, in the menu at the top right."); }
   // A phone plays only what a tap started: a moment of silence now lets the answer play once it's ready
   me.audio.src = SILENCE;
   me.audio.play().catch(() => {});
@@ -2591,7 +2640,7 @@ function drawArt(a, note = null) {
   const base = `/api/art/${encodeURIComponent(a.owner)}`;
   const dm = a.owner === "dm", whose = dm ? "the DM's" : `${a.name}'s`, greeted = dm ? "the DM" : `${a.name}'s player`;
   const clip = (s, n = 40) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
-  const named = (item) => `“${item.kind === "phrase" ? clip(item.text) : item.name}”`;
+  const named = (item) => `“${item.kind === "phrase" || (item.kind === "line" && item.text) ? clip(item.text) : item.name}”`;
   const status = el("p", { class: "form-note art-note", role: "status" });
   const tell = (text, error = false) => { status.textContent = text; status.classList.toggle("error", error); };
   if (note) tell(note.text, note.error);
@@ -2767,15 +2816,74 @@ function drawArt(a, note = null) {
         el("span", { class: "art-sub", text: `${p.by} · ${p.added.slice(0, 10)}${p.key ? ` · ${p.key}` : ""}${p.like ? ` · like ${p.like}` : ""}` }), voiceActions(p)))));
   }
 
+  // -- lines for each page: said as their player opens it, one at random
+  const linePage = el("select", { "aria-label": "For which page" },
+    Object.entries(a.pages).map(([k, v]) => el("option", { value: k, text: v })));
+  const addLines = (form, said) => {
+    form.append("page", linePage.value);
+    tell("Adding…");
+    return act(() => api(`${base}/lines`, { method: "POST", body: form }), (next) => ({
+      text: [next.added.length ? `${said} for ${a.pages[linePage.value]}.` : "", ...Object.values(next.rejected || {})].filter(Boolean).join(" "),
+      error: !next.added.length }), false);
+  };
+  const lineRow = (l) => el("li", { class: "art-row" + (l.off ? " is-off" : ""), "data-art": l.id },
+    hearButton(l.url, "Hear it", { timed: true }),
+    el("p", { class: "art-said", dir: "auto", text: l.text || l.name.replace(/\.[^.]+$/, "") }),
+    el("span", { class: "art-sub", text: `${l.by} · ${l.added.slice(0, 10)}${l.off ? " · switched off" : ""}` }),
+    el("span", { class: "art-actions" },
+      el("button", { class: "btn", type: "button", "aria-pressed": String(!l.off),
+        onclick: () => act(() => api(`${base}/lines/${l.id}`, jsonBody("PUT", { on: !!l.off })),
+          `${named(l)} is ${l.off ? "on again" : "switched off: it stays here, never said"}.`, false) }, l.off ? "Switch on" : "Switch off"),
+      el("button", { class: "link-btn", type: "button", onclick: () => remove(l) }, "Delete")));
+  const lineAdders = el("div", { class: "line-add" },
+    el("label", { class: "field" }, el("span", { text: "For the page" }), linePage),
+    el("div", { class: "art-buttons" }, filePicker("Add recordings…", a.line_types.join(","), true, (files) => {
+      const big = files.find((f) => f.size > a.max_mb * 1024 * 1024);
+      if (big) return tell(`${big.name} is larger than ${a.max_mb} MB.`, true);
+      const form = new FormData();
+      files.forEach((f) => form.append("files", f, f.name));
+      addLines(form, files.length === 1 ? `${named(files[0])} added` : `${plural(files.length, "line")} added`);
+    })));
+  if (a.clone && a.phrases.length) {
+    const pick = el("select", { "aria-label": "One of the clone's phrases" },
+      a.phrases.map((p) => el("option", { value: p.id, text: clip(p.text, 60) })));
+    lineAdders.append(el("div", { class: "line-from" }, pick, el("button", { class: "btn", type: "button", onclick: () => {
+      const form = new FormData();
+      form.append("phrase", pick.value);
+      addLines(form, "That phrase is a line");
+    } }, "Use this phrase")));
+  }
+  if (a.clone && a.keys.length) {
+    const text = el("input", { type: "text", maxlength: a.max_phrase, placeholder: "What they say as the page opens", "aria-label": "A line for the clone to say" });
+    const go = el("button", { class: "btn", type: "button" }, "Say it as a line");
+    go.addEventListener("click", async () => {
+      if (!text.value.trim()) return tell("Write what they should say.", true);
+      const form = new FormData();
+      form.append("text", text.value.trim());
+      go.disabled = true; go.textContent = "Saying it…";
+      if (!(await addLines(form, "Said, and kept as a line"))) { go.disabled = false; go.textContent = "Say it as a line"; }
+    });
+    lineAdders.append(el("div", { class: "line-from" }, text, go));
+  }
+  const lines = el("section", { class: "art-section" },
+    el("h3", { text: "Lines for each page" }),
+    el("p", { class: "form-hint", text: `What ${dm ? "the DM" : a.name} says as ${greeted} opens a page: one of its lines at random, never the same one twice running, at most once every few minutes, and never over another sound. Only ${greeted} hears them. A recording, or the clone's voice. Switched off, a line stays here.` }),
+    ...Object.entries(a.pages).map(([k, v]) => {
+      const mine = a.lines.filter((l) => l.page === k);
+      return mine.length ? el("div", { class: "line-page" }, el("h4", { text: v }), el("ul", { class: "art-list" }, mine.map(lineRow))) : null;
+    }).filter(Boolean),
+    a.lines.length ? null : el("p", { class: "muted", text: "No lines yet." }),
+    lineAdders);
+
   // -- put aside, to bring back
-  const KIND = { picture: "Picture", sample: "Sample", phrase: "Said by the clone" };
+  const KIND = { picture: "Picture", sample: "Sample", phrase: "Said by the clone", line: "Line" };
   const deleted = a.deleted.length ? el("details", { class: "sugg-more art-deleted" },
     el("summary", {}, `Deleted (${a.deleted.length})`),
     el("ul", { class: "art-list" }, a.deleted.map((d) => el("li", { class: "art-row" },
       !d.url ? el("span") : d.kind !== "picture" ? hearButton(d.url, "Hear it", { timed: true })
         : el("a", { class: "art-mini", href: d.url, target: "_blank", rel: "noopener", "aria-label": `${d.name}: the whole picture` },
           d.video ? el("span", { class: "change-tag", text: "Video" }) : el("img", { src: sizedImage(d.url, 96), alt: "" })),
-      el("span", { class: "art-said", dir: "auto", text: d.kind === "phrase" ? d.text : d.name }),
+      el("span", { class: "art-said", dir: "auto", text: d.kind === "phrase" || d.kind === "line" ? d.text || d.name : d.name }),
       el("span", { class: "art-sub", text: `${KIND[d.kind]} · deleted by ${d.deleted_by} on ${d.deleted.slice(0, 10)}` }),
       el("span", { class: "art-actions" }, el("button", { class: "btn", type: "button",
         onclick: () => act(() => api(`${base}/items/${d.id}/restore`, jsonBody("POST", {})), `${named(d)} is back.`, false) }, "Restore")))))) : null;
@@ -2785,7 +2893,7 @@ function drawArt(a, note = null) {
       el("div", { class: "eyebrow" }, dm ? "Dungeon Master" : el("a", { href: `#${a.owner}` }, a.name)),
       el("h2", { text: "Picture and voice" }),
       el("p", { class: "muted", text: `Change ${whose} picture and the voice that greets ${greeted}, and have a clone of the voice say whatever you type. The originals, and everything put up here, stay to go back to.` })),
-    status, picture, voice, samples, clone, deleted));
+    status, picture, voice, samples, clone, lines, deleted));
 }
 
 function artTile(url, video, label, sub, used, use, remove = null) {
@@ -2844,11 +2952,166 @@ function renderCompanions() {
 /* ----------------------------------------------------------------- comics */
 
 const loadComics = once(async () => {
-  try { state.comics = (await api("/api/comics")).comics; state.comicsError = null; }
+  try { takeComics(await api("/api/comics")); state.comicsError = null; }
   catch (e) { state.comics = []; state.comicsError = e.message; }
   renderPartyList();
   return state.comics;
 });
+
+function takeComics(r) { state.comics = r.comics; state.comicsMax = r.max_mb || 50; }
+
+// A comic's details, for the add form and the change box.
+function comicFields(m = {}) {
+  const title = el("input", { type: "text", maxlength: 120, dir: "auto", value: m.title || "", placeholder: "Its title", "aria-label": "Title" });
+  const date = el("input", { type: "date", value: m.date || "", "aria-label": "Date" });
+  const summary = el("textarea", { rows: 3, dir: "auto", maxlength: 2000, placeholder: "What happens in it, in a sentence or two.", "aria-label": "Summary" });
+  summary.value = m.summary || "";
+  const had = new Set((m.characters || []).map((c) => c.id || c.name));
+  const roster = state.party ? state.party.characters : [];
+  // a name in comic.toml the roster doesn't know stays, ticked
+  const others = (m.characters || []).filter((c) => !c.id).map((c) => ({ id: c.name, name: c.name }));
+  const ticks = [...roster, ...others].map((c) => {
+    const box = el("input", { type: "checkbox", value: c.name, checked: had.has(c.id) });
+    return el("label", { class: "check-chip" }, box, c.name);
+  });
+  const box = el("div", { class: "comic-fields" },
+    el("label", { class: "field" }, el("span", { text: "Title" }), title),
+    el("label", { class: "field field-date" }, el("span", { text: "Date" }), date),
+    el("label", { class: "field field-wide" }, el("span", { text: "Summary" }), summary),
+    ticks.length ? el("fieldset", { class: "field field-wide cast-pick" }, el("legend", { text: "Characters in it" }), ticks) : null);
+  box.values = () => ({ title: title.value.trim(), date: date.value, summary: summary.value.trim(),
+    characters: ticks.map((t) => t.querySelector("input")).filter((i) => i.checked).map((i) => i.value) });
+  box.title = title;
+  return box;
+}
+
+// Pages in a row to put in order: drag them, or ↑ ↓ (which also work with keys and on phones).
+// items: [{key, src, label}]; a page marked off (Take out) is left out when saved.
+function pageOrder(items, { removable = false } = {}) {
+  const list = el("ol", { class: "page-order" });
+  let dragging = null;
+  const draw = (focus = null) => {
+    list.replaceChildren(...items.map((item, n) => {
+      const move = (by) => () => { items.splice(n + by, 0, items.splice(n, 1)[0]); draw(`${item.key}:${by}`); };
+      const btn = (by, text, label) => el("button", { class: "btn icon-only", type: "button", disabled: n + by < 0 || n + by >= items.length,
+        title: label, "aria-label": `${label}: ${item.label}`, "data-key": `${item.key}:${by}`, onclick: move(by) }, text);
+      const out = removable ? el("button", { class: "link-btn", type: "button", "aria-pressed": String(Boolean(item.out)),
+        onclick: () => { item.out = !item.out; draw(); } }, item.out ? "Keep it" : "Take out") : null;
+      const li = el("li", { class: "page-tile" + (item.out ? " out" : ""), draggable: "true" },
+        el("span", { class: "page-no", text: item.out ? "–" : String(items.slice(0, n + 1).filter((x) => !x.out).length) }),
+        item.src ? el("img", { src: item.src, alt: "", draggable: "false" }) : el("span", { class: "page-file", dir: "auto", text: item.label }),
+        el("div", { class: "page-tools" }, btn(-1, "←", "Earlier"), btn(1, "→", "Later"), out));
+      li.addEventListener("dragstart", (e) => { dragging = n; e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", String(n)); li.classList.add("dragging"); });
+      li.addEventListener("dragend", () => { dragging = null; li.classList.remove("dragging"); });
+      li.addEventListener("dragover", (e) => { if (dragging !== null) { e.preventDefault(); li.classList.add("drop-here"); } });
+      li.addEventListener("dragleave", () => li.classList.remove("drop-here"));
+      li.addEventListener("drop", (e) => {
+        e.preventDefault();
+        if (dragging === null || dragging === n) return draw();
+        items.splice(n, 0, items.splice(dragging, 1)[0]);
+        dragging = null;
+        draw();
+      });
+      return li;
+    }));
+    const again = focus && list.querySelector(`[data-key="${CSS.escape(focus)}"]`);
+    if (again) (again.disabled ? [...again.parentElement.querySelectorAll("button.icon-only")].find((b) => b !== again) : again).focus();
+  };
+  draw();
+  list.redraw = draw;
+  return list;
+}
+
+const natural = (a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" });
+const tooBig = (files) => files.find((f) => f.size > (state.comicsMax || 50) * 1024 * 1024);
+
+// "Add a comic" on the Comics page: its details and its pages, pictures (put in order here) or one PDF.
+function comicAddBox() {
+  const fields = comicFields();
+  const file = el("input", { type: "file", multiple: true, accept: "image/png,image/jpeg,image/webp,application/pdf,.pdf", "aria-label": "The pages: pictures or a PDF" });
+  let items = [];
+  const order = el("div", { class: "page-order-slot" });
+  file.addEventListener("change", () => {
+    for (const it of items) if (it.src) URL.revokeObjectURL(it.src);
+    items = [...file.files].sort((a, b) => natural(a.name, b.name)).map((f, n) => ({
+      key: `f${n}`, file: f, label: f.name, src: f.type.startsWith("image/") ? URL.createObjectURL(f) : null }));
+    order.replaceChildren(items.length ? pageOrder(items) : "",
+      items.length ? el("p", { class: "muted small", text: "In this order: drag a page, or use ← and →. A PDF's own pages keep their order." }) : "");
+  });
+  const said = el("span", { class: "form-note", role: "status" });
+  const go = el("button", { class: "btn btn-primary", type: "button" }, "Add the comic");
+  go.addEventListener("click", async () => {
+    const v = fields.values();
+    if (!v.title) { said.textContent = "Give it a title first."; fields.title.focus(); return; }
+    if (!items.length) { said.textContent = "Choose its pages first: pictures, or one PDF."; return; }
+    const big = tooBig(items.map((i) => i.file));
+    if (big) { said.textContent = `${big.name} is larger than ${state.comicsMax} MB.`; return; }
+    const form = new FormData();
+    for (const [k, val] of Object.entries(v)) if (k !== "characters") form.append(k, val);
+    for (const name of v.characters) form.append("characters", name);
+    for (const it of items) form.append("files", it.file, it.file.name);
+    go.disabled = true;
+    said.textContent = `Putting up ${plural(items.length, "file")}…`;
+    try {
+      const r = await api("/api/comics", { method: "POST", body: form });
+      takeComics(r);
+      renderPartyList();
+      navigate(`comics/${r.id}`);
+    } catch (e) { said.textContent = `Not added: ${e.message}`; go.disabled = false; }
+  });
+  return el("details", { class: "map-add comic-add" }, el("summary", {}, "Add a comic"),
+    el("div", { class: "map-add-body" }, fields,
+      el("label", { class: "field field-wide" }, el("span", { text: "Pages" }), file), order,
+      el("div", { class: "form-actions" }, go, said)),
+    el("p", { class: "muted small", text: "Pictures (PNG, JPEG or WebP), one per page, or a PDF: the site takes each page's picture out of it. It goes in assets\\comics, in a folder of its own." }));
+}
+
+// "Change this comic" under a comic: its details, its pages in order (or taken out), more pages, or delete it.
+function comicEditBox(m) {
+  const fields = comicFields(m);
+  const items = m.pages.map((src, n) => ({ key: `p${n + 1}`, n: n + 1, src: sizedImage(src, 192), label: `Page ${n + 1}` }));
+  const order = pageOrder(items, { removable: true });
+  const more = el("input", { type: "file", multiple: true, accept: "image/png,image/jpeg,image/webp,application/pdf,.pdf", "aria-label": "More pages" });
+  const said = el("span", { class: "form-note", role: "status" });
+  const save = el("button", { class: "btn btn-primary", type: "button" }, "Save");
+  save.addEventListener("click", async () => {
+    const v = fields.values();
+    if (!v.title) { said.textContent = "It needs a title."; fields.title.focus(); return; }
+    const kept = items.filter((i) => !i.out).map((i) => i.n);
+    const added = [...more.files].sort((a, b) => natural(a.name, b.name));
+    if (!kept.length && !added.length) { said.textContent = "Keep one page at least, or delete the comic."; return; }
+    const big = tooBig(added);
+    if (big) { said.textContent = `${big.name} is larger than ${state.comicsMax} MB.`; return; }
+    save.disabled = true;
+    said.textContent = "Saving…";
+    try {
+      let r = await api(`/api/comics/${m.id}`, jsonBody("PUT", { ...v, order: kept }));
+      if (added.length) {
+        const form = new FormData();
+        for (const f of added) form.append("files", f, f.name);
+        said.textContent = `Putting up ${plural(added.length, "file")}…`;
+        r = await api(`/api/comics/${r.id}/pages`, { method: "POST", body: form });
+      }
+      takeComics(r);
+      renderPartyList();
+      state.comicNote = "Saved.";
+      if (r.id === m.id) renderComic(m.id); else navigate(`comics/${r.id}`);
+    } catch (e) { said.textContent = `Not saved: ${e.message}`; save.disabled = false; }
+  });
+  const del = confirmButton(el("button", { class: "btn", type: "button" }, "Delete the comic"), "Delete it", async () => {
+    try {
+      takeComics(await api(`/api/comics/${m.id}`, { method: "DELETE" }));
+      renderPartyList();
+      navigate("comics");
+    } catch (e) { said.textContent = `Not deleted: ${e.message}`; }
+  });
+  return el("details", { class: "map-add comic-edit" }, el("summary", {}, "Change this comic"),
+    el("div", { class: "map-add-body" }, fields,
+      el("div", { class: "field field-wide" }, el("span", { text: "Pages: drag them, or use ← and →" }), order),
+      el("label", { class: "field field-wide" }, el("span", { text: "Add pages after these (pictures or a PDF)" }), more),
+      el("div", { class: "form-actions" }, save, del, said)),
+    el("p", { class: "muted small", text: "A page taken out goes to a deleted folder inside the comic's folder; a deleted comic to assets\\comics\\deleted." }));
+}
 
 // The comic's characters: their portrait and a link to their page when the roster knows them.
 function castChips(comic, linked = true) {
@@ -2877,7 +3140,9 @@ function renderComics() {
       el("p", { class: "muted", text: "The party's adventures, drawn." })),
     state.comicsError ? el("p", { class: "note error", text: state.comicsError }) : null,
     comics.length ? grid : el("p", { class: "muted note",
-      text: "No comics yet. Put each comic's pages in a folder of its own, assets/comics/<title>/, named 01, 02, 03 … so they read in order." })));
+      text: can("comics") ? "No comics yet. Add one below, or put each comic's pages in a folder of its own, assets/comics/<title>/, named 01, 02, 03 … so they read in order."
+        : "No comics yet." }),
+    can("comics") ? comicAddBox() : null));
   $("#appearances").replaceChildren(el("p", { class: "cards-empty", text: "Open a comic to see its pages here." }));
 }
 
@@ -2899,12 +3164,17 @@ function renderComic(id) {
     el("a", { href: src, target: "_blank", rel: "noopener", title: "Open full size" },
       el("img", { src, alt: `${m.title}, page ${n + 1}`, loading: n < 2 ? "eager" : "lazy" }))));
   const step = (j, label) => (comics[j] ? el("a", { class: "btn", href: `#comics/${comics[j].id}` }, `${label} ${comics[j].title}`) : el("span"));
+  const note = state.comicNote;
+  state.comicNote = null;
   $("#profile").replaceChildren(el("div", { class: "profile-inner comic-reader" },
     el("header", { class: "page-head" },
       el("a", { class: "eyebrow", href: "#comics", text: "Comics" }),
       el("h2", { text: m.title }),
+      m.date ? el("div", { class: "muted small", text: m.date }) : null,
       m.summary ? el("p", { class: "summary", dir: "auto", text: m.summary }) : null,
       m.characters.length ? el("div", { class: "cast-row" }, castChips(m)) : null),
+    note ? el("p", { class: "note ok", role: "status", text: note }) : null,
+    can("comics") ? comicEditBox(m) : null,
     el("div", { class: "comic-pages" }, pages),
     el("nav", { class: "comic-nav" }, step(i - 1, "←"), step(i + 1, "→"))));
   $("#appearances").replaceChildren(
@@ -3347,6 +3617,13 @@ function renderSessionIndex() {
 }
 
 async function showMoment(rule, back = renderSessionIndex) {
+  // a page with no side panel (Places, Maps, ...) gets one for the moment; the next page sets it back
+  if (app.classList.contains("bare")) {
+    app.classList.remove("bare");
+    $("#open-catalog").hidden = false;
+    $("#appearances").hidden = false;
+    $("#catalog-title").textContent = "Session moments";
+  }
   openCatalog();
   const box = $("#appearances");
   box.replaceChildren(el("p", { class: "cards-empty", text: "Opening the moment…" }));
@@ -5680,6 +5957,462 @@ function yourActions(s, card) {
   }));
 }
 
+/* ----------------------------------------------------------------- what's new */
+// What changed since your last visit (the site remembers it for each login): new sessions,
+// NPCs, places, comics, level-ups and accepted suggestions, each opening its page.
+
+async function loadNews() {
+  try { state.news = await api("/api/news"); } catch (e) { state.news = null; }
+}
+
+function newsRoom() {
+  const N = state.news;
+  if (!N || !N.groups.length) return null;
+  const when = N.since ? new Date(N.since * 1000).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" }) : "";
+  const seen = el("button", { class: "link-btn", type: "button", onclick: async () => {
+    try { state.news = await api("/api/news/seen", { method: "POST" }); fillHome(); } catch (e) {}
+  } }, "Seen them");
+  return room(when ? `New since ${when}` : "What's new", seen,
+    el("div", { class: "news-groups" }, N.groups.map((g) => el("div", { class: "news-group" },
+      el("h4", { text: g.total > g.items.length ? `${g.label} (${g.total})` : g.label }),
+      el("ul", { class: "news-list" }, g.items.map((it) => el("li", {},
+        el("a", { href: it.href, dir: "auto", onclick: () => { if (it.query) state.placeQuery = it.query; } }, it.title),
+        it.sub ? el("span", { class: "muted small", dir: "auto", text: ` ${it.sub.length > 90 ? `${it.sub.slice(0, 89)}…` : it.sub}` }) : null)))))),
+    "wide news-room");
+}
+
+/* ----------------------------------------------------------------- page lines */
+// As you open Home, NPCs, Places, Sessions or Comics, your own character may say one of the
+// lines put up for that page (Picture and voice): at most once a page every few minutes,
+// never over another sound, and never on the first page of a visit, where the greeting is.
+
+const LINE_GAP = 4 * 60 * 1000, LINE_KEY = "lorekeeper.lines";
+async function pageLine(page) {
+  if (!["home", "npcs", "places", "sessions", "comics"].includes(page) || !window.sound) return;
+  if (!sound.get().lines || soundLevel() === 0 || sound.busy()) return;
+  let kept = {};
+  try { kept = JSON.parse(localStorage.getItem(LINE_KEY)) || {}; } catch (e) {}
+  const mine = kept[page] || {};
+  if (Date.now() - (mine.at || 0) < LINE_GAP) return;
+  let line;
+  try { ({ line } = await api(`/api/lines/${page}?last=${encodeURIComponent(mine.last || "")}`)); } catch (e) { return; }
+  if (!line) return;
+  await new Promise((ok) => setTimeout(ok, 700));          // the page first, then the voice
+  const now = state.view.kind === "lore" ? "places" : state.view.kind;
+  if (now !== page || sound.busy()) return;
+  const audio = sound.track(new Audio(line.url));
+  audio.volume = soundLevel();
+  audio.play().then(() => {
+    kept[page] = { at: Date.now(), last: line.id };
+    try { localStorage.setItem(LINE_KEY, JSON.stringify(kept)); } catch (e) {}
+  }, () => {});
+  const hush = (e) => { if (e.key === "Escape") audio.pause(); };
+  document.addEventListener("keydown", hush);
+  audio.addEventListener("ended", () => document.removeEventListener("keydown", hush));
+  window.addEventListener("hashchange", () => audio.pause(), { once: true });
+}
+
+/* ----------------------------------------------------------------- recaps */
+// "Previously on...": the AI's recap of each session, read in the DM's voice. Home shows the
+// last one; #recaps shows them all, oldest first, as the story so far. The voice is made the
+// first time someone presses play, and kept; an edit has it read again.
+
+const loadRecaps = once(async () => (state.recaps = await api("/api/recaps")));
+
+function recapRoom() {
+  const R = state.recaps;
+  if (!R || (!R.recaps.length && !(R.can_edit && R.missing))) return null;
+  const last = R.recaps[R.recaps.length - 1];
+  return room(last ? `Previously, on ${partyName()}…` : "Previously on…",
+    R.recaps.length > 1 ? el("a", { class: "room-link", href: "#recaps" }, "The story so far") : null,
+    last ? recapCard(last, { home: true }) : recapWriter(R), "wide recap-room");
+}
+
+// One recap: what happened, where they stopped, what's still open; play, and for the DM, Edit.
+function recapCard(r, { home = false } = {}) {
+  const R = state.recaps;
+  const card = el("article", { class: "recap", id: `recap-${r.session}` });
+  const draw = () => card.replaceChildren(...[      // replaceChildren() would write a null out as "null"
+    home ? null : el("h3", {}, el("a", { href: `#sessions/${encodeURIComponent(r.session)}`, text: r.title })),
+    home ? el("div", { class: "recap-of muted small", text: r.title }) : null,
+    el("p", { class: "recap-happened", text: r.happened }),
+    r.stopped ? el("p", { class: "recap-stopped" }, el("b", { text: "Where we stopped: " }), r.stopped) : null,
+    r.open && r.open.length ? el("div", { class: "recap-open" }, el("b", { text: "Still open" }),
+      el("ul", {}, r.open.map((o) => el("li", { text: o })))) : null,
+    el("div", { class: "form-actions recap-actions" },
+      sound.get().recaps ? recapPlay(r) : null,
+      R && R.can_edit ? el("button", { class: "link-btn", type: "button", onclick: () => card.replaceChildren(recapEditor(r, draw)) }, "Edit") : null,
+      r.edited_by ? el("span", { class: "muted small", text: `Corrected by ${r.edited_by}` }) : null)].filter(Boolean));
+  draw();
+  return card;
+}
+
+// Play: the DM's voice reads it, made the first time anyone presses play (a minute or so), then kept.
+function recapPlay(r) {
+  const button = el("button", { class: "voice-btn", type: "button", "aria-pressed": "false" },
+    el("span", { class: "voice-icon", html: SPEAKER }), el("span", { class: "voice-label", text: "Play" }));
+  const said = el("span", { class: "muted small", role: "status" });
+  const label = (t) => { button.querySelector(".voice-label").textContent = t; };
+  let audio = null;
+  const play = () => {
+    if (soundLevel() === 0) { said.textContent = "Sound is off: turn it up under Sound, in the menu at the top right."; return; }
+    audio = audio || sound.track(new Audio(r.audio));
+    audio.volume = soundLevel();
+    audio.onended = () => { label("Play"); button.setAttribute("aria-pressed", "false"); };
+    audio.play().then(() => { label("Stop"); button.setAttribute("aria-pressed", "true"); said.textContent = ""; },
+      () => { said.textContent = "Press Play again to hear it."; });
+  };
+  const wait = async () => {
+    for (let n = 0; n < 120; n++) {
+      await new Promise((ok) => setTimeout(ok, 3000));
+      if (!button.isConnected) return;
+      let now;
+      try { now = await api(`/api/recaps/${encodeURIComponent(r.session)}`); } catch (e) { continue; }
+      if (now.audio) { r.audio = now.audio; button.disabled = false; label("Play"); return play(); }
+      if (!now.voicing) { button.disabled = false; label("Play"); said.textContent = now.voice_error || "The voice couldn't read it."; return; }
+    }
+  };
+  button.addEventListener("click", async () => {
+    if (audio && !audio.paused) { audio.pause(); audio.currentTime = 0; label("Play"); button.setAttribute("aria-pressed", "false"); return; }
+    if (r.audio) return play();
+    button.disabled = true;
+    label("The DM is reading it…");
+    said.textContent = "The first time takes a minute or so; after that it's kept.";
+    try {
+      const now = await api(`/api/recaps/${encodeURIComponent(r.session)}/voice`, { method: "POST" });
+      if (now.audio) { r.audio = now.audio; button.disabled = false; return play(); }
+      wait();
+    } catch (e) { button.disabled = false; label("Play"); said.textContent = e.message; }
+  });
+  return el("span", { class: "recap-play" }, button, said);
+}
+
+function recapEditor(r, back) {
+  const happened = el("textarea", { rows: 5, maxlength: 1500, "aria-label": "What happened" });
+  happened.value = r.happened;
+  const stopped = el("textarea", { rows: 2, maxlength: 500, "aria-label": "Where they stopped" });
+  stopped.value = r.stopped || "";
+  const open = el("textarea", { rows: 4, "aria-label": "Still open, one a line" });
+  open.value = (r.open || []).join("\n");
+  const said = el("span", { class: "form-note", role: "status" });
+  const save = el("button", { class: "btn btn-primary", type: "button" }, "Save");
+  save.addEventListener("click", async () => {
+    save.disabled = true;
+    try {
+      const now = await api(`/api/recaps/${encodeURIComponent(r.session)}`, jsonBody("PUT",
+        { happened: happened.value, stopped: stopped.value, open: open.value.split("\n").map((x) => x.trim()).filter(Boolean) }));
+      Object.assign(r, now);
+      back();
+    } catch (e) { said.textContent = e.message; save.disabled = false; }
+  });
+  return el("div", { class: "recap-editor" },
+    el("label", { class: "field" }, el("span", { text: "What happened" }), happened),
+    el("label", { class: "field" }, el("span", { text: "Where they stopped" }), stopped),
+    el("label", { class: "field" }, el("span", { text: "Still open (one a line)" }), open),
+    el("div", { class: "form-actions" }, save, el("button", { class: "btn", type: "button", onclick: back }, "Cancel"), said),
+    el("p", { class: "muted small", text: "Saved, it goes up at once, and the DM's voice reads it again the next time someone presses play." }));
+}
+
+// The DM's button for the recaps not written yet (scribe update writes them too).
+function recapWriter(R) {
+  const said = el("p", { class: "form-note", role: "status" });
+  const job = R.writing;
+  if (job.running) {
+    said.textContent = `Writing the recaps: ${job.done} of ${job.total}…`;
+    if (!state.recapPoll) {
+      state.recapPoll = setTimeout(async () => {
+        state.recapPoll = null;
+        try { state.recaps = await api("/api/recaps"); } catch (e) { return; }
+        if (state.view.kind === "home") fillHome(); else if (state.view.kind === "recaps") renderRecaps(state.view.id);
+      }, 4000);
+    }
+  } else if (job.errors && job.errors.length) said.textContent = `Not written: ${job.errors.join("; ")}`;
+  const go = !job.running && R.missing ? el("button", { class: "btn", type: "button", onclick: async () => {
+    try { state.recaps = await api("/api/recaps/write", { method: "POST" }); fillHome(); renderRecapsIfOpen(); }
+    catch (e) { said.textContent = e.message; }
+  } }, `Write ${R.missing === 1 ? "the recap" : `${R.missing} recaps`} not written yet`) : null;
+  return el("div", { class: "recap-writer" },
+    R.missing ? el("p", { class: "muted small", text: `${plural(R.missing, "session")} without a recap. scribe update writes them too.` }) : null,
+    go, said);
+}
+
+function renderRecapsIfOpen() { if (state.view.kind === "recaps") renderRecaps(state.view.id); }
+
+async function renderRecaps(id) {
+  pageTitle("The story so far");
+  const box = $("#profile");
+  let R;
+  try { loadRecaps.reset(); R = await loadRecaps(); }
+  catch (e) { box.replaceChildren(el("div", { class: "profile-inner" }, el("div", { class: "error-box", role: "alert", text: e.message }))); return; }
+  if (state.view.kind !== "recaps") return;
+  box.replaceChildren(el("div", { class: "profile-inner recaps-page" },
+    el("header", { class: "page-head" },
+      el("div", { class: "eyebrow", text: "Chronicle" }),
+      el("h2", { text: "The story so far" }),
+      el("p", { class: "muted", text: "Each session's Previously on…, oldest first, written by the AI from the transcript." })),
+    R.recaps.length ? el("ol", { class: "recap-list" }, R.recaps.map((r) => el("li", {}, recapCard(r))))
+      : el("p", { class: "muted note", text: "No recaps yet." }),
+    R.can_edit ? recapWriter(R) : null));
+  const at = id && document.getElementById(`recap-${id}`);
+  if (at) { at.scrollIntoView({ block: "start" }); lightUp(at); }
+}
+
+// On a session's card: its recap, a click away.
+function sessionRecap(d) {
+  const keys = new Set((d.parts || [d]).map(sessionKey));
+  const r = state.recaps && state.recaps.recaps.find((x) => (x.parts || [x.session]).some((p) => keys.has(p)));
+  return r ? el("div", { class: "session-row" }, el("span", { class: "meet-label", text: "Recap" }),
+    el("p", { class: "session-npcs" }, `${r.happened.split(/(?<=[.!?])\s/)[0]} `, el("a", { href: `#recaps/${encodeURIComponent(r.session)}`, text: "Read it all" }))) : null;
+}
+
+/* ----------------------------------------------------------------- levels */
+// Classes and levels: read once from the sheets, then milestones. Home has the party's level and,
+// for the DM, "Level up the party"; each character's page has their line and its history; a
+// session's card says who levelled up in it.
+
+const loadLevels = once(async () => (state.levels = await api("/api/levels")));
+
+function takeLevels(r) {
+  state.levels = r;
+  for (const c of (state.party ? state.party.characters : [])) c.levels = r.characters[c.id] || null;
+  renderPartyList();
+}
+
+const levelOf = (c) => (state.levels && state.levels.characters[c.id]) || c.levels || null;
+const sessionLabel = (key) => {
+  const d = state.sessions && chronicle().find((x) => (x.parts || [x]).some((p) => sessionKey(p) === key));
+  return d ? sessionHeading(d) : key;
+};
+
+// Home: the party's level, and the DM's box to raise it.
+function levelsRoom() {
+  const L = state.levels;
+  if (!L) return null;
+  const level = L.party_level;
+  const missing = L.with_sheet.filter((id) => !L.characters[id]);
+  if (!level && !L.can_level) return null;
+  const last = L.history[0];
+  const body = el("div", { class: "levels-room" },
+    level ? el("p", { class: "party-level" }, el("span", { class: "big", text: level }), el("span", { text: "Party level" })) : null,
+    level ? el("ul", { class: "level-list" }, mains().map((c) => {
+      const x = L.characters[c.id];
+      return el("li", {}, el("a", { href: `#${c.id}`, text: c.name }), el("span", { class: "muted", text: x ? x.text : "no level yet" }));
+    })) : el("p", { class: "room-empty", text: "Nobody's level is known yet." }),
+    last ? el("p", { class: "muted small", text: `Last level-up: ${sessionLabel(last.session)}, ${longDate(last.when)}.` }) : null,
+    L.can_level ? levelTools(L, missing) : null);
+  return room("Levels", null, body);
+}
+
+function levelTools(L, missing) {
+  const said = el("p", { class: "form-note", role: "status" });
+  const slot = el("div", {});
+  const job = L.reading;
+  if (job.running) {
+    said.textContent = `Reading the sheets: ${job.done} of ${job.total}…`;
+    if (!state.levelPoll) {
+      state.levelPoll = setTimeout(async () => {
+        state.levelPoll = null;
+        try { takeLevels(await api("/api/levels")); } catch (e) { return; }
+        fillHome();
+      }, 2500);
+    }
+  } else if (job.total) {
+    said.textContent = `Read ${plural(job.found, "level")} from the sheets.` + (job.errors.length ? ` Not read: ${job.errors.join("; ")}.` : "");
+  }
+  const read = missing.length && !job.running ? el("button", { class: "btn", type: "button", onclick: async () => {
+    try { takeLevels(await api("/api/levels/read", jsonBody("POST", {}))); fillHome(); }
+    catch (e) { said.textContent = e.message; }
+  } }, `Read ${missing.length === 1 ? "a level" : `${missing.length} levels`} from the sheets`) : null;
+  const up = Object.keys(L.characters).length ? el("button", { class: "btn btn-primary", type: "button",
+    onclick: () => slot.replaceChildren(levelUpForm(L, () => slot.replaceChildren())) }, "Level up the party") : null;
+  const last = L.history[0];
+  const undo = last ? confirmButton(el("button", { class: "link-btn", type: "button" }, "Undo the last level-up"), "Undo it", async () => {
+    try { takeLevels(await api(`/api/levels/undo/${last.id}`, { method: "POST" })); fillHome(); }
+    catch (e) { said.textContent = e.message; }
+  }) : null;
+  return el("div", { class: "level-tools" }, el("div", { class: "form-actions" }, up, read, undo), said, slot);
+}
+
+// Each character with a level goes up one: in their class, another of theirs, or a new one; a subclass when they reach it.
+function levelUpForm(L, close) {
+  const sessions = state.sessions ? newestFirst(chronicle()) : [];
+  const session = el("select", { "aria-label": "The session it happened in" },
+    sessions.map((d) => el("option", { value: sessionKey(d) }, sessionHeading(d))));
+  const rows = mains().concat(companions()).filter((c) => L.characters[c.id]).map((c) => {
+    const x = L.characters[c.id];
+    const pick = el("select", { "aria-label": `${c.name} goes up in` },
+      x.classes.map((k) => el("option", { value: k.name }, `${k.name} ${k.level} → ${k.level + 1}`)),
+      el("optgroup", { label: "A new class (multiclass)" },
+        L.classes.filter((n) => !x.classes.some((k) => k.name === n)).map((n) => el("option", { value: n }, `${n} 1`))));
+    const sub = el("input", { type: "text", maxlength: 60, dir: "auto", placeholder: "Subclass, if they get one now", "aria-label": `${c.name}'s new subclass` });
+    const showSub = () => { const k = x.classes.find((y) => y.name === pick.value); sub.hidden = Boolean(k && k.subclass); };
+    pick.addEventListener("change", showSub);
+    showSub();
+    const row = el("div", { class: "level-row" }, el("span", { class: "level-who" }, avatar(c, "sm"),
+      el("span", {}, el("b", { text: c.name }), el("span", { class: "muted small", text: ` level ${x.level} → ${x.level + 1}` }))), pick, sub);
+    row.value = () => ({ id: c.id, name: pick.value, subclass: sub.hidden ? "" : sub.value.trim() });
+    return row;
+  });
+  const said = el("span", { class: "form-note", role: "status" });
+  const go = el("button", { class: "btn btn-primary", type: "button" }, "Level up");
+  go.addEventListener("click", async () => {
+    if (!session.value) { said.textContent = "Choose the session first."; return; }
+    go.disabled = true;
+    const choices = Object.fromEntries(rows.map((r) => r.value()).map(({ id, ...v }) => [id, v]));
+    try {
+      takeLevels(await api("/api/levels/up", jsonBody("POST", { session: session.value, choices })));
+      fillHome();
+    } catch (e) { said.textContent = e.message; go.disabled = false; }
+  });
+  return el("div", { class: "level-up" },
+    el("label", { class: "field" }, el("span", { text: "In the session" }), session),
+    rows, el("div", { class: "form-actions" }, go, el("button", { class: "btn", type: "button", onclick: close }, "Cancel"), said));
+}
+
+// On a character's page: their classes, where each level came, and (for the DM) a correction.
+function levelBlock(c) {
+  const L = state.levels, x = levelOf(c);
+  if (!x && !(L && L.can_level)) return null;
+  const steps = L ? L.history.filter((h) => h.changes.some((ch) => ch.character === c.id)) : [];
+  const box = el("section", { class: "level-block" });
+  const draw = () => box.replaceChildren(
+    el("div", { class: "level-head" },
+      el("span", { class: "meet-label", text: "Level" }),
+      x ? el("span", { class: "level-text" }, el("b", { text: `Level ${x.level}` }), ` · ${x.text}`) : el("span", { class: "muted", text: "Not known yet." }),
+      L && L.can_level ? el("button", { class: "link-btn", type: "button", onclick: () => box.replaceChildren(levelEditor(c, x, draw)) }, x ? "Correct" : "Set it") : null),
+    steps.length ? el("ol", { class: "level-steps" }, steps.map((h) => {
+      const ch = h.changes.find((y) => y.character === c.id);
+      return el("li", {}, el("span", { text: `Level ${ch.level}` }), ` · ${ch.class} ${ch.class_level}${ch.subclass ? ` (${ch.subclass})` : ""} · `,
+        el("a", { href: `#sessions/${encodeURIComponent(h.session)}`, text: sessionLabel(h.session) }));
+    })) : null);
+  draw();
+  return box;
+}
+
+function levelEditor(c, x, back) {
+  const rows = (x ? x.classes : [{ name: "", subclass: "", level: 1 }]).map((k) => ({ ...k }));
+  const list = el("div", { class: "level-edit" });
+  const said = el("span", { class: "form-note", role: "status" });
+  const draw = () => list.replaceChildren(...rows.map((k, n) => {
+    const name = el("input", { type: "text", list: "class-names", maxlength: 60, value: k.name, placeholder: "Class", "aria-label": "Class" });
+    const sub = el("input", { type: "text", maxlength: 60, dir: "auto", value: k.subclass, placeholder: "Subclass", "aria-label": "Subclass" });
+    const level = el("input", { type: "number", min: 1, max: 20, value: k.level, "aria-label": "Level in it" });
+    name.addEventListener("input", () => { k.name = name.value; });
+    sub.addEventListener("input", () => { k.subclass = sub.value; });
+    level.addEventListener("input", () => { k.level = Number(level.value) || 1; });
+    return el("div", { class: "level-row" }, name, sub, level,
+      el("button", { class: "link-btn", type: "button", onclick: () => { rows.splice(n, 1); draw(); } }, "Remove"));
+  }), el("datalist", { id: "class-names" }, (state.levels ? state.levels.classes : []).map((n) => el("option", { value: n }))));
+  draw();
+  const save = el("button", { class: "btn btn-primary", type: "button" }, "Save");
+  save.addEventListener("click", async () => {
+    try {
+      takeLevels(await api(`/api/levels/${c.id}`, jsonBody("PUT", { classes: rows.filter((k) => k.name.trim()) })));
+      x = levelOf(c);
+      back();
+      renderProfile(c.id);
+    } catch (e) { said.textContent = e.message; }
+  });
+  return el("div", { class: "level-editor" }, el("span", { class: "meet-label", text: `${c.name}'s classes` }), list,
+    el("div", { class: "form-actions" },
+      el("button", { class: "btn", type: "button", onclick: () => { rows.push({ name: "", subclass: "", level: 1 }); draw(); } }, "Add a class"),
+      save, el("button", { class: "btn", type: "button", onclick: back }, "Cancel"), said),
+    el("p", { class: "muted small", text: "For a level read wrong from the sheet. To go up a level, use Level up the party on Home, so the session is kept." }));
+}
+
+// On a session's card: who levelled up in it.
+function sessionLevels(d) {
+  const keys = new Set((d.parts || [d]).map(sessionKey));
+  const steps = state.levels ? state.levels.history.filter((h) => keys.has(h.session)) : [];
+  if (!steps.length) return null;
+  const names = new Map((state.party ? state.party.characters : []).map((c) => [c.id, c.name]));
+  return el("div", { class: "session-row" }, el("span", { class: "meet-label", text: "Level up" }),
+    el("p", { class: "session-npcs" }, steps.flatMap((h) => h.changes).flatMap((ch, i) => [i ? "; " : "",
+      el("a", { href: `#${ch.character}`, text: names.get(ch.character) || ch.character }), ` reached level ${ch.level} (${ch.class} ${ch.class_level}${ch.subclass ? `, ${ch.subclass}` : ""})`])));
+}
+
+/* ----------------------------------------------------------------- search */
+// One box for the whole site (Search in the top bar, or Ctrl+K): pages, glossary lines,
+// session lines and rules with every word typed, at once and with no AI. Enter opens
+// the first; the arrows move through them; "Ask the chat" sends the words there instead.
+
+let searchSeq2 = 0, searchTimer = null, searchFrom = null;
+
+function openSearch() {
+  const pop = $("#search-pop"), input = $("#search-input");
+  if (pop.hidden) {
+    searchFrom = document.activeElement;
+    pop.hidden = false;
+    $("#open-search").setAttribute("aria-expanded", "true");
+  }
+  input.focus();
+  input.select();
+  if (input.value.trim().length >= 2 && !$("#search-results").firstChild) runSearch();
+}
+
+function closeSearch() {
+  const pop = $("#search-pop");
+  if (pop.hidden) return;
+  pop.hidden = true;
+  $("#open-search").setAttribute("aria-expanded", "false");
+  if (searchFrom && searchFrom.isConnected) searchFrom.focus();
+}
+
+function searchHits() { return [...document.querySelectorAll("#search-results .search-hit")]; }
+
+async function runSearch() {
+  const q = $("#search-input").value.trim(), box = $("#search-results"), seq = ++searchSeq2;
+  if (q.length < 2) { box.replaceChildren(el("p", { class: "search-empty", text: "Type a name, a place, a rule, or words someone said." })); return; }
+  let res;
+  try { res = await api(`/api/search?q=${encodeURIComponent(q)}`); }
+  catch (e) { if (seq === searchSeq2) box.replaceChildren(el("p", { class: "search-empty error", text: e.message })); return; }
+  if (seq !== searchSeq2) return;
+  const go = (item) => () => {
+    if (item.query && item.href === "#places") state.placeQuery = item.query;
+    if (item.query && item.href === "#lore") state.noteQuery = item.query;
+    closeSearch();
+  };
+  const groups = res.groups.map((g) => el("section", { class: "search-group" },
+    el("h3", {}, g.label, g.total > g.items.length ? el("span", { class: "muted", text: ` · ${g.items.length} of ${g.total}` }) : null),
+    g.items.map((item) => g.kind === "session"
+      ? el("div", { class: "search-session" },
+          el("a", { class: "search-hit", href: item.href, onclick: go(item) },
+            el("span", { class: "hit-title", dir: "auto", text: item.title }), el("span", { class: "hit-sub", text: item.sub })),
+          item.lines.map((line) => el("button", { class: "search-hit search-line", type: "button",
+            onclick: () => { closeSearch(); showMoment({ session: item.session, at: line.at, title: q }, null); } },
+            el("span", { class: "clock", text: line.clock }),
+            el("span", { class: "hit-sub", dir: "auto" }, line.speaker ? el("b", { text: `${line.speaker}: ` }) : null, line.text))))
+      : el("a", { class: "search-hit", href: item.href, onclick: go(item) },
+          el("span", { class: "hit-title", dir: "auto", text: item.title }),
+          item.sub ? el("span", { class: "hit-sub", dir: "auto", text: item.sub }) : null))));
+  const ask = el("button", { class: "search-hit search-ask", type: "button",
+    onclick: () => { closeSearch(); askFresh(q); } }, "Ask the chat: ", el("q", { dir: "auto", text: q }));
+  box.replaceChildren(...(groups.length ? groups : [el("p", { class: "search-empty", text: "Nothing on the site has all of those words." })]), ask);
+}
+
+function wireSearch() {
+  const input = $("#search-input"), pop = $("#search-pop");
+  $("#open-search").addEventListener("click", openSearch);
+  $("#close-search").addEventListener("click", closeSearch);
+  pop.addEventListener("click", (e) => { if (e.target === pop) closeSearch(); });   // outside the box
+  input.addEventListener("input", () => { clearTimeout(searchTimer); searchTimer = setTimeout(runSearch, 160); });
+  document.addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openSearch(); return; }
+    if (pop.hidden) return;
+    if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closeSearch(); return; }
+    const hits = searchHits(), at = hits.indexOf(document.activeElement);
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      const next = e.key === "ArrowDown" ? at + 1 : at - 1;
+      if (next < 0) input.focus(); else if (hits[Math.min(next, hits.length - 1)]) hits[Math.min(next, hits.length - 1)].focus();
+    } else if (e.key === "Enter" && document.activeElement === input) {
+      e.preventDefault();
+      clearTimeout(searchTimer);
+      runSearch().then(() => { const first = searchHits()[0]; if (first) first.click(); });
+    }
+  }, true);
+}
+
 /* ------------------------------------------------------------------- maps */
 // The campaign's maps (every picture in data/Maps): a pin for each place on them, and
 // pins that open another map. Drag, scroll or pinch to look around, on any screen.
@@ -5724,8 +6457,47 @@ async function renderMaps() {
       el("p", { class: "muted" }, "The world, its regions and its towns. Each pin opens its place on the ",
         el("a", { href: "#places" }, "Places"), " page; drag, scroll or pinch to look around.")),
     takeMapNote(),
+    data.can_edit && data.maps.length > 1 ? el("div", { class: "map-arrange-row" },
+      el("button", { class: "btn", type: "button", onclick: (e) => arrangeMaps(data, grid, e.currentTarget) }, "Order and names")) : null,
     data.maps.length ? grid : el("p", { class: "muted note", text: "No maps yet. Put a picture in data\\Maps on the server's PC, or add one here." }),
     data.can_edit ? addMapBox(data) : null));
+}
+
+// The maps in a list to put in order (↑ ↓) and rename; the order is the Maps page's, and Previous and Next follow it.
+function arrangeMaps(data, grid, button) {
+  const rows = data.maps.map((m) => ({ id: m.id, name: m.name, url: m.url }));
+  const list = el("ol", { class: "map-arrange" });
+  const said = el("span", { class: "form-note", role: "status" });
+  const draw = (focus = null) => {
+    list.replaceChildren(...rows.map((r, n) => {
+      const name = el("input", { type: "text", maxlength: 80, dir: "auto", value: r.name, "aria-label": `Name of map ${n + 1}` });
+      name.addEventListener("input", () => { r.name = name.value; });
+      const move = (by) => () => { rows.splice(n + by, 0, rows.splice(n, 1)[0]); draw(`${r.id}:${by}`); };
+      const up = el("button", { class: "btn icon-only", type: "button", disabled: n === 0, title: "Earlier", "aria-label": `Move ${r.name} earlier`, onclick: move(-1), "data-key": `${r.id}:-1` }, "↑");
+      const down = el("button", { class: "btn icon-only", type: "button", disabled: n === rows.length - 1, title: "Later", "aria-label": `Move ${r.name} later`, onclick: move(1), "data-key": `${r.id}:1` }, "↓");
+      return el("li", {}, el("img", { src: sizedImage(r.url, 96), alt: "", width: 64, height: 44 }), name, up, down);
+    }));
+    // the button pressed keeps the focus; at the top or the bottom, the other one takes it
+    const again = focus && list.querySelector(`[data-key="${CSS.escape(focus)}"]`);
+    if (again) (again.disabled ? [...again.parentElement.querySelectorAll("button")].find((b) => b !== again) : again).focus();
+  };
+  draw();
+  const save = el("button", { class: "btn btn-primary", type: "button" }, "Save");
+  save.addEventListener("click", async () => {
+    save.disabled = true;
+    try {
+      state.maps = await api("/api/maps/order", jsonBody("PUT", { maps: rows.map((r) => ({ id: r.id, name: r.name })) }));
+      loadMaps.reset();
+      state.mapNote = { text: "The maps' order and names are saved." };
+      renderMaps();
+    } catch (e) { said.textContent = `Not saved: ${e.message}`; save.disabled = false; }
+  });
+  const panel = el("div", { class: "map-add map-arrange-box" },
+    el("p", { class: "muted small", text: "The Maps page shows them in this order, and a map's arrows go to the one before and after it." }),
+    list, el("div", { class: "form-actions" }, save, el("button", { class: "btn", type: "button", onclick: () => renderMaps() }, "Cancel"), said));
+  grid.replaceWith(panel);
+  button.disabled = true;
+  list.querySelector("input").focus();
 }
 
 function addMapBox(data) {
@@ -5770,12 +6542,18 @@ async function renderMap(id, pinId) {
   }
   pageTitle(m.name);
   const places = placeIndex(lore);
-  const viewer = mapViewer(m, data, places);
+  // the maps before and after it, in the order set on the Maps page; round from the last to the first
+  const i = data.maps.indexOf(m), n = data.maps.length;
+  const around = n > 1 ? { prev: data.maps[(i - 1 + n) % n], next: data.maps[(i + 1) % n] } : null;
+  const viewer = mapViewer(m, data, places, around);
   const shows = places.get(m.place);
+  const title = el("h2", { dir: "auto", text: m.name });
+  const heading = data.can_edit ? el("div", { class: "map-title" }, title,
+    el("button", { class: "link-btn", type: "button", onclick: () => renameMap(m, heading) }, "Rename")) : title;
   box.replaceChildren(el("div", { class: "profile-inner map-page" },
     el("header", { class: "page-head" },
-      el("div", { class: "eyebrow" }, el("a", { href: "#maps", text: "Maps" })),
-      el("h2", { dir: "auto", text: m.name }),
+      el("div", { class: "eyebrow" }, el("a", { href: "#maps", text: "Maps" }), n > 1 ? ` · ${i + 1} of ${n}` : ""),
+      heading,
       m.about || shows ? el("p", { class: "muted", dir: "auto" }, m.about,
         shows ? el("span", {}, m.about ? " · " : "", "the map of ", el("button", { class: "inline-btn", type: "button",
           onclick: () => { state.placeQuery = shows.title; navigate("places"); } }, shows.title)) : null) : null),
@@ -5785,9 +6563,33 @@ async function renderMap(id, pinId) {
   viewer.start(pinId);
 }
 
+// A map's name, changed where it stands.
+function renameMap(m, heading) {
+  const input = el("input", { type: "text", maxlength: 80, dir: "auto", value: m.name, "aria-label": "The map's name" });
+  const said = el("span", { class: "form-note", role: "status" });
+  const save = async () => {
+    if (!input.value.trim() || input.value.trim() === m.name) return renderMap(m.id);
+    try {
+      state.maps = await api(`/api/maps/${m.id}`, jsonBody("PUT", { name: input.value }));
+      loadMaps.reset();
+      renderPartyList();
+      renderMap(m.id);
+    } catch (e) { said.textContent = `Not renamed: ${e.message}`; }
+  };
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") { e.preventDefault(); save(); }
+    if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); renderMap(m.id); }
+  });
+  heading.replaceChildren(input, el("button", { class: "btn btn-primary", type: "button", onclick: save }, "Save"),
+    el("button", { class: "btn", type: "button", onclick: () => renderMap(m.id) }, "Cancel"), said);
+  input.focus();
+  input.select();
+}
+
 // The map itself: the picture and its pins on a stage that zooms and moves inside a window.
 // Pins stay the same size whatever the zoom; their place is a share of the picture's size.
-function mapViewer(m, data, places) {
+// around: {prev, next}, the maps the arrows on its sides open.
+function mapViewer(m, data, places, around = null) {
   let W = m.w || 1600, H = m.h || 1000;
   let s = 1, tx = 0, ty = 0, fit = 1, fitted = true, editing = false, openId = null, gesture = null;
   const pointers = new Map();
@@ -5795,7 +6597,11 @@ function mapViewer(m, data, places) {
   const layer = el("div", { class: "map-pins" });
   const stage = el("div", { class: "map-stage" }, img, layer);
   const card = el("div", { class: "map-pop", role: "region", "aria-label": "The pin", hidden: true });
-  const view = el("div", { class: "map-view", tabindex: "0", "aria-label": `${m.name}. Drag to move, scroll or pinch to zoom; + and − zoom, 0 shows it all.` }, stage, card);
+  const arrow = (side, to) => el("a", { class: `map-nav ${side}`, href: `#maps/${to.id}`,
+    title: `${side === "prev" ? "Previous" : "Next"} map: ${to.name}`, "aria-label": `${side === "prev" ? "Previous" : "Next"} map: ${to.name}` },
+    el("span", { "aria-hidden": "true", text: side === "prev" ? "‹" : "›" }));
+  const view = el("div", { class: "map-view", tabindex: "0", "aria-label": `${m.name}. Drag to move, scroll or pinch to zoom; + and − zoom, 0 shows it all${around ? "; Page Up and Page Down open the previous and next map" : ""}.` },
+    stage, around ? arrow("prev", around.prev) : null, around ? arrow("next", around.next) : null, card);
   const said = el("span", { class: "form-note", role: "status" });
   const tell = (text, error = false) => { said.textContent = text; said.classList.toggle("error", error); };
   const editBtn = data.can_edit ? el("button", { class: "btn", type: "button", "aria-pressed": "false" }, "Edit pins") : null;
@@ -5951,7 +6757,7 @@ function mapViewer(m, data, places) {
 
   // -- moving around: one pointer drags (or, editing, moves a pin), two pinch
   view.addEventListener("pointerdown", (e) => {
-    if (e.target.closest(".map-pop") || (e.pointerType === "mouse" && e.button !== 0)) return;
+    if (e.target.closest(".map-pop, .map-nav") || (e.pointerType === "mouse" && e.button !== 0)) return;
     view.setPointerCapture(e.pointerId);
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pointers.size === 1) {
@@ -6015,7 +6821,7 @@ function mapViewer(m, data, places) {
     zoomAt(s * Math.exp(-e.deltaY * (e.deltaMode === 1 ? 0.05 : 0.0015)), e.clientX - r.left, e.clientY - r.top);
   }, { passive: false });
   view.addEventListener("dblclick", (e) => {
-    if (editing || e.target.closest(".map-pop, .map-pin")) return;
+    if (editing || e.target.closest(".map-pop, .map-pin, .map-nav")) return;
     const r = rect();
     zoomAt(s * 2, e.clientX - r.left, e.clientY - r.top);
   });
@@ -6027,6 +6833,7 @@ function mapViewer(m, data, places) {
     else if (e.key === "0") fitAll();
     else if (keys[e.key]) { tx += keys[e.key][0]; ty += keys[e.key][1]; fitted = false; keepIn(); apply(); }
     else if (e.key === "Escape" && !card.hidden) { closeCard(); view.focus(); }
+    else if (around && (e.key === "PageUp" || e.key === "PageDown")) navigate(`maps/${(e.key === "PageUp" ? around.prev : around.next).id}`);
     else return;
     e.preventDefault();
   });
@@ -6100,10 +6907,9 @@ function applyView() {
   // the question box stays under the sessions, where clicking one fills it in
   $("#thread").hidden = !chat; $("#composer").hidden = !chat && !home && v.kind !== "sessions"; $("#profile").hidden = chat;
   // Home and the shelf of books have nothing for the side panel
-  const bare = home || ["people", "privileges", "suggestions", "npcs", "places", "maps", "map", "lore", "plans", "library", "glossary", "sessions", "art"].includes(v.kind) || (v.kind === "rules" && v.page === "books");
+  const bare = home || ["people", "privileges", "suggestions", "npcs", "places", "maps", "map", "recaps", "lore", "plans", "library", "glossary", "sessions", "art"].includes(v.kind) || (v.kind === "rules" && v.page === "books");
   app.classList.toggle("bare", bare);
   $("#open-catalog").hidden = bare;
-  $("#go-home").hidden = home;
   if (bare) closePanels();
   $("#trace").hidden = !chat; $("#cards").hidden = !chat; $("#appearances").hidden = chat;
   // the panel's button says what the panel holds here; on a phone, in a word
@@ -6170,6 +6976,7 @@ async function route() {
     : hash === "lore" ? { kind: "lore" }
     : hash === "places" ? { kind: "places" }
     : hash === "maps" ? { kind: "maps" }
+    : hash === "recaps" || hash.startsWith("recaps/") ? { kind: "recaps", id: decodeURIComponent(hash.slice(7)) || null }
     : hash.startsWith("maps/") ? { kind: "map", id: hash.split("/")[1], pin: hash.split("/")[2] || null }
     : hash === "sessions" ? { kind: "sessions" }
     : hash.startsWith("sessions/") ? { kind: "sessions", id: hash.slice(9) }
@@ -6191,6 +6998,7 @@ async function route() {
     applyLayout();
   }
   markNav();
+  if (before && before.kind !== state.view.kind) pageLine(state.view.kind === "lore" ? "places" : state.view.kind);
   if (state.view.kind === "chat") { renderAll(); renderPartyList(); return; }
   if (state.view.kind === "home") { syncScope(); renderChatList(); renderHome(); renderPartyList(); return; }
   if (state.view.kind === "people") { $("#profile").scrollTop = 0; renderPeople(); return; }
@@ -6222,6 +7030,7 @@ async function route() {
   if (state.view.kind === "npc") return renderNpc(state.view.id);
   if (state.view.kind === "lore" || state.view.kind === "places") return renderLoreNotes();
   if (state.view.kind === "maps") return renderMaps();
+  if (state.view.kind === "recaps") return renderRecaps(state.view.id);
   if (state.view.kind === "map") return renderMap(state.view.id, state.view.pin);
   if (state.view.kind === "companions") renderCompanions();
   else if (state.view.kind === "character") await renderProfile(state.view.id);
@@ -6271,6 +7080,7 @@ async function refreshStatus() {
     $("#plans-link").hidden = !plans.open;
     $("#plans-badge").hidden = !planNews;
     $("#plans-badge").textContent = planNews || "";
+    markMore();
     $("#plans-link").title = [plans.waiting ? `${plural(plans.waiting, "change")} waiting for you` : "",
       plans.news ? `${plural(plans.news, "plan")} with something new` : ""].filter(Boolean).join(", ") || "The guild's plans, and yours";
     if (firstLoad || files !== s.documents || glossed !== s.glossary) renderRulesList();   // the Library's and Glossary's counts
@@ -6281,12 +7091,15 @@ async function refreshStatus() {
       $("#account-name").textContent = `${s.user.name}${({ admin: " · admin", dm: " · DM", editor: " · editor" })[s.user.role] || ""}`;
       $("#account-name").title = `Signed in as ${s.user.name}`;
     }
+    $("#account-short").textContent = s.user ? s.user.name : "Site";
     const dot = $("#status-dot"), main = $("#status-main");
     if (s.warmup_error) { dot.className = "dot bad"; main.textContent = "Models failed to load"; }
     else if (s.ingesting) { dot.className = "dot busy"; main.textContent = "Indexing…"; busy = true; }
     else if (!s.models_loaded) { dot.className = "dot busy"; main.textContent = "Loading models…"; busy = true; }
     else if (!s.passages) { dot.className = "dot"; main.textContent = "No lore indexed yet"; }
     else { dot.className = "dot ok"; main.textContent = s.index_stale ? "Ready · re-index needed" : "Ready"; }
+    $("#account-dot").className = dot.className;
+    $("#account-menu summary").title = `${s.user ? `${s.user.name}, ` : ""}Sound, and the server: ${main.textContent}`;
     const rows = [
       ["Files", `${s.documents} (${Object.entries(s.kinds).map(([k, v]) => `${v} ${k}`).join(", ") || "none"})`],
       ["Passages", s.passages.toLocaleString()],
@@ -6301,7 +7114,7 @@ async function refreshStatus() {
     if (firstLoad && state.view.kind === "home") renderHome();
     if (firstLoad) greetOnReturn();
   } catch (e) {
-    $("#status-dot").className = "dot bad";
+    $("#status-dot").className = $("#account-dot").className = "dot bad";
     $("#status-main").textContent = "Server not reachable";
     busy = true;
   }
@@ -6359,7 +7172,7 @@ function wire() {
     if (!conv || conv.messages.length) newConversation();
     saveState(); navigate("chat"); closePanels(); textarea.focus();
   });
-  for (const home of [$("#brand"), $("#go-home"), $("#home-link")]) {
+  for (const home of [$("#brand"), $("#home-link")]) {
     home.addEventListener("click", (e) => { e.preventDefault(); navigate(""); closePanels(); });
   }
   $("#focus-btn").addEventListener("click", () => ($("#focus-pop").hidden ? openFocus() : closeFocus(true)));
@@ -6385,11 +7198,7 @@ function wire() {
       textarea.focus();
     });
   }
-  // On wide screens these hide and show the panels; on small ones they slide them over the page.
-  $("#open-rail").addEventListener("click", () => {
-    if (matchMedia(NARROW).matches) { app.classList.add("rail-open"); $("#scrim").hidden = false; }
-    else { layout.railHidden = !layout.railHidden; applyLayout(); }
-  });
+  // On wide screens this hides and shows the side panel; on small ones it slides it over the page.
   $("#open-catalog").addEventListener("click", () => {
     if (!matchMedia(WIDE).matches) { app.classList.add("catalog-open"); $("#scrim").hidden = false; }
     else { layout.catalogHidden = !layout.catalogHidden; applyLayout(); }
@@ -6398,11 +7207,10 @@ function wire() {
     if (matchMedia(WIDE).matches) { layout.catalogHidden = true; applyLayout(); } else closePanels();
   });
   $("#widen-catalog").addEventListener("click", () => {
-    const wide = Math.round((innerWidth - (layout.railHidden ? 0 : layout.rail)) * 0.55);
+    const wide = Math.round(innerWidth * 0.55);
     layout.catalog = $("#widen-catalog").classList.contains("on") ? LAYOUT_DEFAULT.catalog : wide;
     applyLayout();
   });
-  makeResizer($("#rail-resizer"), "rail");
   makeResizer($("#catalog-resizer"), "catalog");
   addEventListener("resize", () => applyLayout(false));
   applyLayout(false);
@@ -6416,6 +7224,8 @@ function wire() {
   applyTheme(document.documentElement.dataset.theme || "system");
 
   restoreNav();
+  wireMenus();
+  wireSearch();
 }
 
 loadState();
@@ -6430,7 +7240,7 @@ route();
 if (state.focus.story.length || state.convs.some((c) => c.focus && c.focus.length)) loadFocusOptions().then(renameFocus, () => {});
 refreshStatus();
 Promise.all([loadParty(), loadComics()]).then(() => { if (state.view.kind === "chat" && !current()?.messages.length) renderThread(); });
-// what the left panel counts
+// what the menus count
 renderPartyList(); renderRulesList();
 Promise.allSettled([loadNpcs(), loadLore(), loadSessions(), loadMaps()]).then(renderPartyList);
 loadRules();

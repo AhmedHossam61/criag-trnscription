@@ -1,0 +1,18 @@
+{
+ "happened": "The party's adventures diverged. In Danafor, Vaelor, Arnok, and Kael investigated Avarol Holdens' house, discovering a disfigured body with an echo shard and mysterious papers, which they concealed from the guards. They later visited Hareedy's shop, learning about The True Light Bearers and inquiring about missing persons, while Kael had an emblem appraised and Vaelor a ruby. Meanwhile, Thalion in Klifra arranged a date with Lafayette, learning of a local theft and losing gold to Dealer Greed, before successfully seducing Lafayette during their romantic evening. Later, Kael crafted an amulet for Vaelor and tested it in the forest, summoning meteors that caused a massive explosion and injured Hasaneen. Vaelor and Arnok witnessed the blast from a rooftop; Arnok intercepted approaching guards, convincing them of a meteor strike, while Vaelor was injured in a fall.",
+ "stopped": "Kael is currently navigating the forest, attempting to return to Danafor undetected, while Vaelor recovers from his fall on the rooftop. Arnok has joined the Knights to investigate the meteor impact site, leaving the party scattered and facing immediate consequences from Kael's powerful magical display.",
+ "open": [
+  "What secrets do the discovered echo shard and mysterious papers hold?",
+  "What are the immediate and long-term consequences of Kael's meteor strike?",
+  "What will Hareedy learn about the missing persons, and what is the truth behind Klifra's theft?",
+  "What are the long-term consequences of Thalion's romantic escapade?"
+ ],
+ "session": "undated-session",
+ "parts": [
+  "undated-session"
+ ],
+ "title": "Session undated-session",
+ "model": "gemini-2.5-flash",
+ "written": "2026-12-01 20:42",
+ "calls": 4
+}

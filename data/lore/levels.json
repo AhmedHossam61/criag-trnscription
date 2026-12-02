@@ -1,0 +1,287 @@
+{
+ "characters": {
+  "kael": {
+   "classes": [
+    {
+     "name": "Wizard",
+     "subclass": "Bladesinging",
+     "level": 5
+    }
+   ],
+   "by": "Ahmed",
+   "updated": "2026-12-01",
+   "from": "site"
+  },
+  "vaelor": {
+   "classes": [
+    {
+     "name": "Paladin",
+     "subclass": "",
+     "level": 4
+    },
+    {
+     "name": "Warlock",
+     "subclass": "",
+     "level": 1
+    }
+   ],
+   "by": "Ahmed",
+   "updated": "2026-12-01",
+   "from": "site"
+  },
+  "arnok": {
+   "classes": [
+    {
+     "name": "Barbarian",
+     "subclass": "Path of the Zealot",
+     "level": 5
+    }
+   ],
+   "by": "Ahmed",
+   "updated": "2026-12-01",
+   "from": "sheet"
+  },
+  "thalion": {
+   "classes": [
+    {
+     "name": "Rogue",
+     "subclass": "arcane tricster",
+     "level": 5
+    }
+   ],
+   "by": "Ahmed",
+   "updated": "2026-12-01",
+   "from": "site"
+  }
+ },
+ "history": [
+  {
+   "id": "a4fcdb",
+   "session": "v3owGZBtlLQA",
+   "when": "2026-12-01",
+   "by": "Ahmed",
+   "changes": [
+    {
+     "character": "kael",
+     "class": "Wizard",
+     "class_level": 2,
+     "level": 2,
+     "subclass": ""
+    },
+    {
+     "character": "vaelor",
+     "class": "Paladin",
+     "class_level": 2,
+     "level": 3,
+     "subclass": ""
+    },
+    {
+     "character": "arnok",
+     "class": "Barbarian",
+     "class_level": 2,
+     "level": 2,
+     "subclass": ""
+    }
+   ],
+   "before": {
+    "kael": [
+     {
+      "name": "Wizard",
+      "subclass": "Bladesinging",
+      "level": 1
+     }
+    ],
+    "vaelor": [
+     {
+      "name": "Paladin",
+      "subclass": "",
+      "level": 1
+     },
+     {
+      "name": "Warlock",
+      "subclass": "",
+      "level": 1
+     }
+    ],
+    "arnok": [
+     {
+      "name": "Barbarian",
+      "subclass": "Path of the Zealot",
+      "level": 1
+     }
+    ]
+   }
+  },
+  {
+   "id": "436fa5",
+   "session": "v3owGZBtlLQA",
+   "when": "2026-12-01",
+   "by": "Ahmed",
+   "changes": [
+    {
+     "character": "kael",
+     "class": "Wizard",
+     "class_level": 3,
+     "level": 3,
+     "subclass": ""
+    },
+    {
+     "character": "vaelor",
+     "class": "Paladin",
+     "class_level": 3,
+     "level": 4,
+     "subclass": ""
+    },
+    {
+     "character": "arnok",
+     "class": "Barbarian",
+     "class_level": 3,
+     "level": 3,
+     "subclass": ""
+    }
+   ],
+   "before": {
+    "kael": [
+     {
+      "name": "Wizard",
+      "subclass": "Bladesinging",
+      "level": 2
+     }
+    ],
+    "vaelor": [
+     {
+      "name": "Paladin",
+      "subclass": "",
+      "level": 2
+     },
+     {
+      "name": "Warlock",
+      "subclass": "",
+      "level": 1
+     }
+    ],
+    "arnok": [
+     {
+      "name": "Barbarian",
+      "subclass": "Path of the Zealot",
+      "level": 2
+     }
+    ]
+   }
+  },
+  {
+   "id": "1b30a4",
+   "session": "v3owGZBtlLQA",
+   "when": "2026-12-01",
+   "by": "Ahmed",
+   "changes": [
+    {
+     "character": "kael",
+     "class": "Wizard",
+     "class_level": 4,
+     "level": 4,
+     "subclass": ""
+    },
+    {
+     "character": "vaelor",
+     "class": "Paladin",
+     "class_level": 4,
+     "level": 5,
+     "subclass": ""
+    },
+    {
+     "character": "arnok",
+     "class": "Barbarian",
+     "class_level": 4,
+     "level": 4,
+     "subclass": ""
+    }
+   ],
+   "before": {
+    "kael": [
+     {
+      "name": "Wizard",
+      "subclass": "Bladesinging",
+      "level": 3
+     }
+    ],
+    "vaelor": [
+     {
+      "name": "Paladin",
+      "subclass": "",
+      "level": 3
+     },
+     {
+      "name": "Warlock",
+      "subclass": "",
+      "level": 1
+     }
+    ],
+    "arnok": [
+     {
+      "name": "Barbarian",
+      "subclass": "Path of the Zealot",
+      "level": 3
+     }
+    ]
+   }
+  },
+  {
+   "id": "52c8a8",
+   "session": "v3owGZBtlLQA",
+   "when": "2026-12-01",
+   "by": "Ahmed",
+   "changes": [
+    {
+     "character": "kael",
+     "class": "Wizard",
+     "class_level": 5,
+     "level": 5,
+     "subclass": ""
+    },
+    {
+     "character": "vaelor",
+     "class": "Paladin",
+     "class_level": 5,
+     "level": 6,
+     "subclass": ""
+    },
+    {
+     "character": "arnok",
+     "class": "Barbarian",
+     "class_level": 5,
+     "level": 5,
+     "subclass": ""
+    }
+   ],
+   "before": {
+    "kael": [
+     {
+      "name": "Wizard",
+      "subclass": "Bladesinging",
+      "level": 4
+     }
+    ],
+    "vaelor": [
+     {
+      "name": "Paladin",
+      "subclass": "",
+      "level": 4
+     },
+     {
+      "name": "Warlock",
+      "subclass": "",
+      "level": 1
+     }
+    ],
+    "arnok": [
+     {
+      "name": "Barbarian",
+      "subclass": "Path of the Zealot",
+      "level": 4
+     }
+    ]
+   }
+  }
+ ]
+}

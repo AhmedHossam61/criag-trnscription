@@ -1,0 +1,19 @@
+{
+ "happened": "Vaelor met Regulus, gaining access to the Veiled Horizon's hidden library where he found Everoll Holdens' necromantic research, resolving to pursue ascension. Thalion infiltrated the Karmesin Reich headquarters, stealing a sword and medium armor from the Battle Master's chamber before escaping. Kael met Placcido, a white Tiefling Prophet, who revealed Kael's amulet was a Primordial Vestige capable of sealing Archdemons, offering research access until Kael mentioned certain names, abruptly ending their tense conversation. Meanwhile, Arnok, left in the arena, experimented on his healing abilities by self-inflicting wounds and fell unconscious. Thalion and Kael later reunited with Vaelor, sharing their eventful nights.",
+ "stopped": "The party, minus Arnok, reunited in their room in Solenia, while Arnok remained unconscious in the Karmesin Reich arena.",
+ "open": [
+  "What will Vaelor do with Everoll's research?",
+  "Will Thalion's theft be discovered?",
+  "What is the true nature of Kael's amulet and his connection to other worlds?",
+  "Why did Placcido react with hatred to certain names?",
+  "What will happen to Arnok?"
+ ],
+ "session": "5oTKajQzwGEm",
+ "parts": [
+  "5oTKajQzwGEm"
+ ],
+ "title": "Session 2026-10-24",
+ "model": "gemini-2.5-flash",
+ "written": "2026-12-01 20:58",
+ "calls": 3
+}

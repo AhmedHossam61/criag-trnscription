@@ -262,6 +262,10 @@ class RagEngine:
         except (OSError, ValueError):   # a broken file in data/lore must not stop an answer
             pass
         try:
+            roster = "\n".join(x for x in (roster, self.lore.levels.describe(self.party.characters)) if x)
+        except (OSError, ValueError):
+            pass
+        try:
             glossary = self.glossary.current.text
         except (OSError, ValueError):
             glossary = ""
