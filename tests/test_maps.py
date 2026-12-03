@@ -1,6 +1,7 @@
 """The campaign's maps: pictures in data/Maps, with a pin for each place on them."""
 
 import io
+import re
 import json
 
 import pytest
@@ -165,3 +166,103 @@ def test_the_maps_keep_the_order_and_names_set_for_them(world):
         maps.arrange([{"id": reach}, {"id": reach}], "Rica")
     with pytest.raises(ValueError):
         maps.arrange([{"id": "atlantis"}], "Rica")
+
+
+def test_a_map_holds_sub_maps_and_never_ends_up_inside_itself(world):
+    lore = Lore(world, Party(world))
+    maps = lore.maps
+    kingdom = maps.all()[0]["id"]
+    region = maps.add("The Heartlands", "heartlands.png", picture(), "Rica", parent=kingdom)["id"]
+    town = maps.add("Solenia", "solenia.png", picture(), "Rica", parent=region)["id"]
+    parents = {m["id"]: m["parent"] for m in maps.all()}
+    assert (parents[kingdom], parents[region], parents[town]) == ("", kingdom, region)
+    with pytest.raises(ValueError):
+        maps.add("Nowhere", "nowhere.png", picture(), "Rica", parent="atlantis")
+    with pytest.raises(ValueError):
+        maps.change(kingdom, {"parent": kingdom}, "Rica")         # inside itself
+    with pytest.raises(ValueError):
+        maps.change(region, {"parent": town}, "Rica")             # inside its own sub-map
+
+    maps.change(town, {"parent": ""}, "Rica")                     # up to the top
+    assert maps.get(town)["parent"] == ""
+    maps.change(town, {"parent": region}, "Rica")
+    maps.delete(region)                                           # its sub-maps move up to its parent
+    assert maps.get(town)["parent"] == kingdom
+
+
+def test_a_picture_renamed_in_the_folder_keeps_its_pins(world):
+    lore = Lore(world, Party(world))
+    maps, folder = lore.maps, world.root / "data" / "Maps"
+    [m] = maps.all()
+    maps.change(m["id"], {"name": "Klifra and around"}, "Rica")
+    maps.add_pin(m["id"], {"x": 0.25, "y": 0.6, "place": "klifra"}, "Rica")
+
+    (folder / m["file"]).rename(folder / "Klifra, Solenia.png")           # renamed by hand
+    [after] = maps.all()
+    assert (after["id"], after["file"], after["name"]) == (m["id"], "Klifra, Solenia.png", "Klifra and around")
+    assert [p["place"] for p in after["pins"]] == ["klifra"]
+
+    (folder / "Klifra, Solenia.png").rename(world.root / "away.png")        # moved out ...
+    assert maps.all() == []
+    maps.add("Arda", "arda.png", picture(400, 300), "Rica")                 # (a save meanwhile keeps it)
+    (world.root / "away.png").rename(folder / "Klifra, Solenia.png")        # ... and back
+    assert [p["place"] for p in maps.get(m["id"])["pins"]] == ["klifra"]
+
+
+class SeeingLLM:
+    """Looks at the map it's given and answers with the names written on it."""
+
+    def __init__(self, labels):
+        self.labels, self.images, self.prompt = labels, None, ""
+
+    def describe(self):
+        return "fake-eyes"
+
+    def complete(self, system, prompt, *, schema=None, temperature=0.2, images=None):
+        self.images, self.prompt = images, prompt
+        ids = dict(re.findall(r"^([PM]\d+): ([^(\n]+?)(?: \(|$)", prompt, re.M))
+        by_name = {name: k for k, name in ids.items()}
+        return json.dumps({"labels": [l | {"match": by_name.get(l["match"], "")} for l in self.labels]})
+
+
+def test_the_ai_reads_the_names_on_a_map_and_suggests_pins(world):
+    lore = Lore(world, Party(world))
+    maps = lore.maps
+    m = maps.all()[0]["id"]
+    reach = maps.add("The Reach", "reach.png", picture(), "Rica", parent=m)["id"]
+    maps.add_pin(m, {"x": 0.2, "y": 0.3, "place": "solenia"}, "Rica")
+    eyes = SeeingLLM([
+        {"text": "KLIFRA", "match": "Klifra", "x": 250, "y": 600},           # a place: a pin to suggest
+        {"text": "Solinia", "match": "Solenia", "x": 200, "y": 300},         # pinned here already
+        {"text": "The Reach", "match": "The Reach", "x": 500, "y": 50},      # its sub-map: a pin that opens it
+        {"text": "klifra", "match": "", "x": 260, "y": 610},                  # the same place again
+        {"text": "village-of-lakewood", "match": "", "x": 1200, "y": -5},    # not a place yet; kept on the map
+        {"text": "Lake-of-goldmere", "match": "Solenia", "x": 400, "y": 400},  # only sounds a little alike
+        {"text": "Old Mill", "match": "", "x": "far", "y": 1},               # no position
+    ])
+    out = maps.read(m, eyes)
+    assert eyes.images[0][1] == "image/jpeg" and eyes.images[0][0][:2] == b"\xff\xd8"
+    assert "This map: Klifra and around" in eyes.prompt and "The Reach" in eyes.prompt
+    assert out["found"] == [{"place": "klifra", "name": "Klifra", "text": "KLIFRA", "x": 0.25, "y": 0.6},
+                            {"map": reach, "name": "The Reach", "text": "The Reach", "x": 0.5, "y": 0.05}]
+    assert out["new"] == [{"text": "Village of Lakewood", "x": 1.0, "y": 0.0}, {"text": "Lake of Goldmere", "x": 0.4, "y": 0.4}]
+    assert maps.get(m)["pins"][0]["place"] == "solenia" and len(maps.get(m)["pins"]) == 1   # nothing saved
+
+
+def test_only_the_map_editors_have_the_ai_read_a_map(world):
+    (world.root / "config").mkdir(exist_ok=True)
+    save_users(world.root / "config" / "users.toml", [User(n, role, hash_password("a-long-password"))
+                                                      for n, role in (("Rica", "dm"), ("Seif", "member"))])
+    eyes = SeeingLLM([{"text": "Klifra", "match": "Klifra", "x": 250, "y": 600}])
+    engine = RagEngine(world, embedder=FakeEmbedder(), reranker=FakeReranker(), llm=FakeLLM(), story_llm=eyes)
+
+    def client(name):
+        c = TestClient(create_app(engine, warm_up=False))
+        c.post("/login", data={"name": name, "password": "a-long-password"})
+        return c
+
+    m = client("Seif").get("/api/maps").json()["maps"][0]["id"]
+    assert client("Seif").post(f"/api/maps/{m}/find").status_code == 403
+    found = client("Rica").post(f"/api/maps/{m}/find").json()
+    assert [f["place"] for f in found["found"]] == ["klifra"] and found["model"] == "fake-eyes"
+    assert client("Rica").post("/api/maps/atlantis/find").status_code == 404

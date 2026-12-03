@@ -59,7 +59,9 @@ class OllamaProvider(LLMProvider):
         return LLMUnavailable(f"{type(exc).__name__}: {str(exc)[:300]}")
 
     def complete(self, system: str, prompt: str, *, schema: dict | None = None,
-                 temperature: float = 0.2) -> str:
+                 temperature: float = 0.2, images: list[tuple[bytes, str]] | None = None) -> str:
+        if images:
+            raise LLMUnavailable(f"{self.model} doesn't look at pictures")
         import httpx
         try:
             response = httpx.post(f"{self.url}/api/chat", timeout=self.timeout_s,

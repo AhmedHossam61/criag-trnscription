@@ -27,8 +27,9 @@ class LLMProvider:
         return self.name
 
     def complete(self, system: str, prompt: str, *, schema: dict | None = None,
-                 temperature: float = 0.2) -> str:
-        """Whole answer at once. With `schema`, the answer is JSON matching it."""
+                 temperature: float = 0.2, images: list[tuple[bytes, str]] | None = None) -> str:
+        """Whole answer at once. With `schema`, the answer is JSON matching it. `images`:
+        pictures to look at with the prompt, each (bytes, MIME type), for a model that sees."""
         raise NotImplementedError
 
     def stream(self, system: str, prompt: str, *, temperature: float = 0.2) -> Iterator[str]:
@@ -55,11 +56,12 @@ class ProviderChain(LLMProvider):
         return " → ".join(p.describe() for p in self.providers)
 
     def complete(self, system: str, prompt: str, *, schema: dict | None = None,
-                 temperature: float = 0.2) -> str:
+                 temperature: float = 0.2, images: list[tuple[bytes, str]] | None = None) -> str:
         errors = []
+        extra = {"images": images} if images else {}
         for provider in self.providers:
             try:
-                text = provider.complete(system, prompt, schema=schema, temperature=temperature)
+                text = provider.complete(system, prompt, schema=schema, temperature=temperature, **extra)
                 self.last_used = provider.describe()
                 return text
             except LLMUnavailable as exc:

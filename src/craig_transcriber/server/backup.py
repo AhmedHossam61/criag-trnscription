@@ -8,7 +8,7 @@ A nightly backup of everything the site changes, as one zip in data/backups:
     data/art/          pictures and voice samples put up, and what the clones said
     data/documents/    the library: the files put up on the site
     data/transcripts/  the sessions, with the numbers and names given on the site
-    data/Maps/         the maps, and the pins on them (maps.json)
+    data/Maps/         the maps, the pins on them (maps.json) and the travel times (routes.json)
     data/sound.json    each player's sound settings
     assets/comics/     the comics, with the ones added on the site
 

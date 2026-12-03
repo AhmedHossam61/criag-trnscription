@@ -11,6 +11,8 @@ from .keys import KeyPool, api_keys
 DEFAULT_MODEL = "gemini-2.5-flash"
 # Waits before trying again when Google is overloaded ("503 UNAVAILABLE ... high demand").
 RETRY_DELAYS = (2.0, 5.0)
+# A call with a picture that hangs gives up after this long, and the next model tries.
+PICTURE_TIMEOUT_MS = 75_000
 
 
 def make_client(key: str):
@@ -56,9 +58,11 @@ class GeminiProvider(LLMProvider):
             return f"{self.model} (no API key)"
         return f"{self.model} ({self.pool.left_today()} calls left today)"
 
-    def _config(self, system: str, schema: dict | None, temperature: float):
+    def _config(self, system: str, schema: dict | None, temperature: float, timeout_ms: int | None = None):
         from google.genai import types
         extra = {}
+        if timeout_ms:
+            extra["http_options"] = types.HttpOptions(api_version="v1beta", timeout=timeout_ms)
         if schema is not None:
             extra.update(response_mime_type="application/json", response_schema=schema)
         if self.thinking_budget is not None:
@@ -77,15 +81,19 @@ class GeminiProvider(LLMProvider):
         return picked
 
     def complete(self, system: str, prompt: str, *, schema: dict | None = None,
-                 temperature: float = 0.2) -> str:
+                 temperature: float = 0.2, images: list[tuple[bytes, str]] | None = None) -> str:
+        contents = prompt
+        if images:
+            from google.genai import types
+            contents = [*(types.Part.from_bytes(data=data, mime_type=mime) for data, mime in images), prompt]
         waits = list(RETRY_DELAYS)
         while True:
             label, client = self._client()
             self.pool.count_call(label)
             try:
                 response = client.models.generate_content(
-                    model=self.model, contents=prompt,
-                    config=self._config(system, schema, temperature),
+                    model=self.model, contents=contents,
+                    config=self._config(system, schema, temperature, PICTURE_TIMEOUT_MS if images else None),
                 )
             except Exception as exc:  # noqa: BLE001 -- SDK raises many types
                 if is_quota_error(exc):

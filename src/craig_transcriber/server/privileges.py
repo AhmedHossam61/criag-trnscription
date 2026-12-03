@@ -46,8 +46,11 @@ PRIVILEGES = {
     "places": Privilege("World", "Find the places in the sessions",
                         "Read the sessions for the places the party went to or heard of, merge one found under two "
                         "names, and take off one found by mistake.", ("dm", "editor")),
+    "routes": Privilege("World", "Edit the travel times",
+                        "Add, change and remove how long the trip takes between two places.", ("dm", "editor")),
     "maps": Privilege("World", "Edit the maps",
-                      "Add maps, rename and delete them, and drop, move and take off the pins on them. "
+                      "Add maps, rename and delete them, drop, move and take off the pins on them, and have "
+                      "the AI find the places written on a map. "
                       "Everyone sees the maps and every pin.", ("dm", "editor")),
     "levels": Privilege("Chronicle", "Level up the party",
                         "Have the AI read the classes and levels from the sheets, level up the party (milestones) "

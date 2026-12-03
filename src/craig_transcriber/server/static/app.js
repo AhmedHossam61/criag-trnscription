@@ -4834,6 +4834,7 @@ function noteCard(note) {
       : null,
     note.text ? el("p", { class: "rule-text", dir: "auto", text: note.text }) : null,
     place ? placeMaps(note) : null,
+    place ? placeRoutes(note) : null,
     found ? placeMoments(note, seen) : null,
     el("div", { class: "rule-foot" }, el("span", { class: "rule-meta", text: meta.join(", ") }), el("span", { class: "rule-actions" }, actions)),
   ].filter(Boolean));
@@ -4848,6 +4849,68 @@ function placeMaps(note) {
   return el("p", { class: "place-maps small" },
     on.length ? ["On the map: ", ...links.flatMap((a, i) => (i ? [", ", a] : [a]))] : null,
     note.own_map ? [on.length ? " · " : "", el("a", { href: `#maps/${note.own_map}` }, "Its own map")] : null);
+}
+
+// How far a place is from the others: "Klifra · half a day". Those with "Edit the travel times" add,
+// change and remove them; a route goes both ways, so it shows on both places' cards.
+function routeText(r) { return [r.time, r.how].filter(Boolean).join(" "); }
+
+function placeRoutes(note) {
+  const R = state.lore && state.lore.routes, routes = note.routes || [], edit = Boolean(R && R.can_edit);
+  if (!routes.length && !edit) return null;
+  const titles = new Map(state.lore.notes.filter(isPlace).map((n) => [n.note, n.title]));
+  const box = el("div", { class: "place-routes" });
+  const changed = (text) => { state.loreNote = { text }; loadLore.reset(); loadMaps.reset(); renderLoreNotes(); };
+  const open = (other) => (e) => { e.preventDefault(); state.placeQuery = titles.get(other) || ""; renderLoreNotes(); };
+  const draw = () => box.replaceChildren(...[
+    routes.length ? el("h4", { text: "Travel times" }) : null,
+    routes.length ? el("ul", { class: "route-list" }, routes.map((r) => el("li", {},
+      el("a", { href: "#places", dir: "auto", onclick: open(r.other) }, titles.get(r.other) || r.other),
+      el("span", { class: "route-time", text: routeText(r) }),
+      r.note ? el("span", { class: "muted small", dir: "auto", text: r.note }) : null,
+      edit ? el("span", { class: "route-edit" },
+        el("button", { class: "link-btn", type: "button", onclick: () => box.replaceChildren(routeForm(note, r, titles, changed, draw)) }, "Change"),
+        confirmButton(el("button", { class: "link-btn", type: "button", text: "Remove" }), "Remove it", async () => {
+          try { await api(`/api/routes/${r.id}`, { method: "DELETE" }); changed(`The way to ${titles.get(r.other)} is off.`); }
+          catch (e) { state.loreNote = { text: e.message, error: true }; renderLoreNotes(); }
+        })) : null))) : null,
+    edit ? el("button", { class: "link-btn route-add", type: "button",
+      onclick: () => box.replaceChildren(routeForm(note, null, titles, changed, draw)) }, routes.length ? "Add another" : "Add how far it is from another place") : null,
+  ].filter(Boolean));
+  draw();
+  return box;
+}
+
+function routeForm(note, r, titles, changed, back) {
+  const others = [...titles].filter(([id]) => id !== note.note).sort((a, b) => a[1].localeCompare(b[1]));
+  const to = el("select", { "aria-label": "To which place" }, el("option", { value: "", text: "Choose a place…" }),
+    others.map(([id, title]) => el("option", { value: id, text: title, selected: r && r.other === id })));
+  const time = el("input", { type: "text", maxlength: 60, placeholder: "half a day, 2 days", value: r ? r.time : "", "aria-label": "How long" });
+  const list = `route-how-${note.note}`;
+  const how = el("input", { type: "text", maxlength: 40, list, placeholder: "on foot, by boat…", value: r ? r.how : "", "aria-label": "How they travel" });
+  const what = el("input", { type: "text", maxlength: 300, placeholder: "A note: the river road, dangerous at night…", value: r ? r.note : "", "aria-label": "A note" });
+  const said = el("span", { class: "form-note", role: "status" });
+  const save = el("button", { class: "btn btn-primary", type: "submit" }, "Save");
+  const form = el("form", { class: "route-form" },
+    el("label", { class: "field" }, el("span", { text: `From ${note.title} to` }), to),
+    el("label", { class: "field" }, el("span", { text: "How long" }), time),
+    el("label", { class: "field" }, el("span", { text: "How" }), how,
+      el("datalist", { id: list }, ((state.lore.routes || {}).how || []).map((h) => el("option", { value: h })))),
+    el("label", { class: "field wide" }, el("span", { text: "Note" }), what),
+    el("div", { class: "form-actions" }, save, el("button", { class: "btn", type: "button", onclick: back }, "Cancel"), said));
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!to.value) { said.textContent = "Choose the other place."; return to.focus(); }
+    if (!time.value.trim()) { said.textContent = 'Say how long: "half a day", "2 days".'; return time.focus(); }
+    save.disabled = true;
+    const body = { from: note.note, to: to.value, time: time.value, how: how.value, note: what.value };
+    try {
+      await api(r ? `/api/routes/${r.id}` : "/api/routes", jsonBody(r ? "PUT" : "POST", body));
+      changed(`${note.title} to ${titles.get(to.value)}: ${routeText(body)}.`);
+    } catch (err) { said.textContent = err.message; save.disabled = false; }
+  });
+  setTimeout(() => (r ? time : to).focus(), 0);
+  return form;
 }
 
 // Where a place comes up in the sessions, as on an NPC's page; folded away, so the list stays short.
@@ -6435,6 +6498,27 @@ function placeIndex(lore) {
   return new Map(lore.notes.filter(isPlace).map((n) => [n.note, n]));
 }
 
+// A map's sub-maps, in the order set; "" gives the top maps.
+function subMaps(data, id) { return data.maps.filter((x) => (x.parent || "") === id); }
+
+// The maps a map is inside, the top one first.
+function mapTrail(data, m) {
+  const out = [];
+  for (let at = data.maps.find((x) => x.id === m.parent); at && !out.includes(at); at = data.maps.find((x) => x.id === at.parent)) out.unshift(at);
+  return out;
+}
+
+function mapTile(m, data, places, extra = "") {
+  const kids = subMaps(data, m.id).length;
+  return el("a", { class: "map-tile", href: `#maps/${m.id}` },
+    el("img", { class: "map-thumb", src: sizedImage(m.url, 800), alt: "", loading: "lazy", width: m.w, height: m.h }),
+    el("div", { class: "cc-body" },
+      el("h3", { dir: "auto", text: m.name }),
+      el("div", { class: "cc-meta", text: [m.pins.length ? plural(m.pins.length, "pin") : "no pins yet", kids ? plural(kids, "sub-map") : "",
+        places.has(m.place) ? `the map of ${places.get(m.place).title}` : "", extra].filter(Boolean).join(" · ") }),
+      m.about ? el("p", { dir: "auto", text: m.about }) : null));
+}
+
 async function renderMaps() {
   pageTitle("Maps");
   const box = $("#profile");
@@ -6442,14 +6526,8 @@ async function renderMaps() {
   try { [data, lore] = await Promise.all([loadMaps(), loadLore()]); }
   catch (e) { box.replaceChildren(el("div", { class: "profile-inner" }, el("div", { class: "error-box", role: "alert", text: e.message }))); return; }
   if (state.view.kind !== "maps") return;
-  const places = placeIndex(lore);
-  const grid = el("div", { class: "map-grid" }, data.maps.map((m) => el("a", { class: "map-tile", href: `#maps/${m.id}` },
-    el("img", { class: "map-thumb", src: sizedImage(m.url, 800), alt: "", loading: "lazy", width: m.w, height: m.h }),
-    el("div", { class: "cc-body" },
-      el("h3", { dir: "auto", text: m.name }),
-      el("div", { class: "cc-meta", text: [m.pins.length ? plural(m.pins.length, "pin") : "no pins yet",
-        places.has(m.place) ? `the map of ${places.get(m.place).title}` : ""].filter(Boolean).join(" · ") }),
-      m.about ? el("p", { dir: "auto", text: m.about }) : null))));
+  const places = placeIndex(lore), tops = subMaps(data, "");
+  const grid = el("div", { class: "map-grid" }, tops.map((m) => mapTile(m, data, places)));
   box.replaceChildren(el("div", { class: "profile-inner maps-page" },
     el("header", { class: "page-head" },
       el("div", { class: "eyebrow", text: partyName() }),
@@ -6457,15 +6535,16 @@ async function renderMaps() {
       el("p", { class: "muted" }, "The world, its regions and its towns. Each pin opens its place on the ",
         el("a", { href: "#places" }, "Places"), " page; drag, scroll or pinch to look around.")),
     takeMapNote(),
-    data.can_edit && data.maps.length > 1 ? el("div", { class: "map-arrange-row" },
-      el("button", { class: "btn", type: "button", onclick: (e) => arrangeMaps(data, grid, e.currentTarget) }, "Order and names")) : null,
+    data.can_edit && tops.length > 1 ? el("div", { class: "map-arrange-row" },
+      el("button", { class: "btn", type: "button", onclick: (e) => arrangeMaps(tops, grid, e.currentTarget, renderMaps) }, "Order and names")) : null,
     data.maps.length ? grid : el("p", { class: "muted note", text: "No maps yet. Put a picture in data\\Maps on the server's PC, or add one here." }),
     data.can_edit ? addMapBox(data) : null));
 }
 
-// The maps in a list to put in order (↑ ↓) and rename; the order is the Maps page's, and Previous and Next follow it.
-function arrangeMaps(data, grid, button) {
-  const rows = data.maps.map((m) => ({ id: m.id, name: m.name, url: m.url }));
+// Maps on one level (the top ones, or one map's sub-maps) in a list to put in order (↑ ↓) and rename;
+// the page shows them in that order, and Previous and Next follow it. done() draws the page again.
+function arrangeMaps(maps, grid, button, done) {
+  const rows = maps.map((m) => ({ id: m.id, name: m.name, url: m.url }));
   const list = el("ol", { class: "map-arrange" });
   const said = el("span", { class: "form-note", role: "status" });
   const draw = (focus = null) => {
@@ -6489,20 +6568,20 @@ function arrangeMaps(data, grid, button) {
       state.maps = await api("/api/maps/order", jsonBody("PUT", { maps: rows.map((r) => ({ id: r.id, name: r.name })) }));
       loadMaps.reset();
       state.mapNote = { text: "The maps' order and names are saved." };
-      renderMaps();
+      done();
     } catch (e) { said.textContent = `Not saved: ${e.message}`; save.disabled = false; }
   });
   const panel = el("div", { class: "map-add map-arrange-box" },
-    el("p", { class: "muted small", text: "The Maps page shows them in this order, and a map's arrows go to the one before and after it." }),
-    list, el("div", { class: "form-actions" }, save, el("button", { class: "btn", type: "button", onclick: () => renderMaps() }, "Cancel"), said));
+    el("p", { class: "muted small", text: "They show in this order, and a map's arrows go to the one before and after it." }),
+    list, el("div", { class: "form-actions" }, save, el("button", { class: "btn", type: "button", onclick: () => done() }, "Cancel"), said));
   grid.replaceWith(panel);
   button.disabled = true;
   list.querySelector("input").focus();
 }
 
-function addMapBox(data) {
+function addMapBox(data, parent = null) {
   const file = el("input", { type: "file", accept: "image/png,image/jpeg,image/webp,.jfif", "aria-label": "The map's picture" });
-  const name = el("input", { type: "text", maxlength: 80, dir: "auto", placeholder: "Its name: the world, a region, a town…", "aria-label": "The map's name" });
+  const name = el("input", { type: "text", maxlength: 80, dir: "auto", placeholder: parent ? "Its name: a region, a town, a dungeon…" : "Its name: the world, a region, a town…", "aria-label": "The map's name" });
   const said = el("span", { class: "form-note", role: "status" });
   const go = el("button", { class: "btn btn-primary", type: "button" }, "Add the map");
   go.addEventListener("click", async () => {
@@ -6512,17 +6591,19 @@ function addMapBox(data) {
     const form = new FormData();
     form.append("file", f, f.name);
     form.append("name", name.value);
+    if (parent) form.append("parent", parent.id);
     go.disabled = true;
     said.textContent = `Putting up ${f.name}…`;
     try {
       const r = await api("/api/maps", { method: "POST", body: form });
       loadMaps.reset();
       state.maps = r;
-      state.mapNote = { text: "Added. Press Edit pins, then click the map where each place is." };
+      state.mapNote = { text: parent ? `Added inside ${parent.name}. Press Edit pins, then click the map where each place is.`
+        : "Added. Press Edit pins, then click the map where each place is." };
       navigate(`maps/${r.added}`);
     } catch (e) { said.textContent = `Not added: ${e.message}`; go.disabled = false; }
   });
-  return el("details", { class: "map-add" }, el("summary", {}, "Add a map"),
+  return el("details", { class: "map-add" }, el("summary", {}, parent ? `Add a map inside ${parent.name}` : "Add a map"),
     el("div", { class: "map-add-body" }, file, name, el("div", { class: "form-actions" }, go, said)),
     el("p", { class: "muted small", text: "A picture: PNG, JPEG or WebP. It goes in data\\Maps, so it's in the nightly backup too." }));
 }
@@ -6542,9 +6623,9 @@ async function renderMap(id, pinId) {
   }
   pageTitle(m.name);
   const places = placeIndex(lore);
-  // the maps before and after it, in the order set on the Maps page; round from the last to the first
-  const i = data.maps.indexOf(m), n = data.maps.length;
-  const around = n > 1 ? { prev: data.maps[(i - 1 + n) % n], next: data.maps[(i + 1) % n] } : null;
+  // the maps before and after it on its level, in the order set; round from the last to the first
+  const level = subMaps(data, m.parent || ""), i = level.indexOf(m), n = level.length;
+  const around = n > 1 ? { prev: level[(i - 1 + n) % n], next: level[(i + 1) % n] } : null;
   const viewer = mapViewer(m, data, places, around);
   const shows = places.get(m.place);
   const title = el("h2", { dir: "auto", text: m.name });
@@ -6552,15 +6633,33 @@ async function renderMap(id, pinId) {
     el("button", { class: "link-btn", type: "button", onclick: () => renameMap(m, heading) }, "Rename")) : title;
   box.replaceChildren(el("div", { class: "profile-inner map-page" },
     el("header", { class: "page-head" },
-      el("div", { class: "eyebrow" }, el("a", { href: "#maps", text: "Maps" }), n > 1 ? ` · ${i + 1} of ${n}` : ""),
+      el("div", { class: "eyebrow map-trail" }, el("a", { href: "#maps", text: "Maps" }),
+        mapTrail(data, m).flatMap((t) => [" › ", el("a", { href: `#maps/${t.id}`, dir: "auto", text: t.name })]), n > 1 ? ` · ${i + 1} of ${n}` : ""),
       heading,
       m.about || shows ? el("p", { class: "muted", dir: "auto" }, m.about,
         shows ? el("span", {}, m.about ? " · " : "", "the map of ", el("button", { class: "inline-btn", type: "button",
           onclick: () => { state.placeQuery = shows.title; navigate("places"); } }, shows.title)) : null) : null),
     takeMapNote(),
     viewer.node,
+    mapKids(m, data, places),
     data.can_edit ? mapEditBox(m, data, places) : null));
   viewer.start(pinId);
+}
+
+// Under a map, the maps inside it: each says when no pin here opens it yet. The DM and editors add more.
+function mapKids(m, data, places) {
+  const kids = subMaps(data, m.id);
+  if (!kids.length && !data.can_edit) return null;
+  const pinned = new Set(m.pins.filter((p) => p.map).map((p) => p.map));
+  const grid = el("div", { class: "map-grid" }, kids.map((k) => mapTile(k, data, places, pinned.has(k.id) ? "" : "no pin here opens it yet")));
+  return el("section", { class: "map-kids" },
+    kids.length ? el("div", { class: "map-kids-head" }, el("h3", { dir: "auto", text: `Maps inside ${m.name}` }),
+      data.can_edit && kids.length > 1 ? el("button", { class: "btn", type: "button",
+        onclick: (e) => arrangeMaps(kids, grid, e.currentTarget, () => renderMap(m.id)) }, "Order and names") : null) : null,
+    kids.length ? grid : null,
+    data.can_edit && kids.some((k) => !pinned.has(k.id))
+      ? el("p", { class: "muted small", text: "To open one from this map: Edit pins, click where it is, and choose it under Its sub-maps." }) : null,
+    data.can_edit ? addMapBox(data, m) : null);
 }
 
 // A map's name, changed where it stands.
@@ -6605,11 +6704,12 @@ function mapViewer(m, data, places, around = null) {
   const said = el("span", { class: "form-note", role: "status" });
   const tell = (text, error = false) => { said.textContent = text; said.classList.toggle("error", error); };
   const editBtn = data.can_edit ? el("button", { class: "btn", type: "button", "aria-pressed": "false" }, "Edit pins") : null;
+  const findBtn = data.can_edit ? el("button", { class: "btn", type: "button", title: "The AI reads the names written on the map and suggests pins" }, "Find the places on it") : null;
   const tools = el("div", { class: "map-tools" },
     el("button", { class: "btn icon-only", type: "button", title: "Zoom in", "aria-label": "Zoom in", onclick: () => zoomBy(1.5) }, "+"),
     el("button", { class: "btn icon-only", type: "button", title: "Zoom out", "aria-label": "Zoom out", onclick: () => zoomBy(1 / 1.5) }, "−"),
     el("button", { class: "btn", type: "button", onclick: () => fitAll() }, "Whole map"),
-    editBtn, said);
+    editBtn, findBtn, said);
 
   const size = () => { stage.style.width = `${W}px`; stage.style.height = `${H}px`; };
   const rect = () => view.getBoundingClientRect();
@@ -6650,9 +6750,48 @@ function mapViewer(m, data, places, around = null) {
     keepIn(); apply();
   };
 
+  // -- travel times: a dashed line between two places both pinned here, the time at its middle
+  const pinnedAt = () => {
+    const at = new Map();
+    for (const p of m.pins) if (p.place && !at.has(p.place)) at.set(p.place, p);
+    return at;
+  };
+  const routesHere = () => {
+    const at = pinnedAt(), pairs = new Map();
+    for (const r of data.routes || []) {
+      if (!at.has(r.from) || !at.has(r.to)) continue;
+      const key = [r.from, r.to].sort().join("|");
+      pairs.set(key, [...(pairs.get(key) || []), r]);
+    }
+    return [...pairs.values()].map((rs) => ({ a: at.get(rs[0].from), b: at.get(rs[0].to), rs }));
+  };
+  const routeMarks = () => {
+    const here = state.hideRoutes ? [] : routesHere();
+    if (!here.length) return [];
+    const NS = "http://www.w3.org/2000/svg", svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("class", "map-routes");
+    svg.setAttribute("aria-hidden", "true");
+    for (const { a, b } of here) {
+      for (const kind of ["edge", "path"]) {          // a pale edge under the dashes, so they show on any map
+        const line = document.createElementNS(NS, "line");
+        line.setAttribute("class", kind);
+        for (const [k, v] of [["x1", a.x], ["y1", a.y], ["x2", b.x], ["y2", b.y]]) line.setAttribute(k, `${v * 100}%`);
+        svg.append(line);
+      }
+    }
+    return [svg, ...here.map(({ a, b, rs }) => el("span", { class: "route-label", dir: "auto",
+      style: `left:${(a.x + b.x) * 50}%;top:${(a.y + b.y) * 50}%`,
+      title: `${pinName(a)} to ${pinName(b)}: ${rs.map(routeText).join(", ")}` }, rs.map(routeText).join(" · ")))];
+  };
+  if (routesHere().length) {          // the lines on or off, beside Whole map
+    tools.insertBefore(el("button", { class: "btn", type: "button", "aria-pressed": String(!state.hideRoutes),
+      onclick: (e) => { state.hideRoutes = !state.hideRoutes; e.currentTarget.setAttribute("aria-pressed", String(!state.hideRoutes)); drawPins(); } },
+      "Travel times"), editBtn || said);
+  }
+
   // -- pins
   const pinName = (p) => (p.place ? (places.get(p.place) || {}).title : (data.maps.find((x) => x.id === p.map) || {}).name) || "?";
-  const drawPins = () => layer.replaceChildren(...m.pins.map((p) => el("button", {
+  const drawPins = () => layer.replaceChildren(...routeMarks(), ...foundMarks(), ...m.pins.map((p) => el("button", {
     class: "map-pin" + (p.map ? " to-map" : "") + (p.id === openId ? " on" : ""), type: "button", "data-pin": p.id,
     style: `left:${p.x * 100}%;top:${p.y * 100}%`, "aria-label": pinName(p),
     // a tap is read from the pointer (below); this is Enter or Space on the pin
@@ -6686,48 +6825,74 @@ function mapViewer(m, data, places, around = null) {
       head(pinName(p)),
       about ? el("p", { class: "muted small", dir: "auto", text: about }) : null,
       text ? el("p", { class: "map-pop-text", dir: "auto", text }) : n ? el("p", { class: "muted small", text: "Nothing written about it yet." }) : null,
+      n && (data.routes || []).some((r) => r.from === n.note || r.to === n.note) ? el("p", { class: "small map-pop-routes" },
+        el("b", { text: "Travel: " }), (data.routes || []).filter((r) => r.from === n.note || r.to === n.note)
+          .map((r) => `${(places.get(r.from === n.note ? r.to : r.from) || {}).title || "?"} ${routeText(r)}`).join(" · ")) : null,
       el("div", { class: "map-pop-actions" },
         other ? el("a", { class: "btn btn-primary", href: `#maps/${other.id}` }, p.map ? `Open ${other.name}` : `Its map: ${other.name}`) : null,
         n ? el("button", { class: "btn", type: "button", onclick: () => { state.placeQuery = n.title; navigate("places"); } }, "Read about it") : null,
         n ? el("button", { class: "btn", type: "button", onclick: () => askFresh(`${n.title}: what do we know about it?`) }, "Ask about it") : null),
       data.can_edit ? el("div", { class: "map-pop-edit" },
-        el("button", { class: "link-btn", type: "button", onclick: () => { card.replaceChildren(...pinForm(p)); } }, "Change"),
+        el("button", { class: "link-btn", type: "button", onclick: () => { card.replaceChildren(...pinForm(p)); card.querySelector("input").select(); } }, "Change"),
         confirmButton(el("button", { class: "link-btn", type: "button", text: "Take it off" }), "Take it off the map", () => removePin(p)),
         el("span", { class: "muted small", text: editing ? "Drag the pin to move it." : "Edit pins to move it." })) : null,
     ].filter(Boolean);
   };
-  // What a pin stands on: a place (those not on this map yet first), another map, or a new place.
+  // What a pin stands on, typed: a place (suggested as you type, by any of its spellings), a map
+  // ("Map: …", or its name), or a name that's none of them, which becomes a new place.
   const pinForm = (p, at = null) => {
     const used = new Set(m.pins.filter((x) => x.place && (!p || x.id !== p.id)).map((x) => x.place));
     const all = [...places.values()].sort((a, b) => a.title.localeCompare(b.title));
-    const option = (value, label, on) => el("option", { value, selected: on }, label);
-    const fresh = all.filter((n) => !used.has(n.note)), again = all.filter((n) => used.has(n.note));
     const maps = data.maps.filter((x) => x.id !== m.id);
-    const pick = el("select", { "aria-label": "What this pin stands on" },
-      option("", "Choose a place…", !p),
-      fresh.length ? el("optgroup", { label: "Places" }, fresh.map((n) => option(`place:${n.note}`, n.title, p && p.place === n.note))) : null,
-      again.length ? el("optgroup", { label: "Already on this map" }, again.map((n) => option(`place:${n.note}`, n.title, p && p.place === n.note))) : null,
-      maps.length ? el("optgroup", { label: "Opens another map" }, maps.map((x) => option(`map:${x.id}`, x.name, p && p.map === x.id))) : null,
-      option("new", "A new place…", false));
-    const name = el("input", { type: "text", maxlength: 140, dir: "auto", placeholder: "The new place's name", "aria-label": "The new place's name", hidden: true });
-    const ok = el("button", { class: "btn btn-primary", type: "button", disabled: !p }, p ? "Save" : "Pin it");
-    const ready = () => { name.hidden = pick.value !== "new"; ok.disabled = !pick.value || (pick.value === "new" && !name.value.trim()); };
-    pick.addEventListener("change", () => { ready(); if (!name.hidden) name.focus(); });
-    name.addEventListener("input", ready);
+    const norm = (t) => t.toLowerCase().replace(/\s+/g, " ").trim();
+    const byName = new Map();
+    for (const n of all) for (const t of [n.title, ...(n.aliases || [])]) if (!byName.has(norm(t))) byName.set(norm(t), n);
+    const mapNamed = new Map();
+    for (const x of maps) { mapNamed.set(norm(`Map: ${x.name}`), x); if (!mapNamed.has(norm(x.name))) mapNamed.set(norm(x.name), x); }
+    const list = `pin-names-${m.id}`;
+    const names = el("datalist", { id: list },
+      all.filter((n) => !used.has(n.note)).map((n) => el("option", { value: n.title, label: n.kind || "place" })),
+      maps.filter((x) => x.parent === m.id).map((x) => el("option", { value: `Map: ${x.name}`, label: "its sub-map: the pin opens it" })),
+      all.filter((n) => used.has(n.note)).map((n) => el("option", { value: n.title, label: "already on this map" })),
+      maps.filter((x) => x.parent !== m.id).map((x) => el("option", { value: `Map: ${x.name}`, label: "the pin opens that map" })));
+    const now = p ? (p.place ? (places.get(p.place) || {}).title : `Map: ${(data.maps.find((x) => x.id === p.map) || {}).name}`) : "";
+    const pick = el("input", { type: "text", maxlength: 140, dir: "auto", list, value: now || "", autocomplete: "off",
+      placeholder: "A place's name: one there is, or a new one", "aria-label": "What this pin stands on: a place's name, new or not" });
+    const hint = el("p", { class: "muted small pin-hint", role: "status" });
+    const target = () => {
+      const v = norm(pick.value);
+      if (!v) return null;
+      const n = byName.get(v), x = mapNamed.get(v);
+      return n && !v.startsWith("map: ") ? { place: n } : x ? { map: x } : { fresh: pick.value.trim().replace(/\s+/g, " ") };
+    };
+    const ok = el("button", { class: "btn btn-primary", type: "button", disabled: true }, p ? "Save" : "Pin it");
+    const ready = () => {
+      const t = target();
+      ok.disabled = !t;
+      ok.textContent = p ? "Save" : t && t.fresh ? `Add "${t.fresh}" and pin it` : "Pin it";
+      hint.textContent = !t ? "Type to see the places there are; a name that isn't one yet makes a new place."
+        : t.fresh ? "A new place: it goes on the Places page, to write about."
+        : t.map ? `The pin opens ${t.map.name}.`
+        : used.has(t.place.note) ? `${t.place.title} is pinned on this map already; this pins it again.` : "";
+    };
+    pick.addEventListener("input", ready);
+    pick.addEventListener("keydown", (e) => { if (e.key === "Enter" && !ok.disabled) { e.preventDefault(); ok.click(); } });
     ok.addEventListener("click", async () => {
-      const [kind, value] = pick.value.split(/:(.*)/s);
-      const body = kind === "new" ? { new_place: name.value } : kind === "place" ? { place: value, map: "" } : { place: "", map: value };
+      const t = target();
+      if (!t) return;
+      const body = t.fresh ? { new_place: t.fresh } : t.place ? { place: t.place.note, map: "" } : { place: "", map: t.map.id };
       ok.disabled = true;
       try {
         const next = p ? await api(`/api/maps/${m.id}/pins/${p.id}`, jsonBody("PUT", body))
           : await api(`/api/maps/${m.id}/pins`, jsonBody("POST", { ...body, ...at }));
-        await refresh(next, kind === "new");
-        tell(kind === "new" ? `${name.value.trim()} is on the Places page now, to write about.` : "");
+        await refresh(next, Boolean(t.fresh));
+        tell(t.fresh ? `${t.fresh} is on the Places page now, to write about.` : "");
         openPin(next.pin);
       } catch (e) { tell(`Not pinned: ${e.message}`, true); ok.disabled = false; }
     });
+    ready();
     return [head(p ? `Change ${pinName(p)}` : "A new pin"),
-      el("div", { class: "map-pin-form" }, pick, name),
+      el("div", { class: "map-pin-form" }, pick, names, hint),
       el("div", { class: "form-actions" }, ok, el("button", { class: "btn", type: "button", onclick: () => (p ? openPin(p.id) : closeCard()) }, "Cancel"))];
   };
   const newPin = (at) => {
@@ -6736,7 +6901,7 @@ function mapViewer(m, data, places, around = null) {
       el("span", { class: "pin-mark" })));
     card.replaceChildren(...pinForm(null, at));
     card.hidden = false;
-    card.querySelector("select").focus();
+    card.querySelector("input").focus();
   };
   const refresh = async (next, newPlace = false) => {
     state.maps = next;
@@ -6839,6 +7004,71 @@ function mapViewer(m, data, places, around = null) {
   });
   new ResizeObserver(() => { if (fitted) fitAll(); else { keepIn(); apply(); } }).observe(view);
 
+  // -- the places written on it, read by the AI: faded pins until kept (they're pins then) or skipped
+  let found = null;
+  const findBox = el("section", { class: "map-found", hidden: true, "aria-label": "Places found on the map" });
+  const foundMarks = () => (found ? [...found.found, ...found.new] : []).map((f) => el("span", {
+    class: "map-pin suggested" + (f === found.hot ? " on" : ""), style: `left:${f.x * 100}%;top:${f.y * 100}%`, "aria-hidden": "true" },
+    el("span", { class: "pin-mark" }), el("span", { class: "pin-label", dir: "auto", text: f.name || f.text })));
+  const drop = (f) => { for (const k of ["found", "new"]) found[k] = found[k].filter((x) => x !== f); };
+  const keep = async (f) => {
+    const body = f.place ? { place: f.place, map: "" } : f.map ? { place: "", map: f.map } : { new_place: f.text };
+    const next = await api(`/api/maps/${m.id}/pins`, jsonBody("POST", { ...body, x: f.x, y: f.y }));
+    drop(f);
+    await refresh(next, !f.place && !f.map);
+  };
+  const keepOne = (f) => async (e) => {
+    const button = e.currentTarget;
+    button.disabled = true;
+    try { await keep(f); tell(f.place || f.map ? `${f.name} is pinned.` : `${f.text} is on the Places page now, and pinned.`); }
+    catch (err) { tell(`Not pinned: ${err.message}`, true); button.disabled = false; return; }
+    drawFound();
+  };
+  const keepAll = async (e) => {
+    e.currentTarget.disabled = true;
+    let kept = 0;
+    for (const f of [...found.found]) {
+      try { await keep(f); kept += 1; } catch (err) { tell(`${f.name}: not pinned: ${err.message}`, true); break; }
+    }
+    if (kept) tell(`${plural(kept, "pin")} kept. Drag any that sit a little off (Edit pins).`);
+    drawFound();
+  };
+  const drawFound = () => {
+    if (!found) { findBox.hidden = true; findBox.replaceChildren(); return; }
+    const row = (f) => el("li", { onmouseenter: () => { found.hot = f; drawPins(); }, onmouseleave: () => { found.hot = null; drawPins(); } },
+      el("button", { class: "link-btn", type: "button", dir: "auto", title: "Show it on the map", onclick: () => { found.hot = f; centreOn(f, fit * 2.5); drawPins(); } }, f.name || f.text),
+      f.map ? el("span", { class: "muted small", text: "opens that map" })
+        : f.name && f.text && f.text.toLowerCase() !== f.name.toLowerCase() ? el("span", { class: "muted small", dir: "auto", text: `written "${f.text}"` }) : null,
+      el("span", { class: "found-actions" },
+        el("button", { class: "btn btn-primary", type: "button", onclick: keepOne(f) }, f.place || f.map ? "Keep" : "Add the place and pin it"),
+        el("button", { class: "btn", type: "button", onclick: () => { drop(f); drawPins(); drawFound(); } }, "Skip")));
+    const none = !found.found.length && !found.new.length;
+    findBox.replaceChildren(...[
+      el("div", { class: "map-found-head" }, el("h3", { text: "Found on the map" }), el("span", { class: "muted small", text: `read by ${found.model}` })),
+      none ? el("p", { class: "muted small", text: "Nothing left: every name it read is pinned here, or skipped." }) : null,
+      found.found.length ? el("ul", { class: "found-list" }, found.found.map(row)) : null,
+      found.new.length ? el("h4", { text: "Also written on it, not on the Places page yet" }) : null,
+      found.new.length ? el("ul", { class: "found-list" }, found.new.map(row)) : null,
+      el("p", { class: "muted small", text: "Faded pins are the AI's guesses: nothing is saved until you keep one. A kept pin can be dragged after (Edit pins)." }),
+      el("div", { class: "form-actions" },
+        found.found.length > 1 ? el("button", { class: "btn btn-primary", type: "button", onclick: keepAll }, `Keep all ${found.found.length}`) : null,
+        el("button", { class: "btn", type: "button", onclick: () => { found = null; drawPins(); drawFound(); } }, none ? "Done" : "Skip the rest")),
+    ].filter(Boolean));
+    findBox.hidden = false;
+  };
+  if (findBtn) findBtn.addEventListener("click", async () => {
+    findBtn.disabled = true;
+    tell("The AI is looking at the map. It usually takes under a minute; when Google is busy, up to three.");
+    try {
+      found = await api(`/api/maps/${m.id}/find`, { method: "POST" });
+      const n = found.found.length + found.new.length;
+      tell(n ? `It found ${plural(n, "place")} not pinned here. Keep the ones in the right spot.` : "Every name it read is pinned here already.");
+    } catch (e) { tell(`Couldn't read the map: ${e.message}`, true); }
+    findBtn.disabled = false;
+    drawPins();
+    drawFound();
+    if (found) findBox.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  });
   if (editBtn) editBtn.addEventListener("click", () => {
     editing = !editing;
     editBtn.setAttribute("aria-pressed", String(editing));
@@ -6851,7 +7081,7 @@ function mapViewer(m, data, places, around = null) {
   size();
   drawPins();
   return {
-    node: el("div", { class: "map-box" }, tools, view),
+    node: el("div", { class: "map-box" }, tools, view, findBox),
     start(pinId) {
       requestAnimationFrame(() => {
         fitAll();
@@ -6870,12 +7100,21 @@ function mapEditBox(m, data, places) {
     el("option", { value: "" }, "No one place"),
     [...places.values()].sort((a, b) => a.title.localeCompare(b.title))
       .map((n) => el("option", { value: n.note, selected: n.note === m.place }, n.title)));
+  // any map but this one and those inside it, as a tree
+  const below = new Set(), tree = [];
+  const under = (id) => { below.add(id); subMaps(data, id).forEach((k) => under(k.id)); };
+  const walk = (id, depth) => subMaps(data, id).forEach((x) => { tree.push([x, depth]); walk(x.id, depth + 1); });
+  under(m.id);
+  walk("", 0);
+  const inside = el("select", { "aria-label": "The map it's inside" },
+    el("option", { value: "" }, "None: a top map"),
+    tree.filter(([x]) => !below.has(x.id)).map(([x, depth]) => el("option", { value: x.id, selected: x.id === m.parent }, `${"\u2014 ".repeat(depth)}${x.name}`)));
   const said = el("span", { class: "form-note", role: "status" });
   const save = el("button", { class: "btn btn-primary", type: "button" }, "Save");
   save.addEventListener("click", async () => {
     save.disabled = true;
     try {
-      state.maps = await api(`/api/maps/${m.id}`, jsonBody("PUT", { name: name.value, about: about.value, place: shows.value }));
+      state.maps = await api(`/api/maps/${m.id}`, jsonBody("PUT", { name: name.value, about: about.value, place: shows.value, parent: inside.value }));
       loadMaps.reset();
       state.mapNote = { text: "Saved." };
       renderMap(m.id);
@@ -6885,8 +7124,10 @@ function mapEditBox(m, data, places) {
     try {
       await api(`/api/maps/${m.id}`, { method: "DELETE" });
       loadMaps.reset();
-      state.mapNote = { text: `${m.name} is deleted. Its picture is in data\\Maps\\deleted, to bring back by hand.` };
-      navigate("maps");
+      const up = data.maps.find((x) => x.id === m.parent), kids = subMaps(data, m.id).length;
+      state.mapNote = { text: `${m.name} is deleted. Its picture is in data\\Maps\\deleted, to bring back by hand.`
+        + (kids ? ` Its sub-maps are now ${up ? `inside ${up.name}` : "top maps"}.` : "") };
+      navigate(m.parent ? `maps/${m.parent}` : "maps");
     } catch (e) { said.textContent = `Not deleted: ${e.message}`; }
   });
   return el("details", { class: "map-add" }, el("summary", {}, "Change this map"),
@@ -6894,6 +7135,8 @@ function mapEditBox(m, data, places) {
       el("label", {}, "Name", name), el("label", {}, "About", about),
       el("label", {}, "The map of", shows),
       el("p", { class: "muted small", text: "A place's pin on the other maps opens this one." }),
+      el("label", {}, "Inside", inside),
+      el("p", { class: "muted small", text: "The bigger map this one is a part of: a town's map inside its region's. Top maps are on the Maps page." }),
       el("div", { class: "form-actions" }, save, remove, said)));
 }
 

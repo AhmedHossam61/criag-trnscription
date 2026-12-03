@@ -255,6 +255,50 @@ SESSION_PLACES_SCHEMA = {
 }
 
 
+MAP_SYSTEM = """\
+You read a fantasy map from a Dungeons & Dragons campaign: a picture of a \
+world, a region, a town or a building, with the names of its places written on \
+it.
+
+Find every place name written on the map: kingdoms, regions, cities, towns, \
+villages, castles, temples, ruins, forests, mountains, rivers, lakes, seas, \
+roads, districts, buildings. Leave out the map's own title, a legend or key, a \
+compass, a scale and a signature.
+
+For each name:
+- text: the name exactly as it is written on the map;
+- match: the id from the lists below when the name is that same place or map, \
+even spelled a little differently or in another script ("Solinia" is \
+Solenia); "" when it is none of them;
+- x, y: where the place is, from 0 to 1000 across the picture's width (x, from \
+the left) and down its height (y, from the top). When a drawing marks the \
+place (a town, a castle, a tower, a dot) and the name labels it, give the \
+middle of that drawing; for an area (a forest, a region, a sea) or a name with \
+no drawing, the middle of the name.
+
+Be careful with the positions: each becomes a pin on the map."""
+
+MAP_SCHEMA = {
+    "type": "OBJECT",
+    "properties": {"labels": {"type": "ARRAY", "items": {
+        "type": "OBJECT",
+        "properties": {"text": {"type": "STRING"}, "match": {"type": "STRING"},
+                       "x": {"type": "INTEGER"}, "y": {"type": "INTEGER"}},
+        "required": ["text", "match", "x", "y"],
+    }}},
+    "required": ["labels"],
+}
+
+
+def map_prompt(name: str, places: list[tuple[str, str, list[str]]], maps: list[tuple[str, str]]) -> str:
+    """places: (id, name, other spellings); maps: (id, name), the maps drawn larger of parts of this one."""
+    lines = [f"This map: {name}", "", "Places known in the campaign (id: name):"]
+    lines += [f"{k}: {title}" + (f" (also written {', '.join(aka)})" if aka else "") for k, title, aka in places] or ["(none yet)"]
+    if maps:
+        lines += ["", "Parts of this map that have a map of their own (id: name):", *(f"{k}: {title}" for k, title in maps)]
+    return "\n".join(lines)
+
+
 MERGE_SYSTEM = """\
 You combine edits to one entry in the archive of a Dungeons & Dragons \
 campaign, written by its players. Two people changed the same text while \

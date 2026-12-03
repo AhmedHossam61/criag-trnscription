@@ -1,18 +1,25 @@
 {
- "editor": [
-  "review",
-  "npcs",
-  "sessions",
-  "rules",
-  "glossary",
-  "see_plans"
- ],
- "dm": [
-  "review",
-  "characters",
-  "npcs",
-  "sessions",
-  "rules",
-  "glossary"
- ]
+ "editor": {
+  "on": [
+   "comics",
+   "plans"
+  ],
+  "off": [
+   "characters"
+  ]
+ },
+ "dm": {
+  "on": [
+   "delete_notes",
+   "library"
+  ],
+  "off": [
+   "art"
+  ]
+ },
+ "member": {
+  "on": [
+   "comics"
+  ]
+ }
 }

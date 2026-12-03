@@ -79,6 +79,8 @@ are refused.
     GET    /api/maps              every map in data/Maps with its pins;  POST: a new one (multipart file, name)
     GET    /api/maps/{id}/image   the picture (?w= a smaller copy);  PUT {name, about, place};  DELETE
     PUT    /api/maps/order        {maps: [{id, name}]}: their order and names
+    POST   /api/maps/{id}/find    the AI reads the names on the map: {found, new}, pins to suggest (nothing saved)
+    POST   /api/routes            {from, to, time, how, note}: how long the trip takes between two places;  PUT/DELETE /api/routes/{id}
     POST   /api/maps/{id}/pins    {x, y, place | map | new_place};  PUT/DELETE /api/maps/{id}/pins/{pin}
     POST   /api/npcs/{id}/party   {"character"}: it was one of the party, called by race or looks (admins)
     POST   /api/npcs/find         find the NPCs in new sessions (LLM);  GET: how far it has got
@@ -130,6 +132,7 @@ from ..rag.art import PAGES as ART_PAGES, TYPES as ART_TYPES
 from ..rag.party import PORTRAIT_TYPES, VIDEO_TYPES, image_version, pick_picture, pick_voice
 from ..rag.rules import _read_json, _write_json, extract_sessions, plan_extraction
 from ..rag.levels import CLASSES as LEVEL_CLASSES, read_levels, sheet_text as level_sheet_text
+from ..rag.routes import HOW as ROUTE_HOW
 from ..rag.recaps import plan_recaps, previous, story_sessions, voiced_text, write_recap
 from ..rag.stories import Stories, read_story, story_status, with_links
 from ..sessions import (parse_date, parse_name, parse_number, parse_time, session_date, session_name, session_number,
@@ -265,6 +268,7 @@ class MapChange(BaseModel):
     name: str | None = None
     about: str | None = None
     place: str | None = None       # the place this map shows ("" for none)
+    parent: str | None = None      # the map it's a sub-map of ("" for a top map)
 
 
 class RecapEdit(BaseModel):
@@ -308,6 +312,14 @@ class ComicChange(BaseModel):
 class MapPlace(BaseModel):
     id: str
     name: str = ""
+
+
+class RouteFields(BaseModel):
+    from_: str | None = Field(default=None, alias="from")
+    to: str | None = None
+    time: str | None = Field(default=None, max_length=60)
+    how: str | None = Field(default=None, max_length=40)
+    note: str | None = Field(default=None, max_length=300)
 
 
 class MapsOrder(BaseModel):
@@ -2299,13 +2311,15 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
         read, pinned = lore.sessions_read("places"), lore.maps.where()
         own = {m["place"]: m["id"] for m in lore.maps.all() if m["place"]}
         return {"notes": [titled(n) | updated(n, changed.get(n["note"]))
-                          | ({"maps": pinned.get(n["note"], []), "own_map": own.get(n["note"], "")}
+                          | ({"maps": pinned.get(n["note"], []), "own_map": own.get(n["note"], ""),
+                              "routes": lore.routes.of(n["note"])}
                              if n.get("topic") == "Place" else {})
                           for n in lore.notes()],
                 "fields": FIELDS, "topics": TOPICS, "can_review": reviewer(request),
                 "places": {"can_find": can(request, "places"), "sessions": len(read),
                            "sessions_read": sum(bool(s["total"]) and s["done"] >= s["total"] for s in read),
-                           "extraction": lore.place_extraction}}
+                           "extraction": lore.place_extraction},
+                "routes": {"can_edit": can(request, "routes"), "how": [h for h in ROUTE_HOW if h]}}
 
     @app.post("/api/lore/suggestions")
     def lore_suggest(request: Request, req: SuggestionRequest):
@@ -2594,7 +2608,8 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
             size = lore.maps.size(path)
             maps.append(m | {"url": f"/api/maps/{m['id']}/image?v={image_version(path)}",
                              "w": size[0] if size else None, "h": size[1] if size else None})
-        return {"maps": maps, "can_edit": can(request, "maps"), "max_mb": config.server.max_upload_mb} | extra
+        return {"maps": maps, "can_edit": can(request, "maps"), "max_mb": config.server.max_upload_mb,
+                "routes": lore.routes.all()} | extra
 
     def map_call(call):
         try:
@@ -2613,9 +2628,9 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
         return send_image(request, map_call(lambda: lore.maps.path(map_id)), w, v)
 
     @app.post("/api/maps")
-    def maps_add(request: Request, file: UploadFile = File(...), name: str = Form("")):
+    def maps_add(request: Request, file: UploadFile = File(...), name: str = Form(""), parent: str = Form("")):
         by = require(request, "maps", "add maps")
-        added = map_call(lambda: lore.maps.add(name, *read_upload(file), by))
+        added = map_call(lambda: lore.maps.add(name, *read_upload(file), by, parent))
         return maps_view(request, added=added["id"])
 
     @app.put("/api/maps/order")
@@ -2636,6 +2651,21 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
         require(request, "maps", "delete maps")
         map_call(lambda: lore.maps.delete(map_id))
         return maps_view(request, deleted=map_id)
+
+    @app.post("/api/maps/{map_id}/find")
+    def maps_find(request: Request, map_id: str):
+        """Where the places' names are written on the map, read by the AI: pins to suggest, nothing saved."""
+        require(request, "maps", "find the places on the maps")
+        llm = engine.story_llm
+        try:
+            found = lore.maps.read(map_id, llm)
+        except KeyError as exc:
+            raise HTTPException(404, "no such map") from exc
+        except LLMUnavailable as exc:
+            raise HTTPException(503, f"The AI can't look at it now: {sentence(str(exc))}") from exc
+        except (ValueError, OSError) as exc:
+            raise HTTPException(502, sentence(str(exc))) from exc
+        return found | {"model": getattr(llm, "last_used", None) or llm.describe()}
 
     def pin_fields(req: PinRequest, by: str) -> tuple[dict, bool]:
         """The pin's fields, making its place first when it's a new one. True when a place was made."""
@@ -2669,6 +2699,33 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
         require(request, "maps", "take pins off the maps")
         map_call(lambda: lore.maps.delete_pin(map_id, pin_id))
         return maps_view(request)
+
+    # -- travel times between places (rag/routes.py) ---------------------------------
+
+    def route_call(call):
+        try:
+            call()
+        except KeyError as exc:
+            raise HTTPException(404, "no such route") from exc
+        except ValueError as exc:
+            raise HTTPException(422, sentence(str(exc))) from exc
+        return {"routes": lore.routes.all()}       # the chat reads them as they are: nothing to index
+
+    @app.post("/api/routes")
+    def routes_add(request: Request, req: RouteFields):
+        """How long the trip takes between two places, both ways."""
+        by = require(request, "routes", "add travel times")
+        return route_call(lambda: lore.routes.add(req.model_dump(by_alias=True, exclude_none=True), by))
+
+    @app.put("/api/routes/{route_id}")
+    def routes_change(request: Request, route_id: str, req: RouteFields):
+        by = require(request, "routes", "change travel times")
+        return route_call(lambda: lore.routes.change(route_id, req.model_dump(by_alias=True, exclude_none=True), by))
+
+    @app.delete("/api/routes/{route_id}")
+    def routes_delete(request: Request, route_id: str):
+        require(request, "routes", "remove travel times")
+        return route_call(lambda: lore.routes.delete(route_id))
 
     # -- NPCs -------------------------------------------------------------------
 

@@ -43,6 +43,7 @@ from .index import file_hash
 from .levels import Levels
 from .maps import Maps
 from .recaps import Recaps
+from .routes import Routes
 from .party import add_spellings, slug
 from .rules import _read_json, _write_json, batches, parse_clock, transcript_lines
 
@@ -177,6 +178,7 @@ class Lore:
         # (old, new, by): called when an NPC is renamed; the site has the glossary follow
         self.on_rename: Callable[[str, str, str], None] | None = None
         self.maps = Maps(config.path(config.lore.maps) or config.root / "data" / "Maps", self)
+        self.routes = Routes(self.maps.dir, self)       # how far apart the places are, beside the maps
         self.levels = Levels(self.dir / "levels.json")
         self.recaps = Recaps(self.dir / "recaps")
 
@@ -237,6 +239,7 @@ class Lore:
                 _write_json(self.dir / "not_places.json", {"not_places": gone})
             self._path("notes", note_id).unlink()
             self.maps.place_gone(note_id)                # its pins come off the maps
+            self.routes.place_gone(note_id)              # and its routes go
             return note
 
     # -- places: lore notes under Place, some found in the sessions -----------------
@@ -274,6 +277,7 @@ class Lore:
             _write_json(self._path("notes", into), keep)
             self._path("notes", note_id).unlink()
             self.maps.place_gone(note_id, into)          # its pins now stand for the place kept
+            self.routes.place_gone(note_id, into)        # its routes too
             return keep
 
     def new_place(self, name: str, by: str) -> str:
