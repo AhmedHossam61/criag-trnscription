@@ -4,12 +4,15 @@ A nightly backup of everything the site changes, as one zip in data/backups:
     config/            logins, privileges, the glossary, the roster and the settings
     data/lore/         notes, places, NPCs, what the players wrote, their stories
     data/plans/        the guild's plans and everyone's own
+    data/tasks/        the tasks given to the players, and their replies
     data/rules/        house rules, and the rulings found in the sessions
     data/art/          pictures and voice samples put up, and what the clones said
     data/documents/    the library: the files put up on the site
     data/transcripts/  the sessions, with the numbers and names given on the site
     data/Maps/         the maps, the pins on them (maps.json) and the travel times (routes.json)
     data/sound.json    each player's sound settings
+    data/visits.json   when each player was last here, for what's new
+    data/voices.npz    the speakers' voice prints, that tell phone recordings who is speaking
     assets/comics/     the comics, with the ones added on the site
 
 Left out: the rulebook PDFs (data/Books), the index (`scribe rag ingest` makes it
@@ -30,8 +33,8 @@ import zipfile
 from datetime import datetime, timedelta
 from pathlib import Path
 
-INCLUDE = ("config", "data/lore", "data/plans", "data/rules", "data/art", "data/documents", "data/transcripts",
-           "data/Maps", "data/sound.json", "assets/comics")
+INCLUDE = ("config", "data/lore", "data/plans", "data/tasks", "data/rules", "data/art", "data/documents", "data/transcripts",
+           "data/Maps", "data/sound.json", "data/visits.json", "data/voices.npz", "assets/comics")
 # Already squeezed: stored as they are, which is as small and much quicker
 STORED = {".png", ".jpg", ".jpeg", ".jfif", ".webp", ".gif", ".mp4", ".webm", ".mp3", ".m4a", ".ogg", ".opus", ".aac",
           ".pdf", ".docx", ".zip", ".npz"}
@@ -76,7 +79,7 @@ class Backups:
         for part in INCLUDE:
             top = self.root / part
             for path in sorted(top.rglob("*")) if top.is_dir() else [top] if top.is_file() else []:
-                if path.is_file() and path.suffix != ".tmp":
+                if path.is_file() and path.suffix not in (".tmp", ".lock"):
                     yield path
 
     def make(self, by: str = "") -> dict:

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import time
 from typing import Iterator
 
@@ -13,6 +14,13 @@ DEFAULT_MODEL = "gemini-2.5-flash"
 RETRY_DELAYS = (2.0, 5.0)
 # A call with a picture that hangs gives up after this long, and the next model tries.
 PICTURE_TIMEOUT_MS = 75_000
+# Text waits this long for Google (while it streams, between two pieces): with none, a call Google
+# never answered left the chat or a recap waiting for ever.
+TEXT_TIMEOUT_MS = 180_000
+CLIENT_TIMEOUT_MS = 300_000     # every call, the correction pass's audio too, when nothing shorter is set
+# A whole answer (finding NPCs, writing a recap) waits this long for a key resting from Google's
+# per-minute limit; the chat, with someone watching, doesn't wait.
+MAX_WAIT_S = 70.0
 
 
 def make_client(key: str):
@@ -20,7 +28,7 @@ def make_client(key: str):
     from google.genai import types
     # The SDK defaults to API v1, which rejects system instructions
     # ("Developer instruction is not enabled for api version v1").
-    return genai.Client(api_key=key, http_options=types.HttpOptions(api_version="v1beta"))
+    return genai.Client(api_key=key, http_options=types.HttpOptions(api_version="v1beta", timeout=CLIENT_TIMEOUT_MS))
 
 
 def is_quota_error(exc: Exception) -> bool:
@@ -60,9 +68,7 @@ class GeminiProvider(LLMProvider):
 
     def _config(self, system: str, schema: dict | None, temperature: float, timeout_ms: int | None = None):
         from google.genai import types
-        extra = {}
-        if timeout_ms:
-            extra["http_options"] = types.HttpOptions(api_version="v1beta", timeout=timeout_ms)
+        extra = {"http_options": types.HttpOptions(api_version="v1beta", timeout=timeout_ms or TEXT_TIMEOUT_MS)}
         if schema is not None:
             extra.update(response_mime_type="application/json", response_schema=schema)
         if self.thinking_budget is not None:
@@ -72,11 +78,19 @@ class GeminiProvider(LLMProvider):
             safety_settings=safety_off(), **extra,
         )
 
-    def _client(self):
+    def _client(self, wait: bool = False):
+        """A key that may be used now. With `wait`, a short rest (every key asked too fast) is waited out."""
         if not self.pool.keys:
             raise LLMUnavailable("no Gemini API key (set GEMINI_API in .env)")
         picked = self.pool.current()
+        rest = self.pool.wait_s() if picked is None else None
+        if picked is None and wait and rest is not None and rest <= MAX_WAIT_S:
+            time.sleep(rest + 1)
+            picked = self.pool.current()
+            rest = self.pool.wait_s() if picked is None else None
         if picked is None:
+            if rest is not None:
+                raise LLMUnavailable(f"Google's per-minute limit: every Gemini key is resting; try again in {math.ceil(rest)} s")
             raise LLMUnavailable("daily call limit reached on every Gemini key")
         return picked
 
@@ -88,7 +102,7 @@ class GeminiProvider(LLMProvider):
             contents = [*(types.Part.from_bytes(data=data, mime_type=mime) for data, mime in images), prompt]
         waits = list(RETRY_DELAYS)
         while True:
-            label, client = self._client()
+            label, client = self._client(wait=True)      # the finding and writing runs: worth a minute's wait
             self.pool.count_call(label)
             try:
                 response = client.models.generate_content(
@@ -97,7 +111,7 @@ class GeminiProvider(LLMProvider):
                 )
             except Exception as exc:  # noqa: BLE001 -- SDK raises many types
                 if is_quota_error(exc):
-                    self.pool.mark_exhausted(label)
+                    self.pool.mark_exhausted(label, exc)
                     continue
                 if is_transient(exc) and waits:
                     time.sleep(waits.pop(0))
@@ -125,7 +139,7 @@ class GeminiProvider(LLMProvider):
                 return
             except Exception as exc:  # noqa: BLE001
                 if is_quota_error(exc) and not started:
-                    self.pool.mark_exhausted(label)
+                    self.pool.mark_exhausted(label, exc)
                     continue
                 if is_transient(exc) and not started and waits:
                     time.sleep(waits.pop(0))

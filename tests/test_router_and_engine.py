@@ -102,8 +102,33 @@ def test_provider_chain_falls_back():
             yield
 
     chain = ProviderChain([Down(), FakeLLM()])
-    assert "".join(chain.stream("s", "p")).startswith("The cult")
-    assert chain.last_used == "fake-llm"
+    answer = chain.stream("s", "p")
+    assert "".join(answer).startswith("The cult")
+    assert answer.used == chain.last_used == "fake-llm"
+
+
+def test_two_answers_at_once_each_name_their_model():
+    """Two players asking at once: each answer says which model gave it, not the other's."""
+    class Named(FakeLLM):
+        def __init__(self, name):
+            super().__init__()
+            self.name = name
+
+        def describe(self):
+            return self.name
+
+    class Down(FakeLLM):
+        def stream(self, *a, **k):
+            raise LLMUnavailable("no key")
+            yield
+
+    first = ProviderChain([Named("gemini"), Named("ollama")])
+    seif = first.stream("s", "p")
+    next(seif)
+    first.providers[0] = Down()                  # Gemini runs out between the two
+    rica = first.stream("s", "p")
+    next(rica)
+    assert (seif.used, rica.used) == ("gemini", "ollama")
 
 
 def test_chain_starts_over_when_an_answer_breaks_off():

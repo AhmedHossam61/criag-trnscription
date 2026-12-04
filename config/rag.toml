@@ -138,6 +138,10 @@ session_days = 30          # how long a login lasts before signing in again
 backups = "data/backups"
 backup_hour = 3            # when, by this PC's clock (0-23)
 backups_kept = 14          # the newest this many stay
+# The address the players open the site at (your Funnel one, e.g. "https://desktop-abc.tail1234.ts.net"),
+# for the links in the emails tasks send. "" uses the address the task was given from.
+# The emails go from a Gmail of yours: GMAIL_ADDRESS and GMAIL_APP_PASSWORD in .env (docs\GUIDE.md, D.16).
+site_url = ""
 
 [voices]
 # Voice clones: on each character's Picture and voice page, their player puts

@@ -10,6 +10,7 @@ Usage:
 
 What the DM, editors and members may do is set on the site's Privileges page.
     scribe users character Seif vaelor # who Seif plays: their Home and Vaelor's page are theirs
+    scribe users email Seif seif@gmail.com   # where tasks given to Seif are sent (none takes it away)
     scribe users passwd Seif           # a new password (signs Seif out everywhere)
     scribe users remove Seif
     scribe users list
@@ -27,7 +28,7 @@ import sys
 from pathlib import Path
 
 from ..rag.config import DEFAULT_CONFIG, load_config
-from ..server.auth import ROLES, User, hash_password, load_users, save_users
+from ..server.auth import ROLES, User, check_email, hash_password, load_users, save_users
 
 MIN_PASSWORD = 8
 ROLE_A = {"admin": "an admin", "dm": "a DM", "editor": "an editor", "member": "a member"}
@@ -60,6 +61,9 @@ def main(argv: list[str] | None = None) -> None:
     plays = sub.add_parser("character", help="link someone to the character they play (none unlinks)")
     plays.add_argument("name")
     plays.add_argument("character", help="the character's name or page address, e.g. kael; none unlinks")
+    mail = sub.add_parser("email", help="where the tasks given to someone are sent (none takes it away)")
+    mail.add_argument("name")
+    mail.add_argument("address", help="their email address, e.g. seif@gmail.com; none takes it away")
     sub.add_parser("passwd", help="set a new password").add_argument("name")
     sub.add_parser("remove", help="take someone's login away").add_argument("name")
     sub.add_parser("list", help="who can sign in")
@@ -78,7 +82,7 @@ def main(argv: list[str] | None = None) -> None:
         if not users:
             print(f"No logins in {path}: the site is open on this computer only.")
         for u in users.values():
-            print(f"{u.name:<20} {u.role:<8} {u.character}".rstrip())
+            print(f"{u.name:<20} {u.role:<8} {u.character:<12} {u.email}".rstrip())
         return
 
     name = args.name.strip()
@@ -107,6 +111,13 @@ def main(argv: list[str] | None = None) -> None:
             sys.exit(f"error: no character '{args.character}' in config/party.toml ({', '.join(ids)})")
         users[key].character = wanted
         done = f"{users[key].name} plays {wanted}." if wanted else f"{users[key].name} plays no character now."
+    elif args.action == "email":
+        try:
+            users[key].email = check_email("" if args.address.strip().lower() in ("none", "-") else args.address)
+        except ValueError as exc:
+            sys.exit(f"error: {exc}")
+        done = (f"Tasks for {users[key].name} are sent to {users[key].email}." if users[key].email
+                else f"{users[key].name} has no email address now.")
     elif args.action == "passwd":
         users[key].password = hash_password(ask_password(users[key].name))
         done = f"New password set for {users[key].name}; their other sign-ins are ended."

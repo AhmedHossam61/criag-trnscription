@@ -243,3 +243,7 @@ data/backups/
 data/sound.json
 # when each login was last here, for "what's new" (server/news.py)
 data/visits.json
+# The tasks given to the players and their replies (server/tasks.py)
+data/tasks/
+# The lock the site and the scribe commands share while changing the lore (rag/sharedlock.py)
+data/lore/.lock

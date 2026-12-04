@@ -30,6 +30,7 @@ import os
 import shutil
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 from ..correction.corrector import (
@@ -201,6 +202,10 @@ def main(argv: list[str] | None = None) -> None:
             fixes = None
             while fixes is None:
                 picked = pool.current()
+                if picked is None and (rest := pool.wait_s()) is not None:
+                    print(f"  every key is at Google's per-minute limit; waiting {rest:.0f} s ...")
+                    time.sleep(rest + 1)
+                    continue
                 if picked is None:
                     print("no key has calls left.")
                     out_of_calls = True
@@ -214,8 +219,8 @@ def main(argv: list[str] | None = None) -> None:
                                        SYSTEM_AUDIO if use_audio else SYSTEM_TEXT, prompt, audio)
                 except Exception as exc:  # noqa: BLE001 -- keep what's done, report, move on
                     if is_quota_error(exc):
-                        print(f"{key_label} is out of quota; trying the next key.")
-                        pool.mark_exhausted(key_label)
+                        print(f"{key_label} was turned away (quota); trying the next key.")
+                        pool.mark_exhausted(key_label, exc)
                         continue
                     print(f"failed.\n    {type(exc).__name__}: {str(exc)[:600]}")
                     code = getattr(exc, "code", None)

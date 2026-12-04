@@ -210,7 +210,9 @@ def _rewrite_header(path: Path, number: int | None) -> None:
         body = [""] + body
     elif end and not header and body[:1] == [""]:   # the header was only the number: back as it was
         body = body[1:]
-    path.write_text("\n".join(header + body), encoding="utf-8")
+    tmp = path.with_suffix(".tmp")        # written whole, then swapped in: the transcript is never cut short
+    tmp.write_text("\n".join(header + body), encoding="utf-8")
+    tmp.replace(path)
 
 
 def set_session_number(folder: Path, number: int | None) -> dict:

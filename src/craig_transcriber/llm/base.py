@@ -5,6 +5,7 @@ back to the next provider when one is out of quota or not running.
 
 from __future__ import annotations
 
+import threading
 from typing import Iterator
 
 
@@ -37,10 +38,26 @@ class LLMProvider:
         raise NotImplementedError
 
 
+class Stream:
+    """An answer as ProviderChain streams it; `used` names the model that is giving it, once one starts.
+    Each answer has its own, so two players asking at once each see theirs."""
+
+    def __init__(self, pieces):
+        self.used: str | None = None
+        self._pieces = pieces(self)
+
+    def __iter__(self):
+        return self
+
+    def __next__(self) -> str:
+        return next(self._pieces)
+
+
 class ProviderChain(LLMProvider):
     """
     Try each provider in order. A provider that fails with LLMUnavailable
-    hands over to the next one; `last_used` names the one that answered. If it
+    hands over to the next one. A stream's `used` names the one that answered
+    it; `last_used`, the one that answered this thread's last call. If it
     fails partway through an answer, the stream yields RESTART first, so the
     caller drops the half answer before the next provider starts over.
     """
@@ -50,7 +67,15 @@ class ProviderChain(LLMProvider):
         if not providers:
             raise ValueError("no LLM providers configured")
         self.providers = providers
-        self.last_used: str | None = None
+        self._local = threading.local()     # per thread: requests answered at once don't mix their models
+
+    @property
+    def last_used(self) -> str | None:
+        return getattr(self._local, "used", None)
+
+    @last_used.setter
+    def last_used(self, name: str | None) -> None:
+        self._local.used = name
 
     def describe(self) -> str:
         return " → ".join(p.describe() for p in self.providers)
@@ -68,19 +93,21 @@ class ProviderChain(LLMProvider):
                 errors.append(f"{getattr(provider, 'model', provider.name)}: {exc}")
         raise LLMUnavailable("; ".join(errors))
 
-    def stream(self, system: str, prompt: str, *, temperature: float = 0.2) -> Iterator[str]:
-        errors = []
-        for provider in self.providers:
-            started = False
-            try:
-                for piece in provider.stream(system, prompt, temperature=temperature):
-                    if not started:
-                        self.last_used = provider.describe()
-                        started = True
-                    yield piece
-                return
-            except LLMUnavailable as exc:
-                errors.append(f"{getattr(provider, 'model', provider.name)}: {exc}")
-                if started and provider is not self.providers[-1]:
-                    yield RESTART
-        raise LLMUnavailable("; ".join(errors))
+    def stream(self, system: str, prompt: str, *, temperature: float = 0.2) -> Stream:
+        def pieces(stream: Stream) -> Iterator[str]:
+            errors = []
+            for provider in self.providers:
+                started = False
+                try:
+                    for piece in provider.stream(system, prompt, temperature=temperature):
+                        if not started:
+                            stream.used = self.last_used = provider.describe()
+                            started = True
+                        yield piece
+                    return
+                except LLMUnavailable as exc:
+                    errors.append(f"{getattr(provider, 'model', provider.name)}: {exc}")
+                    if started and provider is not self.providers[-1]:
+                        yield RESTART
+            raise LLMUnavailable("; ".join(errors))
+        return Stream(pieces)

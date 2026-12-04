@@ -114,7 +114,9 @@ def write_settings(folder: Path, title: str, summary: str = "", date: str = "", 
         lines.append(f"date = {json.dumps(date)}")
     if names := [_line(n, 80) for n in characters if _line(n, 80)]:
         lines.append(f"characters = {json.dumps(names, ensure_ascii=False)}")
-    (folder / "comic.toml").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    tmp = folder / "comic.toml.tmp"       # written whole, then swapped in
+    tmp.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    tmp.replace(folder / "comic.toml")
 
 
 def _check_picture(name: str, content: bytes) -> None:

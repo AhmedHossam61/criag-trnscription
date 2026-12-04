@@ -152,6 +152,8 @@ class ServerConfig:
     backups: str = "data/backups"      # a zip of what the site changes, every night (server/backup.py); "" for none
     backup_hour: int = 3               # when, by this PC's clock (0-23)
     backups_kept: int = 14
+    site_url: str = ""                 # the address players open (the Funnel one), for links in emails;
+                                       # "" uses the one a task was given from
 
 
 @dataclass

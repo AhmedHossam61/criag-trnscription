@@ -47,10 +47,11 @@ PRIVILEGES = {
                         "Read the sessions for the places the party went to or heard of, merge one found under two "
                         "names, and take off one found by mistake.", ("dm", "editor")),
     "routes": Privilege("World", "Edit the travel times",
-                        "Add, change and remove how long the trip takes between two places.", ("dm", "editor")),
+                        "Add, change and remove how long or far the trip is between two places.", ("dm", "editor")),
     "maps": Privilege("World", "Edit the maps",
-                      "Add maps, rename and delete them, drop, move and take off the pins on them, and have "
-                      "the AI find the places written on a map. "
+                      "Add maps, rename and delete them, drop, move and take off the pins on them, draw the "
+                      "roads on them, say how wide they are (for the roads' lengths), and have the AI find the "
+                      "places written on a map. "
                       "Everyone sees the maps and every pin.", ("dm", "editor")),
     "levels": Privilege("Chronicle", "Level up the party",
                         "Have the AI read the classes and levels from the sheets, level up the party (milestones) "
@@ -80,6 +81,10 @@ PRIVILEGES = {
     "plans": Privilege("Plans", "Run the guild's plans",
                        "Change guild plans directly, accept the changes players ask for, and bring deleted ones back.",
                        ()),
+    "tasks": Privilege("Plans", "Give tasks",
+                       "Give players tasks on the Tasks page (to review a page of the site, or anything else), "
+                       "emailed to them; change and delete them, and see who has done what. Everyone sees and ticks "
+                       "the tasks given to them.", ("dm",)),
 }
 
 ROLE_ABOUT = {

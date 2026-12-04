@@ -90,8 +90,31 @@ def test_upload_index_and_delete(client, archive):
     docs = {d["path"] for d in client.get("/api/documents").json()["documents"]}
     assert "data/documents/evil name_.md" in docs
 
+    # the same name again, different text: not saved until they say whether it replaces the old one
+    other = b"# Shards\n\nThe sixth shard is lost."
+    send = lambda text, how=None: client.post("/api/documents", files=[("files", ("evil name!.md", text, "text/markdown"))],
+                                              data={"same_name": how} if how else None).json()
+    asked = send(other)
+    assert (asked["saved"], asked["same"]) == ([], ["evil name!.md"])
+    assert (archive.root / "data/documents/evil name_.md").read_bytes().startswith(b"# Shards\n\nThe fifth")
+    # keep both: this one is "(2)"; the very same file again: nothing new
+    assert send(other, "keep")["saved"] == ["evil name_ (2).md"]
+    assert send(other, "keep")["saved"] == ["evil name_ (2).md"]
+    # replace: the old one is put aside, and this one takes its name
+    newer = b"# Shards\n\nThe seventh shard is ours."
+    replaced = send(newer, "replace")
+    assert (replaced["saved"], replaced["replaced"]) == (["evil name_.md"], ["evil name_.md"])
+    assert b"seventh" in (archive.root / "data/documents/evil name_.md").read_bytes()
+    assert b"fifth" in (archive.root / "data/documents/.deleted/evil name_.md").read_bytes()
+    assert client.post("/api/documents", files=[("files", ("a.md", b"x", "text/markdown"))],
+                       data={"same_name": "maybe"}).status_code == 422
+
     r = client.delete("/api/documents", params={"path": "data/documents/evil name_.md"})
     assert r.status_code == 200 and not (archive.root / "data/documents/evil name_.md").exists()
+    kept = archive.root / r.json()["kept"]                         # put aside, not erased, and not indexed
+    assert r.json()["kept"].startswith("data/documents/.deleted/evil name_-") and b"seventh shard" in kept.read_bytes()
+    docs = {d["path"] for d in client.get("/api/documents").json()["documents"]}
+    assert "data/documents/evil name_ (2).md" in docs and not any(".deleted" in d for d in docs)
 
 
 def test_delete_refuses_files_outside_documents(client, archive):
@@ -112,3 +135,9 @@ def test_safe_name():
     assert safe_name("../../a/b/notes.md") == "notes.md"
     assert safe_name("ملاحظات الجلسة.md") == "ملاحظات الجلسة.md"
     assert safe_name("") == "upload"
+
+
+def test_every_response_says_how_browsers_may_use_it(client):
+    for r in (client.get("/"), client.get("/api/status"), client.get("/api/tasks/nope/email")):
+        assert r.headers["x-frame-options"] == "SAMEORIGIN" and r.headers["x-content-type-options"] == "nosniff"
+        assert "frame-ancestors 'self'" in r.headers["content-security-policy"]

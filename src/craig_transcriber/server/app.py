@@ -26,6 +26,10 @@ are refused.
     GET    /api/users             who can sign in (admins);  DELETE /api/users/{name} takes a login away
     PUT    /api/users/{name}/character  {"character": "kael"} links a login to who they play ("" unlinks)
     PUT    /api/users/{name}/role {"role": "editor"} (admins; not their own)
+    PUT    /api/users/{name}/email {"email"} (admins);  PUT /api/me/email {"email"}: your own, where your tasks are sent
+    GET    /api/tasks             the tasks given to you, and (Give tasks) all of them;  POST gives one {title, text, link, due, to}
+    PUT    /api/tasks/{id}        changes it;  DELETE puts it aside;  POST .../email emails who hasn't done it again
+    PUT    /api/tasks/{id}/done   {done, reply}: yours, done (with what you found) or not
     GET    /api/privileges        what each role may do, and who has which role (admins)
     PUT    /api/privileges        {"role", "privilege", "on"};  POST /api/privileges/{role}/reset: its defaults
     GET    /api/party            the characters in config/party.toml
@@ -47,6 +51,7 @@ are refused.
     GET    /api/sound/voices      the ready-made voices of your own ElevenLabs account
     POST   /api/listen            {"text"}: an answer to read aloud -> its parts;  GET /api/listen/{id}/{n} one, as MP3
     GET    /api/backups           the nightly backups (admins);  POST makes one now;  /api/backups/{name} downloads it
+    GET    /api/health            for admins: AI calls left on each key, the last backup, free disk space, start-up errors
     GET    /api/lore              lore notes, the fields each kind of suggestion has
     POST   /api/lore/suggestions  {"kind", "target", "fields", "source"}: waits for review (an admin's or DM's goes in)
     GET    /api/lore/suggestions  the queue (admins and DMs), or your own;  POST .../seen marks your answers read
@@ -80,8 +85,10 @@ are refused.
     GET    /api/maps/{id}/image   the picture (?w= a smaller copy);  PUT {name, about, place};  DELETE
     PUT    /api/maps/order        {maps: [{id, name}]}: their order and names
     POST   /api/maps/{id}/find    the AI reads the names on the map: {found, new}, pins to suggest (nothing saved)
-    POST   /api/routes            {from, to, time, how, note}: how long the trip takes between two places;  PUT/DELETE /api/routes/{id}
+    POST   /api/routes            {from, to, time, distance, how, note}: how long or far the trip is between two places;  PUT/DELETE /api/routes/{id}
     POST   /api/maps/{id}/pins    {x, y, place | map | new_place};  PUT/DELETE /api/maps/{id}/pins/{pin}
+    POST   /api/maps/{id}/roads   {start, end, points}: a road drawn by hand, each end a pin, fork, spot on a road or in the open;  DELETE /api/maps/{id}/roads/{road}
+    PUT    /api/maps/{id}/roads/{road}   {points}: the road's bends moved, added or taken off; its ends stay
     POST   /api/npcs/{id}/party   {"character"}: it was one of the party, called by race or looks (admins)
     POST   /api/npcs/find         find the NPCs in new sessions (LLM);  GET: how far it has got
     GET    /api/comics            the comics in assets/comics;  /api/comics/{id}/pages/{n}
@@ -109,10 +116,13 @@ import json
 import math
 import re
 import os
+import secrets
+import shutil
 import threading
 import time
 import traceback
 from contextlib import asynccontextmanager
+from datetime import date
 from pathlib import Path
 
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
@@ -130,7 +140,7 @@ from ..rag.lore import (CHARACTER_FIELDS, FIELDS, TOPICS, check_suggestion, draf
                         plan_npc_search, plan_place_search)
 from ..rag.art import PAGES as ART_PAGES, TYPES as ART_TYPES
 from ..rag.party import PORTRAIT_TYPES, VIDEO_TYPES, image_version, pick_picture, pick_voice
-from ..rag.rules import _read_json, _write_json, extract_sessions, plan_extraction
+from ..rag.rules import BROKEN, BrokenFile, _read_json, _write_json, extract_sessions, plan_extraction
 from ..rag.levels import CLASSES as LEVEL_CLASSES, read_levels, sheet_text as level_sheet_text
 from ..rag.routes import HOW as ROUTE_HOW
 from ..rag.recaps import plan_recaps, previous, story_sessions, voiced_text, write_recap
@@ -139,7 +149,9 @@ from ..sessions import (parse_date, parse_name, parse_number, parse_time, sessio
                         session_time, session_title, set_session_number, update_session)
 from ..transcription.filters import normalize_arabic
 from ..transcription.speakers import default_speaker_map, is_skipped, load_speaker_map, map_speaker
-from .auth import ROLES, Auth, TooManyAttempts
+from .auth import ROLES, Auth, TooManyAttempts, check_email
+from .mailer import MailError, Mailer
+from .tasks import Tasks
 from .backup import Backups
 from .comics import add_comic, cast, change_comic, delete_comic, load_comics
 from .listen import Listening, Readings, parts, read_with, reading_key, speakable
@@ -147,7 +159,7 @@ from .plans import FIELDS as PLAN_FIELDS, STATUSES as PLAN_STATUSES, Plans, View
 from .privileges import PRIVILEGES, ROLE_ABOUT, Privileges
 from .search import search as search_site
 from .news import Visits, whats_new
-from .images import sized
+from .images import prune_weekly, sized
 from .sound import Sound
 from .voice_clone import ElevenLabs, VoiceCloneError, find_keys, owns
 from .voice_local import LONGEST, SHORTEST, LocalVoice
@@ -155,6 +167,14 @@ from .voice_local import LONGEST, SHORTEST, LocalVoice
 STATIC = Path(__file__).with_name("static")
 EMBLEM_TYPES = (".png", ".svg", ".webp", ".jpg", ".jpeg")
 COOKIE = "lore_session"
+LOW_DISK = 2 * 1024 ** 3     # the health panel warns below this much free space (a session's recordings are near 1 GB)
+STORES = ("data/lore", "data/Maps", "data/plans", "data/tasks", "data/rules")   # checked for broken files on the health panel
+SAFETY_HEADERS = {           # on every response (safety_headers)
+    "X-Frame-Options": "SAMEORIGIN",
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "same-origin",
+    "Content-Security-Policy": "frame-ancestors 'self'; base-uri 'self'; object-src 'none'; form-action 'self'",
+}
 # What the login page itself needs before anyone has signed in.
 OPEN_PATHS = {"/login", "/logout", "/static/app.css", "/static/greeting.js", "/emblem", "/banner"}
 # Types Windows often doesn't know, which browsers need to play the file.
@@ -254,6 +274,23 @@ class RoleRequest(BaseModel):
     role: str
 
 
+class EmailRequest(BaseModel):
+    email: str = ""            # "" takes it away
+
+
+class TaskFields(BaseModel):
+    title: str | None = Field(None, max_length=500)
+    text: str | None = Field(None, max_length=8000)
+    link: str | None = Field(None, max_length=500)   # a page of the site to look at: "npcs/abo-el-wafa"
+    due: str | None = None                            # "2026-12-10", or "" for none
+    to: list[str] | None = Field(None, max_length=60)
+
+
+class TaskTick(BaseModel):
+    done: bool = True
+    reply: str = Field("", max_length=4000)        # what they found, for a review
+
+
 class PrivilegeRequest(BaseModel):
     role: str
     privilege: str
@@ -269,6 +306,7 @@ class MapChange(BaseModel):
     about: str | None = None
     place: str | None = None       # the place this map shows ("" for none)
     parent: str | None = None      # the map it's a sub-map of ("" for a top map)
+    scale: dict | None = None      # how wide it is: {"across": 300, "unit": "miles"}; {} for none
 
 
 class RecapEdit(BaseModel):
@@ -318,8 +356,27 @@ class RouteFields(BaseModel):
     from_: str | None = Field(default=None, alias="from")
     to: str | None = None
     time: str | None = Field(default=None, max_length=60)
+    distance: str | None = Field(default=None, max_length=60)
     how: str | None = Field(default=None, max_length=40)
     note: str | None = Field(default=None, max_length=300)
+
+
+class RoadEnd(BaseModel):
+    pin: str | None = None         # a pin's ...
+    fork: str | None = None        # ... a fork's ...
+    road: str | None = None        # ... or a spot on a road drawn before (cut in two there) ...
+    x: float | None = None         # ... or in the open, at x, y
+    y: float | None = None
+
+
+class RoadRequest(BaseModel):
+    start: RoadEnd
+    end: RoadEnd
+    points: list[tuple[float, float]] = Field(default_factory=list, max_length=400)   # the bends between
+
+
+class RoadShape(BaseModel):
+    points: list[tuple[float, float]] = Field(default_factory=list, max_length=400)   # all its bends, in order
 
 
 class MapsOrder(BaseModel):
@@ -481,8 +538,9 @@ def find_emblem(configured: Path | None) -> Path | None:
     return next((p for p in candidates if p.is_file()), None)
 
 
-def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> FastAPI:
+def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None, mailer: Mailer | None = None) -> FastAPI:
     config = engine.config
+    mailer = mailer or Mailer()
     docs_dir = config.path(config.sources.documents)
     image_cache = config.root / "data" / ".cache" / "images"
     state = {"warmup_error": None}
@@ -518,6 +576,8 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
             threading.Thread(target=_warm_pages, daemon=True).start()
             if backups:
                 threading.Thread(target=backups.run, args=(stop,), daemon=True).start()
+            threading.Thread(target=remind_tasks, args=(stop,), daemon=True).start()
+            threading.Thread(target=prune_weekly, args=(image_cache, stop), daemon=True).start()
         yield
         stop.set()
 
@@ -591,6 +651,19 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
             return JSONResponse({"detail": "sign in first"}, 401)
         return RedirectResponse("/login", 303)
 
+    @app.middleware("http")
+    async def safety_headers(request: Request, call_next):
+        """No other site may show these pages inside its own (to trick a click), browsers don't guess a
+        file's type, and forms only go here. Scripts aren't fenced: the pages run their own inline ones."""
+        response = await call_next(request)
+        for name, value in SAFETY_HEADERS.items():
+            response.headers.setdefault(name, value)
+        return response
+
+    @app.exception_handler(BrokenFile)
+    async def broken_file(request: Request, exc: BrokenFile):
+        return JSONResponse({"detail": str(exc)}, 409)
+
     def require_admin(request: Request, what: str) -> None:
         """People and privileges are the admins' alone."""
         user = request.state.user
@@ -624,6 +697,14 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
             return Response(status_code=304, headers={"ETag": response.headers["etag"], "Cache-Control": keep})
         return response
 
+    def client_address(request: Request) -> str:
+        """Who's asking. Behind Tailscale Funnel every request comes from this PC, and the proxy adds the real
+        address last to X-Forwarded-For (anything before it, the sender could have written themselves)."""
+        forwarded = request.headers.get("x-forwarded-for", "")
+        if forwarded:
+            return forwarded.split(",")[-1].strip()
+        return request.client.host if request.client else ""
+
     def login_form(error: str = "", name: str = "", status: int = 200) -> HTMLResponse:
         body = (login_page.replace("{{assets}}", assets_version())
                           .replace("{{error}}", html.escape(error))
@@ -649,7 +730,7 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
             return RedirectResponse("/", 303)
         wants_json = "application/json" in request.headers.get("accept", "")
         try:
-            user = auth.login(name, password)
+            user = auth.login(name, password, client_address(request))
         except TooManyAttempts as exc:
             user, error, status = None, str(exc).capitalize() + ".", 429
         else:
@@ -1510,6 +1591,39 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
         return {"on": True, "backups": backups.list(), "hour": config.server.backup_hour,
                 "kept": config.server.backups_kept, "folder": config.server.backups, "error": backups.error}
 
+    @app.get("/api/health")
+    def health(request: Request):
+        """For admins, on People: what's wrong or running out, in one place instead of the console."""
+        require_admin(request, "see how the site is doing")
+        ai = [{"model": p.model, "keys": p.pool.report()}
+              for p in getattr(engine.llm, "providers", [engine.llm]) if getattr(p, "pool", None) is not None]
+        made = backups.list() if backups else []
+        disk = shutil.disk_usage(config.root)
+        status = engine.status()
+        return {"ai": ai, "llm": status["llm"],
+                "backup": {"on": backups is not None, "last": made[0] if made else None,
+                           "error": backups.error if backups else "", "hour": config.server.backup_hour},
+                "disk": {"free": disk.free, "total": disk.total, "low": disk.free < LOW_DISK},
+                "startup_error": state["warmup_error"], "index_stale": status["index_stale"],
+                "models_loaded": status["models_loaded"], "broken": broken_files()}
+
+    def broken_files() -> list[dict]:
+        """The site's files that can't be read, each left out of its page until fixed by hand (rules.BROKEN)."""
+        for part in STORES:
+            top = config.root / part
+            for path in top.rglob("*.json") if top.is_dir() else ():
+                if ".deleted" not in path.parts:
+                    _read_json(path)
+        root = config.root.resolve()
+        out = []
+        for name, why in sorted(BROKEN.items()):
+            path = Path(name)
+            if not path.exists():
+                continue
+            shown = path.resolve().relative_to(root).as_posix() if path.resolve().is_relative_to(root) else name
+            out.append({"file": shown, "error": why})
+        return out
+
     @app.get("/api/backups")
     def backups_list(request: Request):
         require_admin(request, "see the backups")
@@ -1557,7 +1671,8 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
                                   "dm": dm_art() if user and user.role == "dm" else None,
                                   "login": auth.enabled,
                                   "user": {"name": user.name, "admin": user.admin, "role": user.role,
-                                           "character": user.character or None} if user else None,
+                                           "character": user.character or None, "email": user.email} if user else None,
+                                  "tasks": {"open": tasks.open_for(user.name) if user else 0},
                                   "can": [k for k in PRIVILEGES if can(request, k)],
                                   "sound": sound.get(who(request)),
                                   "listen": can(request, "listen") and bool(own_accounts(user)),
@@ -1577,14 +1692,28 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
         return {"summary": report.summary(), "added": report.added, "updated": report.updated,
                 "removed": report.removed, "failed": report.failed, "passages": report.passages}
 
+    def put_aside(target: Path) -> Path:
+        """A library file out of the way, not erased: data/documents/.deleted, out of the index, to bring back by hand."""
+        aside = docs_dir / ".deleted" / target.resolve().relative_to(docs_dir.resolve())
+        if aside.exists():
+            aside = aside.with_name(f"{aside.stem}-{secrets.token_hex(3)}{aside.suffix}")
+        aside.parent.mkdir(parents=True, exist_ok=True)
+        shutil.move(str(target), aside)
+        return aside
+
     @app.post("/api/documents")
-    def upload(request: Request, files: list[UploadFile] = File(...)):
+    def upload(request: Request, files: list[UploadFile] = File(...), same_name: str = Form("ask")):
+        """Files for the library. One called like a file there, with other contents: with same_name "ask"
+        it isn't saved but listed in `same`, for the page to ask; "replace" puts the old one aside
+        (.deleted) and saves this; "keep" keeps both, this one as "name (2)"."""
         require(request, "library", "change the library")
         if docs_dir is None:
             raise HTTPException(400, "no documents folder configured in rag.toml")
+        if same_name not in ("ask", "replace", "keep"):
+            raise HTTPException(422, "same_name is ask, replace or keep")
         docs_dir.mkdir(parents=True, exist_ok=True)
         limit = config.server.max_upload_mb * 1024 * 1024
-        saved, rejected = [], {}
+        saved, rejected, same, replaced = [], {}, [], []
         for upload_file in files:
             name = safe_name(upload_file.filename or "")
             if Path(name).suffix.lower() not in DOCUMENT_TYPES:
@@ -1594,10 +1723,23 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
             if len(data) > limit:
                 rejected[name] = f"larger than {config.server.max_upload_mb} MB"
                 continue
-            (docs_dir / name).write_bytes(data)
-            saved.append(name)
+            target = docs_dir / name
+            if target.exists() and target.read_bytes() != data:
+                if same_name == "ask":
+                    same.append(upload_file.filename or name)      # as sent, so the page knows which file
+                    continue
+                if same_name == "replace":
+                    put_aside(target)
+                    replaced.append(name)
+                else:                               # both: this one is "name (2)"
+                    n = 1
+                    while target.exists() and target.read_bytes() != data:
+                        n += 1
+                        target = docs_dir / f"{Path(name).stem} ({n}){Path(name).suffix}"
+            target.write_bytes(data)
+            saved.append(target.name)
         result = _reindex() if saved else {}
-        return {"saved": saved, "rejected": rejected, **result}
+        return {"saved": saved, "rejected": rejected, "same": same, "replaced": replaced, **result}
 
     @app.delete("/api/documents")
     def delete_document(request: Request, path: str):
@@ -1609,8 +1751,8 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
             raise HTTPException(403, "only files in the documents folder can be deleted here")
         if not target.is_file():
             raise HTTPException(404, f"{path} not found")
-        target.unlink()
-        return {"deleted": path, **_reindex()}
+        aside = put_aside(target)
+        return {"deleted": path, "kept": aside.resolve().relative_to(config.root.resolve()).as_posix(), **_reindex()}
 
     @app.post("/api/reindex")
     def reindex(request: Request, req: ReindexRequest | None = None):
@@ -1633,7 +1775,7 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
         """Who can sign in, for the admins' People page. Passwords never leave the server."""
         require_admin(request, "see who can sign in")
         me = request.state.user
-        return {"users": [{"name": u.name, "role": u.role, "character": u.character or None,
+        return {"users": [{"name": u.name, "role": u.role, "character": u.character or None, "email": u.email,
                            "you": bool(me) and u.name == me.name} for u in auth.users.values()]}
 
     @app.delete("/api/users/{name}")
@@ -2308,11 +2450,13 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
             return n | {"seen": [s | {"session_title": order.get(s["session"], (0, s.get("session_title", "")))[1]}
                                  for s in n["seen"]]}
 
-        read, pinned = lore.sessions_read("places"), lore.maps.where()
-        own = {m["place"]: m["id"] for m in lore.maps.all() if m["place"]}
+        # each read once for every place: read per place, a page of many places took seconds
+        read, maps, routes = lore.sessions_read("places"), lore.maps.all(), lore.routes.by_place()
+        pinned = lore.maps.where(maps)
+        own = {m["place"]: m["id"] for m in maps if m["place"]}
         return {"notes": [titled(n) | updated(n, changed.get(n["note"]))
                           | ({"maps": pinned.get(n["note"], []), "own_map": own.get(n["note"], ""),
-                              "routes": lore.routes.of(n["note"])}
+                              "routes": routes.get(n["note"], [])}
                              if n.get("topic") == "Place" else {})
                           for n in lore.notes()],
                 "fields": FIELDS, "topics": TOPICS, "can_review": reviewer(request),
@@ -2436,6 +2580,149 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
         except ValueError as exc:
             raise HTTPException(422, sentence(str(exc))) from exc
         return _after_change({"suggestion": item})
+
+    # -- tasks given to the players (tasks.py), each emailed to them (mailer.py) ----------
+
+    tasks = Tasks(config.root / "data" / "tasks")
+
+    def task_call(action):
+        try:
+            return action()
+        except KeyError as exc:
+            raise HTTPException(404, "no such task") from exc
+        except PermissionError as exc:
+            raise HTTPException(403, sentence(str(exc))) from exc
+        except ValueError as exc:
+            raise HTTPException(422, sentence(str(exc))) from exc
+
+    def task_people() -> dict[str, str]:
+        return {u.name.lower(): u.name for u in auth.users.values()}
+
+    def site_address(request: Request | None) -> str:
+        """Where the players open the site, for the links in an email: site_url in rag.toml, else the
+        address the last task was given from."""
+        if config.server.site_url:
+            return config.server.site_url.rstrip("/")
+        if request is not None:
+            state["site"] = str(request.base_url).rstrip("/")
+        return state.get("site", "")
+
+    def task_email(task: dict, reminder: bool, site: str) -> tuple[str, str]:
+        when = date.fromisoformat(task["due"]).strftime("%A %d %B %Y").replace(" 0", " ") if task.get("due") else ""
+        subject = f"Due tomorrow: {task['title']}" if reminder else f"A task for you: {task['title']}"
+        lines = [f"A reminder: this task is due tomorrow ({when})." if reminder
+                 else f"{task['by'] or 'The DM'} gave you a task on {party}'s lore site.", "", task["title"]]
+        lines += ["", task["text"]] if task.get("text") else []
+        lines += ["", f"Due: {when}"] if when and not reminder else []
+        lines += ["", f"Look at: {site}/#{task['link']}" if site else f"Look at: the site's {task['link']} page"] if task.get("link") else []
+        lines += ["", f"Your tasks, to tick it done: {site}/#tasks" if site else "Tick it done on the site's Tasks page."]
+        return f"[{party}] {subject}", "\n".join(lines)
+
+    def mail_task(task: dict, names: list[str], site: str, reminder: bool = False) -> None:
+        """Email each of `names` about the task, in a thread of its own (Gmail can take seconds); how it
+        went is kept on the task for whoever gave it."""
+        def run():
+            subject, body = task_email(task, reminder, site)
+            for name in names:
+                user = auth.users.get(name.lower())
+                if not user or not user.email:
+                    result = "no email address"
+                else:
+                    try:
+                        mailer.send(user.email, subject, body, from_name=f"{party} Lore")
+                        result = "sent"
+                    except MailError as exc:
+                        result = str(exc)
+                tasks.mailed(task["id"], name, result, reminder=date.today().isoformat() if reminder else "")
+        if names:
+            threading.Thread(target=run, daemon=True).start()
+
+    def remind_tasks(stop: threading.Event) -> None:
+        """Every hour: whoever has a task due tomorrow, not done, gets one reminder."""
+        while not stop.wait(60 if not state.get("reminded") else 3600):
+            state["reminded"] = True
+            due: dict[str, tuple[dict, list[str]]] = {}
+            for task, name in tasks.due_tomorrow(date.today()):
+                due.setdefault(task["id"], (task, []))[1].append(name)
+            for task, names in due.values():
+                mail_task(task, names, site_address(None), reminder=True)
+
+    def tasks_view(request: Request) -> dict:
+        user, giver = request.state.user, can(request, "tasks")
+        me = user.name if user else ""
+
+        def own(t: dict) -> dict:       # a player sees their own reply, not the others'
+            done = t.get("done", {})
+            return {k: v for k, v in t.items() if k not in ("done", "mailed", "reminded")} | {
+                "done": {me: done[me]} if me in done else {}, "others_done": len([n for n in done if n != me])}
+        people = [{"name": u.name, "role": u.role, "email": bool(u.email)} for u in auth.users.values()] if giver else []
+        return {"mine": [own(t) for t in tasks.mine(me)] if me else [], "given": tasks.all() if giver else [],
+                "can_give": giver, "people": people, "me": me, "my_email": user.email if user else "",
+                "mail": {"ready": mailer.ready(), "from": mailer.sender if giver else ""}}
+
+    @app.get("/api/tasks")
+    def tasks_list(request: Request):
+        return tasks_view(request)
+
+    @app.post("/api/tasks")
+    def tasks_add(request: Request, req: TaskFields):
+        by = require(request, "tasks", "give tasks")
+        task = task_call(lambda: tasks.add(req.model_dump(exclude_none=True), by, task_people()))
+        mail_task(task, task["to"], site_address(request))
+        return tasks_view(request) | {"task": task["id"]}
+
+    @app.put("/api/tasks/{task_id}")
+    def tasks_change(request: Request, task_id: str, req: TaskFields):
+        by = require(request, "tasks", "change tasks")
+        task, new = task_call(lambda: tasks.change(task_id, req.model_dump(exclude_none=True), by, task_people()))
+        mail_task(task, new, site_address(request))
+        return tasks_view(request)
+
+    @app.delete("/api/tasks/{task_id}")
+    def tasks_delete(request: Request, task_id: str):
+        by = require(request, "tasks", "delete tasks")
+        task_call(lambda: tasks.delete(task_id, by))
+        return tasks_view(request)
+
+    @app.post("/api/tasks/{task_id}/email")
+    def tasks_email_again(request: Request, task_id: str):
+        """Email those who haven't done it again (after they gave an address, say)."""
+        require(request, "tasks", "email tasks")
+        task = task_call(lambda: tasks.get(task_id))
+        mail_task(task, [n for n in task["to"] if n not in task.get("done", {})], site_address(request))
+        return tasks_view(request)
+
+    @app.put("/api/tasks/{task_id}/done")
+    def tasks_tick(request: Request, task_id: str, req: TaskTick):
+        if not request.state.user:
+            raise HTTPException(400, "sign in to tick your tasks")
+        task_call(lambda: tasks.tick(task_id, request.state.user.name, req.done, req.reply))
+        return tasks_view(request)
+
+    @app.put("/api/me/email")
+    def my_email(request: Request, req: EmailRequest):
+        """A player gives the address their tasks are emailed to (or takes it away)."""
+        user = request.state.user
+        if not user:
+            raise HTTPException(400, "there are no logins on this site, so nobody to email")
+        return {"email": set_email(user.name, req.email)}
+
+    @app.put("/api/users/{name}/email")
+    def user_email(request: Request, name: str, req: EmailRequest):
+        require_admin(request, "change someone's email address")
+        return {"name": name, "email": set_email(name, req.email)}
+
+    def set_email(name: str, email: str) -> str:
+        users = dict(auth.users)
+        key = name.strip().lower()
+        if key not in users:
+            raise HTTPException(404, f"no login called {name}")
+        try:
+            users[key].email = check_email(email)
+        except ValueError as exc:
+            raise HTTPException(422, sentence(str(exc))) from exc
+        auth.save(list(users.values()))
+        return users[key].email
 
     # -- plans: the players', never the DM's (unless one of them shares a plan of their own) --
 
@@ -2608,8 +2895,8 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
             size = lore.maps.size(path)
             maps.append(m | {"url": f"/api/maps/{m['id']}/image?v={image_version(path)}",
                              "w": size[0] if size else None, "h": size[1] if size else None})
-        return {"maps": maps, "can_edit": can(request, "maps"), "max_mb": config.server.max_upload_mb,
-                "routes": lore.routes.all()} | extra
+        return {"maps": maps, "can_edit": can(request, "maps"), "can_routes": can(request, "routes"),
+                "max_mb": config.server.max_upload_mb, "routes": lore.routes.all()} | extra
 
     def map_call(call):
         try:
@@ -2698,6 +2985,28 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None) -> 
     def pins_delete(request: Request, map_id: str, pin_id: str):
         require(request, "maps", "take pins off the maps")
         map_call(lambda: lore.maps.delete_pin(map_id, pin_id))
+        return maps_view(request)
+
+    @app.post("/api/maps/{map_id}/roads")
+    def roads_add(request: Request, map_id: str, req: RoadRequest):
+        """A road drawn on the map by hand: where it meets a road drawn before, that one forks there."""
+        by = require(request, "maps", "draw roads on the maps")
+        fields = {"start": req.start.model_dump(exclude_none=True), "end": req.end.model_dump(exclude_none=True),
+                  "points": [list(p) for p in req.points]}
+        road = map_call(lambda: lore.maps.add_road(map_id, fields, by))
+        return maps_view(request, road=road["id"])
+
+    @app.put("/api/maps/{map_id}/roads/{road_id}")
+    def roads_reshape(request: Request, map_id: str, road_id: str, req: RoadShape):
+        """A road's bends dragged, added or taken off; its ends stay."""
+        by = require(request, "maps", "change the roads on the maps")
+        map_call(lambda: lore.maps.reshape_road(map_id, road_id, [list(p) for p in req.points], by))
+        return maps_view(request, road=road_id)
+
+    @app.delete("/api/maps/{map_id}/roads/{road_id}")
+    def roads_delete(request: Request, map_id: str, road_id: str):
+        require(request, "maps", "take roads off the maps")
+        map_call(lambda: lore.maps.delete_road(map_id, road_id))
         return maps_view(request)
 
     # -- travel times between places (rag/routes.py) ---------------------------------

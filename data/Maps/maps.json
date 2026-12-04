@@ -54,7 +54,19 @@
    ],
    "order": 1,
    "parent": "main-world-map",
-   "bytes": 3222609
+   "bytes": 3222609,
+   "roads": [
+    {
+     "id": "r6ae85ed1",
+     "ends": [
+      "d381b187",
+      "37df46df"
+     ],
+     "points": [],
+     "by": "Seif",
+     "added": "2026-12-04"
+    }
+   ]
   },
   "ChatGPT_Image_Jul_25_2026_09_43_22_AM.png": {
    "id": "frostveil-reach",

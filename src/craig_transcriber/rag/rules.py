@@ -73,7 +73,33 @@ def _snippet(text: str, norm: str, terms: list[str]) -> str:
     return ("…" if a else "") + " ".join(text[a:b].split()) + ("…" if b < len(text) else "")
 
 
+# Store files that can't be read (a hand edit gone wrong): path -> what's wrong. Each reads as empty, so
+# its page shows the rest instead of an error; admins see the list on the health panel, and nothing is
+# written over one until it's fixed by hand.
+BROKEN: dict[str, str] = {}
+
+
+class BrokenFile(ValueError):
+    pass
+
+
+def _parse(path: Path) -> dict:
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        BROKEN[str(path)] = f"line {exc.lineno}, column {exc.colno}: {exc.msg}"
+        return {}
+    except UnicodeDecodeError:
+        BROKEN[str(path)] = "not UTF-8 text"
+        return {}
+    BROKEN.pop(str(path), None)
+    return data
+
+
 def _write_json(path: Path, data: dict) -> None:
+    if str(path) in BROKEN and path.exists() and not _parse(path) and str(path) in BROKEN:
+        raise BrokenFile(f"{path.name} can't be read ({BROKEN[str(path)]}): fix it by hand first, "
+                         "so what's in it isn't written over")
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".tmp")
     tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
@@ -82,8 +108,9 @@ def _write_json(path: Path, data: dict) -> None:
 
 def _read_json(path: Path) -> dict:
     if not path.exists():
+        BROKEN.pop(str(path), None)
         return {}
-    return json.loads(path.read_text(encoding="utf-8"))
+    return _parse(path)
 
 
 def batches(segments: list[dict], words: int) -> list[list[dict]]:

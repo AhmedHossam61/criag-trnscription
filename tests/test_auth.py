@@ -5,6 +5,7 @@ from fastapi.testclient import TestClient
 
 from craig_transcriber.cli import users as users_cli
 from craig_transcriber.rag.engine import RagEngine
+from craig_transcriber.rag.rules import BrokenFile, _write_json
 from craig_transcriber.server import auth
 from craig_transcriber.server.app import create_app
 from craig_transcriber.server.auth import User, check_password, hash_password, load_users, save_users
@@ -57,7 +58,7 @@ def test_members_read_and_ask_admins_change_the_library(engine, archive):
         assert r.status_code == 401 and "don&#x27;t match" in r.text
         assert sign_in(c, "SEIF", "modmen-rules").headers["location"] == "/"   # names ignore case
         status = c.get("/api/status").json()
-        assert status["user"] == {"name": "Seif", "admin": False, "role": "member", "character": None}
+        assert status["user"] == {"name": "Seif", "admin": False, "role": "member", "character": None, "email": ""}
         assert c.post("/api/chat", json={"question": "What does Ritual Adept do?"}).status_code == 200
         assert c.post("/api/reindex").status_code == 403
         assert c.delete("/api/documents", params={"path": "data/documents/rules.txt"}).status_code == 403
@@ -84,6 +85,26 @@ def test_new_password_ends_sessions_and_wrong_guesses_lock(engine, archive, monk
         assert sign_in(c, "Seif", "new-password").status_code == 429    # locked, even with the right one
 
 
+def test_a_stranger_guessing_locks_only_themselves_out(engine, archive, monkeypatch):
+    make_users(archive, Rica=("dm", "rules-lawyer"))
+    monkeypatch.setattr(auth, "MAX_FAILURES", 3)
+    monkeypatch.setattr(auth, "MAX_NAME_FAILURES", 7)
+    stranger, rica = {"X-Forwarded-For": "203.0.113.9"}, {"X-Forwarded-For": "100.64.0.5"}
+    with TestClient(create_app(engine, warm_up=False)) as c:
+        def go(password, headers):
+            return c.post("/login", data={"name": "Rica", "password": password}, headers=headers,
+                          follow_redirects=False).status_code
+
+        assert [go("guess", stranger) for _ in range(4)] == [401, 401, 401, 429]
+        assert go("rules-lawyer", rica) == 303                          # the DM, from her own address, gets in
+        # a sender's own X-Forwarded-For doesn't count: the proxy's address (the last) does
+        assert go("guess", {"X-Forwarded-For": "100.64.0.5, 203.0.113.9"}) == 429
+        for n in range(3):                                              # guesses from many addresses: the name locks
+            assert go("guess", {"X-Forwarded-For": f"198.51.100.{n}"}) == 401
+        assert go("guess", {"X-Forwarded-For": "198.51.100.9"}) == 401  # the 7th wrong one ...
+        assert go("rules-lawyer", rica) == 429                          # ... and now everywhere, for a while
+
+
 def test_admins_remove_people_on_the_site(engine, archive):
     path = make_users(archive, Ahmed=("admin", "keeper-of-lore"), Rica=("dm", "rules-lawyer"),
                       Seif=("member", "modmen-rules"))
@@ -94,9 +115,9 @@ def test_admins_remove_people_on_the_site(engine, archive):
 
         sign_in(admin, "Ahmed", "keeper-of-lore")
         listed = admin.get("/api/users").json()["users"]
-        assert listed == [{"name": "Ahmed", "role": "admin", "character": None, "you": True},
-                          {"name": "Rica", "role": "dm", "character": None, "you": False},
-                          {"name": "Seif", "role": "member", "character": None, "you": False}]
+        assert listed == [{"name": "Ahmed", "role": "admin", "character": None, "email": "", "you": True},
+                          {"name": "Rica", "role": "dm", "character": None, "email": "", "you": False},
+                          {"name": "Seif", "role": "member", "character": None, "email": "", "you": False}]
         assert "password" not in str(listed)
         assert admin.delete("/api/users/seif").json() == {"removed": "Seif"}       # names ignore case
         assert seif.get("/api/status").status_code == 401                          # signed out at once
@@ -196,3 +217,30 @@ def test_users_command(archive, tmp_path, monkeypatch, capsys):
     assert users["ahmed"].role == "member" and not users["ahmed"].admin
     with pytest.raises(SystemExit):
         users_cli.main(["--config", str(config), "role", "nobody", "dm"])
+
+
+def test_admins_see_how_the_site_is_doing(engine, archive):
+    make_users(archive, Ahmed=("admin", "keeper-of-lore"), Seif=("member", "modmen-rules"))
+    with TestClient(create_app(engine, warm_up=False)) as admin, TestClient(create_app(engine, warm_up=False)) as seif:
+        sign_in(admin, "Ahmed", "keeper-of-lore")
+        sign_in(seif, "Seif", "modmen-rules")
+        assert seif.get("/api/health").status_code == 403
+        h = admin.get("/api/health").json()
+        assert h["ai"] == [] and h["llm"] == "fake-llm"                 # the tests' AI has no Gemini keys
+        assert h["disk"]["total"] >= h["disk"]["free"] > 0 and h["startup_error"] is None
+        assert set(h["backup"]) == {"on", "last", "error", "hour"}
+        assert h["broken"] == []
+
+        # a hand edit breaks one NPC's file: the others still show, admins see which, and it isn't saved over
+        npcs = archive.root / "data" / "lore" / "npcs"
+        npcs.mkdir(parents=True, exist_ok=True)
+        (npcs / "good.json").write_text('{"id": "good", "name": "Abo El Wafa"}', encoding="utf-8")
+        (npcs / "bad.json").write_text('{"id": "bad", "name": "Valthoraak",}', encoding="utf-8")
+        assert [n["id"] for n in engine.lore.npcs()] == ["good"]
+        [broken] = admin.get("/api/health").json()["broken"]
+        assert broken["file"] == "data/lore/npcs/bad.json" and broken["error"].startswith("line 1")
+        with pytest.raises(BrokenFile):
+            _write_json(npcs / "bad.json", {"id": "bad"})
+        (npcs / "bad.json").write_text('{"id": "bad", "name": "Valthoraak"}', encoding="utf-8")   # fixed by hand
+        assert admin.get("/api/health").json()["broken"] == []
+        _write_json(npcs / "bad.json", {"id": "bad", "name": "Valthoraak"})

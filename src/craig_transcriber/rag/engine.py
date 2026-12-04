@@ -263,7 +263,7 @@ class RagEngine:
             pass
         try:
             roster = "\n".join(x for x in (roster, self.lore.levels.describe(self.party.characters),
-                                             self.lore.routes.describe()) if x)
+                                             self.lore.routes.describe(), self.lore.maps.describe_roads()) if x)
         except (OSError, ValueError):
             pass
         try:
@@ -323,9 +323,10 @@ class RagEngine:
         prompt = prompts.answer_prompt(question, sources, history, self.config.llm.history_turns, focus_titles)
         t_answer = time.time()
         answer = []
+        pieces = None
         try:
-            for piece in self.llm.stream(self._system(answer_system), prompt,
-                                         temperature=self.config.llm.temperature):
+            pieces = self.llm.stream(self._system(answer_system), prompt, temperature=self.config.llm.temperature)
+            for piece in pieces:
                 if piece is RESTART:        # that model broke off; the next one starts over
                     answer.clear()
                     yield {"type": "restart"}
@@ -338,7 +339,7 @@ class RagEngine:
             return
         yield {
             "type": "done", "answer": "".join(answer),
-            "model": getattr(self.llm, "last_used", None) or self.llm.describe(),
+            "model": getattr(pieces, "used", None) or self.llm.describe(),     # this answer's, not another's
             "timing": {"search_s": round(search_s, 2), "answer_s": round(time.time() - t_answer, 2),
                        "total_s": round(time.time() - t0, 2)},
         }

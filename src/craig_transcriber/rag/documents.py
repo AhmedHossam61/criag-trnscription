@@ -54,8 +54,10 @@ def _title_from_name(path: Path) -> str:
 def _readable(folder: Path | None) -> list[tuple[Path, str]]:
     if folder is None or not folder.exists():
         return []
+    # a file or folder whose name starts with "." is left out: .deleted holds the files deleted on the site
     return [(p, DOCUMENT_TYPES[p.suffix.lower()]) for p in sorted(folder.rglob("*"))
-            if p.suffix.lower() in DOCUMENT_TYPES and p.is_file() and not p.name.startswith((".", "~$"))]
+            if p.suffix.lower() in DOCUMENT_TYPES and p.is_file() and not p.name.startswith("~$")
+            and not any(part.startswith(".") for part in p.relative_to(folder).parts)]
 
 
 def rule_store_title(path: Path) -> str:

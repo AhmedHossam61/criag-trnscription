@@ -5,7 +5,8 @@ With no user in config/users.toml the site is open, as it always was on
 127.0.0.1. With one or more, every page and API call needs a login. Each login
 has a role (admin, dm, editor or member), and what each role may do is set on
 the Privileges page (privileges.py); admins may do everything. Each login may
-be linked to the character its player plays. `scribe users` manages the file.
+be linked to the character its player plays, and may have an email address
+(for the tasks given to them, tasks.py). `scribe users` manages the file.
 
 Passwords are kept as scrypt hashes, never as text. A login is a signed cookie
 that lasts `session_days`; it carries a piece of the password hash, so changing
@@ -19,6 +20,7 @@ import hashlib
 import hmac
 import json
 import os
+import re
 import secrets
 import threading
 import time
@@ -29,8 +31,10 @@ from pathlib import Path
 ROLES = ("admin", "dm", "editor", "member")
 SECRET_ENV = "SCRIBE_SESSION_SECRET"
 _SCRYPT = {"n": 2 ** 14, "r": 8, "p": 1}
-MAX_FAILURES = 8           # wrong passwords per name ...
-FAILURE_WINDOW_S = 15 * 60  # ... in this long, then that name is locked until the window passes
+MAX_FAILURES = 8           # wrong passwords for a name from one address ...
+FAILURE_WINDOW_S = 15 * 60  # ... in this long, then that name is locked for that address until the window passes,
+MAX_NAME_FAILURES = 60     # and this many for a name from anywhere lock it everywhere (guesses spread over many addresses).
+# Locked per address, a stranger guessing a player's password locks only themselves out, not the player.
 
 
 def hash_password(password: str) -> str:
@@ -56,6 +60,7 @@ class User:
     role: str = "member"
     password: str = ""     # the scrypt hash
     character: str = ""    # the id of the character they play (config/party.toml), if any
+    email: str = ""        # where tasks given to them are sent, if they gave one
 
     @property
     def admin(self) -> bool:
@@ -73,7 +78,7 @@ def load_users(path: Path | None) -> dict[str, User]:
         raise ValueError(f"{path.name}: {exc}") from exc
     users: dict[str, User] = {}
     for i, entry in enumerate(data.get("user", []), 1):
-        unknown = set(entry) - {"name", "role", "password", "character"}
+        unknown = set(entry) - {"name", "role", "password", "character", "email"}
         if unknown:
             raise ValueError(f"{path.name}: user {i} has unknown setting(s) {', '.join(sorted(unknown))}")
         name = str(entry.get("name", "")).strip()
@@ -86,7 +91,8 @@ def load_users(path: Path | None) -> dict[str, User]:
             raise ValueError(f"{path.name}: {name} has no password (scribe users passwd {name})")
         if name.lower() in users:
             raise ValueError(f"{path.name}: two users are called {name}")
-        users[name.lower()] = User(name, role, entry["password"], str(entry.get("character", "")).strip())
+        users[name.lower()] = User(name, role, entry["password"], str(entry.get("character", "")).strip(),
+                                   str(entry.get("email", "")).strip())
     return users
 
 
@@ -99,9 +105,23 @@ def save_users(path: Path, users: list[User]) -> None:
         lines += ["[[user]]", f"name = {json.dumps(u.name, ensure_ascii=False)}",
                   f"role = {json.dumps(u.role)}", f"password = {json.dumps(u.password)}"]
         lines += [f"character = {json.dumps(u.character)}"] if u.character else []
+        lines += [f"email = {json.dumps(u.email)}"] if u.email else []
         lines += [""]
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("\n".join(lines), encoding="utf-8")
+    tmp = path.with_suffix(".tmp")        # written whole, then swapped in: cut short, nobody could sign in
+    tmp.write_text("\n".join(lines), encoding="utf-8")
+    tmp.replace(path)
+
+
+_EMAIL = re.compile(r"[^@\s<>,;\"']+@[^@\s<>,;\"']+\.[A-Za-z]{2,}")
+
+
+def check_email(address: str) -> str:
+    """An email address as typed, tidied; "" takes it away. ValueError if it isn't one."""
+    address = (address or "").strip()
+    if address and (len(address) > 254 or not _EMAIL.fullmatch(address)):
+        raise ValueError(f"'{address[:60]}' isn't an email address")
+    return address
 
 
 class TooManyAttempts(Exception):
@@ -123,7 +143,7 @@ class Auth:
         self.session_s = session_days * 86400
         self._users: tuple[float, dict[str, User]] | None = None
         self._secret: bytes | None = None
-        self._failures: dict[str, list[float]] = {}
+        self._failures: dict[tuple[str, str], list[float]] = {}     # (name, address) -> when they were wrong
         self._lock = threading.Lock()
 
     @property
@@ -156,23 +176,27 @@ class Auth:
                 self._secret = self.secret_file.read_text(encoding="utf-8").strip().encode()
         return self._secret
 
-    def login(self, name: str, password: str) -> User | None:
+    def login(self, name: str, password: str, address: str = "") -> User | None:
+        """The user, if the password is theirs. `address`: where the sign-in comes from."""
         key = name.strip().lower()
         now = time.time()
         with self._lock:
-            recent = [t for t in self._failures.get(key, []) if now - t < FAILURE_WINDOW_S]
-            self._failures[key] = recent
-            if len(recent) >= MAX_FAILURES:
+            # old entries go, so names made up by a stranger don't pile up
+            self._failures = {k: kept for k, ts in self._failures.items()
+                              if (kept := [t for t in ts if now - t < FAILURE_WINDOW_S])}
+            here = len(self._failures.get((key, address), []))
+            anywhere = sum(len(ts) for (k, _), ts in self._failures.items() if k == key)
+            if here >= MAX_FAILURES or anywhere >= MAX_NAME_FAILURES:
                 raise TooManyAttempts(f"too many wrong passwords for {name}; try again in 15 minutes")
         user = self.users.get(key)
         # Hash something either way, so a wrong name takes as long as a wrong password.
         ok = check_password(password, user.password if user else hash_password(""))
         if user and ok:
             with self._lock:
-                self._failures.pop(key, None)
+                self._failures.pop((key, address), None)
             return user
         with self._lock:
-            self._failures.setdefault(key, []).append(now)
+            self._failures.setdefault((key, address), []).append(now)
         return None
 
     def _sign(self, payload: str) -> str:

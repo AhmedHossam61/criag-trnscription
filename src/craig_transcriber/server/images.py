@@ -3,6 +3,9 @@ Smaller copies of big images for the site: portraits shown in small circles,
 the emblem, comic covers. Each copy is made once, as WebP, and kept in
 data/.cache/images under a name that changes when the original does.
 Without Pillow, or for an image that is already small, the original is served.
+A copy still asked for is marked so (its date, once a day); `prune`, once a
+week, clears the copies nobody has asked for in KEEP_DAYS: those of pictures
+changed or taken off since.
 """
 
 from __future__ import annotations
@@ -10,10 +13,13 @@ from __future__ import annotations
 import hashlib
 import os
 import threading
+import time
 from pathlib import Path
 
 WIDTHS = (96, 192, 384, 800, 1600)   # the sizes the pages ask for; anything else snaps to the next one up
 _lock = threading.Lock()
+KEEP_DAYS = 30
+DAY = 86400
 
 
 def snap(width: int | None) -> int | None:
@@ -35,6 +41,7 @@ def sized(path: Path, width: int | None, cache_dir: Path) -> Path:
     key = hashlib.sha1(f"{path.resolve()}|{st.st_mtime_ns}|{st.st_size}|{width}".encode()).hexdigest()[:20]
     out = cache_dir / f"{key}.webp"
     if out.exists():
+        _used(out)
         return out
     with _lock:   # two requests for the same new image make it once
         if out.exists():
@@ -54,3 +61,33 @@ def sized(path: Path, width: int | None, cache_dir: Path) -> Path:
         except OSError:      # not an image Pillow can read: serve it as it is
             return path
     return out
+
+
+def _used(copy: Path) -> None:
+    """Mark a copy as still wanted, at most once a day."""
+    try:
+        if copy.stat().st_mtime < time.time() - DAY:
+            os.utime(copy)
+    except OSError:
+        pass
+
+
+def prune(cache_dir: Path, keep_days: int = KEEP_DAYS) -> int:
+    """Take off the copies nobody has asked for in `keep_days`; how many went."""
+    gone, old = 0, time.time() - keep_days * DAY
+    for copy in cache_dir.glob("*.webp") if cache_dir.is_dir() else ():
+        try:
+            if copy.stat().st_mtime < old:
+                copy.unlink()
+                gone += 1
+        except OSError:          # being served right now, or already gone
+            pass
+    return gone
+
+
+def prune_weekly(cache_dir: Path, stop: threading.Event) -> None:
+    """Prune a few minutes after the server starts, then once a week, until `stop` is set."""
+    wait = 300.0
+    while not stop.wait(wait):
+        prune(cache_dir)
+        wait = 7 * DAY

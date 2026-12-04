@@ -598,7 +598,7 @@ function wireMenus() {
 
 // On a phone, More shows when Plans or Suggestions have something waiting.
 function markMore() {
-  $("#group-more").classList.toggle("has-news", !$("#plans-badge").hidden || !$("#suggest-badge").hidden);
+  $("#group-more").classList.toggle("has-news", !$("#plans-badge").hidden || !$("#suggest-badge").hidden || !$("#tasks-badge").hidden);
 }
 
 /* ------------------------------------------------------------- page lists */
@@ -1440,7 +1440,7 @@ function docRow(doc, deletable) {
       setNote(`Deleting ${doc.title} and re-indexing…`);
       try {
         const r = await api(`/api/documents?path=${encodeURIComponent(doc.path)}`, { method: "DELETE" });
-        setNote(`Deleted. Index: ${r.summary}`);
+        setNote(`Deleted. It's kept in ${r.kept.replace(/\//g, "\\")}, to bring back by hand. Index: ${r.summary}`);
       } catch (e) { setNote(`Could not delete: ${e.message}`, true); }
       filesChanged();
     });
@@ -1745,11 +1745,33 @@ function filesChanged() {
   refreshStatus();
 }
 
-async function upload(fileList) {
+// A file called like one in the Library already, with other contents: asked, file by file, whether it
+// replaces the old one (put aside in data\documents\.deleted) or both are kept.
+function askSameName(files) {
+  $("#same-name")?.remove();
+  const note = $("#library-note");
+  if (!note || !files.length) return;
+  const box = el("div", { class: "same-name", id: "same-name", role: "group", "aria-label": "Files with the same name" });
+  const rows = files.map((f) => {
+    const li = el("li", {}, el("span", { dir: "auto" }, el("b", { text: f.name }), " is in the Library already, with other contents."));
+    const pick = (how) => { li.remove(); if (!box.querySelector("li")) box.remove(); upload([f], how); };
+    li.append(el("span", { class: "same-name-actions" },
+      el("button", { class: "btn btn-primary", type: "button", onclick: () => pick("replace") }, "Replace it"),
+      el("button", { class: "btn", type: "button", onclick: () => pick("keep") }, "Keep both"),
+      el("button", { class: "link-btn", type: "button", onclick: () => { li.remove(); if (!box.querySelector("li")) box.remove(); } }, "Don't add it")));
+    return li;
+  });
+  box.append(el("p", { class: "small", text: "Replace the old one with the new, or keep both (the new one gets a (2) after its name, and the chat reads both)? A replaced file is kept in data\\documents\\.deleted." }),
+    el("ul", {}, rows));
+  note.after(box);
+}
+
+async function upload(fileList, sameName = "ask") {
   const files = [...fileList];
   if (!files.length) return;
   const form = new FormData();
   files.forEach((f) => form.append("files", f, f.name));
+  form.append("same_name", sameName);
   setNote(`Uploading ${files.length} file${files.length > 1 ? "s" : ""} and indexing… large PDFs take a minute.`);
   const btn = $("#reindex"), input = $("#file-input");
   btn.disabled = true;
@@ -1758,10 +1780,15 @@ async function upload(fileList) {
     const rejected = Object.entries(r.rejected || {}).map(([n, why]) => `${n}: ${why}`);
     const failed = Object.entries(r.failed || {}).map(([n, why]) => `${n.split("/").pop()}: ${why}`);
     const parts = [];
+    const renamed = sameName === "keep" ? r.saved : [];
     if (r.saved.length) parts.push(`Added ${r.saved.length}. Index: ${r.summary}.`);
+    if ((r.replaced || []).length) parts.push(`Replaced ${r.replaced.join(", ")}; the old one is in data\\documents\\.deleted.`);
+    if (renamed.length) parts.push(`Both kept: the new one is ${renamed.join(", ")}.`);
     if (rejected.length) parts.push(`Not added: ${rejected.join("; ")}.`);
     if (failed.length) parts.push(`Could not read: ${failed.join("; ")}.`);
-    setNote(parts.join(" "), !r.saved.length || failed.length > 0);
+    if ((r.same || []).length) parts.push(`${plural(r.same.length, "file")} with the same name as one there: choose below.`);
+    setNote(parts.join(" "), (!r.saved.length && !(r.same || []).length) || failed.length > 0);
+    askSameName(files.filter((f) => (r.same || []).includes(f.name)));
   } catch (e) {
     setNote(`Upload failed: ${e.message}`, true);
   } finally {
@@ -3783,6 +3810,18 @@ async function renderPeople(note = null) {
     });
     return select;
   };
+  // where the tasks given to them are emailed: they set it on Tasks, an admin here
+  const email = (u) => {
+    const input = el("input", { type: "email", class: "plays", value: u.email || "", placeholder: "No email: tasks aren't sent",
+      autocomplete: "off", "aria-label": `${u.name}'s email address, for the tasks given to them` });
+    input.addEventListener("change", async () => {
+      try {
+        const r = await api(`/api/users/${encodeURIComponent(u.name)}/email`, jsonBody("PUT", { email: input.value }));
+        renderPeople({ text: r.email ? `Tasks for ${u.name} are emailed to ${r.email}.` : `${u.name}'s tasks aren't emailed now.` });
+      } catch (e) { renderPeople({ text: `Not saved: ${e.message}`, error: true }); }
+    });
+    return el("label", { class: "person-email" }, el("span", { class: "muted small", text: "Email" }), input);
+  };
   const row = (u) => el("li", { class: "person" },
     el("span", { class: "person-name", text: u.name }),
     el("span", { class: `person-role ${u.role}`, text: ROLE_NAMES[u.role] || u.role }),
@@ -3793,7 +3832,8 @@ async function renderPeople(note = null) {
           await api(`/api/users/${encodeURIComponent(u.name)}`, { method: "DELETE" });
           renderPeople({ text: `Removed ${u.name}. They can't sign in any more.` });
         } catch (e) { renderPeople({ text: `Could not remove ${u.name}: ${e.message}`, error: true }); }
-      }));
+      }),
+    email(u));
   box.replaceChildren(el("div", { class: "profile-inner" },
     el("header", { class: "page-head" },
       el("h2", { text: "People" }),
@@ -3810,8 +3850,52 @@ async function renderPeople(note = null) {
         "scribe users passwd NAME       # a new password, if they forgot theirs",
         "scribe users role NAME dm      # admin, dm, editor or member (or on Privileges)",
         "scribe users character NAME vaelor   # who they play; none to unlink",
+        "scribe users email NAME a@gmail.com  # where their tasks go; none removes it",
       ].join("\n") }))),
+    healthSection(),
     backupsSection()));
+}
+
+// For admins: what's wrong or running out, in one place (/api/health), instead of in the console.
+function healthSection() {
+  const box = el("section", { class: "health", "aria-labelledby": "health-title" },
+    el("h3", { id: "health-title", text: "How the site is doing" }), el("p", { class: "muted", text: "Loading…" }));
+  const gb = (n) => `${(n / 1073741824).toFixed(1)} GB`;
+  // the calls are counted by Google's day, which turns at midnight UTC-8 (keys.py quota_day): shown by your clock
+  const today = new Date();
+  const newDay = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate(), 8))
+    .toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  const row = (level, what, text, more = "") => el("li", { class: level },
+    el("span", { class: "health-what", text: what }), el("span", { text }), more ? el("span", { class: "muted", text: more }) : null);
+  const draw = (h) => {
+    const rows = [];
+    if (h.startup_error) rows.push(row("bad", "Start-up", h.startup_error, "Fix it and restart scribe serve."));
+    for (const f of h.broken || []) {
+      rows.push(row("bad", "A broken file", `${f.file}: ${f.error}`, "Left out of its page, and nothing is saved over it, until it's fixed by hand (or taken from a backup)."));
+    }
+    if (!h.ai.length) rows.push(row("", "AI", `Answers come from ${h.llm}.`));
+    for (const m of h.ai) {
+      if (!m.keys.length) { rows.push(row("bad", m.model, "No Gemini key: put GEMINI_API=… in .env.")); continue; }
+      const left = m.keys.reduce((n, k) => n + (k.resting_s === null ? 0 : Math.max(0, k.limit - k.used)), 0);
+      const keys = m.keys.map((k) => `${k.key}: ${k.used} of ${k.limit} used`
+        + (k.resting_s === null ? ", out for today" : k.resting_s ? `, resting ${k.resting_s} s (asked too fast)` : "")).join(" · ");
+      rows.push(row(!left ? "bad" : left < 5 ? "warn" : "", m.model, `${left} AI calls left today`, `${keys}. Google's new day starts at ${newDay}.`));
+    }
+    const b = h.backup;
+    if (!b.on) rows.push(row("warn", "Backups", "Off: set backups under [server] in config\\rag.toml."));
+    else if (b.error) rows.push(row("bad", "Backups", b.error));
+    else if (!b.last) rows.push(row("warn", "Backups", "None yet: the first is made tonight, or now with Back up now below."));
+    else {
+      const old = Date.now() - Date.parse(b.last.made) > 2 * 86400000;
+      rows.push(row(old ? "warn" : "", "Backups", `The last ${ago(b.last.made)}, ${fileSize(b.last.size)}.`, old ? "Older than two days: is the site left running at night?" : ""));
+    }
+    rows.push(row(h.disk.low ? "bad" : "", "Disk", `${gb(h.disk.free)} free of ${gb(h.disk.total)}`, h.disk.low ? "A session's recordings take near 1 GB: make room before the next one." : ""));
+    if (h.index_stale) rows.push(row("warn", "Search", "The index was made with another embedding model: run scribe rag ingest --rebuild."));
+    else if (!h.models_loaded) rows.push(row("", "Search", "Its models are still loading."));
+    box.replaceChildren(box.firstChild, el("ul", { class: "health-list" }, rows));
+  };
+  api("/api/health").then(draw, (e) => box.replaceChildren(box.firstChild, el("div", { class: "error-box", role: "alert", text: e.message })));
+  return box;
 }
 
 // The nightly backups (backup.py): when they're made, the ones kept, and one now.
@@ -3851,6 +3935,145 @@ function backupsSection() {
   };
   api("/api/backups").then((b) => draw(b), (e) => box.replaceChildren(box.firstChild, el("div", { class: "error-box", role: "alert", text: e.message })));
   return box;
+}
+
+/* ------------------------------------------------------------------ tasks */
+// Tasks given to the players (tasks.py): to review a page of the site, or anything else. Each player
+// sees theirs and ticks it done, with what they found; whoever has Give tasks gives them and sees who
+// did what. Each is emailed to the address the player gives here (mailer.py).
+
+const taskDay = (d) => new Date(`${d}T12:00:00`).toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" });
+
+async function renderTasks(note = null) {
+  pageTitle("Tasks");
+  const box = $("#profile");
+  let res;
+  try { res = await api("/api/tasks"); }
+  catch (e) { box.replaceChildren(el("div", { class: "profile-inner" }, el("div", { class: "error-box", role: "alert", text: e.message }))); return; }
+  if (state.view.kind !== "tasks") return;
+  const said = el("p", { class: "library-note" + (note && note.error ? " error" : ""), role: "status", text: note ? note.text : "" });
+  const again = async (call, done) => {          // a change, then the page again (and the badge)
+    try { await call(); renderTasks(done ? { text: done } : null); refreshStatus(); }
+    catch (e) { said.textContent = e.message; said.classList.add("error"); }
+  };
+  const today = localDay();
+  const due = (t, done) => !t.due ? null : el("span", { class: "task-due" + (!done && t.due < today ? " late" : ""),
+    text: `${!done && t.due < today ? "Was due" : "Due"} ${taskDay(t.due)}` });
+  const body = (t) => [
+    t.text ? el("div", { class: "task-text", dir: "auto" }, t.text.split(/\n{2,}/).map((p) => el("p", { text: p }))) : null,
+    t.link ? el("a", { class: "btn task-open", href: `#${t.link}` }, "Open the page to look at") : null];
+
+  // your email, where the tasks given to you are sent
+  const mailBox = () => {
+    if (!res.me) return el("p", { class: "muted note", text: "Nobody signs in on this site, so tasks have nobody to go to: add logins first (scribe users add)." });
+    const input = el("input", { type: "email", value: res.my_email, placeholder: "you@gmail.com", autocomplete: "email", "aria-label": "Your email address" });
+    const save = el("button", { class: "btn", type: "submit" }, "Save");
+    const form = el("form", { class: "task-email" }, el("label", { for: "task-email-in", text: "Your email" }), input, save,
+      el("p", { class: "muted small", text: res.my_email ? "Tasks given to you are emailed here, and listed below." : "Give an address and the tasks given to you are emailed to you too. Only those who give tasks and the admins see it." }));
+    input.id = "task-email-in";
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      again(() => api("/api/me/email", jsonBody("PUT", { email: input.value })),
+        input.value.trim() ? `Your tasks are emailed to ${input.value.trim()} from now on.` : "Your tasks aren't emailed now.");
+    });
+    return form;
+  };
+
+  // a task given to you: tick it done, with what you found
+  const mine = (t) => {
+    const done = t.done[res.me];
+    const reply = el("textarea", { rows: 2, maxlength: 2000, dir: "auto", placeholder: "What you found, if anything (optional)", "aria-label": `What you found: ${t.title}` });
+    return el("li", { class: "task" + (done ? " done" : "") },
+      el("div", { class: "task-head" }, el("h3", { dir: "auto", text: t.title }), due(t, done)),
+      el("p", { class: "muted small", text: `From ${t.by || "the DM"}, ${ago(t.added)}` + (t.others_done ? ` · ${plural(t.others_done, "other")} done` : "") }),
+      ...body(t),
+      done ? el("div", { class: "task-done" },
+        el("p", {}, el("b", { text: `Done ${ago(done.at)}.` }), done.reply ? ` You said: ${done.reply}` : ""),
+        el("button", { class: "link-btn", type: "button", onclick: () => again(() => api(`/api/tasks/${t.id}/done`, jsonBody("PUT", { done: false }))) }, "Not done after all"))
+        : el("div", { class: "task-reply" }, reply,
+          el("button", { class: "btn btn-primary", type: "button", onclick: () => again(() => api(`/api/tasks/${t.id}/done`, jsonBody("PUT", { done: true, reply: reply.value })),
+            `Done: ${t.title}.`) }, "Done")));
+  };
+
+  // giving a task, or changing one
+  const taskForm = (t = null) => {
+    const title = el("input", { type: "text", maxlength: 140, dir: "auto", value: t ? t.title : "", placeholder: "Check the recap of session 12", "aria-label": "The task" });
+    const text = el("textarea", { rows: 3, maxlength: 4000, dir: "auto", placeholder: "What to look for, or what to do (optional)", "aria-label": "What to do" });
+    text.value = t ? t.text : "";
+    const link = el("input", { type: "text", maxlength: 300, value: t ? t.link : state.taskLink || "", placeholder: "npcs/abo-el-wafa, or the page's address",
+      "aria-label": "A page of the site to look at" });
+    state.taskLink = "";
+    const dueIn = el("input", { type: "date", value: t ? t.due : "", "aria-label": "Due by" });
+    const who = res.people.map((p) => el("label", { class: "task-who" },
+      el("input", { type: "checkbox", value: p.name, checked: t ? t.to.includes(p.name) : false }), ` ${p.name}`,
+      p.email ? null : el("span", { class: "muted small", text: " (no email)" })));
+    const all = el("button", { class: "link-btn", type: "button", onclick: () => who.forEach((w) => { w.querySelector("input").checked = true; }) }, "Everyone");
+    const save = el("button", { class: "btn btn-primary", type: "submit" }, t ? "Save" : "Give it");
+    const form = el("form", { class: "task-form" },
+      el("label", { class: "field wide" }, el("span", { text: "The task" }), title),
+      el("label", { class: "field wide" }, el("span", { text: "What to do" }), text),
+      el("label", { class: "field" }, el("span", { text: "A page to look at" }), link),
+      el("label", { class: "field" }, el("span", { text: "Due by" }), dueIn),
+      el("fieldset", { class: "field wide task-people" }, el("legend", { text: "For" }), ...who, all),
+      el("div", { class: "form-actions" }, save,
+        t ? el("button", { class: "btn", type: "button", onclick: () => renderTasks() }, "Cancel") : null));
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const to = who.map((w) => w.querySelector("input")).filter((c) => c.checked).map((c) => c.value);
+      const fields = { title: title.value, text: text.value, link: link.value, due: dueIn.value, to };
+      save.disabled = true;
+      again(async () => {
+        try { await api(t ? `/api/tasks/${t.id}` : "/api/tasks", jsonBody(t ? "PUT" : "POST", fields)); }
+        catch (err) { save.disabled = false; throw err; }
+        setTimeout(() => { if (state.view.kind === "tasks") renderTasks(); }, 3000);     // how the emails went
+      }, t ? "Saved." : `Given to ${to.join(", ")}.` + (res.mail.ready ? " Emailing them now." : ""));
+    });
+    return form;
+  };
+
+  // a task given: who has done it, what they said, how emailing them went
+  const MAILED = { sent: "emailed", "no email address": "no email address" };
+  const given = (t) => {
+    const card = el("li", { class: "task" });
+    card.append(...[
+      el("div", { class: "task-head" }, el("h3", { dir: "auto", text: t.title }), due(t, t.to.every((n) => t.done[n]))),
+      el("p", { class: "muted small", text: `Given by ${t.by || "the DM"} ${ago(t.added)}` }),
+      ...body(t),
+      el("ul", { class: "task-progress" }, t.to.map((n) => {
+        const d = t.done[n], m = t.mailed[n];
+        return el("li", { class: d ? "done" : "" }, el("b", { text: n }),
+          el("span", { text: d ? ` done ${ago(d.at)}` : " not yet" }),
+          m ? el("span", { class: "muted small" + (m in MAILED ? "" : " error"), text: ` · ${MAILED[m] || `not emailed: ${m}`}` }) : null,
+          d && d.reply ? el("blockquote", { dir: "auto", text: d.reply }) : null);
+      })),
+      el("div", { class: "map-pop-edit" },
+        el("button", { class: "link-btn", type: "button", onclick: () => card.replaceChildren(taskForm(t)) }, "Change"),
+        t.to.some((n) => !t.done[n]) && res.mail.ready ? el("button", { class: "link-btn", type: "button",
+          onclick: () => again(async () => { await api(`/api/tasks/${t.id}/email`, { method: "POST" }); setTimeout(() => { if (state.view.kind === "tasks") renderTasks(); }, 3000); },
+            "Emailing those who haven't done it again.") }, "Email them again") : null,
+        confirmButton(el("button", { class: "link-btn", type: "button", text: "Delete" }), "Delete the task",
+          () => again(() => api(`/api/tasks/${t.id}`, { method: "DELETE" }), `Deleted: ${t.title}.`)))].filter(Boolean));
+    return card;
+  };
+
+  const giving = res.can_give ? [
+    el("section", { class: "task-give" },
+      el("h3", { text: "Give a task" }),
+      res.mail.ready ? el("p", { class: "muted small", text: `Each player it's for is emailed from ${res.mail.from}, and reminded the day before it's due.` })
+        : el("p", { class: "muted small", text: "Emails are off: put GMAIL_ADDRESS and GMAIL_APP_PASSWORD in .env (the guide, D.16). Tasks still show here." }),
+      taskForm()),
+    el("section", {}, el("h3", { text: "Given" }),
+      res.given.length ? el("ul", { class: "tasks" }, res.given.map(given)) : el("p", { class: "muted note", text: "None yet." }))] : [];
+  const open = res.mine.filter((t) => !t.done[res.me]), finished = res.mine.filter((t) => t.done[res.me]);
+  box.replaceChildren(el("div", { class: "profile-inner tasks-page" },
+    el("header", { class: "page-head" }, el("h2", { text: "Tasks" }),
+      el("p", { class: "muted", text: res.can_give ? "Give the players something to do or to review, and see who has done it and what they said." : "What you've been asked to do or to look at. Tick each one done, with what you found." })),
+    said, mailBox(),
+    res.me ? el("section", {}, el("h3", { text: "For you" }),
+      open.length ? el("ul", { class: "tasks" }, open.map(mine)) : el("p", { class: "muted note", text: "Nothing to do." }),
+      finished.length ? el("details", { class: "task-finished" }, el("summary", {}, `Done (${finished.length})`), el("ul", { class: "tasks" }, finished.map(mine))) : null) : null,
+    ...giving));
+  if (state.view.focus === "give") box.querySelector(".task-form input")?.focus();
 }
 
 /* ------------------------------------------------------------- privileges */
@@ -4853,7 +5076,7 @@ function placeMaps(note) {
 
 // How far a place is from the others: "Klifra · half a day". Those with "Edit the travel times" add,
 // change and remove them; a route goes both ways, so it shows on both places' cards.
-function routeText(r) { return [r.time, r.how].filter(Boolean).join(" "); }
+function routeText(r) { return [[r.time, r.distance].filter(Boolean).join(", "), r.how].filter(Boolean).join(" "); }
 
 function placeRoutes(note) {
   const R = state.lore && state.lore.routes, routes = note.routes || [], edit = Boolean(R && R.can_edit);
@@ -4886,6 +5109,7 @@ function routeForm(note, r, titles, changed, back) {
   const to = el("select", { "aria-label": "To which place" }, el("option", { value: "", text: "Choose a place…" }),
     others.map(([id, title]) => el("option", { value: id, text: title, selected: r && r.other === id })));
   const time = el("input", { type: "text", maxlength: 60, placeholder: "half a day, 2 days", value: r ? r.time : "", "aria-label": "How long" });
+  const distance = el("input", { type: "text", maxlength: 60, placeholder: "30 miles", value: r ? r.distance || "" : "", "aria-label": "How far" });
   const list = `route-how-${note.note}`;
   const how = el("input", { type: "text", maxlength: 40, list, placeholder: "on foot, by boat…", value: r ? r.how : "", "aria-label": "How they travel" });
   const what = el("input", { type: "text", maxlength: 300, placeholder: "A note: the river road, dangerous at night…", value: r ? r.note : "", "aria-label": "A note" });
@@ -4894,6 +5118,7 @@ function routeForm(note, r, titles, changed, back) {
   const form = el("form", { class: "route-form" },
     el("label", { class: "field" }, el("span", { text: `From ${note.title} to` }), to),
     el("label", { class: "field" }, el("span", { text: "How long" }), time),
+    el("label", { class: "field" }, el("span", { text: "How far" }), distance),
     el("label", { class: "field" }, el("span", { text: "How" }), how,
       el("datalist", { id: list }, ((state.lore.routes || {}).how || []).map((h) => el("option", { value: h })))),
     el("label", { class: "field wide" }, el("span", { text: "Note" }), what),
@@ -4901,9 +5126,9 @@ function routeForm(note, r, titles, changed, back) {
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     if (!to.value) { said.textContent = "Choose the other place."; return to.focus(); }
-    if (!time.value.trim()) { said.textContent = 'Say how long: "half a day", "2 days".'; return time.focus(); }
+    if (!time.value.trim() && !distance.value.trim()) { said.textContent = 'Say how long or how far: "half a day", "30 miles".'; return time.focus(); }
     save.disabled = true;
-    const body = { from: note.note, to: to.value, time: time.value, how: how.value, note: what.value };
+    const body = { from: note.note, to: to.value, time: time.value, distance: distance.value, how: how.value, note: what.value };
     try {
       await api(r ? `/api/routes/${r.id}` : "/api/routes", jsonBody(r ? "PUT" : "POST", body));
       changed(`${note.title} to ${titles.get(to.value)}: ${routeText(body)}.`);
@@ -6065,14 +6290,17 @@ async function pageLine(page) {
   if (now !== page || sound.busy()) return;
   const audio = sound.track(new Audio(line.url));
   audio.volume = soundLevel();
+  // Escape or another page stops it; once it ends, is stopped or can't play, nothing is left listening
+  const hush = (e) => { if (e.key === "Escape") audio.pause(); };
+  const leave = () => audio.pause();
+  const done = () => { document.removeEventListener("keydown", hush); window.removeEventListener("hashchange", leave); };
+  document.addEventListener("keydown", hush);
+  window.addEventListener("hashchange", leave);
+  for (const end of ["ended", "pause", "error"]) audio.addEventListener(end, done, { once: true });
   audio.play().then(() => {
     kept[page] = { at: Date.now(), last: line.id };
     try { localStorage.setItem(LINE_KEY, JSON.stringify(kept)); } catch (e) {}
-  }, () => {});
-  const hush = (e) => { if (e.key === "Escape") audio.pause(); };
-  document.addEventListener("keydown", hush);
-  audio.addEventListener("ended", () => document.removeEventListener("keydown", hush));
-  window.addEventListener("hashchange", () => audio.pause(), { once: true });
+  }, done);
 }
 
 /* ----------------------------------------------------------------- recaps */
@@ -6750,55 +6978,442 @@ function mapViewer(m, data, places, around = null) {
     keepIn(); apply();
   };
 
-  // -- travel times: a dashed line between two places both pinned here, the time at its middle
-  const pinnedAt = () => {
-    const at = new Map();
-    for (const p of m.pins) if (p.place && !at.has(p.place)) at.set(p.place, p);
-    return at;
+  // -- roads, drawn by hand between pins and forks, and the trips along them. A trip between two
+  // places pinned here follows the roads when they join the two (the shortest way), else it's a dashed
+  // line straight across; its time sits at its middle. Clicking a road shows the trips on it, lit end to end.
+  const NS = "http://www.w3.org/2000/svg";
+  const svgEl = (tag, attrs) => {
+    const node = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+    return node;
   };
-  const routesHere = () => {
-    const at = pinnedAt(), pairs = new Map();
-    for (const r of data.routes || []) {
-      if (!at.has(r.from) || !at.has(r.to)) continue;
-      const key = [r.from, r.to].sort().join("|");
-      pairs.set(key, [...(pairs.get(key) || []), r]);
+  const roads = () => m.roads || [];
+  const nodeAt = (id) => m.pins.find((p) => p.id === id) || (m.forks || []).find((f) => f.id === id);
+  const at = (id) => { const n = nodeAt(id); return [n.x, n.y]; };
+  // a road whose shape is being changed: its bends as they're dragged, saved a moment after
+  let shaping = null, shapeTimer = 0, lastTap = null;      // shaping: {road: id, points: [[x, y], ...]}
+  const roadLine = (r) => [at(r.ends[0]), ...(shaping && shaping.road === r.id ? shaping.points : r.points), at(r.ends[1])];
+  const far = (a, b) => Math.hypot((a[0] - b[0]) * W, (a[1] - b[1]) * H);
+  const lengthOf = (line) => line.slice(1).reduce((sum, p, i) => sum + far(p, line[i]), 0);
+  const pathOf = (line) => line.map((p, i) => `${i ? "L" : "M"}${(p[0] * W).toFixed(1)} ${(p[1] * H).toFixed(1)}`).join(" ");
+  // the spot on a line nearest p
+  const nearestOn = (line, p) => {
+    let best = null;
+    for (let i = 1; i < line.length; i++) {
+      const [a, b] = [line[i - 1], line[i]], dx = (b[0] - a[0]) * W, dy = (b[1] - a[1]) * H, full = dx * dx + dy * dy;
+      const t = full ? Math.min(1, Math.max(0, ((p[0] - a[0]) * W * dx + (p[1] - a[1]) * H * dy) / full)) : 0;
+      const q = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+      if (!best || far(q, p) < far(best, p)) best = q;
     }
-    return [...pairs.values()].map((rs) => ({ a: at.get(rs[0].from), b: at.get(rs[0].to), rs }));
+    return best;
   };
-  const routeMarks = () => {
-    const here = state.hideRoutes ? [] : routesHere();
-    if (!here.length) return [];
-    const NS = "http://www.w3.org/2000/svg", svg = document.createElementNS(NS, "svg");
-    svg.setAttribute("class", "map-routes");
-    svg.setAttribute("aria-hidden", "true");
-    for (const { a, b } of here) {
-      for (const kind of ["edge", "path"]) {          // a pale edge under the dashes, so they show on any map
-        const line = document.createElementNS(NS, "line");
-        line.setAttribute("class", kind);
-        for (const [k, v] of [["x1", a.x], ["y1", a.y], ["x2", b.x], ["y2", b.y]]) line.setAttribute(k, `${v * 100}%`);
-        svg.append(line);
+  // the place a pin stands for: its own, or that of the map it opens
+  const placeOf = (id) => {
+    const p = m.pins.find((x) => x.id === id);
+    return !p ? "" : p.place || (data.maps.find((x) => x.id === p.map) || {}).place || "";
+  };
+  // the shortest way along the roads from one of `starts` to an end `goal` says yes to: {way: [road ids], ends: [first, last]}
+  const along = (starts, goal, skip = null) => {
+    const len = new Map(roads().map((r) => [r.id, lengthOf(roadLine(r))]));
+    const dist = new Map(starts.map((id) => [id, 0])), back = new Map(), done = new Set();
+    for (;;) {
+      let here = null;
+      for (const [id, d] of dist) if (!done.has(id) && (here === null || d < dist.get(here))) here = id;
+      if (here === null) return null;
+      done.add(here);
+      if (goal(here)) {
+        const way = [];
+        let first = here;
+        for (; back.has(first); first = back.get(first).from) way.unshift(back.get(first).road);
+        return { way, ends: [first, here] };
+      }
+      for (const r of roads()) {
+        const i = r.ends.indexOf(here);
+        if (i < 0 || r.id === skip) continue;
+        const next = r.ends[1 - i], d = dist.get(here) + len.get(r.id);
+        if (!done.has(next) && !(dist.get(next) <= d)) { dist.set(next, d); back.set(next, { from: here, road: r.id }); }
       }
     }
-    return [svg, ...here.map(({ a, b, rs }) => el("span", { class: "route-label", dir: "auto",
-      style: `left:${(a.x + b.x) * 50}%;top:${(a.y + b.y) * 50}%`,
-      title: `${pinName(a)} to ${pinName(b)}: ${rs.map(routeText).join(", ")}` }, rs.map(routeText).join(" · ")))];
   };
-  if (routesHere().length) {          // the lines on or off, beside Whole map
-    tools.insertBefore(el("button", { class: "btn", type: "button", "aria-pressed": String(!state.hideRoutes),
-      onclick: (e) => { state.hideRoutes = !state.hideRoutes; e.currentTarget.setAttribute("aria-pressed", String(!state.hideRoutes)); drawPins(); } },
-      "Travel times"), editBtn || said);
-  }
+  // how long a line is, when the map says how wide it is (maps.py how_far): "about 42 miles"; "" with no scale
+  const howFar = (line) => {
+    if (!m.scale) return "";
+    const v = lengthOf(line) / W * m.scale.across;
+    return `about ${v < 10 ? v.toFixed(1) : Math.round(v).toLocaleString()} ${m.scale.unit}`;
+  };
+  // the places a pin's roads reach with no other place between (forks passed through), the nearest
+  // first: [[place, the line there]]
+  const byRoad = (pinId) => {
+    const here = placeOf(pinId), dist = new Map([[pinId, 0]]), back = new Map(), done = new Set(), found = new Map();
+    for (;;) {
+      let at_ = null;
+      for (const [id, d] of dist) if (!done.has(id) && (at_ === null || d < dist.get(at_))) at_ = id;
+      if (at_ === null) break;
+      done.add(at_);
+      const there = at_ !== pinId && placeOf(at_);
+      if (there) {
+        if (there !== here && !found.has(there)) {
+          const line = [];
+          for (let id = at_; id !== pinId; id = back.get(id).from) {
+            const { from, road } = back.get(id), pts = roadLine(road);
+            line.unshift(...(road.ends[0] === from ? pts : pts.reverse()).slice(1));
+          }
+          found.set(there, [at(pinId), ...line]);
+        }
+        continue;
+      }
+      for (const r of roads()) {
+        const i = r.ends.indexOf(at_);
+        if (i < 0) continue;
+        const next = r.ends[1 - i], d = dist.get(at_) + lengthOf(roadLine(r));
+        if (!done.has(next) && !(dist.get(next) <= d)) { dist.set(next, d); back.set(next, { from: at_, road: r }); }
+      }
+    }
+    return [...found].sort((a, b) => lengthOf(a[1]) - lengthOf(b[1]));
+  };
+  // every trip between two places pinned here: {r, way (null: no road joins them), ends: [pin, pin]}
+  const tripsHere = () => {
+    const pinsOf = (place) => m.pins.filter((p) => placeOf(p.id) === place).map((p) => p.id);
+    return (data.routes || []).filter((r) => pinsOf(r.from).length && pinsOf(r.to).length).map((r) =>
+      ({ r, ...(along(pinsOf(r.from), (id) => placeOf(id) === r.to) || { way: null, ends: [pinsOf(r.from)[0], pinsOf(r.to)[0]] }) }));
+  };
+  // a trip's line from its first end to its last, and the road each stretch of it is on
+  const tripLine = (t) => {
+    const line = [at(t.ends[0])], of = [];
+    let here = t.ends[0];
+    for (const id of t.way || []) {
+      const r = roads().find((x) => x.id === id), forward = r.ends[0] === here, pts = roadLine(r);
+      for (const p of (forward ? pts : pts.reverse()).slice(1)) { line.push(p); of.push(id); }
+      here = forward ? r.ends[1] : r.ends[0];
+    }
+    if (!t.way) line.push(at(t.ends[1]));
+    return { line, of };
+  };
+  const middleOf = ({ line, of }) => {
+    let left = lengthOf(line) / 2;
+    for (let i = 1; i < line.length; i++) {
+      const [a, b] = [line[i - 1], line[i]], d = far(a, b);
+      if (d && d >= left) return { spot: [a[0] + (b[0] - a[0]) * left / d, a[1] + (b[1] - a[1]) * left / d], road: of[i - 1] };
+      left -= d;
+    }
+    return { spot: line[0], road: of[0] };
+  };
+  let lit = null;                     // the road open on the card, and the trip along it: {way, ends}
+  const routeMarks = () => {
+    if (state.hideRoutes && !drawMode) return [];
+    const trips = state.hideRoutes ? [] : tripsHere(), on = new Set(lit ? lit.way : []);
+    const svg = svgEl("svg", { class: "map-routes", viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: "none", "aria-hidden": "true" });
+    const labels = new Map();         // one label for the trips between the same two places
+    for (const t of trips) {
+      const key = t.way ? [t.r.from, t.r.to].sort().join("|") + t.way.join() : [t.r.from, t.r.to].sort().join("|");
+      if (labels.has(key)) { labels.get(key).rs.push(t.r); continue; }
+      labels.set(key, { t, rs: [t.r] });
+      if (!t.way) {                   // a pale edge under the dashes, so they show on any map
+        const d = pathOf(tripLine(t).line);
+        svg.append(svgEl("path", { class: "edge", d }), svgEl("path", { class: "path", d }));
+      }
+    }
+    for (const r of [...roads()].sort((a, b) => on.has(a.id) - on.has(b.id))) {     // the lit way on top
+      const d = pathOf(roadLine(r)), lit_ = on.has(r.id) ? " lit" : "";
+      svg.append(svgEl("path", { class: `edge${lit_}`, d }), svgEl("path", { class: `road${lit_}`, d }),
+        svgEl("path", { class: "hit", d, "data-road": r.id }));
+    }
+    const title = (id) => (places.get(id) || {}).title || "?";
+    return [svg, ...[...labels.values()].map(({ t, rs }) => {
+      const mid = middleOf(tripLine(t)), text = rs.map(routeText).join(" · ");
+      const attrs = { class: "route-label", dir: "auto", style: `left:${mid.spot[0] * 100}%;top:${mid.spot[1] * 100}%`,
+        title: `${title(t.r.from)} to ${title(t.r.to)}: ${rs.map(routeText).join(", ")}` };
+      return t.way ? el("button", { ...attrs, type: "button", "data-road": mid.road, "data-route": t.r.id,
+        onclick: (e) => { if (e.detail === 0) openRoad(mid.road, t.r.id); } }, text) : el("span", attrs, text);
+    }), ...(drawMode ? (m.forks || []).map((f) => el("span", { class: "map-fork", "data-fork": f.id,
+      style: `left:${f.x * 100}%;top:${f.y * 100}%`, "aria-hidden": "true" })) : [])];
+  };
+  const routesBtn = el("button", { class: "btn", type: "button", "aria-pressed": String(!state.hideRoutes),       // the roads on or off
+    onclick: (e) => { state.hideRoutes = !state.hideRoutes; e.currentTarget.setAttribute("aria-pressed", String(!state.hideRoutes)); drawPins(); } },
+    "Roads and times");
+  tools.insertBefore(routesBtn, editBtn || said);
+
+  // a road open on the card: the trips along it, each from its beginning to its end; those with
+  // "Edit the travel times" add one, those with "Edit the maps" take the road off
+  const endName = (id) => {
+    const p = m.pins.find((x) => x.id === id);
+    return p ? pinName(p) : roads().filter((r) => r.ends.includes(id)).length > 1 ? "a fork" : "the road's end";
+  };
+  const openRoad = (roadId, routeId = null, fresh = false) => {
+    const r = roads().find((x) => x.id === roadId);
+    if (!r) return;
+    if (shaping && shaping.road !== roadId) stopShaping();
+    openId = null;
+    card.replaceChildren(...roadCard(r, routeId, fresh));
+    card.hidden = false;
+    drawPins();
+    if (fresh) card.querySelector(".road-form input")?.focus();
+  };
+  const roadCard = (r, routeId, fresh) => {
+    if (shaping && shaping.road === r.id) return shapeCard(r);
+    const trips = tripsHere().filter((t) => t.way && t.way.includes(r.id));
+    const t = trips.find((x) => x.r.id === routeId) || trips[0];
+    lit = t ? { way: t.way, ends: t.ends } : { way: [r.id], ends: r.ends };
+    const title = (id) => (places.get(id) || {}).title || "?";
+    const long = howFar(t ? tripLine(t).line : roadLine(r));
+    return [
+      head(t ? `${title(t.r.from)} to ${title(t.r.to)}` : `${endName(r.ends[0])} – ${endName(r.ends[1])}`),
+      t ? el("p", { class: "road-time", dir: "auto", text: routeText(t.r) }) : el("p", { class: "muted small", text: "No travel time along this road yet." }),
+      long ? el("p", { class: "small road-long", text: `${long[0].toUpperCase()}${long.slice(1)} along the road${t ? "" : ", end to end"}, measured on the map.` })
+        : data.can_edit && !m.scale ? el("p", { class: "muted small", text: "Say how wide the map is (Change this map, under it) to see how long its roads are." }) : null,
+      t && t.r.note ? el("p", { class: "muted small", dir: "auto", text: t.r.note }) : null,
+      trips.length > 1 ? el("div", { class: "road-trips" }, el("p", { class: "muted small", text: "This stretch is on the way between:" }),
+        el("ul", {}, trips.map((x) => el("li", {},
+          el("button", { class: "link-btn", type: "button", dir: "auto", "aria-pressed": String(x === t), onclick: () => openRoad(r.id, x.r.id) },
+            `${title(x.r.from)} to ${title(x.r.to)}`),
+          el("span", { class: "route-time", dir: "auto", text: routeText(x.r) }))))) : null,
+      data.can_routes ? tripForm(r, !t || fresh) : null,
+      data.can_edit ? el("div", { class: "map-pop-edit" },
+        el("button", { class: "link-btn", type: "button", onclick: () => startShaping(r) }, "Change its shape"),
+        confirmButton(el("button", { class: "link-btn", type: "button", text: "Take the road off" }), "Take it off the map", () => removeRoad(r)),
+        el("span", { class: "muted small", text: "Draw a road onto it for a branch." })) : null,
+    ].filter(Boolean);
+  };
+
+  // -- a road's shape: drag a bend to move it, or a dot between two to bend it there; a bend tapped
+  // twice goes. From the keyboard: Tab to a bend, the arrows move it, Delete takes it off. Its ends
+  // stay put, so what it joins stays joined. Each change is saved a moment after.
+  const startShaping = (r) => {
+    shaping = { road: r.id, points: r.points.map((p) => [...p]) };
+    lit = { way: [r.id], ends: r.ends };
+    view.classList.add("shaping");
+    card.replaceChildren(...shapeCard(r));
+    drawPins();
+    tell("");
+  };
+  const shapeCard = (r) => [
+    head(`${endName(r.ends[0])} – ${endName(r.ends[1])}`),
+    el("p", { class: "small", text: "Drag a bend to move it, or a white dot between two to bend the road there. Tap a bend twice to take it off. The ends stay where they are." }),
+    el("p", { class: "muted small", text: "With the keys: Tab to a bend; the arrows move it (with Shift, further); Delete takes it off." }),
+    el("div", { class: "form-actions" },
+      el("button", { class: "btn btn-primary", type: "button", onclick: async () => { const id = r.id; await stopShaping(); openRoad(id); } }, "Done"),
+      el("button", { class: "btn", type: "button", onclick: () => { shaping.points = []; drawPins(); saveSoon(0); } }, "Make it straight")),
+  ];
+  const shapeMarks = () => {
+    const r = shaping && roads().find((x) => x.id === shaping.road);
+    if (!r) return [];
+    const line = roadLine(r), n = shaping.points.length;
+    const adds = line.slice(1).map((b, k) => {
+      const a = line[k], mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+      return el("button", { class: "map-bend add", type: "button", "data-add": k, style: `left:${mid[0] * 100}%;top:${mid[1] * 100}%`,
+        "aria-label": `Bend the road between ${k ? `bend ${k}` : "its start"} and ${k < n ? `bend ${k + 1}` : "its end"}`,
+        onclick: (e) => { if (e.detail === 0) addBend(k, mid); } });          // Enter or Space; a drag is read from the pointer
+    });
+    const bends = shaping.points.map((p, i) => el("button", { class: "map-bend", type: "button", "data-bend": i,
+      style: `left:${p[0] * 100}%;top:${p[1] * 100}%`, "aria-label": `Bend ${i + 1} of ${n}: the arrows move it, Delete takes it off` }));
+    return [...adds, ...bends];
+  };
+  let saved = Promise.resolve();          // one save after another, so an older shape never lands last
+  const saveShape = () => {
+    clearTimeout(shapeTimer); shapeTimer = 0;
+    if (!shaping) return saved;
+    const road = shaping.road, points = shaping.points.map((p) => [...p]);
+    saved = saved.then(async () => {
+      try {
+        await refresh(await api(`/api/maps/${m.id}/roads/${road}`, jsonBody("PUT", { points })));
+        tell("The road's new shape is saved.");
+      } catch (e) { tell(`Not saved: ${e.message}`, true); }
+    });
+    return saved;
+  };
+  const saveSoon = (wait = 700) => { clearTimeout(shapeTimer); shapeTimer = setTimeout(saveShape, wait); };
+  const stopShaping = async () => {
+    const saving = shapeTimer ? saveShape() : null;
+    shaping = null; lastTap = null;
+    view.classList.remove("shaping");
+    await saving;
+  };
+  const addBend = (k, p) => {
+    shaping.points.splice(k, 0, [...p]);
+    drawPins();
+    layer.querySelector(`[data-bend="${k}"]`)?.focus();
+    saveSoon(0);
+  };
+  const dropBend = (i) => {
+    shaping.points.splice(i, 1);
+    drawPins();
+    saveSoon(0);
+  };
+  // A trip along the road: from and to (the nearest places each way along it, to begin with), how
+  // long or how far, and how they travel. It goes on both places' cards too.
+  const tripForm = (r, open) => {
+    const box = el("div", { class: "road-trip" });
+    const show = () => {
+      const here = [...new Set(m.pins.map((p) => placeOf(p.id)).filter(Boolean))].map((id) => places.get(id)).filter(Boolean)
+        .sort((a, b) => a.title.localeCompare(b.title));
+      const near = r.ends.map((end) => { const f = along([end], (id) => Boolean(placeOf(id)), r.id); return f ? placeOf(f.ends[1]) : ""; });
+      const pick = (label, value) => el("select", { "aria-label": label }, el("option", { value: "", text: "Choose…" }),
+        here.map((n) => el("option", { value: n.note, text: n.title, selected: n.note === value })));
+      const from = pick("From", near[0]), to = pick("To", near[1] !== near[0] ? near[1] : "");
+      const time = el("input", { type: "text", maxlength: 60, placeholder: "half a day, 2 days", "aria-label": "How long" });
+      const distance = el("input", { type: "text", maxlength: 60, placeholder: "30 miles", "aria-label": "How far" });
+      const list = `road-how-${m.id}`;
+      const how = el("input", { type: "text", maxlength: 40, list, placeholder: "on foot, by cart…", "aria-label": "How they travel" });
+      const said = el("span", { class: "form-note", role: "status" });
+      const save = el("button", { class: "btn btn-primary", type: "submit" }, "Save");
+      const form = el("form", { class: "road-form" },
+        el("label", { class: "field" }, el("span", { text: "From" }), from),
+        el("label", { class: "field" }, el("span", { text: "To" }), to),
+        el("label", { class: "field" }, el("span", { text: "How long" }), time),
+        el("label", { class: "field" }, el("span", { text: "How far" }), distance),
+        el("label", { class: "field wide" }, el("span", { text: "How" }), how,
+          el("datalist", { id: list }, (((state.lore || {}).routes || {}).how || []).map((h) => el("option", { value: h })))),
+        el("div", { class: "form-actions" }, save, said));
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!from.value || !to.value || from.value === to.value) { said.textContent = "Choose the two places it's between."; return (from.value ? to : from).focus(); }
+        if (!time.value.trim() && !distance.value.trim()) { said.textContent = 'Say how long or how far: "2 days", "30 miles".'; return time.focus(); }
+        save.disabled = true;
+        const body = { from: from.value, to: to.value, time: time.value, distance: distance.value, how: how.value };
+        try {
+          const before = new Set((data.routes || []).map((x) => x.id));
+          const made = (await api("/api/routes", jsonBody("POST", body))).routes.find((x) => !before.has(x.id));
+          loadLore.reset();
+          await refresh(await api("/api/maps"));
+          tell(`${places.get(body.from).title} to ${places.get(body.to).title}: ${routeText(body)}.`);
+          openRoad(r.id, made && made.id);
+        } catch (err) { said.textContent = err.message; save.disabled = false; }
+      });
+      box.replaceChildren(form);
+    };
+    if (open) show();
+    else box.append(el("button", { class: "link-btn", type: "button", onclick: () => { show(); box.querySelector("input").focus(); } }, "Add a travel time along it"));
+    return box;
+  };
+  const removeRoad = async (r) => {
+    try { await refresh(await api(`/api/maps/${m.id}/roads/${r.id}`, { method: "DELETE" })); closeCard(); tell("The road is off the map."); }
+    catch (e) { tell(`Not taken off: ${e.message}`, true); }
+  };
+
+  // -- drawing a road: click a pin, a road or anywhere to start it, along the way it goes, then a pin
+  // or a road to end it (a road met is forked there), or End it here to leave it in the open
+  let drawMode = false, drawing = null;   // drawing: {start: its first end, as the server takes it, line: [[x, y], ...], hover}
+  const drawBtn = data.can_edit ? el("button", { class: "btn", type: "button", "aria-pressed": "false",
+    title: "From a pin along the road to another pin, or onto a road drawn before: it forks there" }, "Draw a road") : null;
+  // shown all the while it's on, and the hint on the map, so nothing above the map moves mid-road
+  const endBtn = el("button", { class: "btn", type: "button", hidden: true, onclick: () => endInOpen() }, "End it here");
+  const undoBtn = el("button", { class: "btn", type: "button", hidden: true, onclick: () => undoPoint() }, "Undo");
+  const hint = el("p", { class: "map-hint", role: "status", hidden: true });
+  if (drawBtn) tools.insertBefore(drawBtn, findBtn);
+  tools.insertBefore(endBtn, findBtn || said);
+  tools.insertBefore(undoBtn, findBtn || said);
+  view.append(hint);
+  const draft = svgEl("svg", { class: "map-routes", preserveAspectRatio: "none", "aria-hidden": "true" });
+  const snapDot = el("span", { class: "map-snap", hidden: true, "aria-hidden": "true" });
+  const drawDraft = () => {
+    draft.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    draft.replaceChildren();
+    const line = drawing ? [...drawing.line, ...(drawing.hover ? [drawing.hover] : [])] : [];
+    if (line.length > 1) { const d = pathOf(line); draft.append(svgEl("path", { class: "edge", d }), svgEl("path", { class: "draft", d })); }
+  };
+  const drawTools = () => {
+    endBtn.hidden = undoBtn.hidden = hint.hidden = !drawMode;
+    endBtn.disabled = !(drawing && drawing.line.length > 1);
+    undoBtn.disabled = !drawing;
+    hint.textContent = !drawing ? "Click a place's pin, a road or anywhere to start a road."
+      : "Click along the way it goes, then a pin, or a road to fork it there. Backspace undoes a click; Escape lets go.";
+  };
+  // what a click at (cx, cy) on `target` meets: a pin, a fork, a spot on a road, or the open map
+  const hitAt = (target, cx, cy) => {
+    const pin = target.closest(".map-pin[data-pin]"), fork = target.closest("[data-fork]"), road = target.closest("[data-road]");
+    if (pin) { const p = nodeAt(pin.dataset.pin); return { end: { pin: p.id }, spot: [p.x, p.y] }; }
+    if (fork) { const f = nodeAt(fork.dataset.fork); return { end: { fork: f.id }, spot: [f.x, f.y] }; }
+    const free = spot(cx, cy), r = road && roads().find((x) => x.id === road.dataset.road);
+    if (r) { const q = nearestOn(roadLine(r), [free.x, free.y]); return { end: { road: r.id, x: q[0], y: q[1] }, spot: q }; }
+    return { end: { x: free.x, y: free.y }, spot: [free.x, free.y], open: true };
+  };
+  const drawAt = (target, cx, cy) => {
+    const hit = hitAt(target, cx, cy);
+    if (!drawing) { closeCard(); drawing = { start: hit.end, line: [hit.spot], hover: null }; }
+    else if (!hit.open) return endRoad(hit.end, drawing.line.slice(1));
+    else drawing.line.push(hit.spot);
+    drawTools(); drawDraft();
+  };
+  const endRoad = async (end, points) => {
+    try {
+      const next = await api(`/api/maps/${m.id}/roads`, jsonBody("POST", { start: drawing.start, end, points }));
+      drawing = null;
+      await refresh(next);
+      drawTools(); drawDraft();
+      openRoad(next.road, null, true);
+    } catch (e) { tell(`Not drawn: ${e.message}`, true); }
+  };
+  const endInOpen = () => {
+    if (!drawing || drawing.line.length < 2) return;
+    const [x, y] = drawing.line[drawing.line.length - 1];
+    endRoad({ x, y }, drawing.line.slice(1, -1));
+  };
+  const undoPoint = () => {
+    if (!drawing) return;
+    drawing.line.pop();
+    if (!drawing.line.length) drawing = null;
+    drawTools(); drawDraft();
+  };
+  const hover = (e) => {
+    if (e.target.closest(".map-pop, .map-nav")) { snapDot.hidden = true; return; }
+    const hit = hitAt(e.target, e.clientX, e.clientY);
+    snapDot.hidden = false;
+    snapDot.classList.toggle("joins", !hit.open);
+    snapDot.style.left = `${hit.spot[0] * 100}%`;
+    snapDot.style.top = `${hit.spot[1] * 100}%`;
+    if (drawing) { drawing.hover = hit.spot; drawDraft(); }
+  };
+  // Edit pins and Draw a road: one at a time
+  const setMode = (mode) => {
+    editing = mode === "pins"; drawMode = mode === "roads"; drawing = null;
+    for (const [b, on] of [[editBtn, editing], [drawBtn, drawMode]]) {
+      if (b) { b.setAttribute("aria-pressed", String(on)); b.classList.toggle("on", on); }
+    }
+    view.classList.toggle("editing", editing || drawMode);
+    snapDot.hidden = true;
+    closeCard();
+    drawDraft();
+    tell(editing ? "Click the map where a place is to pin it; drag a pin to move it." : "");
+    drawTools();
+  };
+  if (drawBtn) drawBtn.addEventListener("click", () => setMode(drawMode ? "" : "roads"));
 
   // -- pins
   const pinName = (p) => (p.place ? (places.get(p.place) || {}).title : (data.maps.find((x) => x.id === p.map) || {}).name) || "?";
-  const drawPins = () => layer.replaceChildren(...routeMarks(), ...foundMarks(), ...m.pins.map((p) => el("button", {
-    class: "map-pin" + (p.map ? " to-map" : "") + (p.id === openId ? " on" : ""), type: "button", "data-pin": p.id,
+  const drawPins = () => {
+    routesBtn.hidden = !roads().length && !tripsHere().length;
+    const focused = layer.contains(document.activeElement) ? document.activeElement.dataset.bend : undefined;
+    layer.replaceChildren(...routeMarks(), draft, ...foundMarks(), ...pinMarks(), ...shapeMarks(), snapDot);
+    if (focused !== undefined) layer.querySelector(`[data-bend="${focused}"]`)?.focus({ preventScroll: true });
+    drawRoadList();
+  };
+  // every road on the map, to open from the keyboard too (on the map, only those with a time are reachable)
+  const roadList = el("details", { class: "map-roads" });
+  const drawRoadList = () => {
+    const all = roads();
+    roadList.hidden = !all.length;
+    const open = roadList.open;
+    roadList.replaceChildren(el("summary", {}, `The roads on this map (${all.length})`),
+      el("ul", {}, all.map((r) => {
+        const long = howFar(roadLine(r));
+        return el("li", {}, el("button", { class: "link-btn", type: "button", dir: "auto", onclick: () => {
+          const mid = middleOf({ line: roadLine(r), of: [] }).spot;
+          centreOn({ x: mid[0], y: mid[1] }, s);
+          openRoad(r.id);
+          card.querySelector("button")?.focus();
+        } }, `${endName(r.ends[0])} – ${endName(r.ends[1])}`), long ? el("span", { class: "muted", text: long }) : null);
+      })));
+    roadList.open = open;
+  };
+  const pinMarks = () => m.pins.map((p) => el("button", {
+    class: "map-pin" + (p.map ? " to-map" : "") + (p.id === openId || (lit && lit.ends.includes(p.id)) ? " on" : ""), type: "button", "data-pin": p.id,
     style: `left:${p.x * 100}%;top:${p.y * 100}%`, "aria-label": pinName(p),
     // a tap is read from the pointer (below); this is Enter or Space on the pin
     onclick: (e) => { if (e.detail === 0) openPin(p.id); } },
-    el("span", { class: "pin-mark", "aria-hidden": "true" }), el("span", { class: "pin-label", dir: "auto", text: pinName(p) }))));
+    el("span", { class: "pin-mark", "aria-hidden": "true" }), el("span", { class: "pin-label", dir: "auto", text: pinName(p) })));
   const closeCard = () => {
-    openId = null; card.hidden = true; card.replaceChildren();
+    if (shaping) stopShaping();
+    openId = null; lit = null; card.hidden = true; card.replaceChildren();
     layer.querySelector(".map-pin.new")?.remove();
     drawPins();
     history.replaceState(null, "", `#maps/${m.id}`);
@@ -6806,7 +7421,8 @@ function mapViewer(m, data, places, around = null) {
   const openPin = (pinId) => {
     const p = m.pins.find((x) => x.id === pinId);
     if (!p) return;
-    openId = pinId;
+    if (shaping) stopShaping();
+    openId = pinId; lit = null;
     drawPins();
     card.replaceChildren(...pinCard(p));
     card.hidden = false;
@@ -6821,6 +7437,7 @@ function mapViewer(m, data, places, around = null) {
     const about = n ? [n.kind, seen.length ? (seen.some((x) => x.been) ? "the party has been there" : "heard of, not visited yet") : ""].filter(Boolean).join(" · ")
       : "Opens another map";
     const text = n && n.text ? (n.text.length > 280 ? `${n.text.slice(0, 270).trimEnd()}…` : n.text) : "";
+    const reach = n ? byRoad(p.id) : [];
     return [
       head(pinName(p)),
       about ? el("p", { class: "muted small", dir: "auto", text: about }) : null,
@@ -6828,6 +7445,8 @@ function mapViewer(m, data, places, around = null) {
       n && (data.routes || []).some((r) => r.from === n.note || r.to === n.note) ? el("p", { class: "small map-pop-routes" },
         el("b", { text: "Travel: " }), (data.routes || []).filter((r) => r.from === n.note || r.to === n.note)
           .map((r) => `${(places.get(r.from === n.note ? r.to : r.from) || {}).title || "?"} ${routeText(r)}`).join(" · ")) : null,
+      reach.length ? el("p", { class: "small map-pop-routes" },
+        el("b", { text: "By road: " }), reach.map(([id, line]) => [(places.get(id) || {}).title || "?", howFar(line)].filter(Boolean).join(" ")).join(" · ")) : null,
       el("div", { class: "map-pop-actions" },
         other ? el("a", { class: "btn btn-primary", href: `#maps/${other.id}` }, p.map ? `Open ${other.name}` : `Its map: ${other.name}`) : null,
         n ? el("button", { class: "btn", type: "button", onclick: () => { state.placeQuery = n.title; navigate("places"); } }, "Read about it") : null,
@@ -6926,8 +7545,13 @@ function mapViewer(m, data, places, around = null) {
     view.setPointerCapture(e.pointerId);
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pointers.size === 1) {
-      const pin = e.target.closest(".map-pin[data-pin]");
-      gesture = { x: e.clientX, y: e.clientY, tx, ty, moved: 0, pin: pin ? pin.dataset.pin : null, drag: Boolean(pin && editing) };
+      const pin = e.target.closest(".map-pin[data-pin]"), road = e.target.closest("[data-road]");
+      const bend = shaping && e.target.closest(".map-bend");
+      snapDot.hidden = true;
+      // what it's on, kept now: the pointer's held by the map from here, so pointerup's target is the map
+      gesture = { x: e.clientX, y: e.clientY, tx, ty, moved: 0, pin: pin ? pin.dataset.pin : null, drag: Boolean(pin && editing),
+                  target: e.target, road: road ? road.dataset.road : null, route: road ? road.dataset.route : null,
+                  bend: !bend ? null : bend.dataset.bend !== undefined ? { i: Number(bend.dataset.bend) } : { add: Number(bend.dataset.add) } };
     } else if (pointers.size === 2) {
       const [a, b] = [...pointers.values()], r = rect();
       gesture = { pinch: true, d: Math.hypot(a.x - b.x, a.y - b.y) || 1, s, tx, ty,
@@ -6935,6 +7559,7 @@ function mapViewer(m, data, places, around = null) {
     }
   });
   view.addEventListener("pointermove", (e) => {
+    if (drawMode && !pointers.size && e.pointerType === "mouse") hover(e);
     if (!pointers.has(e.pointerId) || !gesture) return;
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (gesture.pinch) {
@@ -6951,6 +7576,14 @@ function mapViewer(m, data, places, around = null) {
     const dx = e.clientX - gesture.x, dy = e.clientY - gesture.y;
     gesture.moved = Math.max(gesture.moved, Math.hypot(dx, dy));
     if (gesture.moved < 5) return;
+    if (gesture.bend && shaping) {                  // a bend dragged; a dot between two, dragged, is a new bend
+      const here = spot(e.clientX, e.clientY), b = gesture.bend;
+      if (b.add !== undefined) { shaping.points.splice(b.add, 0, [here.x, here.y]); gesture.bend = { i: b.add }; }
+      else shaping.points[b.i] = [here.x, here.y];
+      clearTimeout(shapeTimer);
+      drawPins();
+      return;
+    }
     if (gesture.drag) {
       const at = spot(e.clientX, e.clientY), pin = layer.querySelector(`[data-pin="${gesture.pin}"]`);
       if (pin) { pin.style.left = `${at.x * 100}%`; pin.style.top = `${at.y * 100}%`; pin.classList.add("moving"); }
@@ -6971,14 +7604,28 @@ function mapViewer(m, data, places, around = null) {
     if (pointers.size) return;
     gesture = null;
     if (!g || e.type === "pointercancel") return;
+    if (g.bend && shaping) {
+      if (g.moved >= 5) return saveSoon(0);
+      if (g.bend.i === undefined) return;
+      const twice = lastTap && lastTap.i === g.bend.i && Date.now() - lastTap.at < 500;   // a bend tapped twice goes
+      lastTap = twice ? null : { i: g.bend.i, at: Date.now() };
+      return twice ? dropBend(g.bend.i) : undefined;
+    }
+    if (shaping && g.moved < 5 && !g.pin && !g.road) return;      // a tap beside the road: still shaping it
     if (g.drag && g.at) return movePin(g.pin, g.at);
     if (g.moved >= 5) return;
+    if (drawMode) return drawAt(g.target, g.x, g.y);
     if (g.pin) return openPin(g.pin);
     if (editing) return newPin(spot(e.clientX, e.clientY));
+    if (g.road) return openRoad(g.road, g.route);
     if (!card.hidden) closeCard();
   };
   view.addEventListener("pointerup", end);
   view.addEventListener("pointercancel", end);
+  view.addEventListener("pointerleave", () => {
+    snapDot.hidden = true;
+    if (drawing && drawing.hover) { drawing.hover = null; drawDraft(); }
+  });
   view.addEventListener("wheel", (e) => {
     if (e.target.closest(".map-pop")) return;
     e.preventDefault();
@@ -6986,12 +7633,27 @@ function mapViewer(m, data, places, around = null) {
     zoomAt(s * Math.exp(-e.deltaY * (e.deltaMode === 1 ? 0.05 : 0.0015)), e.clientX - r.left, e.clientY - r.top);
   }, { passive: false });
   view.addEventListener("dblclick", (e) => {
-    if (editing || e.target.closest(".map-pop, .map-pin, .map-nav")) return;
+    if (editing || drawMode || shaping || e.target.closest(".map-pop, .map-pin, .map-nav")) return;
     const r = rect();
     zoomAt(s * 2, e.clientX - r.left, e.clientY - r.top);
   });
   view.addEventListener("keydown", (e) => {
     if (e.target.closest(".map-pop") && e.key !== "Escape") return;
+    if (shaping && e.target.dataset && e.target.dataset.bend !== undefined) {      // a bend, from the keyboard
+      const i = Number(e.target.dataset.bend), step = e.shiftKey ? 0.02 : 0.004, clip = (v) => Math.min(1, Math.max(0, v));
+      const move = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[e.key];
+      if (move) {
+        const [x, y] = shaping.points[i];
+        shaping.points[i] = [clip(x + move[0]), clip(y + move[1])];
+        drawPins(); saveSoon(); e.preventDefault(); return;
+      }
+      if (e.key === "Delete" || e.key === "Backspace") { dropBend(i); e.preventDefault(); return; }
+    }
+    if (drawMode && !e.target.closest(".map-pop, .route-label")) {     // drawing: Escape lets go of the road, then stops
+      const keys = { Escape: () => (drawing ? ((drawing = null), drawTools(), drawDraft()) : setMode("")),
+                     Backspace: () => undoPoint(), Enter: () => endInOpen() };
+      if (keys[e.key] && (drawing || e.key === "Escape")) { keys[e.key](); e.preventDefault(); return; }
+    }
     const step = 80, keys = { ArrowLeft: [step, 0], ArrowRight: [-step, 0], ArrowUp: [0, step], ArrowDown: [0, -step] };
     if (e.key === "+" || e.key === "=") zoomBy(1.5);
     else if (e.key === "-" || e.key === "_") zoomBy(1 / 1.5);
@@ -7069,19 +7731,12 @@ function mapViewer(m, data, places, around = null) {
     drawFound();
     if (found) findBox.scrollIntoView({ block: "nearest", behavior: "smooth" });
   });
-  if (editBtn) editBtn.addEventListener("click", () => {
-    editing = !editing;
-    editBtn.setAttribute("aria-pressed", String(editing));
-    editBtn.classList.toggle("on", editing);
-    view.classList.toggle("editing", editing);
-    tell(editing ? "Click the map where a place is to pin it; drag a pin to move it." : "");
-    if (!editing) closeCard();
-  });
-  if (!m.w) img.addEventListener("load", () => { W = img.naturalWidth; H = img.naturalHeight; size(); fitAll(); }, { once: true });
+  if (editBtn) editBtn.addEventListener("click", () => setMode(editing ? "" : "pins"));
+  if (!m.w) img.addEventListener("load", () => { W = img.naturalWidth; H = img.naturalHeight; size(); fitAll(); drawPins(); }, { once: true });
   size();
   drawPins();
   return {
-    node: el("div", { class: "map-box" }, tools, view, findBox),
+    node: el("div", { class: "map-box" }, tools, view, roadList, findBox),
     start(pinId) {
       requestAnimationFrame(() => {
         fitAll();
@@ -7109,12 +7764,17 @@ function mapEditBox(m, data, places) {
   const inside = el("select", { "aria-label": "The map it's inside" },
     el("option", { value: "" }, "None: a top map"),
     tree.filter(([x]) => !below.has(x.id)).map(([x, depth]) => el("option", { value: x.id, selected: x.id === m.parent }, `${"\u2014 ".repeat(depth)}${x.name}`)));
+  const across = el("input", { type: "number", min: "0", step: "any", inputmode: "decimal", value: m.scale ? m.scale.across : "",
+    placeholder: "300", "aria-label": "How wide the map is, left edge to right" });
+  const unit = el("select", { "aria-label": "In" }, ["miles", "km", "leagues", "feet"].map((u) =>
+    el("option", { value: u, selected: u === (m.scale ? m.scale.unit : "miles") }, u)));
   const said = el("span", { class: "form-note", role: "status" });
   const save = el("button", { class: "btn btn-primary", type: "button" }, "Save");
   save.addEventListener("click", async () => {
     save.disabled = true;
     try {
-      state.maps = await api(`/api/maps/${m.id}`, jsonBody("PUT", { name: name.value, about: about.value, place: shows.value, parent: inside.value }));
+      state.maps = await api(`/api/maps/${m.id}`, jsonBody("PUT", { name: name.value, about: about.value, place: shows.value, parent: inside.value,
+        scale: across.value.trim() ? { across: Number(across.value), unit: unit.value } : {} }));
       loadMaps.reset();
       state.mapNote = { text: "Saved." };
       renderMap(m.id);
@@ -7137,6 +7797,8 @@ function mapEditBox(m, data, places) {
       el("p", { class: "muted small", text: "A place's pin on the other maps opens this one." }),
       el("label", {}, "Inside", inside),
       el("p", { class: "muted small", text: "The bigger map this one is a part of: a town's map inside its region's. Top maps are on the Maps page." }),
+      el("label", {}, "How wide", el("span", { class: "map-scale" }, across, unit)),
+      el("p", { class: "muted small", text: "From the picture's left edge to its right, as far as the table reckons. Its roads then show how long they are, and the chat knows how far it is by road. Empty for none." }),
       el("div", { class: "form-actions" }, save, remove, said)));
 }
 
@@ -7150,7 +7812,7 @@ function applyView() {
   // the question box stays under the sessions, where clicking one fills it in
   $("#thread").hidden = !chat; $("#composer").hidden = !chat && !home && v.kind !== "sessions"; $("#profile").hidden = chat;
   // Home and the shelf of books have nothing for the side panel
-  const bare = home || ["people", "privileges", "suggestions", "npcs", "places", "maps", "map", "recaps", "lore", "plans", "library", "glossary", "sessions", "art"].includes(v.kind) || (v.kind === "rules" && v.page === "books");
+  const bare = home || ["people", "privileges", "suggestions", "tasks", "npcs", "places", "maps", "map", "recaps", "lore", "plans", "library", "glossary", "sessions", "art"].includes(v.kind) || (v.kind === "rules" && v.page === "books");
   app.classList.toggle("bare", bare);
   $("#open-catalog").hidden = bare;
   if (bare) closePanels();
@@ -7212,6 +7874,8 @@ async function route() {
     : hash === "people" ? { kind: "people" }
     : hash === "privileges" ? { kind: "privileges" }
     : hash === "suggestions" ? { kind: "suggestions" }
+    : hash === "tasks" ? { kind: "tasks" }
+    : hash === "tasks/give" ? { kind: "tasks", focus: "give" }
     : hash === "plans" ? { kind: "plans" }
     : hash.startsWith("plans/") ? { kind: "plans", id: hash.slice(6) }
     : hash === "npcs" ? { kind: "npcs" }
@@ -7248,6 +7912,7 @@ async function route() {
   if (state.view.kind === "privileges") { $("#profile").scrollTop = 0; renderPrivileges(); return; }
   if (state.view.kind === "suggestions") { $("#profile").scrollTop = 0; renderSuggestions(); return; }
   if (state.view.kind === "plans") { $("#profile").scrollTop = 0; renderPartyList(); renderPlans(true); return; }
+  if (state.view.kind === "tasks") { $("#profile").scrollTop = 0; renderTasks(); return; }
   if (state.view.kind === "library") { $("#profile").scrollTop = 0; renderLibrary(); return; }
   if (state.view.kind === "glossary") { $("#profile").scrollTop = 0; renderGlossary(); return; }
   if (state.view.kind === "sessions") { $("#profile").scrollTop = 0; renderSessions(); return; }
@@ -7323,6 +7988,12 @@ async function refreshStatus() {
     $("#plans-link").hidden = !plans.open;
     $("#plans-badge").hidden = !planNews;
     $("#plans-badge").textContent = planNews || "";
+    const toDo = (s.tasks || {}).open || 0;
+    $("#tasks-link").hidden = !s.user;
+    $("#tasks-badge").hidden = !toDo;
+    $("#tasks-badge").textContent = toDo || "";
+    $("#tasks-link").title = toDo ? `${plural(toDo, "task")} for you` : "Tasks";
+    $("#give-task").hidden = !(s.user && (s.can || []).includes("tasks"));
     markMore();
     $("#plans-link").title = [plans.waiting ? `${plural(plans.waiting, "change")} waiting for you` : "",
       plans.news ? `${plural(plans.news, "plan")} with something new` : ""].filter(Boolean).join(", ") || "The guild's plans, and yours";
@@ -7465,6 +8136,13 @@ function wire() {
     applyTheme(THEMES[(THEMES.indexOf(now) + 1) % THEMES.length]);
   });
   applyTheme(document.documentElement.dataset.theme || "system");
+  // the page open now, as the one a new task asks the players to look at
+  $("#give-task").addEventListener("click", () => {
+    const here = decodeURIComponent(location.hash.slice(1));
+    state.taskLink = here.startsWith("tasks") ? "" : here;
+    closeMenus();
+    navigate("tasks/give");
+  });
 
   restoreNav();
   wireMenus();

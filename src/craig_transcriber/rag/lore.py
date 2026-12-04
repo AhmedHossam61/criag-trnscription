@@ -28,7 +28,6 @@ from __future__ import annotations
 import json
 import re
 import secrets
-import threading
 import time
 from difflib import SequenceMatcher
 from pathlib import Path, PurePosixPath
@@ -45,6 +44,7 @@ from .maps import Maps
 from .recaps import Recaps
 from .routes import Routes
 from .party import add_spellings, slug
+from .sharedlock import SharedLock
 from .rules import _read_json, _write_json, batches, parse_clock, transcript_lines
 
 # What can be suggested for each kind, with the labels the archive and the pages use.
@@ -170,7 +170,8 @@ class Lore:
         self.config = config
         self.party = party
         self.dir = config.path(config.lore.store) or config.root / "data" / "lore"
-        self._lock = threading.RLock()
+        # shared with the scribe commands (`scribe update` finds NPCs while players edit them on the site)
+        self._lock = SharedLock(self.dir / ".lock")
         self._npc_files: dict[Path, tuple[tuple[int, int], dict]] = {}
         self.extraction: dict = {"running": False}
         self.place_extraction: dict = {"running": False}
@@ -218,7 +219,7 @@ class Lore:
 
     def notes(self) -> list[dict]:
         folder = self.dir / "notes"
-        notes = [_read_json(p) for p in sorted(folder.glob("*.json"))] if folder.is_dir() else []
+        notes = [n for p in sorted(folder.glob("*.json")) if (n := _read_json(p))] if folder.is_dir() else []
         return sorted(notes, key=lambda n: n.get("added", ""), reverse=True)
 
     def note(self, note_id: str) -> dict:
@@ -309,7 +310,7 @@ class Lore:
                 hit = self._npc_files.get(p)
                 live[p] = hit if hit and hit[0] == stamp else (stamp, _read_json(p))
             self._npc_files = live
-            return [v[1] for v in live.values()]
+            return [v[1] for v in live.values() if v[1]]        # a broken file is left out (rules.BROKEN)
 
     def npc(self, npc_id: str) -> dict:
         data = _read_json(self._path("npcs", npc_id))

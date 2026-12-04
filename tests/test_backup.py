@@ -80,3 +80,24 @@ def test_admins_back_up_on_the_site(archive):
         assert seif.get(f"/api/backups/{name}").status_code == 403
         assert admin.get("/api/backups/..%2Fconfig%2Fusers.toml").status_code == 404
         assert admin.get("/api/backups/lore-2026-01-01_0300.zip").status_code == 404
+
+
+def test_copies_of_pictures_nobody_asks_for_are_cleared(tmp_path):
+    import os
+    import time
+
+    from craig_transcriber.server.images import prune
+    cache = tmp_path / "images"
+    cache.mkdir()
+    long_ago = time.time() - 40 * 86400
+    for name in ("old.webp", "still-shown.webp", "new.webp"):
+        (cache / name).write_bytes(b"x")
+    os.utime(cache / "old.webp", (long_ago, long_ago))
+    os.utime(cache / "still-shown.webp", (time.time() - 3 * 86400,) * 2)
+    assert prune(cache) == 1
+    assert sorted(p.name for p in cache.iterdir()) == ["new.webp", "still-shown.webp"]
+
+
+def test_the_voice_prints_and_visits_are_backed_up():
+    from craig_transcriber.server.backup import INCLUDE
+    assert {"data/voices.npz", "data/visits.json"} <= set(INCLUDE)
