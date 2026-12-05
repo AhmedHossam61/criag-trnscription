@@ -6012,7 +6012,8 @@ function linkLine(k, names, from = null) {
   const other = from && k.from !== from;
   const when = [...new Set(k.seen.map((s) => s.session_title).filter(Boolean))];
   return { text: other ? `${names.get(k.from)} ${k.says} ${names.get(from)}` : `${names.get(k.from)} ${k.says} ${names.get(k.to)}`,
-    when: when.length ? when.slice(0, 3).join(", ") + (when.length > 3 ? ` and ${when.length - 3} more` : "") : k.by ? `added by ${k.by}` : "" };
+    when: when.length ? when.slice(0, 3).join(", ") + (when.length > 3 ? ` and ${when.length - 3} more` : "")
+      : k.party ? "the party" : k.by ? `added by ${k.by}` : "" };
 }
 
 async function renderConnections(focus = "") {
@@ -6087,7 +6088,7 @@ async function renderConnections(focus = "") {
       el("span", { dir: "auto", text: said.text }), said.when ? el("span", { class: "muted small", text: ` · ${said.when}` }) : null,
       k.found && !k.kept ? el("span", { class: "chip small", text: "not checked yet" }) : null);
     if (k.seen.length && k.seen[0].what) li.append(el("p", { class: "muted small", dir: "auto", text: k.seen[0].what }));
-    if (data.can_edit) {
+    if (data.can_edit && !k.party) {        // the party's own come from party.toml, not a session
       const act = async (call, text) => { try { await call(); changed(text); } catch (e) { changed(e.message, true); } };
       li.append(el("span", { class: "link-acts" },
         k.found && !k.kept ? el("button", { class: "link-btn", type: "button", onclick: () => act(() => api(`/api/links/${k.id}`, jsonBody("PUT", { kept: true })), `Kept: ${said.text}.`) }, "It's right") : null,

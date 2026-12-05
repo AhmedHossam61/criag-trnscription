@@ -379,7 +379,7 @@ clearly shows: who carries or owns what, who guards, rules, leads or lives where
 who serves or belongs to whom, who is family, friend or enemy of whom, who fought \
 or killed whom, who gave, sold or made what, where a place or a thing is. Only \
 links between two things from the lists; leave out anything else, and links this \
-part only guesses at. If it has none, return an empty list.
+part only guesses at. The party's characters travel together: don't list that, only what's between them besides (friends, rivals, one owing another). If it has none, return an empty list.
 
 For each link:
 - from, to: two names exactly as the lists write them (not the other spellings \

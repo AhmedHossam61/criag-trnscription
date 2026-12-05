@@ -194,13 +194,24 @@ def test_names_taken_off_or_changed_stay_that_way(archive):
     find_npcs(engine)                                                      # ABC123, never read before
     assert lore.find_npc("Olik") is None
 
-    # a spelling taken off: it still finds Thorin, and isn't added back
+    # a spelling taken off: it isn't Thorin, so it isn't added back, and a moment only under it isn't his
     lore.accept(lore.suggest("npc", "thorin", {"aliases": ""}, "Ahmed")["id"], "Ahmed")
     thorin = lore.npc("thorin")
-    assert thorin["aliases"] == [] and thorin["former"] == ["Darak"]
-    find_npcs(engine, redo=True)
-    assert lore.npc("thorin")["aliases"] == [] and lore.find_npc("Darak") == "thorin"
-    assert "Darak" in lore.expand_query("Thorin")                          # the transcripts' spelling still searched
+    assert thorin["aliases"] == [] and thorin["not_spelled"] == ["Darak"] and "former" not in thorin
+    find_npcs(engine, redo=True)                                           # named Thorin, spelled Darak: his moment
+    assert lore.npc("thorin")["aliases"] == [] and lore.find_npc("Darak") is None
+    assert "Darak" not in lore.expand_query("Thorin")
+    moment = {"id": "ABC123", "title": "Session 1"}
+    assert lore.add_sighting({"name": "Darak", "who": "Another dwarf."}, moment, [{"start_s": 3.0}]) == "new"
+    assert lore.find_npc("Darak") == "darak" and len(lore.npc("thorin")["seen"]) == 2
+    lore.accept(lore.suggest("npc", "thorin", {"aliases": "Darak"}, "Ahmed")["id"], "Ahmed")
+    assert "not_spelled" not in lore.npc("thorin")                         # given back: his again
+    assert lore.find_npc("Darak") == "darak"                               # though the NPC called that comes first
+    lore.delete_npc("darak")
+    assert lore.find_npc("Darak") == "thorin"
+    seen = len(lore.npc("thorin")["seen"])
+    assert lore.add_sighting({"name": "Darak", "who": "The smith."}, moment, [{"start_s": 4.0}]) == "seen"
+    assert len(lore.npc("thorin")["seen"]) == seen + 1                     # his spelling, though Darak the NPC went
 
     # a place renamed: the old name doesn't come back as a place of its own, and isn't shown
     tower = lore.find_place("The Old Tower")
@@ -210,6 +221,12 @@ def test_names_taken_off_or_changed_stay_that_way(archive):
     assert lore.note(tower)["former"] == ["The Old Tower"] and "The Old Tower" not in lore.note(tower).get("aliases", [])
     assert len(lore.note(tower)["seen"]) == 2                              # found under its old name, on its card
 
+    # a new place given the old name: the old name finds the new one, not the renamed one
+    lore.accept(lore.suggest("note", "", {"title": "The Old Tower", "topic": "Place", "text": "Another."}, "Ahmed")["id"], "Ahmed")
+    assert lore.find_place("The Old Tower") != tower and lore.find_place("The Glass Tower") == tower
+    lore.delete_note(lore.find_place("The Old Tower"))
+    lore.allow_again("places", 0, "The Old Tower")
+
     # renamed back: no longer a former name
     lore.accept(lore.suggest("note", tower, {"title": "The Old Tower"}, "Ahmed")["id"], "Ahmed")
     assert lore.note(tower)["former"] == ["The Glass Tower"]
@@ -218,8 +235,27 @@ def test_names_taken_off_or_changed_stay_that_way(archive):
     seif, ahmed = client(engine, "Seif"), client(engine, "Ahmed")
     assert seif.get("/api/lore/removed/npcs").status_code == 403
     removed = ahmed.get("/api/lore/removed/npcs").json()["removed"]
-    assert [x["name"] for x in removed] == ["Olik"]
-    assert ahmed.post(f"/api/lore/removed/npcs/{removed[0]['n']}", json={"name": "Someone"}).status_code == 404
-    assert ahmed.post(f"/api/lore/removed/npcs/{removed[0]['n']}", json={"name": "Olik"}).json()["removed"] == []
+    assert [x["name"] for x in removed] == ["Darak", "Olik"]
+    olik = removed[1]["n"]
+    assert ahmed.post(f"/api/lore/removed/npcs/{olik}", json={"name": "Someone"}).status_code == 404
+    assert [x["name"] for x in ahmed.post(f"/api/lore/removed/npcs/{olik}", json={"name": "Olik"}).json()["removed"]] == ["Darak"]
     find_npcs(engine, redo=True)
     assert lore.find_npc("Olik")                                           # let back, and found again
+
+
+def test_the_party_travels_together(world):
+    engine, _ = world
+    lore = engine.lore
+    (engine.config.root / "config" / "party.toml").write_text(
+        "".join(f'[[character]]\nname = "{n}"\nrole = "{r}"\n' for n, r in
+                (("Kael", "main"), ("Vaelor", "main"), ("Arnok", "main"), ("Hasaneen", "companion"))), encoding="utf-8")
+    lore.links.add("pc:kael", "pc:vaelor", "is a friend of", "Ahmed")
+    links = {(k["from"], k["says"], k["to"]): k for k in lore.links.all()}
+    assert set(links) == {("pc:kael", "is a friend of", "pc:vaelor"), ("pc:kael", "travels with", "pc:arnok"),
+                          ("pc:vaelor", "travels with", "pc:arnok")}       # not the companion; Kael and Vaelor linked already
+    assert links[("pc:kael", "travels with", "pc:arnok")]["party"]
+    assert "- Kael travels with Arnok (the party)" in lore.links.describe_for("Where is Arnok?")
+    page = client(engine, "Rica").get("/api/links").json()
+    party = [k for k in page["links"] if k["party"]]
+    assert len(party) == 2 and all(k["first"] == -1 for k in party)    # there in every session
+    assert client(engine, "Rica").delete(f"/api/links/{party[0]['id']}").status_code == 404

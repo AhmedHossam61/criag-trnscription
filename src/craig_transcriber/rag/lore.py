@@ -29,8 +29,8 @@ Kept beside them, not indexed:
 
 A place or item renamed keeps its old title in "former" (an NPC renamed keeps it as another
 spelling): not shown, but a session read again that says it finds the renamed page. A spelling
-someone took off a page goes to its "not_spelled": that spelling isn't this one, so a session that
-says it no longer finds this page, and it isn't added back to it.
+someone took off an NPC goes to its "not_spelled": that spelling isn't them, so a session that says
+it no longer finds them, and it isn't added back.
 """
 
 from __future__ import annotations
@@ -151,12 +151,12 @@ def _first(pages: list[dict], names: tuple[str, ...]) -> dict | None:
 
 
 def _wrong(page: dict) -> set[str]:
-    """The spellings someone took off a page: not this one."""
+    """The spellings someone took off an NPC: not them."""
     return {_norm(t) for t in page.get("not_spelled", [])}
 
 
 def _spelled_off(page: dict, before: list[str]) -> None:
-    """The spellings taken off a page's other spellings go to its not_spelled; one given back leaves it."""
+    """The spellings taken off an NPC's other spellings go to its not_spelled; one given back leaves it."""
     now = _now_names(page)
     off = [a for a in before if _norm(a) not in now]
     page["not_spelled"] = [a for a in split_aliases([*page.get("not_spelled", []), *off]) if _norm(a) not in now]
@@ -164,8 +164,10 @@ def _spelled_off(page: dict, before: list[str]) -> None:
         page.pop("not_spelled")
 
 
-def _taken_off(gone: list[dict], said: set[str]) -> bool:
-    """One of `said` was taken off before, in any session: it stays off."""
+def _taken_off(gone: list[dict], said: set[str], pages: list[dict]) -> bool:
+    """One of `said` was taken off before, in any session: it stays off, unless a page on the site is
+    called that now (a spelling given to another NPC after the one it was taken off with went)."""
+    said = said - {t for p in pages for t in _now_names(p)}
     return any(said & {_norm(t) for t in [x["name"], *x.get("aliases", [])]} for x in gone)
 
 
@@ -393,10 +395,9 @@ class Lore:
             if gone.get("topic") not in FOUND_TOPIC.values() or gone.get("topic") != keep.get("topic"):
                 raise ValueError("only two places, or two items, can be merged")
             keep["aliases"] = [a for a in split_aliases([*keep.get("aliases", []), gone["title"], *gone.get("aliases", [])])
-                               if _norm(a) != _norm(keep["title"]) and _norm(a) not in _wrong(keep) - {_norm(gone["title"])}]
+                               if _norm(a) != _norm(keep["title"]) and _norm(a) not in {_norm(f) for f in keep.get("former", [])}]
             if gone.get("former"):
                 keep["former"] = split_aliases([*keep.get("former", []), *gone["former"]])
-            _spelled_off(keep, gone.get("not_spelled", []))
             keep["seen"] = sorted([*keep.get("seen", []), *gone.get("seen", [])], key=self._order())
             texts = [t for t in (keep.get("text", ""), gone.get("text", "")) if t]
             keep["text"] = "\n\n".join(dict.fromkeys(texts))
@@ -1065,9 +1066,6 @@ class Lore:
                     note["former"] = [f for f in split_aliases([*was.get("former", []), was["title"]])
                                       if _norm(f) != _norm(note["title"])]
                     note["aliases"] = [a for a in note.get("aliases", []) if _norm(a) != _norm(note["title"])]
-                if was.get("topic") in NOT_FILE and "aliases" in fields:
-                    note["aliases"] = split_aliases(note["aliases"])
-                    _spelled_off(note, was.get("aliases", []))          # not this place: found no more, nor added
             else:
                 target = self._new_id("notes", fields["title"])
                 note = {"note": target, "topic": "Other"} | fields | {"by": author, "added": _today()}
@@ -1265,7 +1263,7 @@ class Lore:
         if {_norm(name), _norm(spelled)} & party_names:
             return None                      # a player character or a companion
         said = {_norm(name), _norm(spelled)} - {""}
-        if _taken_off(self.not_npcs(), said):
+        if _taken_off(self.not_npcs(), said, self.npcs()):
             return None                      # someone said it isn't an NPC
         moment = _moment(raw, session, batch) | {"who": " ".join(str(raw.get("who", "")).split())[:600]}
         with self._lock:
@@ -1309,7 +1307,7 @@ class Lore:
         said = {_norm(name), _norm(spelled)} - {""}
         if said & {_norm(t) for c in self.party.characters for t in c.terms}:
             return None                      # one of the party, not a place
-        if _taken_off(self.not_places(), said):
+        if _taken_off(self.not_places(), said, self.places()):
             return None                      # someone said it isn't a place
         moment = _moment(raw, session, batch) | {"been": str(raw.get("been", "")).strip().lower() in ("yes", "true")}
         about = " ".join(str(raw.get("about", "")).split())[:600]
@@ -1324,7 +1322,7 @@ class Lore:
                     "seen": [moment], "found": True, "by": "", "added": _today()})
                 return "new"
             place = self.note(note_id)
-            if spelled and _norm(spelled) not in _names(place) | _wrong(place):
+            if spelled and _norm(spelled) not in _names(place):
                 place["aliases"] = split_aliases([*place.get("aliases", []), spelled])
             place["text"] = place.get("text") or about
             place["kind"] = place.get("kind") or kind
@@ -1341,7 +1339,7 @@ class Lore:
         said = {_norm(name), _norm(spelled)} - {""}
         if said & {_norm(t) for c in self.party.characters for t in c.terms}:
             return None                      # one of the party, not an item
-        if _taken_off(self.not_items(), said):
+        if _taken_off(self.not_items(), said, self.items()):
             return None                      # someone said it isn't an item
         got = str(raw.get("got", "")).strip().lower()
         moment = _moment(raw, session, batch) | {"holder": " ".join(str(raw.get("holder", "")).split())[:80],
@@ -1359,7 +1357,7 @@ class Lore:
                 return "new"
             item = self.note(note_id)
             item["got"] = item.get("got") or moment["got"]      # the first time it's said; a person's word stays
-            if spelled and _norm(spelled) not in _names(item) | _wrong(item):
+            if spelled and _norm(spelled) not in _names(item):
                 item["aliases"] = split_aliases([*item.get("aliases", []), spelled])
             item["text"] = item.get("text") or about
             item["kind"] = item.get("kind") or kind

@@ -38,6 +38,7 @@ STORE = "links.json"
 KINDS = ("pc", "npc", "place", "item")
 SAYS = 40            # how long what a link says may be
 SLOW = 0.05          # seconds: walking the links slower than this is logged
+PARTY_SAYS = "travels with"   # the party's own ties, from config/party.toml: nobody says them at the table
 # what a found link's words say its second thing is: one "lives in" a place, "carries" an item (or a creature
 # among the NPCs: a familiar, a pet), never a place or one of the party
 TO_PLACE = ("lives in", "lives at", "is in", "hides in", "comes from", "is from", "rules")
@@ -116,9 +117,19 @@ class Links:
     # -- reading -------------------------------------------------------------------
 
     def all(self, nodes: dict[str, dict] | None = None) -> list[dict]:
-        """Every link whose two ends are still there."""
+        """Every link whose two ends are still there, and the party's own."""
         nodes = nodes if nodes is not None else self.nodes()
-        return [k for k in self._read()["links"] if k["from"] in nodes and k["to"] in nodes]
+        links = [k for k in self._read()["links"] if k["from"] in nodes and k["to"] in nodes]
+        return links + self._party(nodes, links)
+
+    def _party(self, nodes: dict[str, dict], links: list[dict]) -> list[dict]:
+        """Each of the party's main characters travels with the others: known from config/party.toml, not
+        found in a session, so not checked, changed or taken off. Two a session links already need none."""
+        joined = {frozenset((k["from"], k["to"])) for k in links}
+        main = [f"pc:{c.id}" for c in self.lore.party.characters if c.role == "main" and f"pc:{c.id}" in nodes]
+        return [{"id": f"party-{a[3:]}-{b[3:]}", "from": a, "to": b, "says": PARTY_SAYS, "party": True,
+                 "seen": [], "found": False, "kept": "", "by": ""}
+                for i, a in enumerate(main) for b in main[i + 1:] if frozenset((a, b)) not in joined]
 
     def of(self, ref: str) -> list[dict]:
         """The links of one thing, each with which end it is."""
@@ -147,6 +158,7 @@ class Links:
             "nodes": [{"ref": r, "kind": n["kind"], "id": n["id"], "name": n["name"], "about": n["about"][:200],
                        "rank": n.get("rank", ""), "first": first(n["seen"])} for r, n in nodes.items()],
             "links": [{"id": k["id"], "from": k["from"], "to": k["to"], "says": k["says"], "found": bool(k.get("found")),
+                       "party": bool(k.get("party")),
                        "kept": k.get("kept", ""), "by": k.get("by", ""), "first": first(s.get("session") for s in k.get("seen", [])),
                        "seen": [{"session_title": s.get("session_title", ""), "clock": s.get("clock", ""),
                                  "what": s.get("what", ""), "session": s.get("session", "")} for s in k.get("seen", [])]}
@@ -330,7 +342,8 @@ class Links:
         lines = []
         for k in picked:
             when = list(dict.fromkeys(s.get("session_title", "") for s in k.get("seen", []) if s.get("session_title")))
-            said = f" ({', '.join(when[:3])})" if when else " (added on the site)"
+            said = (f" ({', '.join(when[:3])})" if when else " (the party)" if k.get("party")
+                    else " (added on the site)")
             lines.append(f"- {nodes[k['from']]['name']} {k['says']} {nodes[k['to']]['name']}{said}")
         return ("How the things this question names are linked (from the sessions; each line reads "
                 "first thing, link, second thing):\n" + "\n".join(lines))
