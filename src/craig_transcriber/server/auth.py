@@ -61,6 +61,7 @@ class User:
     password: str = ""     # the scrypt hash
     character: str = ""    # the id of the character they play (config/party.toml), if any
     email: str = ""        # where tasks given to them are sent, if they gave one
+    sign_outs: int = 0     # each "sign out everywhere" ends every sign-in made before it
 
     @property
     def admin(self) -> bool:
@@ -78,7 +79,7 @@ def load_users(path: Path | None) -> dict[str, User]:
         raise ValueError(f"{path.name}: {exc}") from exc
     users: dict[str, User] = {}
     for i, entry in enumerate(data.get("user", []), 1):
-        unknown = set(entry) - {"name", "role", "password", "character", "email"}
+        unknown = set(entry) - {"name", "role", "password", "character", "email", "sign_outs"}
         if unknown:
             raise ValueError(f"{path.name}: user {i} has unknown setting(s) {', '.join(sorted(unknown))}")
         name = str(entry.get("name", "")).strip()
@@ -91,8 +92,12 @@ def load_users(path: Path | None) -> dict[str, User]:
             raise ValueError(f"{path.name}: {name} has no password (scribe users passwd {name})")
         if name.lower() in users:
             raise ValueError(f"{path.name}: two users are called {name}")
+        try:
+            sign_outs = int(entry.get("sign_outs", 0))
+        except (TypeError, ValueError):
+            raise ValueError(f"{path.name}: {name}'s sign_outs must be a number") from None
         users[name.lower()] = User(name, role, entry["password"], str(entry.get("character", "")).strip(),
-                                   str(entry.get("email", "")).strip())
+                                   str(entry.get("email", "")).strip(), sign_outs)
     return users
 
 
@@ -106,6 +111,7 @@ def save_users(path: Path, users: list[User]) -> None:
                   f"role = {json.dumps(u.role)}", f"password = {json.dumps(u.password)}"]
         lines += [f"character = {json.dumps(u.character)}"] if u.character else []
         lines += [f"email = {json.dumps(u.email)}"] if u.email else []
+        lines += [f"sign_outs = {u.sign_outs}"] if u.sign_outs else []
         lines += [""]
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".tmp")        # written whole, then swapped in: cut short, nobody could sign in
@@ -202,9 +208,26 @@ class Auth:
     def _sign(self, payload: str) -> str:
         return _b64(hmac.new(self.secret, payload.encode(), hashlib.sha256).digest())
 
+    @staticmethod
+    def _key(user: User) -> str:
+        """What a sign-in is signed with besides the secret: a new password, or Sign out everywhere,
+        changes it, and every sign-in made before stops working. (With no sign-out yet it's as it
+        always was, so nobody was signed out when sign_outs came.)"""
+        return user.password[-16:] + (f"|{user.sign_outs}" if user.sign_outs else "")
+
     def token(self, user: User) -> str:
         payload = f"{user.name.lower()}|{int(time.time()) + self.session_s}"
-        return f"{_b64(payload.encode())}.{self._sign(payload + '|' + user.password[-16:])}"
+        return f"{_b64(payload.encode())}.{self._sign(payload + '|' + self._key(user))}"
+
+    def sign_out_everywhere(self, name: str) -> User:
+        """End every sign-in of this login (a lost phone) without changing the password."""
+        users = dict(self.users)
+        user = users.get(name.strip().lower())
+        if user is None:
+            raise KeyError(name)
+        user.sign_outs += 1
+        self.save(list(users.values()))
+        return user
 
     def user_for(self, token: str | None) -> User | None:
         if not token or "." not in token:
@@ -219,5 +242,5 @@ class Auth:
         user = self.users.get(name)
         if user is None:
             return None
-        expected = self._sign(f"{name}|{expires}|{user.password[-16:]}")
+        expected = self._sign(f"{name}|{expires}|{self._key(user)}")
         return user if hmac.compare_digest(signature, expected) else None

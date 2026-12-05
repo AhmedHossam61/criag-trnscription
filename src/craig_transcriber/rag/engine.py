@@ -24,7 +24,7 @@ import time
 from typing import Callable, Iterator
 
 from ..llm.base import RESTART, LLMProvider, LLMUnavailable, ProviderChain
-from ..sessions import read_info, session_date, session_number, session_title
+from ..sessions import notes_session, read_info, session_date, session_number, session_title
 from . import prompts
 from .config import RagConfig
 from .glossary import GlossaryFile
@@ -196,14 +196,16 @@ class RagEngine:
 
         sessions = sorted((d for d in docs if d["kind"] == "transcript"),
                           key=lambda d: (d["number"] is None, d["number"] or 0, d["date"], d["session"]))
-        notes = [d for d in docs if d["collection"] != "rules" and d["kind"] not in ("transcript", "lore")]
+        notes = [d for d in docs if d["collection"] != "rules" and d["kind"] not in ("transcript", "lore", "settled")]
         lore = [d for d in docs if d["kind"] == "lore"]
         written = [{"ids": [d["path"] for d in group], "title": title, "detail": detail}
                    for title, group, detail in (
                        ("NPCs", [d for d in lore if "/npcs/" in d["path"]], "everyone the party has met"),
                        ("Lore notes", [d for d in lore if "/notes/" in d["path"]], "written on the site"),
                        ("Characters, as the players tell them", [d for d in lore if "/characters/" in d["path"]],
-                        "looks, backstory, goals"))
+                        "looks, backstory, goals"),
+                       ("Settled from the session notes", [d for d in docs if d["kind"] == "settled"],
+                        "what really happened, checked against the transcripts"))
                    if group]
         books = [d for d in docs if d["collection"] == "rules" and d["kind"] == "pdf"]
         house = [d for d in docs if d["collection"] == "rules" and d["kind"] not in ("pdf", "rules")]
@@ -211,9 +213,31 @@ class RagEngine:
         found = [d for d in stored if d["path"].split("/")[-2] == "sessions"]
         added = [d for d in stored if d not in found]
 
-        story = [{"group": "Sessions", "items": [
-                    item(d, " · ".join(x for x in (d["date"] if d["number"] is not None else "",
-                                                     d["session"]) if x)) for d in sessions]},
+        # a session brings its own notes, and what was settled from them: they complete its transcript
+        said = [(d["path"], *notes_session(d["path"].rsplit("/", 1)[-1].rsplit(".", 1)[0]))
+                for d in notes if "/sessions/" in f"/{d['path']}"]
+        settled = {d["path"].rsplit("/", 1)[-1][:-5]: d["path"] for d in docs if d["kind"] == "settled"}
+        recording = lambda d: d["path"].split("/")[-2]           # noqa: E731
+
+        def session_item(d: dict) -> dict:
+            n = d["number"]
+            same = [x for x in sessions if x["number"] == n] if n is not None else [d]
+            keys = [recording(x) for x in same] + ([f"notes-{n}"] if n is not None else [])
+            ids = [d["path"]] + [path for path, num, day in said
+                                 if (num == n if n is not None else num is None and day and day == d["date"])]
+            return item(d, " · ".join(x for x in (d["date"] if n is not None else "", d["session"]) if x)) | {
+                "ids": ids + [settled[k] for k in keys if k in settled]}
+        played = {d["number"] for d in sessions if d["number"] is not None}
+        only_notes: dict[int, list[str]] = {}            # a session the site has only notes about
+        for path, num, _day in said:
+            if num is not None and num not in played:
+                only_notes.setdefault(num, []).append(path)
+        numbered = [(n, {"ids": paths + ([settled[f"notes-{n}"]] if f"notes-{n}" in settled else []),
+                         "title": f"Session {n}", "detail": "its notes"}) for n, paths in only_notes.items()]
+        numbered += [(d["number"], session_item(d)) for d in sessions if d["number"] is not None]
+        played_items = [i for _n, i in sorted(numbered, key=lambda x: x[0])] + [
+            session_item(d) for d in sessions if d["number"] is None]
+        story = [{"group": "Sessions", "items": played_items},
                  {"group": "Documents", "items": [item(d, d["path"].split("/", 2)[-1]) for d in notes]},
                  {"group": "Written on the site", "items": written}]
         yours = [item(d, "house rules") for d in house] + [item(d) for d in added]

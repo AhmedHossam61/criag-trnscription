@@ -1,0 +1,64 @@
+{
+ "note": "wooden-chest",
+ "topic": "Item",
+ "title": "wooden chest",
+ "text": "A wooden chest sitting in the middle of a room in the dungeon, containing gold and a cursed amulet.",
+ "aliases": [
+  "صندوق خشب",
+  "الصندوق",
+  "شست",
+  "chest"
+ ],
+ "kind": "treasure",
+ "seen": [
+  {
+   "session": "2026-06-27",
+   "session_title": "Session 2026-06-27",
+   "at": 26670.2,
+   "clock": "07:24:30",
+   "what": "Hasaneen and Thalion discover it, and the party loots the gold and amulet from it.",
+   "quote": "شفت صندوق خشب في نص الاوضة",
+   "looks": "wooden box, bigger than Hasaneen's description",
+   "detail": 2,
+   "holder": "in the dungeon"
+  },
+  {
+   "session": "2026-06-27",
+   "session_title": "Session 2026-06-27",
+   "at": 30297.0,
+   "clock": "08:24:57",
+   "what": "Vaelor opens the chest, triggering a surprise attack from a Mimic that bites and nearly kills him.",
+   "quote": "الصندوق شوية الاوضة دي قال لك فيها اربع رفوف لكتب بس",
+   "looks": "wooden chest in the middle of the room, turns purple and grows to double its size when opened",
+   "detail": 2,
+   "holder": "in the room"
+  },
+  {
+   "session": "2026-06-29",
+   "session_title": "Session 2026-06-29",
+   "at": 21.0,
+   "clock": "00:00:21",
+   "what": "Vaelor approached it to open it, and the Mimic jumped on him and attacked him before being defeated by the party.",
+   "quote": "لقى شست في النص والكتب حوالي الكتب موجودة... لسه بيفتحوا الميمك نط عليه",
+   "looks": "Chest in the center of the room",
+   "detail": 2,
+   "holder": "in the crypt"
+  },
+  {
+   "session": "5oTKajQzwGEm",
+   "session_title": "Session 2026-10-24",
+   "at": 7026.443,
+   "clock": "01:57:06",
+   "what": "Thalion attempts to loot it and put it in his bag.",
+   "quote": "هو فيه زي chest خشب موجود على الأرض",
+   "looks": "sizedable and noticeable wooden chest",
+   "detail": 2,
+   "holder": "Thalion"
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-04",
+ "got": "found",
+ "got_by": "Ahmed"
+}

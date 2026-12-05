@@ -55,18 +55,8 @@
    "order": 1,
    "parent": "main-world-map",
    "bytes": 3222609,
-   "roads": [
-    {
-     "id": "r6ae85ed1",
-     "ends": [
-      "d381b187",
-      "37df46df"
-     ],
-     "points": [],
-     "by": "Seif",
-     "added": "2026-12-04"
-    }
-   ]
+   "roads": [],
+   "forks": []
   },
   "ChatGPT_Image_Jul_25_2026_09_43_22_AM.png": {
    "id": "frostveil-reach",
@@ -248,28 +238,49 @@
      "id": "92a51f17",
      "x": 0.77193,
      "y": 0.60625,
-     "place": "solenia",
+     "place": "the-veiled-horizon",
      "map": "",
      "by": "Ahmed",
-     "added": "2026-12-01"
+     "added": "2026-12-01",
+     "edited_by": "Ahmed"
     },
     {
      "id": "686a5dd5",
      "x": 0.73511,
      "y": 0.29079,
-     "place": "solenia",
+     "place": "the-karmesin-reich",
      "map": "",
      "by": "Ahmed",
-     "added": "2026-12-01"
+     "added": "2026-12-01",
+     "edited_by": "Ahmed"
     },
     {
      "id": "6c956146",
      "x": 0.19967,
      "y": 0.27975,
-     "place": "solenia",
+     "place": "the-truelight-bearers",
      "map": "",
      "by": "Ahmed",
-     "added": "2026-12-02"
+     "added": "2026-12-02",
+     "edited_by": "Ahmed"
+    },
+    {
+     "id": "5417a9cf",
+     "x": 0.229,
+     "y": 0.457,
+     "place": "the-verdant-circle",
+     "map": "",
+     "by": "Ahmed",
+     "added": "2026-12-04"
+    },
+    {
+     "id": "82b48d4d",
+     "x": 0.779,
+     "y": 0.504,
+     "place": "the-hidden-library",
+     "map": "",
+     "by": "Ahmed",
+     "added": "2026-12-04"
     }
    ],
    "place": "solenia",

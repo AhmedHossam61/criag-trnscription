@@ -43,9 +43,14 @@ PRIVILEGES = {
     "npcs": Privilege("World", "Manage the NPCs",
                       "Mark NPCs important for everyone, merge and delete them, and find them in the sessions.",
                       ("dm", "editor")),
+    "bosses": Privilege("World", "Mark the bosses",
+                        "Mark an NPC a boss or a mini boss the party faced, or a plain NPC again.", ("dm", "editor")),
     "places": Privilege("World", "Find the places in the sessions",
                         "Read the sessions for the places the party went to or heard of, merge one found under two "
                         "names, and take off one found by mistake.", ("dm", "editor")),
+    "items": Privilege("World", "Find the items in the sessions",
+                       "Read the sessions for the items the party comes across, merge one found under two names, "
+                       "and take off one found by mistake.", ("dm", "editor")),
     "routes": Privilege("World", "Edit the travel times",
                         "Add, change and remove how long or far the trip is between two places.", ("dm", "editor")),
     "maps": Privilege("World", "Edit the maps",
@@ -62,6 +67,10 @@ PRIVILEGES = {
     "comics": Privilege("Chronicle", "Add comics",
                         "Add comics from pictures or a PDF, change their title, date, summary and characters, "
                         "put their pages in order, and delete them.", ("dm",)),
+    "settle": Privilege("Chronicle", "Settle session notes",
+                        "Have a note added for a session compared with its recap, other notes and transcript, and "
+                        "settle each point: add what's new, and say which is right where they disagree (or write "
+                        "what really happened). The chats trust what's settled over the transcripts.", ("dm", "editor")),
     "sessions": Privilege("Chronicle", "Number and name the sessions",
                           "Set a session's number, date, time and name.", ("dm", "editor")),
     "rules": Privilege("Reference", "Change the rules",
@@ -75,6 +84,9 @@ PRIVILEGES = {
     "listen": Privilege("Pictures and voices", "Hear answers read aloud",
                         "A Listen button under the chat's answers, read by ElevenLabs. Only for someone with a key "
                         "of their own in .env, which pays for it.", ("dm", "editor", "member")),
+    "ask_more": Privilege("Questions", "Ask beyond the daily share",
+                          "Ask the chats as many questions as they like, past the share of the day's AI calls "
+                          "each player has (set by the admins on People).", ("dm",)),
     "see_plans": Privilege("Plans", "See the guild's plans",
                            "Read the guild's plans and take part in them. The chats never read them.",
                            ("editor", "member")),

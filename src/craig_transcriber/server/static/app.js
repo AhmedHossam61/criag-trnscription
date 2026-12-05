@@ -93,6 +93,9 @@ const state = {
   npcUpdated: "",     // when their page last changed: "" | today | week | month | older
   noteQuery: "",
   placeQuery: "",
+  itemQuery: "",
+  itemHolder: "",     // the Items page shows what one of them has ("" = everything)
+  itemGot: "",        // and the ones bought, or found ("" = both)
   noteTopic: "",
   noteSort: storage.get(SORTS_KEY, {}).notes || "newest",    // newest | updated | title
   loreNote: null,     // a note about the last suggestion, shown once
@@ -394,11 +397,18 @@ function going() {
   return state.view.kind === "chat" && conv && conv.messages.length ? conv : null;
 }
 
+// " (3 questions left today)", once their share of the day's AI calls runs low (usage.py)
+function questionsLeft() {
+  const q = state.status && state.status.questions;
+  if (!q || q.left === null || q.left > 5) return "";
+  return q.left ? ` (${plural(q.left, "question")} left today)` : " (no questions left today)";
+}
+
 function syncScope() {
   const conv = going();
   if (conv) state.scope = scopeOf(conv);
   for (const input of document.querySelectorAll('#scope input')) input.checked = input.value === state.scope;
-  $("#question").placeholder = PLACEHOLDER[state.scope];
+  $("#question").placeholder = PLACEHOLDER[state.scope] + questionsLeft();
   syncFocus();
 }
 
@@ -853,7 +863,12 @@ async function streamChat(body, onEvent, signal) {
   const res = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" },
                                          body: JSON.stringify(body), signal });
   if (res.status === 401) { location.assign("/login"); throw new Error("signed out"); }
-  if (!res.ok) throw new Error(`The server refused the question (${res.status}).`);
+  if (!res.ok) {          // a share used up (429) says why
+    let detail = "";
+    try { detail = (await res.json()).detail; } catch (e) {}
+    refreshStatus();
+    throw new Error(detail || `The server refused the question (${res.status}).`);
+  }
   const reader = res.body.getReader();
   const decoder = new TextDecoder();
   let buffer = "";
@@ -1286,7 +1301,7 @@ function loreRoom() {
   if (!l) return null;
   return room("Lore notes", l.notes.length > 4 ? el("a", { class: "room-link", href: "#lore" }, `All ${l.notes.length}`) : null,
     el("div", { class: "room-body" },
-      l.notes.length ? el("ul", { class: "shelf-list" }, l.notes.slice(0, 4).map((n) => el("li", {}, el("a", { href: isPlace(n) ? "#places" : "#lore" },
+      l.notes.length ? el("ul", { class: "shelf-list" }, l.notes.slice(0, 4).map((n) => el("li", {}, el("a", { href: `#${shelfOf(n)}` },
         el("span", { class: "shelf-title", dir: "auto", text: n.title }), el("span", { class: "shelf-sub", text: n.topic })))))
         : el("p", { class: "room-empty", text: "Places, factions, legends: write down what the party learns, and the chats can answer from it." }),
       el("button", { class: "btn", type: "button", onclick: () => { state.openNote = true; navigate("lore"); } }, "Write a note")));
@@ -1314,8 +1329,9 @@ function sessionsRoom() {
   if (!all) return room("Sessions", null, el("p", { class: "room-empty", text: "Opening the sessions…" }));
   if (!all.length) return room("Sessions", null, el("p", { class: "room-empty",
     text: state.canEdit ? "No sessions yet. Transcribe a recording, then re-index in the Library." : "No sessions yet." }));
-  const sorted = newestFirst(chronicle(all));
+  const sorted = newestFirst(chronicle(all)), settle = (state.status && state.status.settle) || 0;
   return room("Sessions", el("a", { class: "room-link", href: "#sessions" }, sorted.length > 6 ? `All ${sorted.length} sessions` : "All sessions"),
+    settle ? el("p", { class: "room-note" }, el("a", { href: "#sessions" }, `${plural(settle, "point")} from the session notes to settle`)) : null,
     el("ol", { class: "ledger" }, sorted.slice(0, 6).map((d) => el("li", {}, ledgerRow(d)))));
 }
 
@@ -1435,6 +1451,26 @@ function docRow(doc, deletable) {
       el("div", { class: "name", dir: "auto", title: doc.path, text: doc.title }),
       el("div", { class: "meta", text: `${doc.passages} passages · ${doc.indexed || ""}` })));
   if (deletable) {
+    const what = el("button", { class: "link-btn doc-what", type: "button", text: "What is it?", "aria-label": `What ${doc.title} is` });
+    what.addEventListener("click", () => {
+      const open = row.nextElementSibling;
+      if (open && open.classList.contains("doc-kind")) { open.remove(); return; }
+      const fields = kindFields(doc.path.split("/").pop(), guessFolder(doc.path));
+      const move = el("button", { class: "btn btn-primary", type: "button", text: "Move it" });
+      const box = el("li", { class: "doc-kind" }, fields.node,
+        el("div", { class: "what-actions" }, move, el("button", { class: "link-btn", type: "button", onclick: () => box.remove() }, "Cancel")));
+      move.addEventListener("click", async () => {
+        move.disabled = true;
+        try {
+          const r = await api("/api/documents/kind", jsonBody("POST", { path: doc.path, ...fields.value() }));
+          setNote([r.moved === doc.path ? "It's there already." : `Moved to ${r.moved.replace(/\//g, "\\")}.` + (r.summary ? ` Index: ${r.summary}` : ""),
+            ...(r.compared || []).map((c) => (c.started ? "Comparing it with its session: see it on the Sessions page." : c.why))].join(" "));
+          filesChanged();
+        } catch (e) { setNote(`Not moved: ${e.message}`, true); move.disabled = false; }
+      });
+      row.after(box);
+    });
+    row.append(what);
     const del = el("button", { class: "icon-btn del", type: "button", "aria-label": `Delete ${doc.title}` }, xIcon());
     confirmButton(del, "Delete", async () => {
       setNote(`Deleting ${doc.title} and re-indexing…`);
@@ -1457,11 +1493,11 @@ function renderLibrary() {
   const input = el("input", { type: "file", id: "file-input", multiple: true, accept: ".pdf,.md,.markdown,.txt,.docx,.html,.htm" });
   const zone = el("label", { class: "dropzone", id: "dropzone", for: "file-input" }, input,
     el("span", { class: "dropzone-title", text: "Add documents" }),
-    el("span", { class: "dropzone-hint", text: "Drop PDF, Markdown, Word, text or HTML files here, or click to choose" }));
-  input.addEventListener("change", () => upload(input.files));
+    el("span", { class: "dropzone-hint", text: "Drop PDF, Markdown, Word, text or HTML files here, or click to choose. You'll say what each is: a book, a session, a character's sheet, lore or a rules book." }));
+  input.addEventListener("change", () => askWhat(input.files));
   ["dragenter", "dragover"].forEach((t) => zone.addEventListener(t, (e) => { e.preventDefault(); zone.classList.add("over"); }));
   ["dragleave", "drop"].forEach((t) => zone.addEventListener(t, () => zone.classList.remove("over")));
-  zone.addEventListener("drop", (e) => { e.preventDefault(); upload(e.dataTransfer.files); });
+  zone.addEventListener("drop", (e) => { e.preventDefault(); askWhat(e.dataTransfer.files); });
   $("#profile").replaceChildren(el("div", { class: "profile-inner library-page" },
     el("header", { class: "page-head" },
       el("div", { class: "eyebrow", text: "Reference" }),
@@ -1745,33 +1781,124 @@ function filesChanged() {
   refreshStatus();
 }
 
+// What a Library file is (app.py file_place): each kind has its folder, which the rest of the site reads.
+const FILE_KINDS = {
+  book: "A book or other writing",
+  session: "A session: its notes, write-up or transcript",
+  character: "A character's sheet",
+  lore: "Lore: the world, its places and people",
+  rules: "A rules book (for the rules chat)",
+};
+const SESSION_IN_NAME = /(?:^|[^a-z])(?:session|sess|s)[\s_.#-]*0*(\d{1,4})(?!\d)/i;
+const DATE_IN_NAME = /(?<!\d)(\d{4}-\d{2}-\d{2})(?!\d)/;
+const nameSlug = (t) => t.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+// the kind a file already in the Library is, from its folder
+function guessFolder(path) {
+  const folder = path.split("/").slice(-2, -1)[0];
+  return { sessions: "session", characters: "character", lore: "lore", rules: "rules" }[folder] || "book";
+}
+
+// The fields saying what one file is: its kind, and the session's number and date, or whose sheet.
+function kindFields(name, kind = null) {
+  const stem = name.replace(/\.[^.]+$/, "");
+  const characters = (state.party && state.party.characters) || [];
+  const whose = characters.find((c) => [c.name, c.id].some((n) => n && nameSlug(stem).split("-").includes(nameSlug(n))));
+  const number = (stem.match(SESSION_IN_NAME) || [])[1] || "";
+  kind = kind || (number ? "session" : whose ? "character" : "book");
+  const id = `k${Math.random().toString(36).slice(2, 8)}`;
+  const pick = el("select", { id: `${id}-kind`, "aria-label": `What ${name} is` },
+    Object.entries(FILE_KINDS).map(([k, label]) => el("option", { value: k, selected: k === kind }, label)));
+  const num = el("input", { type: "number", min: 1, max: 9999, value: number, id: `${id}-n`, placeholder: "12" });
+  const day = el("input", { type: "date", value: (stem.match(DATE_IN_NAME) || [])[1] || "", id: `${id}-d` });
+  const who = el("select", { id: `${id}-c` }, el("option", { value: "", text: characters.length ? "Whose?" : "No characters in the party yet" }),
+    characters.map((c) => el("option", { value: c.id, selected: whose && c.id === whose.id }, c.name)));
+  const sessionBits = el("span", { class: "what-more" },
+    el("label", { for: num.id, text: "Session" }), num, el("label", { for: day.id, text: "played on" }), day,
+    el("span", { class: "muted small", text: "(the day if you like)" }));
+  const characterBits = el("span", { class: "what-more" }, el("label", { for: who.id, text: "Whose" }), who);
+  const sync = () => {
+    sessionBits.hidden = pick.value !== "session";
+    characterBits.hidden = pick.value !== "character";
+  };
+  pick.addEventListener("change", sync);
+  sync();
+  return {
+    node: el("div", { class: "what-row" }, el("span", { class: "what-name", dir: "auto", text: name }), pick, sessionBits, characterBits),
+    value: () => {
+      const v = { kind: pick.value };
+      if (pick.value === "session") {
+        if (num.value) v.session = Number(num.value);
+        if (day.value) v.date = day.value;
+      }
+      if (pick.value === "character") v.character = who.value;
+      return v;
+    },
+  };
+}
+
+// Files dropped or chosen: asked what each is before they go in.
+async function askWhat(fileList) {
+  const files = [...fileList];
+  const input = $("#file-input");
+  if (input) input.value = "";
+  if (!files.length) return;
+  await loadParty();
+  $("#ask-what")?.remove();
+  const rows = files.map((f) => ({ f, fields: kindFields(f.name) }));
+  const add = el("button", { class: "btn btn-primary", type: "button", text: files.length > 1 ? `Add the ${files.length}` : "Add it" });
+  const box = el("div", { class: "ask-what", id: "ask-what", role: "group", "aria-labelledby": "ask-what-title" },
+    el("p", { class: "small", id: "ask-what-title" }, el("b", { text: "What is it?" }),
+      " A session's file shows on the Sessions page under its number; a character's sheet on their page; a rules book is read by the rules chat."),
+    el("ul", {}, rows.map((r) => el("li", {}, r.fields.node))),
+    el("div", { class: "what-actions" }, add, el("button", { class: "link-btn", type: "button", onclick: () => box.remove() }, "Cancel")));
+  add.addEventListener("click", async () => {
+    box.remove();
+    // the same kind together (a session or a sheet is its own), so the index is made once for them
+    const groups = new Map();
+    for (const r of rows) {
+      const meta = r.fields.value(), key = JSON.stringify(meta);
+      if (!groups.has(key)) groups.set(key, { meta, files: [] });
+      groups.get(key).files.push(r.f);
+    }
+    for (const g of groups.values()) await upload(g.files, "ask", g.meta);
+  });
+  $("#library-note").after(box);
+}
+
 // A file called like one in the Library already, with other contents: asked, file by file, whether it
 // replaces the old one (put aside in data\documents\.deleted) or both are kept.
-function askSameName(files) {
-  $("#same-name")?.remove();
+function askSameName(files, meta = {}) {
   const note = $("#library-note");
   if (!note || !files.length) return;
-  const box = el("div", { class: "same-name", id: "same-name", role: "group", "aria-label": "Files with the same name" });
+  const old = $("#same-name");
+  const box = old || el("div", { class: "same-name", id: "same-name", role: "group", "aria-label": "Files with the same name" });
   const rows = files.map((f) => {
-    const li = el("li", {}, el("span", { dir: "auto" }, el("b", { text: f.name }), " is in the Library already, with other contents."));
-    const pick = (how) => { li.remove(); if (!box.querySelector("li")) box.remove(); upload([f], how); };
+    const li = el("li", {}, el("span", { dir: "auto" }, el("b", { text: f.name }),
+      meta.kind === "character" ? " would stand in for the sheet there now." : " is in the Library already, with other contents."));
+    const pick = (how) => { li.remove(); if (!box.querySelector("li")) box.remove(); upload([f], how, meta); };
     li.append(el("span", { class: "same-name-actions" },
       el("button", { class: "btn btn-primary", type: "button", onclick: () => pick("replace") }, "Replace it"),
       el("button", { class: "btn", type: "button", onclick: () => pick("keep") }, "Keep both"),
       el("button", { class: "link-btn", type: "button", onclick: () => { li.remove(); if (!box.querySelector("li")) box.remove(); } }, "Don't add it")));
     return li;
   });
+  if (old) {
+    old.querySelector("ul").append(...rows);
+    return;
+  }
   box.append(el("p", { class: "small", text: "Replace the old one with the new, or keep both (the new one gets a (2) after its name, and the chat reads both)? A replaced file is kept in data\\documents\\.deleted." }),
     el("ul", {}, rows));
   note.after(box);
 }
 
-async function upload(fileList, sameName = "ask") {
+async function upload(fileList, sameName = "ask", meta = { kind: "book" }) {
   const files = [...fileList];
   if (!files.length) return;
   const form = new FormData();
   files.forEach((f) => form.append("files", f, f.name));
   form.append("same_name", sameName);
+  for (const [k, v] of Object.entries(meta)) form.append(k, v);
   setNote(`Uploading ${files.length} file${files.length > 1 ? "s" : ""} and indexing… large PDFs take a minute.`);
   const btn = $("#reindex"), input = $("#file-input");
   btn.disabled = true;
@@ -1781,14 +1908,16 @@ async function upload(fileList, sameName = "ask") {
     const failed = Object.entries(r.failed || {}).map(([n, why]) => `${n.split("/").pop()}: ${why}`);
     const parts = [];
     const renamed = sameName === "keep" ? r.saved : [];
-    if (r.saved.length) parts.push(`Added ${r.saved.length}. Index: ${r.summary}.`);
+    const where = { session: "to the sessions", character: "as the sheet", lore: "to the lore", rules: "to the rules books" }[meta.kind];
+    if (r.saved.length) parts.push(`Added ${r.saved.length === 1 ? r.saved[0] : r.saved.length}${where ? ` ${where}` : ""}. Index: ${r.summary}.`);
     if ((r.replaced || []).length) parts.push(`Replaced ${r.replaced.join(", ")}; the old one is in data\\documents\\.deleted.`);
     if (renamed.length) parts.push(`Both kept: the new one is ${renamed.join(", ")}.`);
     if (rejected.length) parts.push(`Not added: ${rejected.join("; ")}.`);
     if (failed.length) parts.push(`Could not read: ${failed.join("; ")}.`);
     if ((r.same || []).length) parts.push(`${plural(r.same.length, "file")} with the same name as one there: choose below.`);
+    for (const c of r.compared || []) parts.push(c.started ? `Comparing ${c.note.split("/").pop()} with its session: see it on the Sessions page.` : c.why);
     setNote(parts.join(" "), (!r.saved.length && !(r.same || []).length) || failed.length > 0);
-    askSameName(files.filter((f) => (r.same || []).includes(f.name)));
+    askSameName(files.filter((f) => (r.same || []).includes(f.name)), meta);
   } catch (e) {
     setNote(`Upload failed: ${e.message}`, true);
   } finally {
@@ -1808,8 +1937,9 @@ async function renderSessions() {
   pageTitle("Sessions");
   const box = $("#profile");
   loadSessions.reset();
+  loadSettled.reset();
   let all;
-  try { [all] = await Promise.all([loadSessions(), loadParty().catch(() => null), loadNpcs().catch(() => null), loadLevels().catch(() => null), loadRecaps().catch(() => null)]); }
+  try { [all] = await Promise.all([loadSessions(), loadParty().catch(() => null), loadNpcs().catch(() => null), loadLevels().catch(() => null), loadRecaps().catch(() => null), loadSettled().catch(() => null)]); }
   catch (e) { box.replaceChildren(el("div", { class: "profile-inner" }, el("div", { class: "error-box", role: "alert", text: e.message }))); return; }
   if (state.view.kind !== "sessions") return;
   renderPartyList();
@@ -1826,8 +1956,10 @@ async function renderSessions() {
           + (unnumbered ? ` ${plural(unnumbered, "session")} still ${unnumbered === 1 ? "has" : "have"} no number.` : "")
         : "The campaign so far, newest first." })),
     el("p", { class: "library-note" + (was && was.classList.contains("error") ? " error" : ""), id: "library-note", role: "status", text: was ? was.textContent : "" }),
+    settleWaiting(),
     entries.length ? el("ol", { class: "chronicle" }, newestFirst(entries).map((d) => el("li", {}, sessionCard(d, top))))
       : el("p", { class: "muted note", text: state.canEdit ? "No sessions yet. Transcribe a recording, then re-index in the Library." : "No sessions yet." })));
+  refillSettled();
   const key = litSession || state.view.id;
   litSession = null;
   // a link can name any part of a session: its card is under the first part's name
@@ -1870,6 +2002,7 @@ function sessionCard(d, top) {
         d.number ? "Edit details" : "Number it") : null);
   const rows = [
     ...d.notes.map((n) => sessionNotes(n)),
+    settleBox(d),
     !d.notes.length && state.canEdit && d.number
       ? el("p", { class: "muted small", text: `No notes for it yet. A file in data/documents/sessions named “Session ${d.number}” shows here.` }) : null,
     table.length ? el("div", { class: "session-row" }, el("span", { class: "meet-label", text: "At the table" }), el("div", { class: "seats" }, table)) : null,
@@ -1908,9 +2041,9 @@ function comesUp(named) {
 const READ_SPAN = 600;
 const clockOf = (s) => [s / 3600, (s % 3600) / 60, s % 60].map((n) => String(Math.floor(n)).padStart(2, "0")).join(":");
 
-function sessionReader(d) {
+function sessionReader(d, start = null) {
   const parts = d.parts || [d];
-  let part = parts[0], from = 0, until = 0, length = part.length_s;
+  let part = (start && start.part) || parts[0], from = 0, until = 0, length = part.length_s;
   const list = el("ol", { class: "mentions reader-lines", tabindex: "0", "aria-label": "The transcript" });
   const status = el("span", { class: "muted small", role: "status" });
   const later = el("button", { class: "btn", type: "button", onclick: () => load(until, true) }, "Next 10 minutes");
@@ -1919,7 +2052,7 @@ function sessionReader(d) {
   slider.addEventListener("input", () => { clock.textContent = clockOf(Number(slider.value)); });
   slider.addEventListener("change", () => load(Number(slider.value)));
   const pick = parts.length > 1 ? el("div", { class: "segmented reader-parts", role: "group", "aria-label": "Recording" },
-    parts.map((x, i) => el("button", { type: "button", "aria-pressed": String(!i), onclick: (e) => {
+    parts.map((x, i) => el("button", { type: "button", "aria-pressed": String(x === part), onclick: (e) => {
       for (const b of pick.children) b.setAttribute("aria-pressed", String(b === e.currentTarget));
       part = x; length = x.length_s; slider.max = Math.max(0, length - 60);
       load(0);
@@ -1953,8 +2086,153 @@ function sessionReader(d) {
     el("div", { class: "reader-seek" }, el("span", { class: "meet-label", text: "Jump to" }), slider, clock),
     list,
     el("div", { class: "form-actions" }, later, status));
-  load(0);
+  load(start ? Math.floor(start.at) : 0);
   return box;
+}
+
+/* ---------------------------------------------------------- settling notes */
+// A note added for a session the site has already is compared with its recap, its other notes and
+// what was said at the table (settle.py). Each point is new, or the note and the site disagree;
+// those with "Settle session notes" settle it. What's settled is the session's final word: the chats
+// search it before the transcripts and trust it over them.
+const loadSettled = once(async () => (state.settled = await api("/api/settled")));
+const settleBoxes = new Map();          // each card's box, to fill again when something changes
+let settlePoll = 0;
+
+function settledFor(d) {
+  const keys = new Set((d.parts || [d]).map(sessionKey));
+  return state.settled && state.settled.sessions.find((s) => keys.has(s.session) || s.parts.some((p) => keys.has(p))) || null;
+}
+
+function settleBox(d) {
+  const box = el("div", { class: "settle-box" });
+  settleBoxes.set(box, d);
+  fillSettle(box, d);
+  return box;
+}
+
+function refillSettled(r) {
+  if (r) state.settled = r;
+  for (const [box, d] of settleBoxes) {
+    if (box.isConnected) fillSettle(box, d);
+    else settleBoxes.delete(box);
+  }
+  const waiting = $("#settle-waiting");
+  if (waiting) waiting.replaceWith(settleWaiting());
+  // a comparison still going: look again in a moment
+  clearTimeout(settlePoll);
+  if (state.view.kind === "sessions" && state.settled && state.settled.sessions.some((s) => s.compares.some((c) => c.status === "running"))) {
+    settlePoll = setTimeout(async () => { loadSettled.reset(); try { refillSettled(await loadSettled()); } catch (e) {} }, 3000);
+  }
+}
+
+function settleWaiting() {
+  const n = state.settled && state.settled.can_settle ? state.settled.waiting : 0;
+  return el("p", { class: "settle-waiting", id: "settle-waiting", hidden: !n, role: "status" },
+    n ? `${plural(n, "point")} from the session notes ${n === 1 ? "waits" : "wait"} to be settled, below.` : "");
+}
+
+function fillSettle(box, d) {
+  const s = settledFor(d), can = state.settled && state.settled.can_settle;
+  if (!s) { box.replaceChildren(); return; }
+  const send = async (method, url, body) => {
+    try { refillSettled(await api(url, body ? jsonBody(method, body) : { method })); }
+    catch (e) { box.prepend(el("p", { class: "form-note error", role: "alert", text: e.message })); }
+  };
+  const facts = s.facts.length ? el("div", { class: "session-row settled-facts" },
+    el("span", { class: "meet-label", text: "Settled" }),
+    el("ul", {}, s.facts.map((f) => el("li", {},
+      el("span", { dir: "auto", text: f.text }),
+      el("span", { class: "muted small", text: ` ${f.note ? `from ${f.note}` : ""}${f.by ? `, by ${f.by}` : ""}` }),
+      can ? confirmButton(el("button", { class: "link-btn", type: "button", text: "Take it back" }), "Take it back",
+        () => send("DELETE", `/api/settled/${encodeURIComponent(s.session)}/facts/${f.id}`)) : null)))) : null;
+  box.replaceChildren(...[facts, ...s.compares.map((c) => compareBlock(d, s, c, can, send))].filter(Boolean));
+}
+
+const BACKS = { note: "backs the note", site: "backs the site", neither: "backs neither" };
+const TABLE_SAYS = { note: "What was said at the table backs the note.", site: "What was said at the table backs what the site says.",
+  neither: "What was said at the table backs neither.", unclear: "What was said at the table doesn't settle it." };
+
+function compareBlock(d, s, c, can, send) {
+  if (c.status === "running") {
+    return el("p", { class: "settle-running muted small", role: "status" },
+      `Comparing ${c.title} with the session${c.of ? `: the transcript, part ${c.done} of ${c.of}` : ""}…`);
+  }
+  if (c.status === "failed") {
+    return el("div", { class: "settle-failed small" }, el("span", { text: `${c.title} couldn't be compared: ${c.error}` }),
+      can ? el("button", { class: "link-btn", type: "button", onclick: () => compareNote(c.note) }, "Compare it again") : null);
+  }
+  const open = c.points.filter((p) => !p.answer);
+  const fresh = c.points.filter((p) => p.kind === "new").length, apart = c.points.length - fresh;
+  const head = c.points.length
+    ? `${c.title} compared with the session: ${[fresh ? `${fresh} new` : "", apart ? `${apart} where they disagree` : ""].filter(Boolean).join(", ")}`
+      + (open.length ? ` · ${open.length} to settle` : " · all settled")
+    : `${c.title} compared with the session: nothing new, and nothing it disagrees with.`;
+  const url = `/api/settled/${encodeURIComponent(s.session)}/${c.id}`;
+  const details = el("details", { class: "settle-compare", open: Boolean(open.length && can) },
+    el("summary", { text: head }),
+    el("ol", { class: "settle-points" }, c.points.map((p) => el("li", { class: `settle-point ${p.kind}${p.answer ? " done" : ""}` },
+      el("div", { class: "settle-topic" }, el("span", { class: `settle-kind ${p.kind}`, text: p.kind === "new" ? "New" : "They disagree" }),
+        el("b", { dir: "auto", text: p.topic })),
+      el("p", { class: "settle-says" }, el("span", { class: "meet-label", text: "The note" }), el("span", { dir: "auto", text: p.note })),
+      p.kind === "conflict" ? el("p", { class: "settle-says" }, el("span", { class: "meet-label", text: "The site" }), el("span", { dir: "auto", text: p.site })) : null,
+      p.heard.length ? el("div", { class: "settle-heard" },
+        el("span", { class: "meet-label", text: "At the table" }),
+        el("ul", {}, p.heard.map((h) => el("li", {},
+          el("button", { class: "link-btn clock", type: "button", title: "Read the transcript from here",
+            onclick: (e) => openReaderAt(d, h, e.currentTarget) }, h.at),
+          el("span", { class: "speaker", dir: "auto", text: ` ${h.speaker}: ` }),
+          el("span", { class: "line", dir: "auto", text: h.quote }),
+          el("span", { class: `settle-backs ${h.backs}`, text: BACKS[h.backs] })))),
+        p.table ? el("p", { class: "muted small", text: TABLE_SAYS[p.table] }) : null) : null,
+      p.answer ? el("p", { class: "settle-answer small" },
+        el("span", { text: p.answer.choice === "skip" ? `Left out, by ${p.answer.by}.` : `Settled by ${p.answer.by}: ` }),
+        p.answer.choice === "skip" ? null : el("span", { dir: "auto", text: p.answer.text }),
+        can ? el("button", { class: "link-btn", type: "button", onclick: () => send("DELETE", `${url}/${p.id}`) }, "Undo") : null)
+        : can ? settleChoices(p, `${url}/${p.id}`, send) : null))),
+    can ? el("p", { class: "muted small" }, `${c.model ? `By ${c.model}, ` : ""}${plural(c.calls, "AI call")}. `,
+      el("button", { class: "link-btn", type: "button", onclick: () => compareNote(c.note) }, "Compare it again")) : null);
+  return details;
+}
+
+// The ways to settle one point; "Write our own" opens a box with the note's words to start from.
+function settleChoices(p, url, send) {
+  const row = el("div", { class: "settle-choices" });
+  const own = () => {
+    const text = el("textarea", { rows: 2, maxlength: 600, dir: "auto", "aria-label": "What really happened" }, p.note);
+    text.value = p.note;
+    const save = el("button", { class: "btn btn-primary", type: "button", text: "Settle it" });
+    save.addEventListener("click", () => { save.disabled = true; send("POST", url, { choice: "own", text: text.value }); });
+    row.replaceChildren(el("label", { class: "settle-own" }, el("span", { class: "small", text: "What really happened" }), text),
+      el("div", { class: "settle-buttons" }, save, el("button", { class: "link-btn", type: "button", onclick: () => row.replaceWith(settleChoices(p, url, send)) }, "Cancel")));
+    text.focus();
+  };
+  const pick = (label, choice, primary = false) => el("button", { class: primary ? "btn btn-primary" : "btn", type: "button",
+    onclick: (e) => { e.currentTarget.disabled = true; send("POST", url, { choice }); } }, label);
+  row.append(el("div", { class: "settle-buttons" }, ...(p.kind === "conflict"
+    ? [pick("The note is right", "note", p.table === "note"), pick("The site is right", "site", p.table === "site")]
+    : [pick("Add it", "note", true), pick("Leave it out", "skip")]),
+    el("button", { class: "btn", type: "button", onclick: own }, "Write our own")));
+  return row;
+}
+
+async function compareNote(path) {
+  const note = $(".sessions-page #library-note");
+  try {
+    const r = await api("/api/settled/compare", jsonBody("POST", { note: path }));
+    if (note) note.textContent = r.started ? `Comparing it with the session: ${plural(r.calls, "AI call")}. It shows here when it's done.` : r.why;
+    loadSettled.reset();
+    refillSettled(await loadSettled());
+  } catch (e) { if (note) { note.textContent = e.message; note.classList.add("error"); } }
+}
+
+// The transcript, opened at the line a point was heard in.
+function openReaderAt(d, h, from) {
+  const card = from.closest(".session-card");
+  const parts = d.parts || [d];
+  card.querySelector(".session-reader")?.remove();
+  const reader = card.appendChild(sessionReader(d, { part: parts.find((x) => x.session === h.part) || parts[0], at: Math.max(0, (h.s || 0) - 30) }));
+  reader.scrollIntoView({ block: "nearest" });
 }
 
 // Notes about a session: the start of them, and the rest on a click.
@@ -1963,7 +2241,10 @@ function sessionNotes(n) {
   const long = n.text.length > SHORT;
   const text = el("div", { class: "session-recap-text", dir: "auto", text: long ? `${n.text.slice(0, SHORT).replace(/\s+\S*$/, "")}…` : n.text });
   const more = long ? el("button", { class: "link-btn", type: "button", onclick: () => { text.textContent = n.text; more.remove(); } }, "Read all the notes") : null;
-  return el("section", { class: "session-recap" }, el("span", { class: "meet-label", text: "Notes" }), text, more);
+  const compare = state.settled && state.settled.can_settle && n.path.includes("/sessions/")
+    ? el("button", { class: "link-btn", type: "button", title: "Compare these notes with the session's recap, other notes and transcript",
+      onclick: () => compareNote(n.path) }, "Compare with the session") : null;
+  return el("section", { class: "session-recap" }, el("span", { class: "meet-label", text: "Notes" }), text, more, compare);
 }
 
 // Its number, the day and time it was played, and a name. Only what changed is sent. A session
@@ -2081,6 +2362,7 @@ function renderPartyList() {
   const npcs = state.npcs && state.npcs.npcs, starred = npcs ? npcs.filter((n) => n.starred).length : 0;
   const notes = state.lore && state.lore.notes, sessions = state.sessions, comics = state.comics;
   const places = notes ? notes.filter(isPlace).length : 0, maps = state.maps && state.maps.maps;
+  const things = notes ? notes.filter(isItem).length : 0;
   // what happened at the table, and the world it happened in
   $("#chronicle-list").replaceChildren(
     navRow("#sessions", "Sessions", !sessions ? "" : sessions.length ? plural(chronicle(sessions).length, "session") : "none yet"),
@@ -2088,8 +2370,9 @@ function renderPartyList() {
   $("#world-list").replaceChildren(
     navRow("#npcs", "NPCs", !npcs ? "" : !npcs.length ? "none yet" : `${plural(npcs.length, "NPC")}${starred ? `, ${starred} starred by you` : ""}`),
     navRow("#places", "Places", !notes ? "" : places ? plural(places, "place") : "none yet"),
+    navRow("#items", "Items", !notes ? "" : things ? plural(things, "item") : "none yet"),
     navRow("#maps", "Maps", !maps ? "" : maps.length ? plural(maps.length, "map") : "none yet"),
-    navRow("#lore", "Lore notes", !notes ? "" : notes.length > places ? plural(notes.length - places, "note") : "none yet"));
+    navRow("#lore", "Lore notes", !notes ? "" : notes.length > places + things ? plural(notes.length - places - things, "note") : "none yet"));
   markNav();
 }
 
@@ -3820,7 +4103,15 @@ async function renderPeople(note = null) {
         renderPeople({ text: r.email ? `Tasks for ${u.name} are emailed to ${r.email}.` : `${u.name}'s tasks aren't emailed now.` });
       } catch (e) { renderPeople({ text: `Not saved: ${e.message}`, error: true }); }
     });
-    return el("label", { class: "person-email" }, el("span", { class: "muted small", text: "Email" }), input);
+    // a lost phone: every sign-in of theirs ends, their password kept
+    const out = confirmButton(el("button", { class: "link-btn", type: "button" }, "Sign out everywhere"), `Sign ${u.name} out everywhere`, async () => {
+      try {
+        await api(`/api/users/${encodeURIComponent(u.name)}/sign-out`, { method: "POST" });
+        renderPeople({ text: u.you ? "Your other sign-ins are ended; this one goes on." : `${u.name} is signed out everywhere. Their password is the same.` });
+      } catch (e) { renderPeople({ text: `Not signed out: ${e.message}`, error: true }); }
+    });
+    return el("div", { class: "person-email" },
+      el("label", {}, el("span", { class: "muted small", text: "Email" }), input), out);
   };
   const row = (u) => el("li", { class: "person" },
     el("span", { class: "person-name", text: u.name }),
@@ -3890,9 +4181,27 @@ function healthSection() {
       rows.push(row(old ? "warn" : "", "Backups", `The last ${ago(b.last.made)}, ${fileSize(b.last.size)}.`, old ? "Older than two days: is the site left running at night?" : ""));
     }
     rows.push(row(h.disk.low ? "bad" : "", "Disk", `${gb(h.disk.free)} free of ${gb(h.disk.total)}`, h.disk.low ? "A session's recordings take near 1 GB: make room before the next one." : ""));
+    rows.push(shareRow(h.usage));
     if (h.index_stale) rows.push(row("warn", "Search", "The index was made with another embedding model: run scribe rag ingest --rebuild."));
     else if (!h.models_loaded) rows.push(row("", "Search", "Its models are still loading."));
     box.replaceChildren(box.firstChild, el("ul", { class: "health-list" }, rows));
+  };
+  // each player's share of the day's AI calls: who asked how many today, and the share to change
+  const shareRow = (u) => {
+    const input = el("input", { type: "number", min: 0, max: 1000, step: 1, value: u.share, class: "share-in", "aria-label": "Questions a day for each player (0: no limit)" });
+    const said = el("span", { class: "muted small", role: "status" });
+    input.addEventListener("change", async () => {
+      try {
+        const r = await api("/api/usage/share", jsonBody("PUT", { share: Number(input.value) }));
+        said.textContent = r.share ? `Saved: ${plural(r.share, "question")} a day each.` : "Saved: no limit.";
+        refreshStatus();
+      } catch (e) { said.textContent = e.message; }
+    });
+    const who = Object.entries(u.asked).map(([n, k]) => `${n} ${k}`).join(" · ") || "nobody has asked yet";
+    return el("li", { class: u.share && Object.values(u.asked).some((k) => k >= u.share) ? "warn" : "" },
+      el("span", { class: "health-what", text: "Questions" }),
+      el("span", {}, el("label", { class: "share" }, "Each player may ask ", input, " a day"), " ", said),
+      el("span", { class: "muted", text: `Today: ${who}. 0 is no limit; a question takes 1 to 4 AI calls. Who may ask beyond it is on Privileges (Ask beyond the daily share). Google's new day starts at ${newDay}.` }));
   };
   api("/api/health").then(draw, (e) => box.replaceChildren(box.firstChild, el("div", { class: "error-box", role: "alert", text: e.message })));
   return box;
@@ -3900,6 +4209,34 @@ function healthSection() {
 
 // The nightly backups (backup.py): when they're made, the ones kept, and one now.
 const fileSize = (n) => (n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
+
+// One backup's things that differ from today (restore.py), each to bring back on its own.
+function backupThings(name) {
+  const box = el("div", { class: "backup-things" }, el("p", { class: "muted small", text: "Looking through it…" }));
+  const url = `/api/backups/${encodeURIComponent(name)}/things`;
+  const draw = (things, note = null) => {
+    const said = note ? el("p", { class: "library-note" + (note.error ? " error" : ""), role: "status", text: note.text }) : null;
+    if (!things.length) {
+      box.replaceChildren(...[said, el("p", { class: "muted small", text: "Nothing in it differs from today's site: every NPC, note, place, recap and map in it is as it is now." })].filter(Boolean));
+      return;
+    }
+    box.replaceChildren(...[said,
+      el("p", { class: "muted small", text: "What's in it that's gone since, or changed since. Bringing one back puts it as it was that night; today's copy is kept beside the backups, under replaced." }),
+      el("ul", {}, things.map((t) => {
+        const back = confirmButton(el("button", { class: "link-btn", type: "button", text: t.state === "gone since" ? "Bring it back" : "Put it back as it was" }),
+          "Bring it back now", async () => {
+          try {
+            const r = await api(url, jsonBody("POST", { thing: t.id }));
+            const left = await api(url);
+            draw(left.things, { text: `Brought back: ${r.title}.` + (r.kept ? ` Today's is kept in ${r.kept}.` : "") });
+          } catch (e) { draw(things, { text: e.message, error: true }); }
+        });
+        return el("li", {}, el("span", { dir: "auto", text: t.title }), el("span", { class: "muted small", text: t.state }), back);
+      }))].filter(Boolean));
+  };
+  api(url).then((r) => draw(r.things), (e) => box.replaceChildren(el("div", { class: "error-box", role: "alert", text: e.message })));
+  return box;
+}
 
 function backupsSection() {
   const box = el("section", { class: "backups", "aria-labelledby": "backups-title" },
@@ -3925,12 +4262,23 @@ function backupsSection() {
       b.error ? el("div", { class: "error-box", role: "alert", text: b.error }) : null,
       el("div", { class: "backup-actions" }, now, said),
       b.backups.length
-        ? el("ul", { class: "backup-list" }, b.backups.map((x) => el("li", {},
-            el("span", { class: "backup-when", text: when(x.made) }),
-            el("span", { class: "muted small", text: `${fileSize(x.size)} · ${x.files} files · ${x.by}` }),
-            el("a", { class: "link-btn", href: `/api/backups/${encodeURIComponent(x.name)}`, download: x.name, text: "Download" }))))
+        ? el("ul", { class: "backup-list" }, b.backups.map((x) => {
+            const look = el("button", { class: "link-btn", type: "button", text: "Bring one thing back" });
+            const li = el("li", {},
+              el("span", { class: "backup-when", text: when(x.made) }),
+              el("span", { class: "muted small", text: `${fileSize(x.size)} · ${x.files} files · ${x.by}` }),
+              el("span", { class: "backup-do" }, look,
+                el("a", { class: "link-btn", href: `/api/backups/${encodeURIComponent(x.name)}`, download: x.name, text: "Download" })));
+            look.addEventListener("click", () => {
+              const open = li.querySelector(".backup-things");
+              if (open) { open.remove(); look.setAttribute("aria-expanded", "false"); return; }
+              look.setAttribute("aria-expanded", "true");
+              li.append(backupThings(x.name));
+            });
+            return li;
+          }))
         : el("p", { class: "muted note", text: "None yet: the first is made tonight, or now with Back up now." }),
-      el("p", { class: "muted small", text: "To bring one back: stop scribe serve, unzip it into the project folder so its config and data folders replace those there, and start the site again." }),
+      el("p", { class: "muted small", text: "To bring back one NPC, note, place, recap or map's pins: Bring one thing back on that night's backup. To bring back all of it: stop scribe serve, unzip it into the project folder so its config and data folders replace those there, and start the site again." }),
     ].filter(Boolean));
   };
   api("/api/backups").then((b) => draw(b), (e) => box.replaceChildren(box.firstChild, el("div", { class: "error-box", role: "alert", text: e.message })));
@@ -4358,7 +4706,7 @@ async function suggestForm({ kind, target = "", now = {}, title, onDone, onCance
 // or a line of a session. (Already there: draw it again, which opens the form.)
 function writeUp(draft) {
   state.draft = draft;
-  const hash = draft.kind === "character" ? draft.target : draft.kind === "npc" ? `npcs/${draft.target}` : placeNote(draft.target) ? "places" : "lore";
+  const hash = draft.kind === "character" ? draft.target : draft.kind === "npc" ? `npcs/${draft.target}` : placeNote(draft.target) ? "places" : itemNote(draft.target) ? "items" : "lore";
   if (decodeURIComponent(location.hash.slice(1)) !== hash) { navigate(hash); return; }
   if (draft.kind === "character") renderProfile(draft.target);
   else if (draft.kind === "npc") renderNpc(draft.target);
@@ -4568,8 +4916,29 @@ async function openWriting(c, section, only, draft = null) {
 // #npcs: everyone the party has met. Stars are each account's own; "important"
 // is one mark for everyone, set by an admin or the DM.
 const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.4l2.6 5.4 5.9.8-4.3 4.1 1.1 5.9L12 16.8l-5.3 2.8 1.1-5.9-4.3-4.1 5.9-.8z"/></svg>';
-const NPC_FILTERS = [["all", "Everyone"], ["starred", "Your stars"], ["important", "Important"]];
-const NPC_SORTS = [["mentioned", "Last mentioned"], ["updated", "Last updated"], ["name", "Name"], ["most", "Most mentioned"]];
+const NPC_FILTERS = [["all", "Everyone"], ["starred", "Your stars"], ["important", "Important"], ["rank", "Bosses"]];
+const NPC_RANKS = [["", "NPC"], ["mini boss", "Mini boss"], ["boss", "Boss"]];
+const rankName = (rank) => (NPC_RANKS.find(([v]) => v === rank) || NPC_RANKS[0])[1];
+const rankBadge = (n) => (n.rank ? el("span", { class: "rank-badge" + (n.rank === "boss" ? " boss" : ""), text: rankName(n.rank) }) : null);
+
+// A boss, a mini boss or a plain NPC: a choice for those who mark the bosses, a badge for the rest.
+function rankPick(n, redraw) {
+  if (!n.can_rank) return rankBadge(n);
+  const pick = el("select", { class: "rank-pick", "aria-label": `What ${n.name} is` },
+    NPC_RANKS.map(([value, label]) => el("option", { value, selected: (n.rank || "") === value }, label)));
+  pick.addEventListener("change", async () => {
+    pick.disabled = true;
+    try {
+      await api(`/api/npcs/${encodeURIComponent(n.id)}/rank`, jsonBody("PUT", { rank: pick.value }));
+      n.rank = pick.value;
+      state.loreNote = { text: pick.value ? `${n.name} is marked a ${pick.value}.` : `${n.name} is a plain NPC again.` };
+      loadNpcs.reset();
+    } catch (e) { state.loreNote = { text: e.message, error: true }; }
+    redraw();
+  });
+  return pick;
+}
+const NPC_SORTS = [["mentioned", "Last mentioned"], ["updated", "Last updated"], ["name", "Name"], ["most", "Most mentioned"], ["described", "Most described"]];
 const NPC_UPDATED = [["", "Any time"], ["today", "Today"], ["week", "In the past week"], ["month", "In the past month"], ["older", "Over a month ago"]];
 const byName = (a, b) => a.name.localeCompare(b.name);
 const NPC_ORDER = {
@@ -4577,7 +4946,35 @@ const NPC_ORDER = {
   updated: (a, b) => (b.updated || "").localeCompare(a.updated || "") || b.last_n - a.last_n || byName(a, b),
   name: byName,
   most: (a, b) => b.moments - a.moments || b.sessions - a.sessions || byName(a, b),
+  described: (a, b) => byDetail(a, b) || byName(a, b),
 };
+// The more the DM takes time over someone or somewhere, the more it matters (lore.py, DETAILED)
+const DETAILED = 3;
+const byDetail = (a, b) => (b.detail || 0) - (a.detail || 0) || (b.described || 0) - (a.described || 0);
+const detailBadge = (x) => (x.detail >= DETAILED ? el("span", { class: "detail-badge", title: "The DM has described this in detail", text: "Described in detail" }) : null);
+
+// When a moment was: its time in the transcript, or the session's notes (they have no time).
+const momentWhen = (m) => m.clock || "notes";
+const momentSource = (m) => `${m.session_title}, ${m.clock || "the notes"}`;
+function momentLink(m, title, npc = null) {
+  return m.notes
+    ? el("a", { class: "link-btn", href: `#sessions/${encodeURIComponent(m.session)}`, title: m.notes }, "Read the notes")
+    : el("button", { class: "link-btn", type: "button", onclick: () => showMoment({ session: m.session, at: m.at, title, npc }, null) }, "Show the moment");
+}
+
+// How someone or somewhere looks, as described in each moment: the fullest first.
+function looksList(seen, more = true) {
+  const looks = seen.filter((m) => m.looks).sort((a, b) => (b.detail || 0) - (a.detail || 0));
+  if (!looks.length) return null;
+  const row = (m) => el("li", {}, el("span", { dir: "auto", text: m.looks }), el("span", { class: "muted small", text: ` ${momentSource(m)}` }));
+  const list = el("ul", { class: "looks-list" }, (more ? looks : looks.slice(0, 1)).map(row));
+  if (!more && looks.length > 1) {
+    const all = el("button", { class: "link-btn", type: "button", onclick: () => { list.replaceChildren(...looks.map(row)); all.remove(); } },
+      `${plural(looks.length - 1, "more description")}`);
+    return el("div", { class: "looks" }, list, all);
+  }
+  return el("div", { class: "looks" }, list);
+}
 
 // A labelled choice in a list's tools: [value, label] pairs, or [a group's label, pairs].
 // The first is the "nothing chosen" one; the box stands out when something else is.
@@ -4671,7 +5068,7 @@ function npcCard(n, redraw, dated = false) {
       n.aliases.length ? el("div", { class: "npc-aliases" }, ...n.aliases.flatMap((a, i) => [i ? ", " : "", el("bdi", { text: a })])) : null,
       el("p", { class: "npc-summary" + (n.summary ? "" : " muted"), dir: "auto", text: n.summary || "Nobody has said who they are yet." }),
       el("span", { class: "npc-meta", text: where })),
-    el("div", { class: "npc-marks" }, starButton(n, redraw), n.important ? el("span", { class: "imp-badge", text: "Important" }) : null));
+    el("div", { class: "npc-marks" }, starButton(n, redraw), rankBadge(n), n.important ? el("span", { class: "imp-badge", text: "Important" }) : null, detailBadge(n)));
 }
 
 async function renderNpcs() {
@@ -4709,6 +5106,7 @@ async function renderNpcs() {
       ? `No NPCs yet. ${data.can_mark ? "Find them in the sessions below, or add one by hand." : "Add the first one, or ask the DM to find them in the sessions."}`
       : narrowed ? "No NPC matches that."
       : state.npcFilter === "starred" ? "You haven't starred anyone yet. Star the NPCs you care about and they gather here, and on your Home."
+      : state.npcFilter === "rank" ? `No NPC is marked a boss or a mini boss yet. ${data.can_rank ? "Open one and choose Boss or Mini boss beside its name." : "The DM or an editor marks them."}`
       : `No NPC is marked important yet. ${data.can_mark ? "Open one and mark it." : "The DM or an admin marks them."}`;
     list.replaceChildren(...[top.length ? group("Important", top) : null,
       rest.length ? group(top.length ? "Everyone else" : NPC_FILTERS.find(([v]) => v === state.npcFilter)[1], rest) : null,
@@ -4774,7 +5172,7 @@ function npcFindBox(data) {
     start.addEventListener("click", () => confirmNpcFind(start));
     box.append(el("div", { class: "form-actions" }, start));
   }
-  box.append(el("p", { class: "muted small", text: "The language model reads each transcript in parts, one call per part, and writes down everyone the party meets." }));
+  box.append(el("p", { class: "muted small", text: "The language model reads each session in parts, one call per part, its notes first, then its transcript, and writes down everyone the party meets: what they do, how they look, and how fully the DM describes them." }));
   return box;
 }
 
@@ -4833,6 +5231,7 @@ async function renderNpc(id) {
   if (n.sessions) facts.push(n.sessions === 1 ? `In ${n.first}` : `In ${plural(n.sessions, "session")}`);
   if (n.sessions > 1) facts.push(`First met in ${n.first}`);
   if (n.edited_by) facts.push(`Last changed by ${n.edited_by}`);
+  if (n.detail >= DETAILED) facts.push("Described in detail by the DM");
 
   const known = el("section", { class: "written" });
   const suggest = async (only = ["details"], draft = null) => {
@@ -4866,18 +5265,20 @@ async function renderNpc(id) {
 
   const groups = new Map();
   for (const m of n.seen) groups.set(m.session_title, [...(groups.get(m.session_title) || []), m]);
+  const looks = looksList(n.seen);
   const moments = el("section", { class: "npc-moments" },
+    looks ? el("h3", { class: "section-label" }, "How they look") : null, looks,
     el("h3", { class: "section-label" }, "In the sessions", n.seen.length ? el("span", { class: "label-meta", text: plural(n.seen.length, "moment") }) : null),
     n.seen.length ? [...groups].map(([title, items]) => el("div", { class: "moment-group" }, el("h4", { text: title }),
       el("ol", { class: "moments" }, items.map((m) => el("li", {},
-        el("span", { class: "clock", text: m.clock }),
+        el("span", { class: "clock" + (m.notes ? " from-notes" : ""), text: momentWhen(m) }),
         el("div", { class: "moment-body" },
           m.what ? el("p", { dir: "auto", text: m.what }) : null,
           m.who && m.who !== n.summary ? el("p", { class: "muted small", dir: "auto", text: m.who }) : null,
           m.quote ? el("blockquote", { class: "rule-quote", dir: "auto", text: m.quote }) : null,
           el("div", { class: "moment-actions" },
-            el("button", { class: "link-btn", type: "button", onclick: () => showMoment({ session: m.session, at: m.at, title: n.name, npc: n.id }, null) }, "Show the moment"),
-            el("button", { class: "link-btn", type: "button", onclick: () => suggest(["details"], { append: `${m.session_title}, ${m.clock}: ${m.what || m.quote}`, source: `${m.session_title}, ${m.clock}` }) },
+            momentLink(m, n.name, n.id),
+            el("button", { class: "link-btn", type: "button", onclick: () => suggest(["details"], { append: `${momentSource(m)}: ${[m.what || m.quote, m.looks].filter(Boolean).join(" ")}`, source: momentSource(m) }) },
               "Add to what we know"))))))))
       : el("p", { class: "muted note", text: "Not found in the transcripts: someone added them by hand." }));
 
@@ -4921,9 +5322,9 @@ async function renderNpc(id) {
 
   box.replaceChildren(el("div", { class: "profile-inner npc-page" },
     el("header", { class: "page-head" },
-      el("div", { class: "eyebrow", text: n.important ? "Important NPC" : "NPC" }),
+      el("div", { class: "eyebrow", text: [n.important ? "Important" : "", n.rank ? rankName(n.rank) : "NPC"].filter(Boolean).join(" ") }),
       el("div", { class: "npc-title" }, el("h2", { dir: "auto", text: n.name }),
-        pencil(`${edit} the name and other spellings`, ["name", "aliases"]), starButton(n, redraw), importantButton(n, redraw)),
+        pencil(`${edit} the name and other spellings`, ["name", "aliases"]), starButton(n, redraw), importantButton(n, redraw), rankPick(n, redraw)),
       n.aliases.length ? el("div", { class: "aliases" }, "Also written ", ...n.aliases.flatMap((a, i) => [i ? ", " : "", el("bdi", { text: a })])) : null,
       facts.length ? el("div", { class: "facts" }, facts.map((f) => el("span", { class: "chip", text: f }))) : null),
     takeLoreNote(),
@@ -4939,20 +5340,37 @@ async function renderNpc(id) {
   if (draft) suggest(draft.only || ["details"], draft);
 }
 
-/* ------------------------------------------------------- places and lore notes */
-// A place is a lore note under Place: the Places page has those, Lore notes the rest.
-// Both are written, reviewed, indexed and undone the same way.
+/* ---------------------------------------------- places, items and lore notes */
+// A place is a lore note under Place, an item one under Item: the Places and Items pages have
+// those, Lore notes the rest. All are written, reviewed, indexed and undone the same way.
 
 const AS_PLACE = { fixed: { topic: "Place" }, labels: { title: "Name", text: "What it's like" },
   prompts: { title: "Solania", text: "Where it is, what it looks like, who lives or rules there, and what the party did there and in which session. Name names." } };
 
+const AS_ITEM = { fixed: { topic: "Item" }, labels: { title: "Name", text: "What it is" },
+  prompts: { title: "The Moonlit Blade", text: "What it is and what it does, what it looks like, who has it now, and where and in which session the party got it." } };
+
 function isPlace(note) { return note.topic === "Place"; }
+function isItem(note) { return note.topic === "Item"; }
+const shelfOf = (note) => (isPlace(note) ? "places" : isItem(note) ? "items" : "lore");
 
 function placeNote(id) { return Boolean(id && state.lore && state.lore.notes.some((n) => n.note === id && isPlace(n))); }
+function itemNote(id) { return Boolean(id && state.lore && state.lore.notes.some((n) => n.note === id && isItem(n))); }
+
+const ITEM_GOT = [["", "All"], ["bought", "Bought"], ["found", "Found"]];
+// who has an item, or where it lies ("in the crypt")
+const hasIt = (who) => (/^(in|at|on|under|inside|near|by|with)\s/i.test(who) ? who : `${who} has it`);
+
+// The words for each of the three pages.
+const SHELVES = {
+  lore: { title: "Lore notes", one: "note", query: "noteQuery", look: null },
+  places: { title: "Places", one: "place", query: "placeQuery", look: AS_PLACE },
+  items: { title: "Items", one: "item", query: "itemQuery", look: AS_ITEM },
+};
 
 async function renderLoreNotes() {
-  const kind = state.view.kind, places = kind === "places", query = places ? "placeQuery" : "noteQuery";
-  pageTitle(places ? "Places" : "Lore notes");
+  const kind = state.view.kind, places = kind === "places", items = kind === "items", shelf = SHELVES[kind], query = shelf.query;
+  pageTitle(shelf.title);
   const box = $("#profile");
   let lore;
   try { loadLore.reset(); lore = await loadLore(); }
@@ -4961,48 +5379,57 @@ async function renderLoreNotes() {
   renderPartyList();
   const draft = takeDraft("note");
   if (draft && draft.target) { state[query] = ""; state.noteTopic = ""; }     // so its card shows
-  const notes = lore.notes.filter((n) => isPlace(n) === places);
+  const notes = lore.notes.filter((n) => shelfOf(n) === kind);
   const slot = el("div"), list = el("div", { class: "rule-list" }), chips = el("div", { class: "cat-row" });
-  const topics = places ? [] : [...new Set(notes.map((n) => n.topic).filter(Boolean))].sort();
-  if (!topics.includes(state.noteTopic)) state.noteTopic = "";
+  // the chips: the notes' topics; on Items, who has them
+  const chipOf = items ? (n) => (n.holder ? n.holder.who : "") : (n) => n.topic, picked = items ? "itemHolder" : "noteTopic";
+  const topics = places ? [] : [...new Set(notes.map(chipOf).filter(Boolean))].sort();
+  if (!topics.includes(state[picked])) state[picked] = "";
   const fill = () => {
     const words = state[query].toLowerCase().split(/\s+/).filter(Boolean);
-    chips.replaceChildren(...["", ...topics].map((t) => el("button", { class: "cat-chip" + (state.noteTopic === t ? " on" : ""), type: "button",
-      "aria-pressed": String(state.noteTopic === t), onclick: () => { state.noteTopic = t; fill(); } }, t || "All")));
-    const shown = notes.filter((n) => (!state.noteTopic || n.topic === state.noteTopic)
-      && words.every((w) => `${n.title} ${n.text}`.toLowerCase().includes(w)));
+    chips.replaceChildren(...["", ...topics].map((t) => el("button", { class: "cat-chip" + (state[picked] === t ? " on" : ""), type: "button",
+      "aria-pressed": String(state[picked] === t), onclick: () => { state[picked] = t; fill(); } }, t || (items ? "Everyone's" : "All"))));
+    const shown = notes.filter((n) => (!state[picked] || chipOf(n) === state[picked]) && (!items || !state.itemGot || n.got === state.itemGot)
+      && words.every((w) => `${n.title} ${n.text} ${n.kind || ""} ${n.holder ? n.holder.who : ""}`.toLowerCase().includes(w)));
     if (NOTE_ORDER[state.noteSort]) shown.sort(NOTE_ORDER[state.noteSort]);     // else newest first, as they come
     list.replaceChildren(...(shown.length ? shown.map(noteCard) : [el("p", { class: "muted note", text: notes.length
-      ? `No ${places ? "place" : "note"} matches that.`
+      ? `No ${shelf.one} matches that.`
       : places ? "No places yet. Add the first one: a town, a temple, a road the party took."
+      : items ? "No items yet. Add the first one: a sword with a name, a key, a letter the party carries."
       : "No notes yet. Write the first one: a faction you met, a legend someone told, something that happened." })]));
   };
   const write = async (from = null) => {
     if (slot.firstChild) return;
-    slot.append(await suggestForm({ kind: "note", look: places ? AS_PLACE : null, draft: from,
-      title: places ? (reviewer() ? "Add a place" : "Add a place for review") : reviewer() ? "Write a lore note" : "Write a lore note for review",
+    slot.append(await suggestForm({ kind: "note", look: shelf.look, draft: from,
+      title: kind === "lore" ? (reviewer() ? "Write a lore note" : "Write a lore note for review")
+        : reviewer() ? `Add ${places ? "a place" : "an item"}` : `Add ${places ? "a place" : "an item"} for review`,
       onCancel: () => slot.replaceChildren(), onDone: (note) => { state.loreNote = note; renderLoreNotes(); } }));
   };
   const search = el("input", { type: "search", class: "rule-search-input", value: state[query], dir: "auto",
-    "aria-label": places ? "Search the places" : "Search the notes", placeholder: places ? "Search the places…" : "Search the notes…" });
+    "aria-label": `Search the ${shelf.one}s`, placeholder: items ? "Search the items, or who has them…" : `Search the ${shelf.one}s…` });
   search.addEventListener("input", () => { state[query] = search.value; fill(); });
   fill();
+  const finder = places ? lore.places : items ? lore.items : null;
   box.replaceChildren(el("div", { class: "profile-inner" },
     el("header", { class: "page-head" },
       el("div", { class: "eyebrow", text: partyName() }),
-      el("h2", { text: places ? "Places" : "Lore notes" }),
+      el("h2", { text: shelf.title }),
       places ? el("p", { class: "muted", text: "Where the party has been or heard of, and what they know of each place: found in the sessions, or written by the players and checked by an admin or the DM. Both chats answer from them." })
-        : el("p", { class: "muted" }, "Factions, legends and events worth remembering, written by the players and checked by an admin or the DM. Both chats answer from them. Places have ",
-          el("a", { href: "#places" }, "their own page"), ".")),
+        : items ? el("p", { class: "muted", text: "What the party has found, been given, used or lost: what each is, how it looks, and who has it now. Found in the sessions, or written by the players and checked by an admin or the DM. Both chats answer from them." })
+        : el("p", { class: "muted" }, "Factions, legends and events worth remembering, written by the players and checked by an admin or the DM. Both chats answer from them. Places and items have ",
+          el("a", { href: "#places" }, "pages"), " ", el("a", { href: "#items" }, "of their own"), ".")),
     takeLoreNote(),
     el("div", { class: "rule-tools" }, el("div", { class: "rule-search" }, search),
-      notes.length > 1 ? toolPick("Sort", places ? PLACE_SORTS : NOTE_SORTS, state.noteSort, (v) => { state.noteSort = v; keepSort("notes", v); fill(); }) : null,
-      el("button", { class: "btn", type: "button", onclick: () => write() }, places ? "Add a place" : "Write a note")),
+      items ? el("fieldset", { class: "segmented", "aria-label": "Bought or found" }, ITEM_GOT.map(([value, label]) =>
+        el("label", {}, el("input", { type: "radio", name: "item-got", value, checked: state.itemGot === value,
+          onchange: () => { state.itemGot = value; fill(); } }), el("span", { text: label })))) : null,
+      notes.length > 1 ? toolPick("Sort", kind === "lore" ? NOTE_SORTS : PLACE_SORTS, state.noteSort, (v) => { state.noteSort = v; keepSort("notes", v); fill(); }) : null,
+      el("button", { class: "btn", type: "button", onclick: () => write() }, places ? "Add a place" : items ? "Add an item" : "Write a note")),
     slot,
     topics.length > 1 ? chips : null,
     list,
     // finding them is the DM's and editors' job, after the list everyone came for
-    places && lore.places && lore.places.can_find ? placeFindBox(lore.places) : null));
+    finder && finder.can_find ? placeFindBox(finder, kind) : null));
   if (draft && draft.target) {
     const card = list.querySelector(`[data-note="${CSS.escape(draft.target)}"]`);
     if (card) { card.suggest(draft); card.scrollIntoView({ block: "start" }); }
@@ -5011,8 +5438,9 @@ async function renderLoreNotes() {
 }
 
 const NOTE_SORTS = [["newest", "Newest"], ["updated", "Last updated"], ["title", "Title"]];
-const PLACE_SORTS = [["newest", "Newest"], ["updated", "Last updated"], ["title", "Name"]];
+const PLACE_SORTS = [["newest", "Newest"], ["updated", "Last updated"], ["title", "Name"], ["described", "Most described"]];
 const NOTE_ORDER = {
+  described: (a, b) => byDetail(a, b) || a.title.localeCompare(b.title),
   updated: (a, b) => (b.updated || "").localeCompare(a.updated || ""),
   title: (a, b) => a.title.localeCompare(b.title),
 };
@@ -5020,42 +5448,54 @@ const NOTE_ORDER = {
 function noteCard(note) {
   const meta = [note.by ? `from ${note.by}` : "found in the sessions", note.added];
   if (note.edited_by) meta.push(`changed by ${note.edited_by}`);
-  const place = isPlace(note), seen = note.seen || [];
-  const finder = place && Boolean(state.lore && state.lore.places && state.lore.places.can_find);
+  const place = isPlace(note), item = isItem(note), seen = note.seen || [], one = place ? "place" : item ? "item" : "note";
+  const finder = (place || item) && Boolean(state.lore && state.lore[place ? "places" : "items"] && state.lore[place ? "places" : "items"].can_find);
   const card = el("article", { class: "rule-card note-card", "data-note": note.note });
   card.suggest = async (draft = null) => {
     if (card.querySelector(".suggest-form")) return;
     let form = null;
-    form = await suggestForm({ kind: "note", look: place ? AS_PLACE : null, target: note.note, now: note, only: ["text"], draft,
-      title: `${reviewer() ? "Change" : "Suggest a change to"} this ${place ? "place" : "note"}`,
+    form = await suggestForm({ kind: "note", look: place ? AS_PLACE : item ? AS_ITEM : null, target: note.note, now: note, only: ["text"], draft,
+      title: `${reviewer() ? "Change" : "Suggest a change to"} this ${one}`,
       onCancel: () => form.remove(), onDone: (n) => { state.loreNote = n; renderLoreNotes(); } });
     card.append(form);
   };
   const actions = [
     el("button", { type: "button", onclick: () => askFresh(`${note.title}: what do we know about it?`) }, "Ask about this"),
     el("button", { type: "button", onclick: () => card.suggest() }, reviewer() ? "Change it" : "Suggest a change")];
-  if (finder && state.lore.notes.filter(isPlace).length > 1) {
-    actions.push(el("button", { type: "button", onclick: () => samePlace(card, note) }, "Same place as…"));
+  if (finder && state.lore.notes.filter((n) => n.topic === note.topic).length > 1) {
+    actions.push(el("button", { type: "button", onclick: () => samePlace(card, note) }, `Same ${one} as…`));
   }
-  const found = place && seen.length > 0;
+  const found = (place || item) && seen.length > 0;
+  if (item && finder) {        // bought or found: the AI's guess, or nobody's yet, set right here
+    for (const got of note.got ? [note.got === "bought" ? "found" : "bought"] : ["bought", "found"]) {
+      actions.push(el("button", { type: "button", onclick: async () => {
+        try { await api(`/api/lore/notes/${encodeURIComponent(note.note)}/got`, jsonBody("PUT", { got })); state.loreNote = { text: `${note.title}: ${got}.` }; }
+        catch (e) { state.loreNote = { text: e.message, error: true }; }
+        loadLore.reset(); renderLoreNotes();
+      } }, `Mark it ${got}`));
+    }
+  }
   if (can("delete_notes") || (finder && note.found)) {
-    // a place found in the sessions is remembered as not one there, so reading them again doesn't bring it back
-    actions.push(confirmButton(el("button", { type: "button", text: found ? "Not a place" : "Delete" }), found ? "Take it off" : "Delete it", async () => {
-      try { await api(`/api/lore/notes/${encodeURIComponent(note.note)}`, { method: "DELETE" }); state.loreNote = { text: found ? `${note.title} is off the Places page.` : "Deleted." }; }
+    // a place or item found in the sessions is remembered as not one there, so reading them again doesn't bring it back
+    actions.push(confirmButton(el("button", { type: "button", text: found ? `Not ${place ? "a place" : "an item"}` : "Delete" }), found ? "Take it off" : "Delete it", async () => {
+      try { await api(`/api/lore/notes/${encodeURIComponent(note.note)}`, { method: "DELETE" }); state.loreNote = { text: found ? `${note.title} is off the ${place ? "Places" : "Items"} page.` : "Deleted." }; }
       catch (e) { state.loreNote = { text: `Could not delete: ${e.message}`, error: true }; }
       loadLore.reset(); loadFocusOptions.reset(); loadMaps.reset();     // its pins came off the maps
       renderLoreNotes();
     }));
   }
   const been = seen.some((m) => m.been);
-  const about = [note.kind, found ? (been ? "the party has been there" : "heard of, not visited yet") : ""].filter(Boolean).join(" · ");
+  const about = [note.kind, place && found ? (been ? "the party has been there" : "heard of, not visited yet") : "",
+    item && note.got ? note.got : "", item && note.holder ? hasIt(note.holder.who) : "",
+    note.detail >= DETAILED ? "described in detail" : ""].filter(Boolean).join(" · ");
   card.append(...[
-    place ? null : el("div", { class: "rule-head" }, el("span", { class: "rule-kind house", text: note.topic || "Other" })),
+    place || item ? null : el("div", { class: "rule-head" }, el("span", { class: "rule-kind house", text: note.topic || "Other" })),
     el("h3", { dir: "auto", text: note.title }),
     about || (note.aliases && note.aliases.length)
       ? el("p", { class: "place-about muted small", dir: "auto" }, about, note.aliases && note.aliases.length ? `${about ? " · " : ""}also written ${note.aliases.join(", ")}` : "")
       : null,
     note.text ? el("p", { class: "rule-text", dir: "auto", text: note.text }) : null,
+    (place || item) && seen.some((m) => m.looks) ? el("div", { class: "place-looks" }, el("h4", { text: "How it looks" }), looksList(seen, false)) : null,
     place ? placeMaps(note) : null,
     place ? placeRoutes(note) : null,
     found ? placeMoments(note, seen) : null,
@@ -5146,20 +5586,21 @@ function placeMoments(note, seen) {
     el("summary", {}, `In the sessions · ${plural(seen.length, "moment")}`),
     [...groups].map(([title, items]) => el("div", { class: "moment-group" }, el("h4", { text: title }),
       el("ol", { class: "moments" }, items.map((m) => el("li", {},
-        el("span", { class: "clock", text: m.clock }),
+        el("span", { class: "clock" + (m.notes ? " from-notes" : ""), text: momentWhen(m) }),
         el("div", { class: "moment-body" },
           m.what ? el("p", { dir: "auto", text: m.what }) : null,
+          m.holder ? el("p", { class: "muted small", dir: "auto", text: hasIt(m.holder) }) : null,
           m.quote ? el("blockquote", { class: "rule-quote", dir: "auto", text: m.quote }) : null,
-          el("div", { class: "moment-actions" },
-            el("button", { class: "link-btn", type: "button", onclick: () => showMoment({ session: m.session, at: m.at, title: note.title }, null) }, "Show the moment")))))))));
+          el("div", { class: "moment-actions" }, momentLink(m, note.title)))))))));
 }
 
-// One place found under two names: this one goes into the one chosen, moments, spellings and all.
+// One place (or item) found under two names: this one goes into the one chosen, moments, spellings and all.
 function samePlace(card, note) {
   if (card.querySelector(".same-place")) return;
-  const others = state.lore.notes.filter((n) => isPlace(n) && n.note !== note.note).sort((a, b) => a.title.localeCompare(b.title));
-  const into = el("select", { "aria-label": `Which place ${note.title} really is` },
-    el("option", { value: "" }, "Choose the same place…"), others.map((n) => el("option", { value: n.note }, n.title)));
+  const one = isItem(note) ? "item" : "place";
+  const others = state.lore.notes.filter((n) => n.topic === note.topic && n.note !== note.note).sort((a, b) => a.title.localeCompare(b.title));
+  const into = el("select", { "aria-label": `Which ${one} ${note.title} really is` },
+    el("option", { value: "" }, `Choose the same ${one}…`), others.map((n) => el("option", { value: n.note }, n.title)));
   const go = el("button", { class: "btn btn-primary", type: "button", disabled: true }, "Merge them");
   const said = el("span", { class: "form-note", role: "status" });
   into.addEventListener("change", () => {
@@ -5182,9 +5623,16 @@ function samePlace(card, note) {
   into.focus();
 }
 
-// Finding places in the sessions, like the NPCs: one LLM call per part of a transcript.
-function placeFindBox(data) {
-  const x = data.extraction || {}, unread = data.sessions - data.sessions_read;
+// Finding places (or items) in the sessions, like the NPCs: one LLM call per part of a session.
+const FIND_WORDS = {
+  places: { one: "place", button: "Find the places in them",
+    about: "The language model reads each session in parts, one call per part, its notes first, then its transcript, and writes down every place the party goes to or hears of, with the moments it comes up and how it looks. Places written by hand get those moments too, and keep what was written." },
+  items: { one: "item", button: "Find the items in them",
+    about: "The language model reads each session in parts, one call per part, its notes first, then its transcript, and writes down every item the party finds, buys, is given, uses or loses: what it is, whether it was bought or found, how it looks, who has it, and how fully the DM describes it. Items written by hand get those moments too, and keep what was written." },
+};
+
+function placeFindBox(data, what = "places") {
+  const x = data.extraction || {}, unread = data.sessions - data.sessions_read, w = FIND_WORDS[what];
   const box = el("div", { class: "extract-box", id: "place-find" });
   if (x.running) {
     const pct = x.calls ? Math.round((100 * (x.calls_done || 0)) / x.calls) : 0;
@@ -5192,28 +5640,28 @@ function placeFindBox(data) {
       el("div", { class: "extract-line" }, el("span", { class: "dot busy" }),
         `Reading ${x.session || "the sessions"}${x.batch ? `, part ${x.batch} of ${x.batches}` : ""}…`),
       el("div", { class: "progress", role: "progressbar", "aria-valuenow": pct, "aria-valuemin": 0, "aria-valuemax": 100 }, el("i", { style: `width:${pct}%` })),
-      el("div", { class: "muted small", text: `${x.calls_done || 0} of ${plural(x.calls || 0, "call")} done · ${plural(x.new || 0, "new place")} so far` }));
-    pollPlaceFind();
+      el("div", { class: "muted small", text: `${x.calls_done || 0} of ${plural(x.calls || 0, "call")} done · ${plural(x.new || 0, `new ${w.one}`)} so far` }));
+    pollPlaceFind(what);
     return box;
   }
   box.append(el("div", { class: "extract-line" }, el("span", { class: "dot" + (unread ? "" : " ok") }),
-    !data.sessions ? "No sessions to read yet." : unread ? `${plural(unread, "session")} not read for places yet.` : "Every session has been read for places."));
+    !data.sessions ? "No sessions to read yet." : unread ? `${plural(unread, "session")} not read for ${what} yet.` : `Every session has been read for ${what}.`));
   if (x.error) box.append(el("p", { class: "note error", text: x.error }));
-  else if (x.finished) box.append(el("p", { class: "note", text: `The last run finished at ${x.finished} and found ${plural(x.new || 0, "new place")}.` }));
+  else if (x.finished) box.append(el("p", { class: "note", text: `The last run finished at ${x.finished} and found ${plural(x.new || 0, `new ${w.one}`)}.` }));
   if (unread) {
-    const start = el("button", { class: "btn btn-primary", type: "button" }, "Find the places in them");
-    start.addEventListener("click", () => confirmPlaceFind(start));
+    const start = el("button", { class: "btn btn-primary", type: "button" }, w.button);
+    start.addEventListener("click", () => confirmPlaceFind(start, what));
     box.append(el("div", { class: "form-actions" }, start));
   }
-  box.append(el("p", { class: "muted small", text: "The language model reads each transcript in parts, one call per part, and writes down every place the party goes to or hears of, with the moments it comes up. Places written by hand get those moments too, and keep what was written." }));
+  box.append(el("p", { class: "muted small", text: w.about }));
   return box;
 }
 
 // It spends the day's LLM calls, so say how many first.
-async function confirmPlaceFind(button) {
+async function confirmPlaceFind(button, what = "places") {
   button.disabled = true;
   let plan;
-  try { plan = await api("/api/places/find", jsonBody("POST", { dry_run: true })); }
+  try { plan = await api(`/api/${what}/find`, jsonBody("POST", { dry_run: true })); }
   catch (e) { button.disabled = false; button.after(el("p", { class: "note error", text: e.message })); return; }
   const go = el("button", { class: "btn btn-primary", type: "button" }, `Start: ${plural(plan.calls, "call")}`);
   button.parentNode.replaceWith(el("div", { class: "form-actions" }, go,
@@ -5221,25 +5669,25 @@ async function confirmPlaceFind(button) {
     el("span", { class: "form-note", text: `${plural(plan.sessions, "session")}. Answers come from ${(state.status && state.status.llm) || "the language model"}.` })));
   go.addEventListener("click", async () => {
     go.disabled = true;
-    try { await api("/api/places/find", jsonBody("POST", {})); }
+    try { await api(`/api/${what}/find`, jsonBody("POST", {})); }
     catch (e) { state.loreNote = { text: e.message, error: true }; }
     renderLoreNotes();
   });
 }
 
 let placeFindTimer = null;
-function pollPlaceFind() {
+function pollPlaceFind(what = "places") {
   clearTimeout(placeFindTimer);
   placeFindTimer = setTimeout(async () => {
     let x;
-    try { x = await api("/api/places/find"); } catch (e) { pollPlaceFind(); return; }
-    const here = state.view.kind === "places";
+    try { x = await api(`/api/${what}/find`); } catch (e) { pollPlaceFind(what); return; }
+    const here = state.view.kind === what;
     if (x.running) {
-      if (here && $("#place-find") && state.lore && state.lore.places) {
-        state.lore.places.extraction = x;
-        $("#place-find").replaceWith(placeFindBox(state.lore.places));
-      } else pollPlaceFind();
-    } else if (here) renderLoreNotes();        // the places it found, and how far it got
+      if (here && $("#place-find") && state.lore && state.lore[what]) {
+        state.lore[what].extraction = x;
+        $("#place-find").replaceWith(placeFindBox(state.lore[what], what));
+      } else pollPlaceFind(what);
+    } else if (here) renderLoreNotes();        // what it found, and how far it got
   }, 3000);
 }
 
@@ -5915,7 +6363,7 @@ function suggestionCard(s, fields, review, all) {
   const labels = fields[s.kind] || {};
   const pending = s.status === "pending";
   const link = s.kind === "character" ? `#${s.target}` : s.kind === "npc" ? (s.target ? `#npcs/${s.target}` : "#npcs")
-    : s.fields.topic === "Place" || placeNote(s.target) ? "#places" : "#lore";
+    : s.fields.topic === "Place" || placeNote(s.target) ? "#places" : s.fields.topic === "Item" || itemNote(s.target) ? "#items" : "#lore";
   const name = s.target ? s.target_name : `New ${KIND_NAME[s.kind].toLowerCase()}: ${s.target_name}`;
   const final = s.accepted_fields || null;          // what went in, when it isn't what was sent
   const keys = Object.keys(labels).filter((k) => k in s.fields || (final && k in final));
@@ -6660,6 +7108,7 @@ async function runSearch() {
   if (seq !== searchSeq2) return;
   const go = (item) => () => {
     if (item.query && item.href === "#places") state.placeQuery = item.query;
+    if (item.query && item.href === "#items") { state.itemQuery = item.query; state.itemHolder = ""; }
     if (item.query && item.href === "#lore") state.noteQuery = item.query;
     closeSearch();
   };
@@ -6916,6 +7365,9 @@ function renameMap(m, heading) {
 // The map itself: the picture and its pins on a stage that zooms and moves inside a window.
 // Pins stay the same size whatever the zoom; their place is a share of the picture's size.
 // around: {prev, next}, the maps the arrows on its sides open.
+// what a line drawn on a map can be (maps.py KINDS), each drawn its own way
+const ROAD_KINDS = { road: "road", track: "track", river: "river", sea: "sea lane", pass: "mountain pass" };
+
 function mapViewer(m, data, places, around = null) {
   let W = m.w || 1600, H = m.h || 1000;
   let s = 1, tx = 0, ty = 0, fit = 1, fitted = true, editing = false, openId = null, gesture = null;
@@ -7089,6 +7541,15 @@ function mapViewer(m, data, places, around = null) {
     if (!t.way) line.push(at(t.ends[1]));
     return { line, of };
   };
+  // the spot `left` along a line from its start
+  const alongBy = (line, left) => {
+    for (let i = 1; i < line.length; i++) {
+      const [a, b] = [line[i - 1], line[i]], d = far(a, b);
+      if (d && d >= left) return [a[0] + (b[0] - a[0]) * left / d, a[1] + (b[1] - a[1]) * left / d];
+      left -= d;
+    }
+    return line[line.length - 1];
+  };
   const middleOf = ({ line, of }) => {
     let left = lengthOf(line) / 2;
     for (let i = 1; i < line.length; i++) {
@@ -7113,10 +7574,12 @@ function mapViewer(m, data, places, around = null) {
         svg.append(svgEl("path", { class: "edge", d }), svgEl("path", { class: "path", d }));
       }
     }
+    const named = [];
     for (const r of [...roads()].sort((a, b) => on.has(a.id) - on.has(b.id))) {     // the lit way on top
-      const d = pathOf(roadLine(r)), lit_ = on.has(r.id) ? " lit" : "";
-      svg.append(svgEl("path", { class: `edge${lit_}`, d }), svgEl("path", { class: `road${lit_}`, d }),
+      const d = pathOf(roadLine(r)), lit_ = on.has(r.id) ? " lit" : "", kind = r.kind ? ` ${r.kind}` : "";
+      svg.append(svgEl("path", { class: `edge${kind}${lit_}`, d }), svgEl("path", { class: `road${kind}${lit_}`, d }),
         svgEl("path", { class: "hit", d, "data-road": r.id }));
+      if (r.name) named.push(r);
     }
     const title = (id) => (places.get(id) || {}).title || "?";
     return [svg, ...[...labels.values()].map(({ t, rs }) => {
@@ -7125,6 +7588,10 @@ function mapViewer(m, data, places, around = null) {
         title: `${title(t.r.from)} to ${title(t.r.to)}: ${rs.map(routeText).join(", ")}` };
       return t.way ? el("button", { ...attrs, type: "button", "data-road": mid.road, "data-route": t.r.id,
         onclick: (e) => { if (e.detail === 0) openRoad(mid.road, t.r.id); } }, text) : el("span", attrs, text);
+    }), ...named.map((r) => {      // a road's name a third of the way along, clear of the trips' times at the middle
+      const line = roadLine(r), at3 = alongBy(line, lengthOf(line) / 3);
+      return el("span", { class: `road-name${r.kind ? ` ${r.kind}` : ""}`, dir: "auto", "aria-hidden": "true",
+        style: `left:${at3[0] * 100}%;top:${at3[1] * 100}%`, text: r.name });
     }), ...(drawMode ? (m.forks || []).map((f) => el("span", { class: "map-fork", "data-fork": f.id,
       style: `left:${f.x * 100}%;top:${f.y * 100}%`, "aria-hidden": "true" })) : [])];
   };
@@ -7157,7 +7624,10 @@ function mapViewer(m, data, places, around = null) {
     const title = (id) => (places.get(id) || {}).title || "?";
     const long = howFar(t ? tripLine(t).line : roadLine(r));
     return [
-      head(t ? `${title(t.r.from)} to ${title(t.r.to)}` : `${endName(r.ends[0])} – ${endName(r.ends[1])}`),
+      head(t ? `${title(t.r.from)} to ${title(t.r.to)}` : r.name || `${endName(r.ends[0])} – ${endName(r.ends[1])}`),
+      r.name || r.kind ? el("p", { class: "small road-kind", dir: "auto" },
+        r.name && t ? el("b", { text: `${r.name}, ` }) : null, `a ${ROAD_KINDS[r.kind || "road"]}`,
+        r.name ? "" : `, ${endName(r.ends[0])} – ${endName(r.ends[1])}`) : null,
       t ? el("p", { class: "road-time", dir: "auto", text: routeText(t.r) }) : el("p", { class: "muted small", text: "No travel time along this road yet." }),
       long ? el("p", { class: "small road-long", text: `${long[0].toUpperCase()}${long.slice(1)} along the road${t ? "" : ", end to end"}, measured on the map.` })
         : data.can_edit && !m.scale ? el("p", { class: "muted small", text: "Say how wide the map is (Change this map, under it) to see how long its roads are." }) : null,
@@ -7168,11 +7638,34 @@ function mapViewer(m, data, places, around = null) {
             `${title(x.r.from)} to ${title(x.r.to)}`),
           el("span", { class: "route-time", dir: "auto", text: routeText(x.r) }))))) : null,
       data.can_routes ? tripForm(r, !t || fresh) : null,
+      data.can_edit ? roadAbout(r) : null,
       data.can_edit ? el("div", { class: "map-pop-edit" },
         el("button", { class: "link-btn", type: "button", onclick: () => startShaping(r) }, "Change its shape"),
+        el("button", { class: "link-btn", type: "button", onclick: () => startCutting(r) }, "Take part of it off"),
         confirmButton(el("button", { class: "link-btn", type: "button", text: "Take the road off" }), "Take it off the map", () => removeRoad(r)),
         el("span", { class: "muted small", text: "Draw a road onto it for a branch." })) : null,
     ].filter(Boolean);
+  };
+
+  // a road's name ("the King's Road") and what it is: a road, a track, a river, a sea lane, a mountain pass
+  const roadAbout = (r) => {
+    const name = el("input", { type: "text", maxlength: 80, dir: "auto", value: r.name || "", placeholder: "the King's Road", "aria-label": "Its name" });
+    const kind = el("select", { "aria-label": "What it is" },
+      Object.entries(ROAD_KINDS).map(([k, label]) => el("option", { value: k, selected: k === (r.kind || "road") }, label[0].toUpperCase() + label.slice(1))));
+    const save = el("button", { class: "btn", type: "submit" }, "Save");
+    const form = el("form", { class: "road-about" },
+      el("label", { class: "field" }, el("span", { text: "Its name" }), name),
+      el("label", { class: "field" }, el("span", { text: "What it is" }), kind), save);
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      save.disabled = true;
+      try {
+        await refresh(await api(`/api/maps/${m.id}/roads/${r.id}`, jsonBody("PUT", { name: name.value, kind: kind.value })));
+        tell(name.value.trim() ? `Saved: ${name.value.trim()}, a ${ROAD_KINDS[kind.value]}.` : `Saved: a ${ROAD_KINDS[kind.value]}.`);
+        openRoad(r.id);
+      } catch (err) { tell(`Not saved: ${err.message}`, true); save.disabled = false; }
+    });
+    return form;
   };
 
   // -- a road's shape: drag a bend to move it, or a dot between two to bend it there; a bend tapped
@@ -7285,6 +7778,64 @@ function mapViewer(m, data, places, around = null) {
     else box.append(el("button", { class: "link-btn", type: "button", onclick: () => { show(); box.querySelector("input").focus(); } }, "Add a travel time along it"));
     return box;
   };
+  // -- part of a road taken off: click where the part begins, then where it ends (on one of its ends
+  // takes it off to there). What's left stays, each piece ending at the cut.
+  let cutting = null;           // {road: id, from: [x, y] | null, hover: [x, y] | null}
+  const posOn = (line, p) => {  // where on the line p is nearest: the stretch it's on, how far along, the spot
+    let best = null;
+    for (let k = 0; k + 1 < line.length; k++) {
+      const [a, b] = [line[k], line[k + 1]], dx = (b[0] - a[0]) * W, dy = (b[1] - a[1]) * H, full = dx * dx + dy * dy;
+      const t = full ? Math.min(1, Math.max(0, ((p[0] - a[0]) * W * dx + (p[1] - a[1]) * H * dy) / full)) : 0;
+      const q = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+      if (!best || far(q, p) < far(best.q, p)) best = { k, t, q };
+    }
+    return best;
+  };
+  const stretchOf = (line, a, b) => {  // the line between two spots on it
+    let [p, q] = [posOn(line, a), posOn(line, b)];
+    if (q.k + q.t < p.k + p.t) [p, q] = [q, p];
+    return [p.q, ...line.slice(p.k + 1, q.k + 1), q.q];
+  };
+  const cutRoad = () => cutting && roads().find((x) => x.id === cutting.road);
+  const cutCard = (r) => [
+    head(r.name || `${endName(r.ends[0])} – ${endName(r.ends[1])}`),
+    el("p", { class: "small", text: cutting.from
+      ? "Now click where the part to take off ends: on the road, or on one of its ends to take it off to there."
+      : "Click the road where the part to take off begins: on the road, or on one of its ends." }),
+    el("p", { class: "muted small", text: "Only that stretch goes; the rest of the road stays, ending where you cut it. Escape stops." }),
+    el("div", { class: "form-actions" },
+      cutting.from ? el("button", { class: "btn", type: "button", onclick: () => { cutting.from = null; card.replaceChildren(...cutCard(r)); drawDraft(); } }, "Start again") : null,
+      el("button", { class: "btn", type: "button", onclick: () => { const id = r.id; stopCutting(); openRoad(id); } }, "Cancel")),
+  ];
+  const startCutting = (r) => {
+    if (shaping) stopShaping();
+    cutting = { road: r.id, from: null, hover: null };
+    lit = { way: [r.id], ends: r.ends };
+    view.classList.add("editing");
+    card.replaceChildren(...cutCard(r));
+    drawPins(); drawDraft();
+    tell("");
+  };
+  const stopCutting = () => {
+    cutting = null;
+    view.classList.toggle("editing", editing || drawMode);
+    snapDot.hidden = true;
+    drawDraft();
+  };
+  const cutAt = async (cx, cy) => {
+    const r = cutRoad();
+    if (!r) return stopCutting();
+    const free = spot(cx, cy), q = nearestOn(roadLine(r), [free.x, free.y]);
+    if (far(q, [free.x, free.y]) * s > 40) return tell("Click on the road itself.", true);
+    if (!cutting.from) { cutting.from = q; card.replaceChildren(...cutCard(r)); drawDraft(); return; }
+    const body = { start: cutting.from, end: q };
+    try {
+      await refresh(await api(`/api/maps/${m.id}/roads/${r.id}/cut`, jsonBody("POST", body)));
+      stopCutting(); closeCard();
+      tell("That part of the road is off the map.");
+    } catch (e) { tell(`Not taken off: ${e.message}`, true); }
+  };
+
   const removeRoad = async (r) => {
     try { await refresh(await api(`/api/maps/${m.id}/roads/${r.id}`, { method: "DELETE" })); closeCard(); tell("The road is off the map."); }
     catch (e) { tell(`Not taken off: ${e.message}`, true); }
@@ -7310,6 +7861,11 @@ function mapViewer(m, data, places, around = null) {
     draft.replaceChildren();
     const line = drawing ? [...drawing.line, ...(drawing.hover ? [drawing.hover] : [])] : [];
     if (line.length > 1) { const d = pathOf(line); draft.append(svgEl("path", { class: "edge", d }), svgEl("path", { class: "draft", d })); }
+    const r = cutRoad();
+    if (r && cutting.from) {
+      const d = pathOf(stretchOf(roadLine(r), cutting.from, cutting.hover || cutting.from));
+      draft.append(svgEl("path", { class: "edge", d }), svgEl("path", { class: "cut", d }));
+    }
   };
   const drawTools = () => {
     endBtn.hidden = undoBtn.hidden = hint.hidden = !drawMode;
@@ -7356,6 +7912,14 @@ function mapViewer(m, data, places, around = null) {
   };
   const hover = (e) => {
     if (e.target.closest(".map-pop, .map-nav")) { snapDot.hidden = true; return; }
+    const cut = cutRoad();
+    if (cut) {
+      const free = spot(e.clientX, e.clientY), q = nearestOn(roadLine(cut), [free.x, free.y]);
+      snapDot.hidden = false; snapDot.classList.add("joins");
+      snapDot.style.left = `${q[0] * 100}%`; snapDot.style.top = `${q[1] * 100}%`;
+      cutting.hover = q; drawDraft();
+      return;
+    }
     const hit = hitAt(e.target, e.clientX, e.clientY);
     snapDot.hidden = false;
     snapDot.classList.toggle("joins", !hit.open);
@@ -7401,7 +7965,8 @@ function mapViewer(m, data, places, around = null) {
           centreOn({ x: mid[0], y: mid[1] }, s);
           openRoad(r.id);
           card.querySelector("button")?.focus();
-        } }, `${endName(r.ends[0])} – ${endName(r.ends[1])}`), long ? el("span", { class: "muted", text: long }) : null);
+        } }, r.name || `${endName(r.ends[0])} – ${endName(r.ends[1])}`),
+          el("span", { class: "muted", text: [r.kind ? ROAD_KINDS[r.kind] : "", long].filter(Boolean).join(", ") }));
       })));
     roadList.open = open;
   };
@@ -7413,6 +7978,7 @@ function mapViewer(m, data, places, around = null) {
     el("span", { class: "pin-mark", "aria-hidden": "true" }), el("span", { class: "pin-label", dir: "auto", text: pinName(p) })));
   const closeCard = () => {
     if (shaping) stopShaping();
+    if (cutting) stopCutting();
     openId = null; lit = null; card.hidden = true; card.replaceChildren();
     layer.querySelector(".map-pin.new")?.remove();
     drawPins();
@@ -7442,6 +8008,8 @@ function mapViewer(m, data, places, around = null) {
       head(pinName(p)),
       about ? el("p", { class: "muted small", dir: "auto", text: about }) : null,
       text ? el("p", { class: "map-pop-text", dir: "auto", text }) : n ? el("p", { class: "muted small", text: "Nothing written about it yet." }) : null,
+      seen.some((x) => x.looks) ? el("p", { class: "map-pop-text muted small", dir: "auto",
+        text: [...seen].filter((x) => x.looks).sort((a, b) => (b.detail || 0) - (a.detail || 0))[0].looks }) : null,
       n && (data.routes || []).some((r) => r.from === n.note || r.to === n.note) ? el("p", { class: "small map-pop-routes" },
         el("b", { text: "Travel: " }), (data.routes || []).filter((r) => r.from === n.note || r.to === n.note)
           .map((r) => `${(places.get(r.from === n.note ? r.to : r.from) || {}).title || "?"} ${routeText(r)}`).join(" · ")) : null,
@@ -7559,7 +8127,7 @@ function mapViewer(m, data, places, around = null) {
     }
   });
   view.addEventListener("pointermove", (e) => {
-    if (drawMode && !pointers.size && e.pointerType === "mouse") hover(e);
+    if ((drawMode || cutting) && !pointers.size && e.pointerType === "mouse") hover(e);
     if (!pointers.has(e.pointerId) || !gesture) return;
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (gesture.pinch) {
@@ -7614,6 +8182,7 @@ function mapViewer(m, data, places, around = null) {
     if (shaping && g.moved < 5 && !g.pin && !g.road) return;      // a tap beside the road: still shaping it
     if (g.drag && g.at) return movePin(g.pin, g.at);
     if (g.moved >= 5) return;
+    if (cutting) return cutAt(g.x, g.y);
     if (drawMode) return drawAt(g.target, g.x, g.y);
     if (g.pin) return openPin(g.pin);
     if (editing) return newPin(spot(e.clientX, e.clientY));
@@ -7633,7 +8202,7 @@ function mapViewer(m, data, places, around = null) {
     zoomAt(s * Math.exp(-e.deltaY * (e.deltaMode === 1 ? 0.05 : 0.0015)), e.clientX - r.left, e.clientY - r.top);
   }, { passive: false });
   view.addEventListener("dblclick", (e) => {
-    if (editing || drawMode || shaping || e.target.closest(".map-pop, .map-pin, .map-nav")) return;
+    if (editing || drawMode || shaping || cutting || e.target.closest(".map-pop, .map-pin, .map-nav")) return;
     const r = rect();
     zoomAt(s * 2, e.clientX - r.left, e.clientY - r.top);
   });
@@ -7649,6 +8218,7 @@ function mapViewer(m, data, places, around = null) {
       }
       if (e.key === "Delete" || e.key === "Backspace") { dropBend(i); e.preventDefault(); return; }
     }
+    if (cutting && e.key === "Escape") { const id = cutting.road; stopCutting(); openRoad(id); e.preventDefault(); return; }
     if (drawMode && !e.target.closest(".map-pop, .route-label")) {     // drawing: Escape lets go of the road, then stops
       const keys = { Escape: () => (drawing ? ((drawing = null), drawTools(), drawDraft()) : setMode("")),
                      Backspace: () => undoPoint(), Enter: () => endInOpen() };
@@ -7805,14 +8375,14 @@ function mapEditBox(m, data, places) {
 /* ---------------------------------------------------------------- routing */
 
 // The address bar holds the page: "" is Home, #chat, #companions, #comics, #comics/<id>, #rules,
-// #rules/sessions, #rules/book/<id>[/<n>], #npcs, #npcs/<id>, #places, #maps, #maps/<id>[/<pin>], #lore, #sessions, #library, #glossary, #plans[/<id>],
+// #rules/sessions, #rules/book/<id>[/<n>], #npcs, #npcs/<id>, #places, #items, #maps, #maps/<id>[/<pin>], #lore, #sessions, #library, #glossary, #plans[/<id>],
 // #suggestions, #people, #privileges, or #<character>.
 function applyView() {
   const v = state.view, chat = v.kind === "chat", home = v.kind === "home";
   // the question box stays under the sessions, where clicking one fills it in
   $("#thread").hidden = !chat; $("#composer").hidden = !chat && !home && v.kind !== "sessions"; $("#profile").hidden = chat;
   // Home and the shelf of books have nothing for the side panel
-  const bare = home || ["people", "privileges", "suggestions", "tasks", "npcs", "places", "maps", "map", "recaps", "lore", "plans", "library", "glossary", "sessions", "art"].includes(v.kind) || (v.kind === "rules" && v.page === "books");
+  const bare = home || ["people", "privileges", "suggestions", "tasks", "npcs", "places", "items", "maps", "map", "recaps", "lore", "plans", "library", "glossary", "sessions", "art"].includes(v.kind) || (v.kind === "rules" && v.page === "books");
   app.classList.toggle("bare", bare);
   $("#open-catalog").hidden = bare;
   if (bare) closePanels();
@@ -7882,6 +8452,7 @@ async function route() {
     : hash.startsWith("npcs/") ? { kind: "npc", id: hash.slice(5) }
     : hash === "lore" ? { kind: "lore" }
     : hash === "places" ? { kind: "places" }
+    : hash === "items" ? { kind: "items" }
     : hash === "maps" ? { kind: "maps" }
     : hash === "recaps" || hash.startsWith("recaps/") ? { kind: "recaps", id: decodeURIComponent(hash.slice(7)) || null }
     : hash.startsWith("maps/") ? { kind: "map", id: hash.split("/")[1], pin: hash.split("/")[2] || null }
@@ -7936,7 +8507,7 @@ async function route() {
   }
   if (state.view.kind === "npcs") return renderNpcs();
   if (state.view.kind === "npc") return renderNpc(state.view.id);
-  if (state.view.kind === "lore" || state.view.kind === "places") return renderLoreNotes();
+  if (["lore", "places", "items"].includes(state.view.kind)) return renderLoreNotes();
   if (state.view.kind === "maps") return renderMaps();
   if (state.view.kind === "recaps") return renderRecaps(state.view.id);
   if (state.view.kind === "map") return renderMap(state.view.id, state.view.pin);
@@ -7984,6 +8555,7 @@ async function refreshStatus() {
     $("#suggest-badge").textContent = waiting || "";
     $("#suggest-link").title = lore.review ? `${plural(lore.pending || 0, "suggestion")} waiting for you`
       : waiting ? `${plural(waiting, "new answer")} to what you sent` : "What you've suggested";
+    $("#question").placeholder = PLACEHOLDER[state.scope] + questionsLeft();
     const plans = s.plans || {}, planNews = (plans.news || 0) + (plans.waiting || 0);
     $("#plans-link").hidden = !plans.open;
     $("#plans-badge").hidden = !planNews;
@@ -8136,6 +8708,14 @@ function wire() {
     applyTheme(THEMES[(THEMES.indexOf(now) + 1) % THEMES.length]);
   });
   applyTheme(document.documentElement.dataset.theme || "system");
+  confirmButton($("#sign-out-elsewhere"), "Sign out the others", async () => {
+    const b = $("#sign-out-elsewhere");
+    b.className = "link-btn";
+    try {
+      await api("/api/me/sign-out-elsewhere", { method: "POST" });
+      b.textContent = "Signed out everywhere else";
+    } catch (e) { b.textContent = `Not done: ${e.message}`; }
+  });
   // the page open now, as the one a new task asks the players to look at
   $("#give-task").addEventListener("click", () => {
     const here = decodeURIComponent(location.hash.slice(1));

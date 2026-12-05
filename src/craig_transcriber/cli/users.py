@@ -12,6 +12,7 @@ What the DM, editors and members may do is set on the site's Privileges page.
     scribe users character Seif vaelor # who Seif plays: their Home and Vaelor's page are theirs
     scribe users email Seif seif@gmail.com   # where tasks given to Seif are sent (none takes it away)
     scribe users passwd Seif           # a new password (signs Seif out everywhere)
+    scribe users signout Seif          # sign Seif out everywhere, the password kept (a lost phone)
     scribe users remove Seif
     scribe users list
 
@@ -65,6 +66,7 @@ def main(argv: list[str] | None = None) -> None:
     mail.add_argument("name")
     mail.add_argument("address", help="their email address, e.g. seif@gmail.com; none takes it away")
     sub.add_parser("passwd", help="set a new password").add_argument("name")
+    sub.add_parser("signout", help="sign someone out everywhere, keeping their password (a lost phone)").add_argument("name")
     sub.add_parser("remove", help="take someone's login away").add_argument("name")
     sub.add_parser("list", help="who can sign in")
     args = parser.parse_args(argv)
@@ -121,6 +123,9 @@ def main(argv: list[str] | None = None) -> None:
     elif args.action == "passwd":
         users[key].password = hash_password(ask_password(users[key].name))
         done = f"New password set for {users[key].name}; their other sign-ins are ended."
+    elif args.action == "signout":
+        users[key].sign_outs += 1
+        done = f"{users[key].name} is signed out everywhere; their password is the same."
     else:
         done = f"Removed {users.pop(key).name}."
         if not users:

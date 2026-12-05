@@ -26,6 +26,18 @@ from .index import Index
 from .models import Embedder, Reranker
 
 RRF_K = 60  # the usual constant: rank 1 scores 1/61, rank 10 scores 1/70
+# Facts the group settled from a session's notes (settle.py) are the final word on what happened:
+# they rank above a transcript passage that matches as well. The notes themselves complete the
+# transcript (right names, what it missed), so they rank a little above it too.
+KIND_WEIGHT = {"settled": 1.3}
+NOTES_WEIGHT = 1.15
+NOTE_KINDS = ("md", "txt", "pdf", "docx", "html")
+
+
+def weight(p: Passage) -> float:
+    if p.kind in NOTE_KINDS and p.collection != "rules" and "/sessions/" in f"/{p.doc_id}":
+        return NOTES_WEIGHT
+    return KIND_WEIGHT.get(p.kind, 1.0)
 
 
 @dataclass
@@ -103,12 +115,14 @@ class Retriever:
             hit = fused.setdefault(i, Hit(self.index.passages[i], 0.0, query=query))
             hit.keyword = s
             hit.score += 1 / (RRF_K + rank)
+        for hit in fused.values():
+            hit.score *= weight(hit.passage)
         shortlist = sorted(fused.values(), key=lambda h: h.score, reverse=True)[:candidates]
 
         if self.reranker is not None and shortlist:
             scores = self.reranker.score(query, [h.passage.embed_text() for h in shortlist])
             for hit, s in zip(shortlist, scores):
                 hit.rerank = float(s)
-                hit.score = float(s)
+                hit.score = float(s) * weight(hit.passage)
             shortlist.sort(key=lambda h: h.score, reverse=True)
         return shortlist[:k]

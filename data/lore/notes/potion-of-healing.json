@@ -1,0 +1,49 @@
+{
+ "note": "potion-of-healing",
+ "topic": "Item",
+ "title": "potion of healing",
+ "text": "A magical potion that restores hit points when drunk.",
+ "aliases": [
+  "بوشن هيلينج",
+  "بوشن"
+ ],
+ "kind": "potion",
+ "seen": [
+  {
+   "session": "2026-06-27",
+   "session_title": "Session 2026-06-27",
+   "at": 35064.0,
+   "clock": "09:44:24",
+   "what": "It is dropped from the split box after Lord Riven Blackford cuts the box in half.",
+   "quote": "بوشن هيلينج وما يعادل مقدار متين جولد",
+   "looks": "",
+   "detail": 1,
+   "holder": "the party"
+  },
+  {
+   "session": "2026-06-29",
+   "session_title": "Session 2026-06-29",
+   "at": 721.0,
+   "clock": "00:12:01",
+   "what": "Vaelor mentioned using a potion of healing to recover from his injuries.",
+   "quote": "طيب انا هجغل بوشن اوف هييلينج واضح كده",
+   "looks": "",
+   "detail": 1,
+   "holder": "Vaelor"
+  },
+  {
+   "session": "2026-06-29",
+   "session_title": "Session 2026-06-29",
+   "at": 9469.0,
+   "clock": "02:37:49",
+   "what": "Kael hands a potion of healing to Thalion as a free item interaction.",
+   "quote": "لو هرمي بوشن هيتحسب الدروب للبوشن",
+   "looks": "",
+   "detail": 1,
+   "holder": "Thalion"
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-04"
+}

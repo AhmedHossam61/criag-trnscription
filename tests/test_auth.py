@@ -244,3 +244,80 @@ def test_admins_see_how_the_site_is_doing(engine, archive):
         (npcs / "bad.json").write_text('{"id": "bad", "name": "Valthoraak"}', encoding="utf-8")   # fixed by hand
         assert admin.get("/api/health").json()["broken"] == []
         _write_json(npcs / "bad.json", {"id": "bad", "name": "Valthoraak"})
+
+
+def test_a_lost_phone_is_signed_out_without_a_new_password(engine, archive, tmp_path, capsys):
+    path = make_users(archive, Ahmed=("admin", "keeper-of-lore"), Seif=("member", "modmen-rules"))
+    clients = [TestClient(create_app(engine, warm_up=False)) for _ in range(4)]
+    admin, phone, laptop, desk = clients
+    sign_in(admin, "Ahmed", "keeper-of-lore")
+    for c in (phone, laptop, desk):
+        sign_in(c, "Seif", "modmen-rules")
+    before = auth.Auth(path, archive.root / "data" / ".session_secret").token(load_users(path)["seif"])
+
+    # Seif, at his laptop: the others end, this one goes on
+    assert laptop.post("/api/me/sign-out-elsewhere").json() == {"signed_out": "Seif"}
+    assert laptop.get("/api/status").status_code == 200
+    assert phone.get("/api/status").status_code == 401 and desk.get("/api/status").status_code == 401
+    assert load_users(path)["seif"].sign_outs == 1
+
+    # an admin ends them all; the password still works
+    assert laptop.post("/api/users/Seif/sign-out").status_code == 403
+    assert admin.post("/api/users/Seif/sign-out").json() == {"signed_out": "Seif"}
+    assert laptop.get("/api/status").status_code == 401
+    assert sign_in(phone, "Seif", "modmen-rules").status_code == 303 and phone.get("/api/status").status_code == 200
+    assert admin.get("/api/status").status_code == 200                       # nobody else is touched
+    assert admin.post("/api/users/Nobody/sign-out").status_code == 404
+    assert auth.Auth(path, archive.root / "data" / ".session_secret").user_for(before) is None
+
+    users_cli.main(["--config", str(write_config(tmp_path, path)), "signout", "seif"])
+    assert "signed out everywhere" in capsys.readouterr().out and load_users(path)["seif"].sign_outs == 3
+    assert phone.get("/api/status").status_code == 401
+
+
+def write_config(tmp_path, users):
+    config = tmp_path / "rag.toml"
+    config.write_text(f'[server]\nusers = "{users.as_posix()}"\n', encoding="utf-8")
+    return config
+
+
+def test_the_site_can_go_on_a_phones_home_screen(engine, archive):
+    """E13: the manifest and icons load before anyone signs in (the sign-in page is what gets installed)."""
+    make_users(archive, Ahmed=("admin", "keeper-of-lore"))
+    with TestClient(create_app(engine, warm_up=False)) as c:
+        m = c.get("/manifest.webmanifest")
+        assert m.status_code == 200 and m.headers["content-type"].startswith("application/manifest+json")
+        m = m.json()
+        assert (m["display"], m["start_url"]) == ("standalone", "/")
+        assert {i["sizes"] for i in m["icons"]} == {"192x192", "512x512"}
+        icon = c.get(m["icons"][1]["src"])
+        assert icon.status_code == 200 and icon.content[:8] == b"\x89PNG\r\n\x1a\n"
+        from PIL import Image
+        import io
+        assert Image.open(io.BytesIO(icon.content)).size == (512, 512)
+        assert c.get("/app-icon?size=77").status_code == 404
+        page = c.get("/login").text
+        assert 'rel="manifest"' in page and 'rel="apple-touch-icon"' in page
+
+
+def test_each_player_has_a_share_of_the_days_questions(engine, archive):
+    """E5: one long chat can't use up the party's day; the DM (Ask beyond the daily share) and admins can go on."""
+    make_users(archive, Ahmed=("admin", "keeper-of-lore"), Seif=("member", "modmen-rules"), Hazem=("dm", "runs-the-world"))
+    app = create_app(engine, warm_up=False)
+    with TestClient(app) as admin, TestClient(app) as seif, TestClient(app) as hazem:
+        sign_in(admin, "Ahmed", "keeper-of-lore"), sign_in(seif, "Seif", "modmen-rules"), sign_in(hazem, "Hazem", "runs-the-world")
+        assert seif.put("/api/usage/share", json={"share": 2}).status_code == 403
+        assert admin.put("/api/usage/share", json={"share": 2}).json()["share"] == 2
+        assert admin.put("/api/usage/share", json={"share": -1}).status_code == 422
+        ask = {"question": "Who is Valthoraak?", "history": [], "mode": "single", "scope": "story"}
+        for _ in range(2):
+            assert seif.post("/api/chat", json=ask).status_code == 200
+        assert seif.get("/api/status").json()["questions"] == {"asked": 2, "share": 2, "left": 0}
+        refused = seif.post("/api/chat", json=ask)
+        assert refused.status_code == 429 and "your 2 questions" in refused.json()["detail"]
+        for _ in range(3):
+            assert hazem.post("/api/chat", json=ask).status_code == 200         # the DM asks on
+        assert hazem.get("/api/status").json()["questions"]["left"] is None
+        assert admin.get("/api/health").json()["usage"]["asked"] == {"Hazem": 3, "Seif": 2}
+        admin.put("/api/usage/share", json={"share": 0})                           # no limit
+        assert seif.post("/api/chat", json=ask).status_code == 200

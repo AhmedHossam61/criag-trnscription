@@ -40,7 +40,7 @@ COPY = ("config", "assets", "data/lore", "data/Maps", "data/plans", "data/rules"
 WIDTHS = {"computer": (1280, 800), "phone": (390, 844)}
 # the pages, as the address bar holds them (app.js applyView); "{x}" is the first one there is
 PAGES = ["", "chat", "companions", "comics", "comics/{comic}", "rules", "rules/sessions", "rules/book/{book}",
-         "npcs", "npcs/{npc}", "places", "maps", "maps/{map}", "lore", "sessions", "library", "glossary", "plans",
+         "npcs", "npcs/{npc}", "places", "items", "maps", "maps/{map}", "lore", "sessions", "library", "glossary", "plans",
          "tasks", "suggestions", "people", "privileges", "{character}"]
 SETTLE_S, MOST_S = 0.7, 15.0
 

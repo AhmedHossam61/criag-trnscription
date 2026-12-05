@@ -1,0 +1,36 @@
+{
+ "note": "fae-sac-glands",
+ "topic": "Item",
+ "title": "Fae Sac glands",
+ "text": "Glands obtained as loot from the fight against orcs and dire wolves.",
+ "aliases": [],
+ "kind": "wondrous item",
+ "seen": [
+  {
+   "session": "notes-1",
+   "session_title": "Session 1",
+   "at": null,
+   "clock": "",
+   "notes": "Session 1 - 2026-06-01",
+   "what": "They were collected as part of the loot.",
+   "quote": "The loot was 2 Fae Sac glands",
+   "looks": "",
+   "detail": 1,
+   "holder": "the party"
+  },
+  {
+   "session": "undated-session",
+   "session_title": "Session 12",
+   "at": 0.0,
+   "clock": "00:00:00",
+   "what": "Mentioned as part of known items.",
+   "quote": "",
+   "looks": "",
+   "detail": 0,
+   "holder": ""
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-04"
+}

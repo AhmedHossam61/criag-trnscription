@@ -20,8 +20,8 @@ import time
 from pathlib import Path
 
 VISIT_GAP = 2 * 60 * 60          # seconds away before the next look starts a new visit
-KINDS = ("sessions", "npcs", "places", "comics", "levels", "changes")
-LABELS = {"sessions": "Sessions", "npcs": "NPCs", "places": "Places", "comics": "Comics",
+KINDS = ("sessions", "npcs", "places", "items", "comics", "levels", "changes")
+LABELS = {"sessions": "Sessions", "npcs": "NPCs", "places": "Places", "items": "Items", "comics": "Comics",
           "levels": "Level-ups", "changes": "Accepted suggestions"}
 SHOWN = 8                        # of each kind; the rest are counted
 

@@ -1,0 +1,26 @@
+{
+ "note": "magic-items",
+ "topic": "Item",
+ "title": "magic items",
+ "text": "Items or items related to magic discussed or queried in the conversation.",
+ "aliases": [
+  "سحر"
+ ],
+ "kind": "magical items",
+ "seen": [
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 19, part 1 (2026-11-21)",
+   "at": 8803.219,
+   "clock": "02:26:43",
+   "what": "They are discussed or spoken of in the conversation.",
+   "quote": "أنت ما عندكش معلومات كفاية",
+   "looks": "",
+   "detail": 0,
+   "holder": "the party"
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-04"
+}

@@ -91,3 +91,52 @@ def prune_weekly(cache_dir: Path, stop: threading.Event) -> None:
     while not stop.wait(wait):
         prune(cache_dir)
         wait = 7 * DAY
+
+
+ICON_SIZES = (180, 192, 512)       # the iPhone's home screen, and Android's two
+ICON_GROUND = (18, 20, 25)         # the dark theme's page (#121419)
+
+
+def app_icon(emblem: Path | None, size: int, cache_dir: Path, letter: str = "") -> Path | None:
+    """A square PNG for a phone's home screen: the emblem, a little in from the edges (phones cut the
+    corners round) on the dark page colour; with no emblem, the party's first letter. None without Pillow."""
+    if size not in ICON_SIZES:
+        raise ValueError(f"icons come in {', '.join(map(str, ICON_SIZES))}")
+    try:
+        from PIL import Image, ImageDraw, ImageFont, ImageOps
+    except ImportError:
+        return None
+    if emblem is not None:
+        st = emblem.stat()
+        source = f"{emblem.resolve()}|{st.st_mtime_ns}|{st.st_size}"
+    else:
+        source = f"letter|{letter}"
+    out = cache_dir / f"icon-{size}-{hashlib.sha1(source.encode()).hexdigest()[:12]}.png"
+    if out.exists():
+        _used(out)
+        return out
+    with _lock:
+        if out.exists():
+            return out
+        icon = Image.new("RGB", (size, size), ICON_GROUND)
+        inner = round(size * 0.72)              # Android's round mask keeps the middle 80%
+        if emblem is not None:
+            try:
+                with Image.open(emblem) as im:
+                    im = ImageOps.exif_transpose(im).convert("RGBA")
+                    im.thumbnail((inner, inner), Image.LANCZOS)
+                    icon.paste(im, ((size - im.width) // 2, (size - im.height) // 2), im)
+            except OSError:
+                emblem = None
+        if emblem is None:
+            draw = ImageDraw.Draw(icon)
+            try:
+                font = ImageFont.truetype("georgia.ttf", inner)
+            except OSError:
+                font = ImageFont.load_default(size=inner) if hasattr(ImageFont, "load_default") else None
+            draw.text((size / 2, size / 2), (letter or "L")[:1].upper(), fill=(211, 174, 116), font=font, anchor="mm")
+        cache_dir.mkdir(parents=True, exist_ok=True)
+        tmp = out.with_name(f"{out.stem}.{os.getpid()}.tmp")
+        icon.save(tmp, "PNG", optimize=True)
+        tmp.replace(out)
+    return out

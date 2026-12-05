@@ -1,0 +1,85 @@
+{
+ "note": "echo-shard",
+ "topic": "Item",
+ "title": "echo shard",
+ "text": "Crystals emitting a celestial-like magic source, similar to the ones growing outside the watchtower.",
+ "aliases": [
+  "shards",
+  "كريستالتين",
+  "الكريستالات",
+  "شارد",
+  "ال shard"
+ ],
+ "kind": "wondrous item",
+ "seen": [
+  {
+   "session": "2026-06-29",
+   "session_title": "Session 2026-06-29",
+   "at": 6254.0,
+   "clock": "01:44:14",
+   "what": "Found in the room and on the living armor, identified by Thalion.",
+   "quote": "أن الكريستالز دي بنفس نوع الماجيك اللي كان طالع من الكريستالز",
+   "looks": "Crystals of different colors, emitting a magic similar to celestial magic.",
+   "detail": 2,
+   "holder": "the party"
+  },
+  {
+   "session": "nzvn2MK67jmS",
+   "session_title": "Session 2026-07-04",
+   "at": 89.53,
+   "clock": "00:01:29",
+   "what": "They are dropped by the defeated Warden, and Thalion picks them up for the shared loot.",
+   "quote": "وما بيبقاش منه غير قطعتين كريستاليتين",
+   "looks": "Two crystal pieces.",
+   "detail": 1,
+   "holder": "Thalion"
+  },
+  {
+   "session": "nzvn2MK67jmS",
+   "session_title": "Session 2026-07-04",
+   "at": 4146.86,
+   "clock": "01:09:06",
+   "what": "The party brings them to Alfonse von Asteria to inspect, but he pays them no mind.",
+   "quote": "دي وقعت من اه من وردن كان على الكريستالات بس هو مش مش بيديهم اي اهتمام خالص",
+   "looks": "Crystals glowing pink or with strange magical energy.",
+   "detail": 1,
+   "holder": "the party"
+  },
+  {
+   "session": "AqliOggnsXbo",
+   "session_title": "Session 2026-08-29",
+   "at": 566.263,
+   "clock": "00:09:26",
+   "what": "Vaelor takes a shard from his boots and smashes it to reveal a magical aura around the craters.",
+   "quote": "بيطلع زي بيطلع شارد من من البوتس بتاعه وبيكسرها ال بيظهر زي waves كده او يعني زي aura",
+   "looks": "A small shard.",
+   "detail": 2,
+   "holder": "Vaelor"
+  },
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 19, part 1 (2026-11-21)",
+   "at": 18498.463,
+   "clock": "05:08:18",
+   "what": "Vaylor teleports up to grab it from the air, triggering a constitution saving throw.",
+   "quote": "Shard of eternity يعني صح shard من ال shards في ال tag shards بنفسجي",
+   "looks": "purple",
+   "detail": 2,
+   "holder": "the air"
+  },
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 19, part 1 (2026-11-21)",
+   "at": 19179.044,
+   "clock": "05:19:39",
+   "what": "Arnok grabs it and feels its divine power, then Thalion uses it and attempts to alter time to save the party.",
+   "quote": "you are able to reach to the start",
+   "looks": "Encapsulated in an orb or sphere that breaks down, leaving only the glowing shard itself.",
+   "detail": 3,
+   "holder": "Arnok"
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-04"
+}

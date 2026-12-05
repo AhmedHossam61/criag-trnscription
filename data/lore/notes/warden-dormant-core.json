@@ -1,0 +1,26 @@
+{
+ "note": "warden-dormant-core",
+ "topic": "Item",
+ "title": "Warden Dormant Core",
+ "text": "A magical core that glows intensely, pulls Thalion toward a staircase in the otherworldly chamber, and reacts to the presence of the shard of Eternity.",
+ "aliases": [],
+ "kind": "wondrous item",
+ "seen": [
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 19, part 1 (2026-11-21)",
+   "at": 14205.184,
+   "clock": "03:56:45",
+   "what": "Thalion holds it, checks it with a mage hand, uses it to track the way toward the Shard of Eternity, and brings it near the grand artifact.",
+   "quote": "Warden dormant core am I guessing right",
+   "looks": "A glowing core oozing with magic power that glows intensely and urges its holder forward.",
+   "detail": 3,
+   "holder": "Thalion"
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-04",
+ "got": "found",
+ "got_by": "Ahmed"
+}

@@ -179,3 +179,55 @@ def test_a_map_with_a_scale_says_how_far_by_road(world):
             maps.change(map_id, {"scale": bad}, "Rica")
     maps.change(map_id, {"scale": {}}, "Rica")                               # taken away
     assert maps.all()[0]["scale"] is None
+
+
+def test_a_road_has_a_name_and_a_kind_and_the_chat_hears_of_it(world):
+    lore = Lore(world, Party(world))
+    maps, map_id, pin = pinned(lore)
+    road = maps.add_road(map_id, {"start": {"pin": pin["danafor"]}, "end": {"pin": pin["solenia"]}}, "Rica")
+    river = maps.add_road(map_id, {"start": {"pin": pin["klifra"]}, "end": {"x": 0.9, "y": 0.95}}, "Rica")
+    maps.change_road(map_id, road["id"], {"name": "  the King's   Road ", "kind": "road"}, "Rica")
+    maps.change_road(map_id, river["id"], {"kind": "river"}, "Rica")
+    [m] = maps.all()
+    by_id = {r["id"]: r for r in m["roads"]}
+    assert by_id[road["id"]]["name"] == "the King's Road" and "kind" not in by_id[road["id"]]     # a road needs no kind said
+    assert by_id[river["id"]]["kind"] == "river" and by_id[river["id"]]["points"] == []
+    told = maps.describe_roads()
+    assert "- the King's Road (road): between Danafor and Solenia" in told and "- A river: from Klifra" in told
+    with pytest.raises(ValueError):
+        maps.change_road(map_id, river["id"], {"kind": "canal"}, "Rica")
+    maps.change_road(map_id, road["id"], {"name": ""}, "Rica")                  # the name taken away
+    assert "name" not in next(r for r in maps.all()[0]["roads"] if r["id"] == road["id"])
+
+
+def test_part_of_a_road_is_taken_off_and_the_rest_stays(world):
+    lore = Lore(world, Party(world))
+    maps, map_id, pin = pinned(lore)
+    trunk = maps.add_road(map_id, {"start": {"pin": pin["danafor"]}, "end": {"pin": pin["solenia"]},
+                                   "points": [[0.5, 0.5]], "name": "The King's Road"}, "Rica")
+
+    # the middle cut out: two pieces, each ending in the open where it was cut, both still the King's Road
+    gone = maps.cut_road(map_id, trunk["id"], [0.3, 0.52], [0.7, 0.5])
+    [m] = maps.all()
+    assert ends(m) == joined(("fork", pin["danafor"]), ("fork", pin["solenia"])) and len(m["forks"]) == 2
+    assert gone["points"] == [[0.5, 0.5]]                                          # the bend went with it
+    assert sorted((f["x"], f["y"]) for f in m["forks"]) == [(0.3, 0.5), (0.7, 0.5)]
+    assert all(r.get("name") == "The King's Road" and "cut_from" not in r for r in m["roads"])
+
+    # from a spot to its end: the Danafor piece is trimmed, its end pin keeps nothing
+    near = next(r for r in m["roads"] if pin["danafor"] in r["ends"])
+    maps.cut_road(map_id, near["id"], [0.2, 0.5], [0.1, 0.5])
+    [m] = maps.all()
+    assert not any(pin["danafor"] in r["ends"] for r in m["roads"]) and len(m["roads"]) == 2
+
+    # a branch that met the stretch keeps its end where it was
+    branch = maps.add_road(map_id, {"start": {"pin": pin["klifra"]}, "end": {"road": m["roads"][-1]["id"], "x": 0.8, "y": 0.5}}, "Rica")
+    on = next(r for r in maps.all()[0]["roads"] if pin["solenia"] in r["ends"])
+    maps.cut_road(map_id, on["id"], [0.85, 0.5], [0.9, 0.5])
+    [m] = maps.all()
+    assert any(r["id"] == branch["id"] for r in m["roads"]) and not any(pin["solenia"] in r["ends"] for r in m["roads"])
+
+    with pytest.raises(ValueError):
+        maps.cut_road(map_id, branch["id"], [0.5, 0.9], [0.5, 0.9])                  # one spot isn't a stretch
+    with pytest.raises(KeyError):
+        maps.cut_road(map_id, "nope", [0.1, 0.1], [0.2, 0.2])

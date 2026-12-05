@@ -335,6 +335,180 @@
    "when": "2026-12-02 17:56",
    "new": false,
    "why": ""
+  },
+  {
+   "id": "h-dd09c9bd",
+   "suggestion": "s-138a8ebd",
+   "kind": "note",
+   "target": "the-truelight-bearers",
+   "target_name": "The Truelight Bearers",
+   "fields": {
+    "title": {
+     "before": "",
+     "after": "The Truelight Bearers"
+    },
+    "topic": {
+     "before": "",
+     "after": "Place"
+    },
+    "text": {
+     "before": "",
+     "after": "The order of Solenia that heals: they healed Chris and Edgar. The party first heard of them at Hareedy's shop. Regulus sets Dharak's teachings against theirs."
+    }
+   },
+   "by": "Ahmed",
+   "accepted_by": "Ahmed",
+   "when": "2026-12-04 21:28",
+   "new": true,
+   "why": "The places in Solenia, from the session recaps and the glossary (added by Claude at Ahmed's request)."
+  },
+  {
+   "id": "h-40e8f983",
+   "suggestion": "s-9adedf1c",
+   "kind": "note",
+   "target": "the-veiled-horizon",
+   "target_name": "The Veiled Horizon",
+   "fields": {
+    "title": {
+     "before": "",
+     "after": "The Veiled Horizon"
+    },
+    "topic": {
+     "before": "",
+     "after": "Place"
+    },
+    "text": {
+     "before": "",
+     "after": "The mages of Solenia. Placcido is the Archmage of the Veiled Horizon. Its hidden library is where Dharak's disciples are."
+    }
+   },
+   "by": "Ahmed",
+   "accepted_by": "Ahmed",
+   "when": "2026-12-04 21:28",
+   "new": true,
+   "why": "The places in Solenia, from the session recaps and the glossary (added by Claude at Ahmed's request)."
+  },
+  {
+   "id": "h-8c998749",
+   "suggestion": "s-1ee02a87",
+   "kind": "note",
+   "target": "the-verdant-circle",
+   "target_name": "The Verdant Circle",
+   "fields": {
+    "title": {
+     "before": "",
+     "after": "The Verdant Circle"
+    },
+    "topic": {
+     "before": "",
+     "after": "Place"
+    },
+    "text": {
+     "before": "",
+     "after": "One of the orders of Solenia. The sessions say little of it yet."
+    }
+   },
+   "by": "Ahmed",
+   "accepted_by": "Ahmed",
+   "when": "2026-12-04 21:28",
+   "new": true,
+   "why": "The places in Solenia, from the session recaps and the glossary (added by Claude at Ahmed's request)."
+  },
+  {
+   "id": "h-c18ebb3e",
+   "suggestion": "s-54013083",
+   "kind": "note",
+   "target": "the-karmesin-reich",
+   "target_name": "The Karmesin Reich",
+   "fields": {
+    "title": {
+     "before": "",
+     "after": "The Karmesin Reich"
+    },
+    "topic": {
+     "before": "",
+     "after": "Place"
+    },
+    "text": {
+     "before": "",
+     "after": "The warriors of Solenia, the kingdom of warriors, where fighting happens and people can get drunk or cause trouble. Its headquarters has the BattleMaster's chamber, an arena and a training circle. Arnok trained there and sparred with an instructor; Thalion stole a sword and medium armor from the BattleMaster's chamber; Arnok was left unconscious in the arena."
+    }
+   },
+   "by": "Ahmed",
+   "accepted_by": "Ahmed",
+   "when": "2026-12-04 21:28",
+   "new": true,
+   "why": "The places in Solenia, from the session recaps and the glossary (added by Claude at Ahmed's request)."
+  },
+  {
+   "id": "h-6ec79af4",
+   "suggestion": "s-9ae88168",
+   "kind": "note",
+   "target": "the-hidden-library",
+   "target_name": "The Hidden Library",
+   "fields": {
+    "title": {
+     "before": "",
+     "after": "The Hidden Library"
+    },
+    "topic": {
+     "before": "",
+     "after": "Place"
+    },
+    "text": {
+     "before": "",
+     "after": "The Veiled Horizon's hidden library, where Dharak's disciples are. Regulus, the second disciple of Dharak, took Vaelor there. It holds forbidden books, Avarol Holdens' necromantic research among them."
+    }
+   },
+   "by": "Ahmed",
+   "accepted_by": "Ahmed",
+   "when": "2026-12-04 21:28",
+   "new": true,
+   "why": "The places in Solenia, from the session recaps and the glossary (added by Claude at Ahmed's request)."
+  },
+  {
+   "id": "h-c63d7791",
+   "suggestion": "s-3068c49c",
+   "kind": "note",
+   "target": "solenia",
+   "target_name": "Solenia",
+   "fields": {
+    "text": {
+     "before": "A city mentioned by Arnok as a place with expert mages.\n\nA realm or kingdom of warriors where fighting happens and people can get drunk or cause trouble.\n\nA large academic complex, looking like a prestigious university or research center surrounded by gardens with flowers of all kinds.",
+     "after": "A city mentioned by Arnok as a place with expert mages.\n\nA large academic complex, looking like a prestigious university or research center surrounded by gardens with flowers of all kinds."
+    }
+   },
+   "by": "Ahmed",
+   "accepted_by": "Ahmed",
+   "when": "2026-12-04 21:28",
+   "new": false,
+   "why": "The places in Solenia, from the session recaps and the glossary (added by Claude at Ahmed's request)."
+  },
+  {
+   "id": "h-80b60d51",
+   "suggestion": "s-ca5d4cf7",
+   "kind": "npc",
+   "target": "stone-armor",
+   "target_name": "Stone Armor",
+   "fields": {
+    "name": {
+     "before": "",
+     "after": "Stone Armor"
+    },
+    "aliases": {
+     "before": "",
+     "after": "living armor"
+    },
+    "summary": {
+     "before": "",
+     "after": "A stone statue of a heavily armoured figure that guarded the stone sphere on the platform under the crypt. It woke when the party set the five coloured stones, spoke to them and fought them, and crumbled to dust when beaten. The recap of that session calls it the first Warden."
+    }
+   },
+   "by": "Ahmed",
+   "accepted_by": "Ahmed",
+   "when": "2026-12-04 22:10",
+   "new": true,
+   "why": "The stone armor was a creature the party fought, not an item (added by Claude at Ahmed's request)."
   }
  ]
 }

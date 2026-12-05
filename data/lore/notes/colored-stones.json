@@ -1,0 +1,26 @@
+{
+ "note": "colored-stones",
+ "topic": "Item",
+ "title": "colored stones",
+ "text": "Five distinctive stones of different colors (red, green, blue, purple, yellow) scattered around the platform.",
+ "aliases": [
+  "صخور"
+ ],
+ "kind": "treasure",
+ "seen": [
+  {
+   "session": "2026-06-29",
+   "session_title": "Session 2026-06-29",
+   "at": 3258.0,
+   "clock": "00:54:18",
+   "what": "The party rearranges them on holders to solve the puzzle, triggering a magical reaction and a wave of force.",
+   "quote": "خمس صخور شكلهم مميز وكل واحدة فيهم لها لون ... واحدة لونها احمر واحدة لونها اخضر واحدة لونها زرق واحدة لونها بنفسجي واحدة لونها صفر",
+   "looks": "Five distinct stones on the floor around the platform, each with a different color: red, green, blue, purple, and yellow.",
+   "detail": 2,
+   "holder": "in the crypt"
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-04"
+}

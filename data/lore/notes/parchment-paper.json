@@ -1,0 +1,49 @@
+{
+ "note": "parchment-paper",
+ "topic": "Item",
+ "title": "parchment paper",
+ "text": "Rolls of paper used by the guards and Chris to roll things or write on.",
+ "aliases": [
+  "الورقة",
+  "parchment"
+ ],
+ "kind": "document",
+ "seen": [
+  {
+   "session": "undated-session",
+   "session_title": "Session 12",
+   "at": 11898.364,
+   "clock": "03:18:18",
+   "what": "The guards and Chris have them, and Arnok asks for 10 of them to spread word about VAKT.",
+   "quote": "واحد منهم يطلع parchment paper ملفوفة",
+   "looks": "Rolled parchment paper.",
+   "detail": 1,
+   "holder": "the party"
+  },
+  {
+   "session": "nzvn2MK67jmS",
+   "session_title": "Session 2026-07-04",
+   "at": 4456.73,
+   "clock": "01:14:16",
+   "what": "A pigeon flies to Chris with a tied message, which Chris reads to get an update from the Master.",
+   "quote": "وبيفك الورقة اللي مربوطة في رجلها ... وبيقراها",
+   "looks": "A small paper note tied to a pigeon's leg.",
+   "detail": 1,
+   "holder": "Chris"
+  },
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 19, part 1 (2026-11-21)",
+   "at": 9453.959,
+   "clock": "02:37:33",
+   "what": "Kael buys 100 parchments for 1 gold (1 SP each) to use.",
+   "quote": "أنا هشتري 100 parchment لو موجودين عند أي حد",
+   "looks": "",
+   "detail": 1,
+   "holder": "Kael"
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-04"
+}

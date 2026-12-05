@@ -1,0 +1,74 @@
+{
+ "not_items": [
+  {
+   "name": "Warden",
+   "aliases": [
+    "الوردن"
+   ],
+   "sessions": [
+    "2026-06-29",
+    "v3owGZBtlLQA"
+   ],
+   "date": "2026-12-04"
+  },
+  {
+   "name": "alarm",
+   "aliases": [],
+   "sessions": [
+    "v3owGZBtlLQA"
+   ],
+   "date": "2026-12-04"
+  },
+  {
+   "name": "stone statues",
+   "aliases": [
+    "تمثالين حجر",
+    "الفرسان",
+    "السيوف التماثيل"
+   ],
+   "sessions": [
+    "2026-06-27",
+    "2026-06-29"
+   ],
+   "date": "2026-12-04"
+  },
+  {
+   "name": "stone armor",
+   "aliases": [],
+   "sessions": [
+    "2026-06-29"
+   ],
+   "date": "2026-12-04"
+  },
+  {
+   "name": "living armor",
+   "aliases": [],
+   "sessions": [
+    "2026-06-29"
+   ],
+   "date": "2026-12-04"
+  },
+  {
+   "name": "stone shelves",
+   "aliases": [
+    "الرفوف"
+   ],
+   "sessions": [
+    "2026-06-27"
+   ],
+   "date": "2026-12-04"
+  },
+  {
+   "name": "stone Sfera",
+   "aliases": [
+    "السفير",
+    "سفير"
+   ],
+   "sessions": [
+    "2026-06-29",
+    "nzvn2MK67jmS"
+   ],
+   "date": "2026-12-04"
+  }
+ ]
+}

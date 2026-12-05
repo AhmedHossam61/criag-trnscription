@@ -1,0 +1,84 @@
+{
+ "note": "books",
+ "topic": "Item",
+ "title": "books",
+ "text": "Books found on shelves around the room.",
+ "aliases": [
+  "الكتب",
+  "كتب",
+  "كتاب",
+  "الكتاب"
+ ],
+ "kind": "book",
+ "seen": [
+  {
+   "session": "2026-06-29",
+   "session_title": "Session 2026-06-29",
+   "at": 21.0,
+   "clock": "00:00:21",
+   "what": "The party considered moving them back and forth to trigger or solve the room's mechanism.",
+   "quote": "الكتب موجودة على عكس الاوضة اللي قابلها",
+   "looks": "Books on shelves",
+   "detail": 1,
+   "holder": "in the crypt"
+  },
+  {
+   "session": "2026-06-29",
+   "session_title": "Session 2026-06-29",
+   "at": 6538.0,
+   "clock": "01:48:58",
+   "what": "Seen on the shelves around the room.",
+   "quote": "الأرفف مليانة كتب",
+   "looks": "",
+   "detail": 1,
+   "holder": "in the crypt"
+  },
+  {
+   "session": "nzvn2MK67jmS",
+   "session_title": "Session 2026-07-04",
+   "at": 132.86,
+   "clock": "00:02:12",
+   "what": "Arnok takes the book after Vaelor fails a religion check trying to read it.",
+   "quote": "موجود عليها كتاب ... مكتوب على الغلاف بتاعه بلغة مش مفهومة شبه لغة السليستيالز بس مختلفة",
+   "looks": "A closed book with its cover inscribed in an unfamiliar language similar to Celestials but different.",
+   "detail": 2,
+   "holder": "Arnok"
+  },
+  {
+   "session": "nzvn2MK67jmS",
+   "session_title": "Session 2026-07-04",
+   "at": 4045.66,
+   "clock": "01:07:25",
+   "what": "The party shows the book to Alfonse, who reads some words from it relating to a tower, an end, and corruption.",
+   "quote": "الكتاب دا مكتوب باللغة قديمة جدا ما تقدرش ان لسه في حد اصلا قادر يعرف فيقرأ اللغة دي عايش",
+   "looks": "An old book containing ancient writing.",
+   "detail": 2,
+   "holder": "Vaelor"
+  },
+  {
+   "session": "5oTKajQzwGEm",
+   "session_title": "Session 2026-10-24",
+   "at": 3210.899,
+   "clock": "00:53:30",
+   "what": "Regulus pulls it from the hidden library and slides it across the table to Vaelor, who takes it to study the exact processes.",
+   "quote": "ويطلع بيطلع كتاب من وسط الكتب وبحط قدامك بيقول لك اعتقد ان انت قابلت الكلام اللي في الكتاب ده قريب",
+   "looks": "",
+   "detail": 1,
+   "holder": "Vaelor"
+  },
+  {
+   "session": "5oTKajQzwGEm",
+   "session_title": "Session 2026-10-24",
+   "at": 3762.603,
+   "clock": "01:02:42",
+   "what": "Vaelor takes the book, hides it in his cloak, and then puts it in his bag.",
+   "quote": "يبقى انت حر انك تاخد الكتاب ده وتعمل فيه اللي انت عايزه",
+   "looks": "",
+   "detail": 1,
+   "holder": "Vaelor"
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-04"
+}

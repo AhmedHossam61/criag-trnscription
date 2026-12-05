@@ -2,6 +2,7 @@
  "editor": {
   "on": [
    "comics",
+   "library",
    "plans"
   ],
   "off": [

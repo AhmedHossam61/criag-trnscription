@@ -77,14 +77,14 @@ def search(query: str, *, characters=(), titles: dict | None = None, npcs=(), no
                               "href": f"#npcs/{n['id']}"}))
     groups.append(_group("npc", "NPCs", found))
 
-    places, lore = [], []
+    places, items, lore = [], [], []
     for n in notes:
-        place = n.get("topic") == "Place"
+        topic = n.get("topic")
         if s := _score(terms, n.get("title", ""), " ".join(n.get("aliases", [])), n.get("kind", ""), n.get("text", "")):
-            (places if place else lore).append((s, {
+            (places if topic == "Place" else items if topic == "Item" else lore).append((s, {
                 "title": n.get("title", ""), "sub": _about(terms, n.get("text", "")) or n.get("kind", ""),
-                "href": "#places" if place else "#lore", "query": n.get("title", "")}))
-    groups += [_group("place", "Places", places), _group("note", "Lore notes", lore)]
+                "href": {"Place": "#places", "Item": "#items"}.get(topic, "#lore"), "query": n.get("title", "")}))
+    groups += [_group("place", "Places", places), _group("item", "Items", items), _group("note", "Lore notes", lore)]
 
     found = []
     for m in maps:

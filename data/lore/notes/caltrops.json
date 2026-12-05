@@ -1,0 +1,24 @@
+{
+ "note": "caltrops",
+ "topic": "Item",
+ "title": "caltrops",
+ "text": "Spiked devices used in traps to stop enemies (DC 15 dexterity saving throw).",
+ "aliases": [],
+ "kind": "wondrous item",
+ "seen": [
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 19, part 1 (2026-11-21)",
+   "at": 1427.746,
+   "clock": "00:23:47",
+   "what": "Thalion combines them with ball bearings to make a choke point trap.",
+   "quote": "caltrops",
+   "looks": "",
+   "detail": 1,
+   "holder": "Thalion"
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-04"
+}

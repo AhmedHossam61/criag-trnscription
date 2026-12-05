@@ -141,3 +141,40 @@ def test_every_response_says_how_browsers_may_use_it(client):
     for r in (client.get("/"), client.get("/api/status"), client.get("/api/tasks/nope/email")):
         assert r.headers["x-frame-options"] == "SAMEORIGIN" and r.headers["x-content-type-options"] == "nosniff"
         assert "frame-ancestors 'self'" in r.headers["content-security-policy"]
+
+
+def test_the_library_asks_what_a_file_is_and_puts_it_where_that_goes(client, archive):
+    """A session's PDF goes in sessions/ named for its number (and so is on the Sessions page), a
+    character's sheet in characters/ named for them, lore in lore/; a file there already can be moved."""
+    (archive.root / "config").mkdir(exist_ok=True)
+    (archive.root / "config" / "party.toml").write_text('[[character]]\nname = "Kael"\nrole = "main"\n', encoding="utf-8")
+    docs = archive.root / "data" / "documents"
+    send = lambda name, text, **form: client.post("/api/documents", files=[("files", (name, text, "text/plain"))], data=form)
+
+    r = send("our evening.txt", b"The party met Abo El Wafa at the gate.", kind="session", session="3", date="2026-03-14")
+    assert r.json()["saved"] == ["Session 3 - 2026-03-14.txt"] and (docs / "sessions" / "Session 3 - 2026-03-14.txt").is_file()
+    assert send("Session 4.txt", b"Valthoraak woke.", kind="session").json()["saved"] == ["Session 4.txt"]   # its name says
+    assert send("loose.txt", b"x", kind="session").status_code == 422                                      # which one?
+    assert send("loose.txt", b"x", kind="session", session="2", date="soon").status_code == 422
+    numbers = {s["number"] for s in client.get("/api/sessions").json()["sessions"] if s["kind"] == "notes"}
+    assert {3, 4} <= numbers
+
+    assert send("sheet.txt", b"Kael, wizard 5", kind="character", character="kael").json()["saved"] == ["Kael.txt"]
+    assert send("sheet.txt", b"x", kind="character", character="nobody").status_code == 422
+    # a second sheet for him: asked, as a file with the same name is
+    assert send("kael v2.txt", b"Kael, wizard 6", kind="character", character="kael").json()["same"] == ["kael v2.txt"]
+    replaced = send("kael v2.txt", b"Kael, wizard 6", kind="character", character="kael", same_name="replace").json()
+    assert replaced["replaced"] == ["Kael.txt"] and b"wizard 6" in (docs / "characters" / "Kael.txt").read_bytes()
+
+    assert send("Eldathor.txt", b"The kingdom of Eldathor.", kind="lore").json()["saved"] == ["Eldathor.txt"]
+    assert (docs / "lore" / "Eldathor.txt").is_file()
+    assert send("x.txt", b"x", kind="poem").status_code == 422
+
+    # one put in as a book, moved to be session 1
+    send("Session one.txt", b"The first night.")
+    moved = client.post("/api/documents/kind", json={"path": "data/documents/Session one.txt", "kind": "session", "session": 1})
+    assert moved.json()["moved"] == "data/documents/sessions/Session 1.txt" and not (docs / "Session one.txt").exists()
+    send("first night.txt", b"Another.")
+    clash = client.post("/api/documents/kind", json={"path": "data/documents/first night.txt", "kind": "session", "session": 1})
+    assert clash.status_code == 409
+    assert client.post("/api/documents/kind", json={"path": "config/party.toml", "kind": "lore"}).status_code == 404

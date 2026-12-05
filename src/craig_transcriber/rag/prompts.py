@@ -22,6 +22,13 @@ spellings, backstories, and what the transcripts don't cover; they also tell you
 who a garbled transcript line is about. If one disagrees with a transcript about \
 what happened at the table, say so and cite both. In an NPC record, the session \
 lines are summaries: when the transcript itself is among the sources, prefer it.
+- Sources marked "the players' notes on a session" were written by hand after \
+it. They complete its transcript: trust them for names and spellings, and for \
+what the transcript missed or garbled. If one disagrees with a transcript about \
+what happened, say so and cite both.
+- Sources marked "settled" are the group's final word on what happened in a \
+session, checked against its transcript: where a transcript, a recap or a note \
+says otherwise, the settled one is right.
 - For transcripts, mention who said it and roughly when (the timestamp) if it helps.
 - The glossary at the end, if there is one, says who and what the campaign's \
 names are and how they get misspelled. Use it to recognise names in the sources. \
@@ -83,6 +90,8 @@ the likeliest match ("this sounds like a version of X"), saying which details fi
 which don't, and that it is a guess.
 - Sources marked "written on the site" or "checked by an admin or the DM" are \
 the players' own account: trust them for who someone is and the right names.
+- Sources marked "settled" are the group's final word on what happened in a \
+session: where a transcript says otherwise, the settled one is right.
 - For transcripts, mention who said it and roughly when (the timestamp) if it helps.
 - The glossary at the end, if there is one, says who and what the campaign's \
 names are. Use it to recognise names in the sources.
@@ -161,10 +170,12 @@ SESSION_RULES_SCHEMA = {
 
 
 SESSION_NPCS_SYSTEM = """\
-You read part of the transcript of a Dungeons & Dragons session, played in \
-Egyptian Arabic mixed with English game terms. The transcript is automatic, so \
-names can be misheard. Each line is "[hh:mm:ss] Speaker: text". The Dungeon \
-Master speaks for every non-player character.
+You read part of a Dungeons & Dragons session, played in Egyptian Arabic \
+mixed with English game terms: either a part of its transcript, or a part of the \
+notes the players wrote about it. The transcript is automatic, so names can be \
+misheard; each line is "[hh:mm:ss] Speaker: text". The notes were written by hand \
+after the session: they spell the names right and keep what the transcript \
+missed or garbled, so trust them for names, and for who someone is. The Dungeon Master speaks for every non-player character.
 
 List the non-player characters (NPCs) in this part: people, creatures, gods and \
 other beings the party meets, fights, talks to or talks about, who have a name \
@@ -190,26 +201,36 @@ that is the same as name;
 - who: who or what they are, in one or two plain English sentences, from what \
 this part says (race, calling, which side they are on, how they know the party);
 - what: what happens with them in this part, in one or two English sentences;
-- at: the timestamp of the first line where they come up, exactly as written;
-- quote: the key words said by or about them, copied from the transcript in its \
-own language, at most 200 characters."""
+- looks: how they look, as this part describes them (face, body, clothes, \
+voice, bearing, anything the senses take in), in plain English, keeping every \
+detail given; "" when it says nothing about their looks;
+- detail: how fully this part describes them, 0 to 3: 0 only named or \
+mentioned; 1 a word or two about them; 2 a few details; 3 a long, vivid \
+description, the Dungeon Master taking time over them;
+- at: the timestamp of the first line where they come up, exactly as written; \
+"" in the notes;
+- quote: the key words said by or about them, copied from the transcript (or \
+the notes) in its own language, at most 200 characters."""
 
 SESSION_NPCS_SCHEMA = {
     "type": "OBJECT",
     "properties": {"npcs": {"type": "ARRAY", "items": {
         "type": "OBJECT",
-        "properties": {name: {"type": "STRING"} for name in ("name", "spelled", "who", "what", "at", "quote")},
-        "required": ["name", "spelled", "who", "what", "at", "quote"],
+        "properties": {name: {"type": "STRING"} for name in ("name", "spelled", "who", "what", "looks", "at", "quote")}
+        | {"detail": {"type": "INTEGER"}},
+        "required": ["name", "spelled", "who", "what", "looks", "detail", "at", "quote"],
     }}},
     "required": ["npcs"],
 }
 
 
 SESSION_PLACES_SYSTEM = """\
-You read part of the transcript of a Dungeons & Dragons session, played in \
-Egyptian Arabic mixed with English game terms. The transcript is automatic, so \
-names can be misheard. Each line is "[hh:mm:ss] Speaker: text". The Dungeon \
-Master describes the world.
+You read part of a Dungeons & Dragons session, played in Egyptian Arabic \
+mixed with English game terms: either a part of its transcript, or a part of the \
+notes the players wrote about it. The transcript is automatic, so names can be \
+misheard; each line is "[hh:mm:ss] Speaker: text". The notes were written by hand \
+after the session: they spell the names right and keep what the transcript \
+missed or garbled, so trust them for names, and for who someone is. The Dungeon Master describes the world.
 
 List the places in this part: cities, towns, villages, regions, kingdoms, \
 roads, rivers, forests, mountains, dungeons, temples, inns, shops, ships and \
@@ -237,21 +258,110 @@ plane, ...);
 sentences, from what this part says;
 - what: what happens there, or what is said about it, in this part, in one or \
 two English sentences;
+- looks: what it looks like, as this part describes it (its buildings or land, \
+light, weather, sounds, smells, its people), in plain English, keeping every \
+detail given; "" when it says nothing about its looks;
+- detail: how fully this part describes it, 0 to 3: 0 only named or \
+mentioned; 1 a word or two about it; 2 a few details; 3 a long, vivid \
+description, the Dungeon Master taking time over it;
 - been: "yes" when the party is there in this part, "no" when they only hear \
 or talk about it;
-- at: the timestamp of the first line where it comes up, exactly as written;
-- quote: the key words said about it, copied from the transcript in its own \
-language, at most 200 characters."""
+- at: the timestamp of the first line where it comes up, exactly as written; \
+"" in the notes;
+- quote: the key words said about it, copied from the transcript (or the \
+notes) in its own language, at most 200 characters."""
 
 SESSION_PLACES_SCHEMA = {
     "type": "OBJECT",
     "properties": {"places": {"type": "ARRAY", "items": {
         "type": "OBJECT",
         "properties": {name: {"type": "STRING"}
-                       for name in ("name", "spelled", "kind", "about", "what", "been", "at", "quote")},
-        "required": ["name", "spelled", "kind", "about", "what", "been", "at", "quote"],
+                       for name in ("name", "spelled", "kind", "about", "what", "looks", "been", "at", "quote")}
+        | {"detail": {"type": "INTEGER"}},
+        "required": ["name", "spelled", "kind", "about", "what", "looks", "detail", "been", "at", "quote"],
     }}},
     "required": ["places"],
+}
+
+
+SESSION_ITEMS_SYSTEM = """\
+You read part of a Dungeons & Dragons session, played in Egyptian Arabic \
+mixed with English game terms: either a part of its transcript, or a part of the \
+notes the players wrote about it. The transcript is automatic, so names can be \
+misheard; each line is "[hh:mm:ss] Speaker: text". The notes were written by hand \
+after the session: they spell the names right and keep what the transcript \
+missed or garbled, so trust them for names, and for who has what. The Dungeon \
+Master describes the world.
+
+List the items in this part that the party finds, loots, buys, sells, is given, \
+gives away, uses, loses or is told about, and that are worth remembering: magic \
+items, weapons and armour of note, potions and scrolls, artifacts, treasure, \
+keys, letters, maps, books and other documents, and anything else the story \
+turns on.
+
+An item is a thing one person can pick up, carry and use: someone has it, takes \
+it, or could take it. These are NOT items, so leave them out:
+- creatures of any kind, even ones made of stone or metal: an animated armour, \
+a golem, a construct, a guardian, a living statue (they are creatures, not \
+armour);
+- furniture and fixtures: shelves, altars, tables, chests, statues, doors, \
+levers, thrones, pillars, platforms;
+- the parts of a room or a puzzle that stay where they are: a sphere on a \
+platform, stones set on holders, carvings, runes; one the party takes away with \
+them is an item;
+- bodies and corpses (what the party takes from one can be an item);
+- spells and abilities (a scroll of a spell is an item; the spell is not);
+- talk of "items", "loot" or "magic items" with no particular thing named;
+- ordinary gear and supplies (rope, rations, torches, plain arrows), plain coins \
+(unless a treasure of its own), and things in the players' own world (their \
+phones, food, dice).
+If this part has none, return an empty list.
+
+The players' glossary (at the end) spells the campaign's names the way the \
+players write them. A name in the transcript that sounds like one of those is \
+that one, misheard: use the glossary's spelling.
+
+For each item:
+- name: what the party calls it, in English letters (an Arabic-only name \
+written as it sounds), spelled as the glossary spells it if it lists it; one \
+with no name of its own by what it is ("the silver key from the crypt"). If it \
+is one of the items already known, listed above, use exactly that name;
+- spelled: the name as the transcript (or the notes) writes it, in its own \
+script, or "" when that is the same as name;
+- kind: what it is, in one or two English words (weapon, armour, potion, \
+scroll, ring, wondrous item, artifact, treasure, key, letter, map, book, ...);
+- about: what it is and what it does, in one or two plain English sentences, \
+from what this part says;
+- what: what happens with it in this part, in one or two English sentences;
+- looks: what it looks like, as this part describes it (shape, size, material, \
+colour, markings, glow, sound, weight), in plain English, keeping every detail \
+given; "" when it says nothing about its looks;
+- detail: how fully this part describes it, 0 to 3: 0 only named or \
+mentioned; 1 a word or two about it; 2 a few details; 3 a long, vivid \
+description, the Dungeon Master taking time over it;
+- holder: who has it at the end of this part: one of the party by name, "the \
+party" when they share it, an NPC's name, or where it lies ("in the crypt"); "" \
+when this part doesn't say;
+- portable: true when one person can pick it up and carry it away; false for a \
+creature, furniture, a fixture, part of a room or a puzzle, or a body;
+- got: how the party came by it, if they get it in this part: "bought" when they \
+paid for it or traded for it (a shop, a trader, a market), "found" when they \
+found, looted, won or were given it; "" when they don't get it in this part;
+- at: the timestamp of the first line where it comes up, exactly as written; \
+"" in the notes;
+- quote: the key words said about it, copied from the transcript (or the \
+notes) in its own language, at most 200 characters."""
+
+SESSION_ITEMS_SCHEMA = {
+    "type": "OBJECT",
+    "properties": {"items": {"type": "ARRAY", "items": {
+        "type": "OBJECT",
+        "properties": {name: {"type": "STRING"}
+                       for name in ("name", "spelled", "kind", "about", "what", "looks", "holder", "got", "at", "quote")}
+        | {"detail": {"type": "INTEGER"}, "portable": {"type": "BOOLEAN"}},
+        "required": ["name", "spelled", "kind", "about", "what", "looks", "detail", "holder", "portable", "got", "at", "quote"],
+    }}},
+    "required": ["items"],
 }
 
 
@@ -556,16 +666,29 @@ def story_prompt(character: str, parts: list[dict]) -> str:
     return "\n".join(out)
 
 
-def npc_prompt(known: list[str], lines: str) -> str:
-    """The transcript part, after the NPCs found so far, so a known one keeps its name."""
+def _part(lines: str | dict) -> str:
+    """A batch of transcript lines, or a piece of the session's notes ({note, text})."""
+    if isinstance(lines, dict):
+        return f"The players' notes ({lines['note']}):\n{lines['text']}"
+    return f"Transcript:\n{lines}"
+
+
+def npc_prompt(known: list[str], lines: str | dict) -> str:
+    """The part, after the NPCs found so far, so a known one keeps its name."""
     head = ("NPCs already known: " + "; ".join(known[:400]) + ".") if known else "No NPCs are known yet."
-    return f"{head}\n\nTranscript:\n{lines}"
+    return f"{head}\n\n{_part(lines)}"
 
 
-def place_prompt(known: list[str], lines: str) -> str:
-    """The transcript part, after the places known so far, so a known one keeps its name."""
+def place_prompt(known: list[str], lines: str | dict) -> str:
+    """The part, after the places known so far, so a known one keeps its name."""
     head = ("Places already known: " + "; ".join(known[:400]) + ".") if known else "No places are known yet."
-    return f"{head}\n\nTranscript:\n{lines}"
+    return f"{head}\n\n{_part(lines)}"
+
+
+def item_prompt(known: list[str], lines: str | dict) -> str:
+    """The part, after the items found so far, so a known one keeps its name."""
+    head = ("Items already known: " + "; ".join(known[:400]) + ".") if known else "No items are known yet."
+    return f"{head}\n\n{_part(lines)}"
 
 
 def for_party(system: str, party: str, roster: str = "", glossary: str = "") -> str:
@@ -580,8 +703,20 @@ def for_party(system: str, party: str, roster: str = "", glossary: str = "") -> 
     return system
 
 
+NOTE_KINDS = ("md", "txt", "pdf", "docx", "html")
+
+
+def is_session_notes(s: dict) -> bool:
+    """A file in data/documents/sessions: the players' notes on one session."""
+    return s.get("kind") in NOTE_KINDS and s.get("collection") != "rules" and "/sessions/" in f"/{s.get('doc_id', '')}"
+
+
 def source_origin(s: dict) -> str:
     """Says which sources the players wrote on the site, so the answer can weigh them."""
+    if s.get("kind") == "settled":
+        return "settled: the group's final word on what happened in this session, checked against its transcript"
+    if is_session_notes(s):
+        return "the players' notes on a session, written by hand after it"
     if s.get("kind") != "lore":
         return ""
     if s.get("heading", "").startswith("NPCs > "):     # found in the transcripts, filled in by the players
@@ -631,3 +766,74 @@ def followup_prompt(question: str, tried: list[str], hits: list[dict]) -> str:
     snippets = "\n".join(f"- ({h['query']}) {h['title']} {h['location']}: {h['text'][:280]}" for h in hits)
     return (f"Question: {question}\n\nQueries tried:\n" + "\n".join(f"- {q}" for q in tried)
             + f"\n\nWhat the searches found (shortened):\n{snippets or '(nothing)'}")
+
+
+# -- settling a session's notes (settle.py) ---------------------------------------------------------
+
+SETTLE_SYSTEM = """You compare a note written about one session of a Dungeons & Dragons campaign with what the \
+group's site already says about that session: its recap and any other notes. The group will decide, point by point, \
+what really happened.
+
+List the points where the new note adds to or disagrees with what the site says:
+- new: the note tells something the site doesn't say at all (a name, an event, an item, a decision, a reason).
+- conflict: the note and the site say different things about the same thing (who did it, what happened, a name, \
+a number, where, in what order). Say what each one says.
+Leave out what both say, even in other words, and what only differs in wording. Leave out the note's opinions and \
+jokes. When the site has nothing written about the session yet, list the note's main points, each as new.
+
+Each point stands alone, in English, with the characters' names as the roster and glossary spell them:
+- topic: a few words on what it is about ("Who took the Shard", "The robe's name").
+- note: what the note says, in one sentence.
+- site: for a conflict, what the site says, in one sentence; "" for something new.
+At most 20 points, the ones that matter most for the story first."""
+
+SETTLE_SCHEMA = {
+    "type": "OBJECT",
+    "properties": {"points": {"type": "ARRAY", "items": {
+        "type": "OBJECT",
+        "properties": {"kind": {"type": "STRING", "enum": ["new", "conflict"]}, "topic": {"type": "STRING"},
+                       "note": {"type": "STRING"}, "site": {"type": "STRING"}},
+        "required": ["kind", "topic", "note", "site"]}}},
+    "required": ["points"],
+}
+
+
+def settle_prompt(title: str, note: str, recap: dict | None, others: list[str]) -> str:
+    site = []
+    if recap:
+        site.append("The recap:\n" + "\n".join(x for x in (recap.get("happened", ""), recap.get("stopped", "")) if x)
+                    + ("\nStill open: " + "; ".join(recap["open"]) if recap.get("open") else ""))
+    site += [f"Another note about it:\n{text}" for text in others]
+    known = "\n\n".join(site) or "(The site has nothing written about this session yet.)"
+    return f"Session: {title}\n\nWHAT THE SITE SAYS\n{known}\n\nTHE NEW NOTE\n{note}"
+
+
+HEARD_SYSTEM = """You check points about one session of a Dungeons & Dragons campaign against part of its \
+transcript. The players speak Egyptian Arabic mixed with English game terms; the transcript is automatic, so words \
+can be misheard. Lines are "[time] Speaker: text".
+
+Each point says what a note says about the session and, for some, what the group's site says instead. For each \
+point that this part of the transcript speaks to, give the line or two that settle it best:
+- point: the point's number.
+- at: the line's time, exactly as written in the transcript ("01:02:03").
+- speaker: who says it.
+- quote: the words that matter, copied from the transcript in its own script.
+- backs: "note" when what was said agrees with the note, "site" when it agrees with what the site says, "neither" \
+when it agrees with neither.
+At most 3 lines a point. Leave out the points this part doesn't speak to, and never guess."""
+
+HEARD_SCHEMA = {
+    "type": "OBJECT",
+    "properties": {"heard": {"type": "ARRAY", "items": {
+        "type": "OBJECT",
+        "properties": {"point": {"type": "INTEGER"}, "at": {"type": "STRING"}, "speaker": {"type": "STRING"},
+                       "quote": {"type": "STRING"}, "backs": {"type": "STRING", "enum": ["note", "site", "neither"]}},
+        "required": ["point", "at", "quote", "backs"]}}},
+    "required": ["heard"],
+}
+
+
+def heard_prompt(points: list[dict], n: int, of: int, piece: str) -> str:
+    listed = "\n".join(f"{i}. {p['topic']}: the note says {p['note']}" + (f" The site says {p['site']}" if p.get("site") else "")
+                       for i, p in enumerate(points, 1))
+    return f"THE POINTS\n{listed}\n\nTHE TRANSCRIPT, part {n} of {of}\n{piece}"

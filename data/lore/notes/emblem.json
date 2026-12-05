@@ -1,0 +1,35 @@
+{
+ "note": "emblem",
+ "topic": "Item",
+ "title": "emblem",
+ "text": "A magic item created by Kael that can cast the Shield spell twice per day.",
+ "aliases": [],
+ "kind": "wondrous item",
+ "seen": [
+  {
+   "session": "undated-session",
+   "session_title": "Session 12",
+   "at": 14416.224,
+   "clock": "04:00:16",
+   "what": "Kael offers to leave it with Hareedy so he can find a buyer for it, valuing it around 1200 to 1600 gold.",
+   "quote": "الemblem ديت هي دي magic item اللي انا عملتها تقدر تستعمل منها shield spell",
+   "looks": "",
+   "detail": 2,
+   "holder": "Hareedy"
+  },
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 19, part 1 (2026-11-21)",
+   "at": 5700.224,
+   "clock": "01:35:00",
+   "what": "Hareedy sells it and gives Kael 1750 gold for it.",
+   "quote": "الemblem of shields",
+   "looks": "",
+   "detail": 1,
+   "holder": "Hareedy"
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-04"
+}

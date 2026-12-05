@@ -497,6 +497,184 @@
    "decided": "2026-12-02 17:56",
    "reply": "",
    "seen": true
+  },
+  {
+   "id": "s-138a8ebd",
+   "kind": "note",
+   "target": "the-truelight-bearers",
+   "target_name": "The Truelight Bearers",
+   "fields": {
+    "title": "The Truelight Bearers",
+    "topic": "Place",
+    "text": "The order of Solenia that heals: they healed Chris and Edgar. The party first heard of them at Hareedy's shop. Regulus sets Dharak's teachings against theirs."
+   },
+   "before": {
+    "title": "",
+    "topic": "",
+    "text": ""
+   },
+   "source": "The places in Solenia, from the session recaps and the glossary (added by Claude at Ahmed's request).",
+   "by": "Ahmed",
+   "created": "2026-12-04 21:28",
+   "status": "accepted",
+   "change": "h-dd09c9bd",
+   "new": true,
+   "decided_by": "Ahmed",
+   "decided": "2026-12-04 21:28",
+   "reply": "",
+   "seen": true
+  },
+  {
+   "id": "s-9adedf1c",
+   "kind": "note",
+   "target": "the-veiled-horizon",
+   "target_name": "The Veiled Horizon",
+   "fields": {
+    "title": "The Veiled Horizon",
+    "topic": "Place",
+    "text": "The mages of Solenia. Placcido is the Archmage of the Veiled Horizon. Its hidden library is where Dharak's disciples are."
+   },
+   "before": {
+    "title": "",
+    "topic": "",
+    "text": ""
+   },
+   "source": "The places in Solenia, from the session recaps and the glossary (added by Claude at Ahmed's request).",
+   "by": "Ahmed",
+   "created": "2026-12-04 21:28",
+   "status": "accepted",
+   "change": "h-40e8f983",
+   "new": true,
+   "decided_by": "Ahmed",
+   "decided": "2026-12-04 21:28",
+   "reply": "",
+   "seen": true
+  },
+  {
+   "id": "s-1ee02a87",
+   "kind": "note",
+   "target": "the-verdant-circle",
+   "target_name": "The Verdant Circle",
+   "fields": {
+    "title": "The Verdant Circle",
+    "topic": "Place",
+    "text": "One of the orders of Solenia. The sessions say little of it yet."
+   },
+   "before": {
+    "title": "",
+    "topic": "",
+    "text": ""
+   },
+   "source": "The places in Solenia, from the session recaps and the glossary (added by Claude at Ahmed's request).",
+   "by": "Ahmed",
+   "created": "2026-12-04 21:28",
+   "status": "accepted",
+   "change": "h-8c998749",
+   "new": true,
+   "decided_by": "Ahmed",
+   "decided": "2026-12-04 21:28",
+   "reply": "",
+   "seen": true
+  },
+  {
+   "id": "s-54013083",
+   "kind": "note",
+   "target": "the-karmesin-reich",
+   "target_name": "The Karmesin Reich",
+   "fields": {
+    "title": "The Karmesin Reich",
+    "topic": "Place",
+    "text": "The warriors of Solenia, the kingdom of warriors, where fighting happens and people can get drunk or cause trouble. Its headquarters has the BattleMaster's chamber, an arena and a training circle. Arnok trained there and sparred with an instructor; Thalion stole a sword and medium armor from the BattleMaster's chamber; Arnok was left unconscious in the arena."
+   },
+   "before": {
+    "title": "",
+    "topic": "",
+    "text": ""
+   },
+   "source": "The places in Solenia, from the session recaps and the glossary (added by Claude at Ahmed's request).",
+   "by": "Ahmed",
+   "created": "2026-12-04 21:28",
+   "status": "accepted",
+   "change": "h-c18ebb3e",
+   "new": true,
+   "decided_by": "Ahmed",
+   "decided": "2026-12-04 21:28",
+   "reply": "",
+   "seen": true
+  },
+  {
+   "id": "s-9ae88168",
+   "kind": "note",
+   "target": "the-hidden-library",
+   "target_name": "The Hidden Library",
+   "fields": {
+    "title": "The Hidden Library",
+    "topic": "Place",
+    "text": "The Veiled Horizon's hidden library, where Dharak's disciples are. Regulus, the second disciple of Dharak, took Vaelor there. It holds forbidden books, Avarol Holdens' necromantic research among them."
+   },
+   "before": {
+    "title": "",
+    "topic": "",
+    "text": ""
+   },
+   "source": "The places in Solenia, from the session recaps and the glossary (added by Claude at Ahmed's request).",
+   "by": "Ahmed",
+   "created": "2026-12-04 21:28",
+   "status": "accepted",
+   "change": "h-6ec79af4",
+   "new": true,
+   "decided_by": "Ahmed",
+   "decided": "2026-12-04 21:28",
+   "reply": "",
+   "seen": true
+  },
+  {
+   "id": "s-3068c49c",
+   "kind": "note",
+   "target": "solenia",
+   "target_name": "Solenia",
+   "fields": {
+    "text": "A city mentioned by Arnok as a place with expert mages.\n\nA large academic complex, looking like a prestigious university or research center surrounded by gardens with flowers of all kinds."
+   },
+   "before": {
+    "text": "A city mentioned by Arnok as a place with expert mages.\n\nA realm or kingdom of warriors where fighting happens and people can get drunk or cause trouble.\n\nA large academic complex, looking like a prestigious university or research center surrounded by gardens with flowers of all kinds."
+   },
+   "source": "The places in Solenia, from the session recaps and the glossary (added by Claude at Ahmed's request).",
+   "by": "Ahmed",
+   "created": "2026-12-04 21:28",
+   "status": "accepted",
+   "change": "h-c63d7791",
+   "new": false,
+   "decided_by": "Ahmed",
+   "decided": "2026-12-04 21:28",
+   "reply": "",
+   "seen": true
+  },
+  {
+   "id": "s-ca5d4cf7",
+   "kind": "npc",
+   "target": "stone-armor",
+   "target_name": "Stone Armor",
+   "fields": {
+    "name": "Stone Armor",
+    "aliases": "living armor",
+    "summary": "A stone statue of a heavily armoured figure that guarded the stone sphere on the platform under the crypt. It woke when the party set the five coloured stones, spoke to them and fought them, and crumbled to dust when beaten. The recap of that session calls it the first Warden."
+   },
+   "before": {
+    "name": "",
+    "aliases": "",
+    "summary": ""
+   },
+   "source": "The stone armor was a creature the party fought, not an item (added by Claude at Ahmed's request).",
+   "by": "Ahmed",
+   "created": "2026-12-04 22:10",
+   "status": "accepted",
+   "change": "h-80b60d51",
+   "new": true,
+   "decided_by": "Ahmed",
+   "decided": "2026-12-04 22:10",
+   "reply": "",
+   "seen": true
   }
  ]
 }

@@ -1,0 +1,24 @@
+{
+ "note": "shard-of-eternity",
+ "topic": "Item",
+ "title": "Shard of Eternity",
+ "text": "An eternity shard that provides power to Chrono'vael.",
+ "aliases": [],
+ "kind": "shard",
+ "seen": [
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 19, part 1 (2026-11-21)",
+   "at": 17557.399,
+   "clock": "04:52:37",
+   "what": "The party discusses whether Chrono'vael draws his power from it.",
+   "quote": "shard of eternity",
+   "looks": "",
+   "detail": 1,
+   "holder": "Chronovile"
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-04"
+}

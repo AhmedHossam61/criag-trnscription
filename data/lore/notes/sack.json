@@ -1,0 +1,24 @@
+{
+ "note": "sack",
+ "topic": "Item",
+ "title": "sack",
+ "text": "A sack used to hold up to 30 pounds of gold and put inside the bag of holding.",
+ "aliases": [],
+ "kind": "container",
+ "seen": [
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 19, part 1 (2026-11-21)",
+   "at": 6179.724,
+   "clock": "01:42:59",
+   "what": "Thalion gives it to Kael to store gold.",
+   "quote": "أنا ممكن أديك sack من الـ sacks اللي معايا تحط فيها",
+   "looks": "",
+   "detail": 1,
+   "holder": "Kael"
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-04"
+}

@@ -1,0 +1,82 @@
+{
+ "note": "gold",
+ "topic": "Item",
+ "title": "gold",
+ "text": "Around one thousand gold pieces found inside a wooden chest in the dungeon room.",
+ "aliases": [
+  "دهب",
+  "جولد"
+ ],
+ "kind": "treasure",
+ "seen": [
+  {
+   "session": "2026-06-27",
+   "session_title": "Session 2026-06-27",
+   "at": 26691.0,
+   "clock": "07:24:51",
+   "what": "Hasaneen brings some out first, then the party opens the chest, counts the gold (about a thousand), and splits it among the members while giving Hasaneen his share.",
+   "quote": "ويعرف يخرج وفيه في ايده دهب",
+   "looks": "coins",
+   "detail": 2,
+   "holder": "the party"
+  },
+  {
+   "session": "2026-06-27",
+   "session_title": "Session 2026-06-27",
+   "at": 35064.0,
+   "clock": "09:44:24",
+   "what": "An amount equivalent to two hundred gold drops from the split box.",
+   "quote": "ما يعادل مقدار متين جولد",
+   "looks": "",
+   "detail": 1,
+   "holder": "the party"
+  },
+  {
+   "session": "2026-06-29",
+   "session_title": "Session 2026-06-29",
+   "at": 6443.0,
+   "clock": "01:47:23",
+   "what": "Arnok throws a piece of gold into the room for Hasaneen to fetch.",
+   "quote": "ارميلو حتة جولد ارميلو الجولد",
+   "looks": "",
+   "detail": 1,
+   "holder": "Hasaneen"
+  },
+  {
+   "session": "nzvn2MK67jmS",
+   "session_title": "Session 2026-07-04",
+   "at": 8496.89,
+   "clock": "02:21:36",
+   "what": "The party pools their gold, including 50 gold pieces to buy rations and food.",
+   "quote": "ما حدش تداني فلوس. خد يا خد مني اه انا كل واحدشوف معنا كم كده يا جماعة? معنا عشرة تلاتين تلاتين خمسين جولد",
+   "looks": "",
+   "detail": 0,
+   "holder": "the party"
+  },
+  {
+   "session": "AqliOggnsXbo",
+   "session_title": "Session 2026-08-29",
+   "at": 2280.884,
+   "clock": "00:38:00",
+   "what": "Thalion tells her to use it to get a carriage instead of traveling with merchants.",
+   "quote": "تتعامل مع عملاق مالك ابديها 100 gold عشان وهاتي حاجه للصغير",
+   "looks": "",
+   "detail": 1,
+   "holder": "Lafayette"
+  },
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 19, part 1 (2026-11-21)",
+   "at": 7966.983,
+   "clock": "02:12:46",
+   "what": "Hareedy gives Kael a bag containing 1750 gold.",
+   "quote": "A bag with 1750 gold.",
+   "looks": "A bag with 1750 gold",
+   "detail": 2,
+   "holder": "Kael"
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-04"
+}

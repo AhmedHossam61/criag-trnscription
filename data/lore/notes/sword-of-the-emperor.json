@@ -1,0 +1,63 @@
+{
+ "note": "sword-of-the-emperor",
+ "topic": "Item",
+ "title": "Sword of the Emperor",
+ "text": "A magic longsword that has versatile properties and requires attunement to use its special effects.\n\nA sword belonging to the Battle Master, found in his hidden armory.",
+ "aliases": [
+  "صول السيف",
+  "sword",
+  "السيف"
+ ],
+ "kind": "weapon",
+ "seen": [
+  {
+   "session": "5oTKajQzwGEm",
+   "session_title": "Session 2026-10-24",
+   "at": 7026.443,
+   "clock": "01:57:06",
+   "what": "Thalion takes it and puts it into his bag of holding.",
+   "quote": "أول حاجة ياخد السيف",
+   "looks": "",
+   "detail": 1,
+   "holder": "Thalion"
+  },
+  {
+   "session": "5oTKajQzwGEm",
+   "session_title": "Session 2026-10-24",
+   "at": 7077.563,
+   "clock": "01:57:57",
+   "what": "The battle master notices it is missing.",
+   "quote": "هو شايف ان السيف ناقص",
+   "looks": "",
+   "detail": 0,
+   "holder": "the party"
+  },
+  {
+   "session": "5oTKajQzwGEm",
+   "session_title": "Session 2026-10-24",
+   "at": 12665.279,
+   "clock": "03:31:05",
+   "what": "Thalion brings it out and shows it to Vaelor and Kael, and the party discusses who should use it and how its attunement works.",
+   "quote": "احلى سد سورد في الامبر بتاع بولدرز جيت",
+   "looks": "A longsword that can be wielded one-handed or two-handed with versatile properties.",
+   "detail": 2,
+   "holder": "Thalion"
+  },
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 19, part 1 (2026-11-21)",
+   "at": 10604.204,
+   "clock": "02:56:44",
+   "what": "The party discusses who holds the sword, and Kael attunes to it after it is placed in the shared inventory.",
+   "quote": "Sword of the Emperor. أنا أحطه في الـ shared وأنت خده ماشي؟",
+   "looks": "",
+   "detail": 1,
+   "holder": "Kael"
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-04",
+ "got": "found",
+ "got_by": "Ahmed"
+}

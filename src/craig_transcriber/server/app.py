@@ -13,7 +13,8 @@ are refused.
     GET    /emblem, /banner       the party's crest and its picture of the whole party (?w= for smaller)
     GET    /api/status            index size, models, LLM quota
     GET    /api/documents         indexed files
-    POST   /api/documents         upload files (multipart), then index them
+    POST   /api/documents         upload files (multipart; kind book/session/character/lore/rules, session, date, character), then index them
+    POST   /api/documents/kind    {path, kind, session, date, character}: a file moved to where its kind goes
     DELETE /api/documents?path=   delete an uploaded file, then re-index
     POST   /api/reindex           index new / changed files  {"rebuild": false}
     GET    /api/passages/{id}     one passage with its neighbours
@@ -27,6 +28,7 @@ are refused.
     PUT    /api/users/{name}/character  {"character": "kael"} links a login to who they play ("" unlinks)
     PUT    /api/users/{name}/role {"role": "editor"} (admins; not their own)
     PUT    /api/users/{name}/email {"email"} (admins);  PUT /api/me/email {"email"}: your own, where your tasks are sent
+    POST   /api/me/sign-out-elsewhere: every other sign-in of yours ends;  POST /api/users/{name}/sign-out (admins): all of theirs
     GET    /api/tasks             the tasks given to you, and (Give tasks) all of them;  POST gives one {title, text, link, due, to}
     PUT    /api/tasks/{id}        changes it;  DELETE puts it aside;  POST .../email emails who hasn't done it again
     PUT    /api/tasks/{id}/done   {done, reply}: yours, done (with what you found) or not
@@ -51,6 +53,7 @@ are refused.
     GET    /api/sound/voices      the ready-made voices of your own ElevenLabs account
     POST   /api/listen            {"text"}: an answer to read aloud -> its parts;  GET /api/listen/{id}/{n} one, as MP3
     GET    /api/backups           the nightly backups (admins);  POST makes one now;  /api/backups/{name} downloads it
+    GET    /api/backups/{name}/things    what in it differs from today (admins);  POST {thing} brings that one back
     GET    /api/health            for admins: AI calls left on each key, the last backup, free disk space, start-up errors
     GET    /api/lore              lore notes, the fields each kind of suggestion has
     POST   /api/lore/suggestions  {"kind", "target", "fields", "source"}: waits for review (an admin's or DM's goes in)
@@ -80,6 +83,9 @@ are refused.
     PUT    /api/npcs/{id}/star    {"on"}: your own star;  .../important: for everyone (admins and DMs)
     POST   /api/npcs/{id}/merge   {"into"} (admins);  DELETE /api/npcs/{id}
     POST   /api/places/find       read the sessions for places, as for NPCs;  GET: how far it has got
+    POST   /api/items/find        the same for the items;  GET: how far it has got
+    PUT    /api/lore/notes/{id}/got   {got}: an item bought or found ("" when nobody knows)
+    PUT    /api/npcs/{id}/rank    {rank}: a boss, a mini boss, or "" for a plain NPC
     POST   /api/lore/notes/{id}/merge   {"into"}: one place found under two names
     GET    /api/maps              every map in data/Maps with its pins;  POST: a new one (multipart file, name)
     GET    /api/maps/{id}/image   the picture (?w= a smaller copy);  PUT {name, about, place};  DELETE
@@ -88,7 +94,8 @@ are refused.
     POST   /api/routes            {from, to, time, distance, how, note}: how long or far the trip is between two places;  PUT/DELETE /api/routes/{id}
     POST   /api/maps/{id}/pins    {x, y, place | map | new_place};  PUT/DELETE /api/maps/{id}/pins/{pin}
     POST   /api/maps/{id}/roads   {start, end, points}: a road drawn by hand, each end a pin, fork, spot on a road or in the open;  DELETE /api/maps/{id}/roads/{road}
-    PUT    /api/maps/{id}/roads/{road}   {points}: the road's bends moved, added or taken off; its ends stay
+    PUT    /api/maps/{id}/roads/{road}   {points, name, kind}: its bends moved, its name, what it is; its ends stay
+    POST   /api/maps/{id}/roads/{road}/cut   {start, end}: the stretch between two spots on it taken off; the rest stays
     POST   /api/npcs/{id}/party   {"character"}: it was one of the party, called by race or looks (admins)
     POST   /api/npcs/find         find the NPCs in new sessions (LLM);  GET: how far it has got
     GET    /api/comics            the comics in assets/comics;  /api/comics/{id}/pages/{n}
@@ -96,6 +103,10 @@ are refused.
     PUT    /api/comics/{id}       {title, summary, date, characters, order};  DELETE;  POST .../pages: more pages
     GET    /api/levels            the party's classes and levels, and the level-ups;  POST /api/levels/read {redo}: from the sheets
     POST   /api/levels/up         {session, choices}: everyone up one;  POST /api/levels/undo/{id};  PUT /api/levels/{character}
+    GET    /api/settled           each session's settled facts and its notes' comparisons (settle.py)
+    POST   /api/settled/compare   {note}: compare a session's note with its recap, other notes and transcript
+    POST   /api/settled/{s}/{c}/{p}   {choice: note|site|own|skip, text}: settle one point;  DELETE undoes it
+    DELETE /api/settled/{s}/facts/{f}  take a settled fact back
     GET    /api/recaps            every session's "Previously on...", oldest first;  POST /api/recaps/write: the missing ones (LLM)
     PUT    /api/recaps/{session}  {happened, stopped, open};  POST .../voice: the DM's voice reads it;  GET .../audio
     GET    /api/news              what's new since your last visit (sessions, NPCs, places, comics, level-ups, changes);  POST .../seen
@@ -121,6 +132,7 @@ import shutil
 import threading
 import time
 import traceback
+import zipfile
 from contextlib import asynccontextmanager
 from datetime import date
 from pathlib import Path
@@ -136,22 +148,27 @@ from ..rag.documents import DOCUMENT_TYPES, fmt_clock
 from ..rag.engine import SCOPES, RagEngine
 from ..rag.glossary import add_line, add_spelling, glossary_sections, name_sections, rename_in_glossary, write_glossary
 from ..llm.base import LLMUnavailable
-from ..rag.lore import (CHARACTER_FIELDS, FIELDS, TOPICS, check_suggestion, draft_merge, find_npcs, find_places,
-                        plan_npc_search, plan_place_search)
+from ..rag.lore import (CHARACTER_FIELDS, FIELDS, TOPICS, check_suggestion, described, draft_merge, find_items,
+                        find_npcs, find_places, holder, plan_item_search, plan_npc_search, plan_place_search)
 from ..rag.art import PAGES as ART_PAGES, TYPES as ART_TYPES
+from ..rag.party import slug as name_slug
 from ..rag.party import PORTRAIT_TYPES, VIDEO_TYPES, image_version, pick_picture, pick_voice
-from ..rag.rules import BROKEN, BrokenFile, _read_json, _write_json, extract_sessions, plan_extraction
+from ..rag.rules import BROKEN, BrokenFile, _read_json, _write_json, extract_sessions, plan_extraction, transcript_lines
 from ..rag.levels import CLASSES as LEVEL_CLASSES, read_levels, sheet_text as level_sheet_text
 from ..rag.routes import HOW as ROUTE_HOW
+from ..rag.recaps import split_lines
+from ..rag.settle import Settled, find_points, hear, text_hash
 from ..rag.recaps import plan_recaps, previous, story_sessions, voiced_text, write_recap
 from ..rag.stories import Stories, read_story, story_status, with_links
-from ..sessions import (parse_date, parse_name, parse_number, parse_time, session_date, session_name, session_number,
+from ..sessions import (notes_session, parse_date, parse_name, parse_number, parse_time, session_date, session_name, session_number,
                         session_time, session_title, set_session_number, update_session)
 from ..transcription.filters import normalize_arabic
 from ..transcription.speakers import default_speaker_map, is_skipped, load_speaker_map, map_speaker
 from .auth import ROLES, Auth, TooManyAttempts, check_email
 from .mailer import MailError, Mailer
 from .tasks import Tasks
+from .restore import Restore
+from .usage import ShareUsed, Usage
 from .backup import Backups
 from .comics import add_comic, cast, change_comic, delete_comic, load_comics
 from .listen import Listening, Readings, parts, read_with, reading_key, speakable
@@ -159,7 +176,7 @@ from .plans import FIELDS as PLAN_FIELDS, STATUSES as PLAN_STATUSES, Plans, View
 from .privileges import PRIVILEGES, ROLE_ABOUT, Privileges
 from .search import search as search_site
 from .news import Visits, whats_new
-from .images import prune_weekly, sized
+from .images import ICON_SIZES, app_icon, prune_weekly, sized
 from .sound import Sound
 from .voice_clone import ElevenLabs, VoiceCloneError, find_keys, owns
 from .voice_local import LONGEST, SHORTEST, LocalVoice
@@ -176,7 +193,10 @@ SAFETY_HEADERS = {           # on every response (safety_headers)
     "Content-Security-Policy": "frame-ancestors 'self'; base-uri 'self'; object-src 'none'; form-action 'self'",
 }
 # What the login page itself needs before anyone has signed in.
-OPEN_PATHS = {"/login", "/logout", "/static/app.css", "/static/greeting.js", "/emblem", "/banner"}
+# what a Library file can be (file_place): each has its folder, which the rest of the site reads
+LIBRARY_KINDS = ("book", "session", "character", "lore", "rules")
+OPEN_PATHS = {"/login", "/logout", "/static/app.css", "/static/greeting.js", "/emblem", "/banner",
+              "/manifest.webmanifest", "/app-icon"}       # (and installing it on a phone, from the sign-in page)
 # Types Windows often doesn't know, which browsers need to play the file.
 MEDIA_TYPES = {".webp": "image/webp", ".gif": "image/gif", ".mp4": "video/mp4", ".webm": "video/webm",
                ".mp3": "audio/mpeg", ".m4a": "audio/mp4", ".ogg": "audio/ogg", ".opus": "audio/ogg",
@@ -272,6 +292,31 @@ class LinkRequest(BaseModel):
 
 class RoleRequest(BaseModel):
     role: str
+
+
+class SettleRequest(BaseModel):
+    note: str                                  # the note's path, as /api/sessions gives it
+
+
+class SettleAnswer(BaseModel):
+    choice: str                                # note, site, own, skip
+    text: str = Field("", max_length=600)      # their own words, for "own"
+
+
+class FileKind(BaseModel):
+    path: str
+    kind: str                                  # book, session, character, lore, rules (LIBRARY_KINDS)
+    session: int | None = None                 # a session's number
+    date: str = ""                             # and the day it was played, if said
+    character: str = ""                        # whose sheet
+
+
+class BringBack(BaseModel):
+    thing: str = Field(max_length=400)        # an id from GET /api/backups/{name}/things
+
+
+class ShareRequest(BaseModel):
+    share: int
 
 
 class EmailRequest(BaseModel):
@@ -375,8 +420,23 @@ class RoadRequest(BaseModel):
     points: list[tuple[float, float]] = Field(default_factory=list, max_length=400)   # the bends between
 
 
-class RoadShape(BaseModel):
-    points: list[tuple[float, float]] = Field(default_factory=list, max_length=400)   # all its bends, in order
+class RoadChange(BaseModel):
+    points: list[tuple[float, float]] | None = Field(None, max_length=400)   # all its bends, in order
+    name: str | None = Field(None, max_length=200)                           # "the King's Road"; "" takes it away
+    kind: str | None = None                                                  # road, track, river, sea, pass
+
+
+class RankRequest(BaseModel):
+    rank: str = ""                 # boss, mini boss, or "" for a plain NPC
+
+
+class GotRequest(BaseModel):
+    got: str = ""                  # bought, found, or "" when nobody knows
+
+
+class RoadCut(BaseModel):
+    start: tuple[float, float]     # where the part taken off begins, as shares of the picture
+    end: tuple[float, float]       # and where it ends
 
 
 class MapsOrder(BaseModel):
@@ -605,6 +665,8 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None, mai
                 "picture_still": f"/api/dm/picture?still=1&v={image_version(still)}" if still else None,
                 "voice": f"/api/dm/voice?v={image_version(voice)}" if voice else None}
 
+    icon_version = image_version(emblem) if emblem else "letter"
+
     def branded(name: str) -> str:
         page = (STATIC / name).read_text(encoding="utf-8")
         page = (page.replace("{{party}}", html.escape(party))
@@ -613,7 +675,15 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None, mai
             # Swap the built-in sigil for the party's emblem, and use it as the tab icon.
             start, end = page.index("<!--sigil-->"), page.index("<!--/sigil-->") + len("<!--/sigil-->")
             page = (page[:start] + f'<img class="sigil" src="{emblem_url}&amp;w=96" alt="">' + page[end:])
-            page = page.replace("<!--icon-->", f'<link rel="icon" href="{emblem_url}&amp;w=96">')
+            page = page.replace("<!--icon-->", f'<link rel="icon" href="{emblem_url}&amp;w=96">\n<!--icon-->')
+        # On a phone's home screen, like an app (E13): the manifest for Android, the rest for iPhones
+        page = page.replace("<!--icon-->", "\n".join((
+            '<link rel="manifest" href="/manifest.webmanifest">',
+            f'<link rel="apple-touch-icon" href="/app-icon?size=180&amp;v={icon_version}">',
+            '<meta name="theme-color" content="#121419">',
+            '<meta name="mobile-web-app-capable" content="yes">',
+            '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">',
+            f'<meta name="apple-mobile-web-app-title" content="{html.escape(party)}">')))
         # The whole party behind the sign-in card
         return page.replace("{{banner_style}}", f'data-banner style="--banner: url(&quot;{banner_url}&amp;w=1600&quot;)"'
                             if banner else "")
@@ -623,6 +693,7 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None, mai
     auth = Auth(users_file, config.root / "data" / ".session_secret", config.server.session_days)
     privileges = Privileges((users_file.parent if users_file else config.root / "config") / "privileges.json")
     sound = Sound(config.root / "data" / "sound.json")
+    usage = Usage(config.root / "data" / "usage.json")         # each player's questions today
     backup_dir = config.path(config.server.backups)
     backups = Backups(config.root, backup_dir, config.server.backups_kept, config.server.backup_hour) if backup_dir else None
 
@@ -741,10 +812,23 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None, mai
         # before opening the site: sound may only start on the page they clicked on.
         response = (JSONResponse({"next": "/", "welcome": welcome(user), "sound": sound.get(user.name)}) if wants_json
                     else RedirectResponse("/", 303))
+        return signed_in(request, response, user)
+
+    def signed_in(request: Request, response, user):
+        """The response, with the cookie that keeps them signed in."""
         https = request.url.scheme == "https" or request.headers.get("x-forwarded-proto") == "https"
         response.set_cookie(COOKIE, auth.token(user), max_age=auth.session_s, httponly=True,
                             samesite="lax", secure=https)
         return response
+
+    @app.post("/api/me/sign-out-elsewhere")
+    def sign_out_elsewhere(request: Request):
+        """A lost phone: every other sign-in of theirs ends; this one goes on (with a new cookie)."""
+        user = request.state.user
+        if not user:
+            raise HTTPException(400, "there are no logins on this site")
+        user = auth.sign_out_everywhere(user.name)
+        return signed_in(request, JSONResponse({"signed_out": user.name}), user)
 
     def welcome(user) -> dict | None:
         """
@@ -1526,6 +1610,133 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None, mai
         finally:
             job["running"] = False
 
+    # -- settling a session's notes (rag/settle.py) ----------------------------------------
+    settled = Settled(lore.dir / "settled")
+    settle_turn = threading.Lock()           # one comparison at a time: each spends AI calls
+    reindexing = {"again": False, "running": False}
+
+    def index_soon() -> None:
+        """Settled facts into the archive, in the background, so the chats know them in a moment."""
+        if reindexing["running"]:
+            reindexing["again"] = True
+            return
+        reindexing["running"] = True
+
+        def run():
+            try:
+                while True:
+                    reindexing["again"] = False
+                    try:
+                        engine.reindex(progress=lambda _msg: None)
+                    except RuntimeError:            # an index being made already: try again after it
+                        time.sleep(5)
+                        reindexing["again"] = True
+                    if not reindexing["again"]:
+                        break
+            finally:
+                reindexing["running"] = False
+        threading.Thread(target=run, daemon=True).start()
+
+    def note_session(note: dict) -> dict | None:
+        """What a session note is compared with: the session's key and title, its recordings' lines, its
+        recap and its other notes. None when the site has nothing about that session yet."""
+        number, date = note["number"], note["date"]
+        groups = story_sessions(engine.party.sessions())
+        by_id = {s["id"]: s for s in engine.party.sessions()}
+        group = next((g for g in groups if number is not None and g["number"] == number), None) or (
+            next((g for g in groups if number is None and date and any(by_id[p]["date"] == date for p in g["parts"])), None))
+        same = lambda n: (n["number"] == number if number is not None else n["date"] == date)  # noqa: E731
+        others = [n for n in engine.party.session_notes() if n["path"] != note["path"] and same(n)]
+        if group is None and not others:
+            return None
+        key = group["key"] if group else f"notes-{number if number is not None else date}"
+        title = group["title"] if group else (f"Session {number}" if number is not None else f"The session of {date}")
+        return {"key": key, "title": title, "number": number,
+                "parts": [(p, by_id[p]["segments"]) for p in group["parts"]] if group else [],
+                "recap": recaps.get(group["key"]) if group else None,
+                "others": [n["text"][:20000] for n in others]}
+
+    def _settle(key: str, cid: str, job: dict, note: dict) -> None:
+        with settle_turn:
+            try:
+                ctx = {"party": party, "glossary": engine.glossary.current.text,
+                       "roster": "\n".join(x for x in (engine.party.describe(lore.titles()),
+                                                       lore.levels.describe(engine.party.characters)) if x)}
+                points = find_points(engine.story_llm, job["title"], note["text"][:60000], job["recap"], job["others"], **ctx)
+                calls = 1
+                if points and job["parts"]:
+                    calls += hear(engine.story_llm, points, job["parts"],
+                                  lambda n, of: settled.progress(key, cid, n, of), **ctx)
+                model = re.sub(r"\s*\(.*\)$", "", getattr(engine.story_llm, "last_used", None) or engine.story_llm.describe())
+                settled.finish(key, cid, points, model, calls)
+            except Exception as exc:  # noqa: BLE001 -- shown on the page
+                traceback.print_exc()
+                settled.fail(key, cid, sentence(str(exc)) if isinstance(exc, (LLMUnavailable, ValueError))
+                             else f"{type(exc).__name__}: {exc}")
+
+    def compare_note(path: str, again: bool = False) -> dict:
+        """Start comparing one session note, unless it's compared already as it reads now (again: anyway)."""
+        note = next((n for n in engine.party.session_notes() if n["path"] == path), None)
+        if note is None:
+            raise HTTPException(404, "That isn't a session's note: a file in data/documents/sessions named for its session.")
+        job = note_session(note)
+        if job is None:
+            return {"started": False, "why": f"The site has nothing else about {note['title']} yet: it's the first word on it."}
+        if not note["text"].strip():
+            return {"started": False, "why": f"{note['title']} has no text the site can read."}
+        digest = text_hash(note["text"])
+        if not again and settled.compared(job["key"], path, digest):
+            return {"started": False, "why": f"{note['title']} is compared already.", "session": job["key"]}
+        try:
+            cid = settled.start(job["key"], job["title"], job["number"], path, path.rsplit("/", 1)[-1], digest)
+        except ValueError as exc:
+            raise HTTPException(409, sentence(str(exc))) from exc
+        threading.Thread(target=_settle, args=(job["key"], cid, job, note), daemon=True).start()
+        return {"started": True, "session": job["key"], "compare": cid,
+                "calls": 1 + sum(len(split_lines(transcript_lines(seg))) for _, seg in job["parts"])}
+
+    def settled_view(request: Request) -> dict:
+        groups = {g["key"]: g["parts"] for g in story_sessions(engine.party.sessions())}
+        return {"sessions": [d | {"parts": groups.get(d["session"], [])} for d in settled.all()],
+                "waiting": settled.waiting(), "can_settle": can(request, "settle")}
+
+    def settle_call(fn):
+        try:
+            out = fn()
+        except KeyError as exc:
+            raise HTTPException(404, "That point is gone: the page will show what's there now.") from exc
+        except ValueError as exc:
+            raise HTTPException(422, sentence(str(exc))) from exc
+        index_soon()
+        return out
+
+    @app.get("/api/settled")
+    def settled_list(request: Request):
+        return settled_view(request)
+
+    @app.post("/api/settled/compare")
+    def settled_compare(request: Request, req: SettleRequest):
+        require(request, "settle", "compare the session notes")
+        return compare_note(req.note, again=True)
+
+    @app.post("/api/settled/{key}/{cid}/{pid}")
+    def settled_answer(request: Request, key: str, cid: str, pid: str, req: SettleAnswer):
+        by = require(request, "settle", "settle the session notes")
+        settle_call(lambda: settled.answer(key, cid, pid, req.choice, req.text, by))
+        return settled_view(request)
+
+    @app.delete("/api/settled/{key}/{cid}/{pid}")
+    def settled_undo(request: Request, key: str, cid: str, pid: str):
+        require(request, "settle", "settle the session notes")
+        settle_call(lambda: settled.undo(key, cid, pid))
+        return settled_view(request)
+
+    @app.delete("/api/settled/{key}/facts/{fid}")
+    def settled_fact_remove(request: Request, key: str, fid: str):
+        require(request, "settle", "settle the session notes")
+        settle_call(lambda: settled.remove_fact(key, fid))
+        return settled_view(request)
+
     @app.get("/api/recaps")
     def recaps_list(request: Request):
         return recaps_view(request)
@@ -1605,7 +1816,17 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None, mai
                            "error": backups.error if backups else "", "hour": config.server.backup_hour},
                 "disk": {"free": disk.free, "total": disk.total, "low": disk.free < LOW_DISK},
                 "startup_error": state["warmup_error"], "index_stale": status["index_stale"],
-                "models_loaded": status["models_loaded"], "broken": broken_files()}
+                "models_loaded": status["models_loaded"], "broken": broken_files(), "usage": usage.today()}
+
+    @app.put("/api/usage/share")
+    def usage_share(request: Request, req: ShareRequest):
+        """How many questions a day each player may ask (0: no limit); admins."""
+        require_admin(request, "set each player's share of the AI calls")
+        try:
+            usage.set_share(req.share)
+        except ValueError as exc:
+            raise HTTPException(422, sentence(str(exc))) from exc
+        return usage.today()
 
     def broken_files() -> list[dict]:
         """The site's files that can't be read, each left out of its page until fixed by hand (rules.BROKEN)."""
@@ -1640,6 +1861,30 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None, mai
             raise HTTPException(500, f"The backup didn't work: {exc}") from exc
         return backups_view() | {"made": made}
 
+    restore = Restore(config.root, backups, lore) if backups else None
+
+    def restore_call(fn):
+        if restore is None:
+            raise HTTPException(400, "Backups are off: set `backups` under [server] in config/rag.toml.")
+        try:
+            return fn()
+        except KeyError as exc:
+            raise HTTPException(404, "no such backup, or nothing like that in it") from exc
+        except zipfile.BadZipFile as exc:
+            raise HTTPException(409, "That backup can't be opened: the zip is damaged.") from exc
+
+    @app.get("/api/backups/{name}/things")
+    def backup_things(request: Request, name: str):
+        """What one backup holds that today's site doesn't, or holds otherwise (E7)."""
+        require_admin(request, "bring things back from a backup")
+        return {"things": restore_call(lambda: restore.things(name))}
+
+    @app.post("/api/backups/{name}/things")
+    def backup_bring_back(request: Request, name: str, req: BringBack):
+        """One thing from a backup, as it was then; today's copy kept beside the backups."""
+        require_admin(request, "bring things back from a backup")
+        return restore_call(lambda: restore.bring_back(name, req.thing))
+
     @app.get("/api/backups/{name}", include_in_schema=False)
     def backup_file(request: Request, name: str):
         require_admin(request, "download a backup")
@@ -1657,6 +1902,29 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None, mai
             raise HTTPException(404, "no party picture")
         return send_image(request, banner, w, v)
 
+    @app.get("/manifest.webmanifest", include_in_schema=False)
+    def manifest():
+        """What a phone needs to put the site on its home screen and open it full screen."""
+        icons = [{"src": f"/app-icon?size={n}&v={icon_version}", "sizes": f"{n}x{n}", "type": "image/png",
+                  "purpose": "any maskable"} for n in ICON_SIZES if n != 180]
+        return JSONResponse({"name": f"{party} Lore", "short_name": party, "description": config.party.tagline or None,
+                             "start_url": "/", "scope": "/", "display": "standalone", "orientation": "any",
+                             "background_color": "#121419", "theme_color": "#121419", "icons": icons},
+                            media_type="application/manifest+json")
+
+    @app.get("/app-icon", include_in_schema=False)
+    def app_icon_file(size: int = 192, v: str = ""):
+        try:
+            path = app_icon(emblem, size, image_cache, party)
+        except ValueError as exc:
+            raise HTTPException(404, str(exc)) from exc
+        if path is None:
+            if not emblem:
+                raise HTTPException(404, "no icon: Pillow isn't installed and there's no emblem")
+            path = emblem
+        cache = "public, max-age=31536000, immutable" if v else "no-cache"
+        return FileResponse(path, media_type="image/png" if path.suffix == ".png" else None, headers={"Cache-Control": cache})
+
     @app.get("/emblem", include_in_schema=False)
     def emblem_file(request: Request, w: int | None = None, v: str = ""):
         if not emblem:
@@ -1673,11 +1941,13 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None, mai
                                   "user": {"name": user.name, "admin": user.admin, "role": user.role,
                                            "character": user.character or None, "email": user.email} if user else None,
                                   "tasks": {"open": tasks.open_for(user.name) if user else 0},
+                                  "questions": usage.mine(user.name, can(request, "ask_more")) if user else None,
                                   "can": [k for k in PRIVILEGES if can(request, k)],
                                   "sound": sound.get(who(request)),
                                   "listen": can(request, "listen") and bool(own_accounts(user)),
                                   "lore": lore.counts(who(request)) | {"review": reviewer(request)},
                                   "plans": plans.counts(viewer(request)),
+                                  "settle": settled.waiting() if can(request, "settle") else 0,
                                   "glossary": glossary_count()}
 
     @app.get("/api/documents")
@@ -1692,6 +1962,65 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None, mai
         return {"summary": report.summary(), "added": report.added, "updated": report.updated,
                 "removed": report.removed, "failed": report.failed, "passages": report.passages}
 
+    def file_place(kind: str, name: str, session: int | None, date: str, character: str) -> tuple[Path, Path | None]:
+        """Where a Library file of this kind goes, under a name that ties it to its session or character
+        (party.session_notes and party.sheet_path read them by name), and the file it stands in for there,
+        if any: one by that name, or the character's sheet now."""
+        if kind not in LIBRARY_KINDS:
+            raise HTTPException(422, f"A file is one of: {', '.join(LIBRARY_KINDS)}.")
+        suffix = Path(name).suffix.lower()
+        if kind == "book":
+            target = docs_dir / name
+        elif kind == "lore":
+            target = docs_dir / "lore" / name
+        elif kind == "rules":
+            folders = config.rules_folders()
+            inside = [f for f in folders if f.resolve().is_relative_to(docs_dir.resolve())]
+            if not (inside or folders):
+                raise HTTPException(400, "No rules books folder: set books under [rules] in config/rag.toml.")
+            target = (inside or folders)[0] / name
+        elif kind == "session":
+            said_n, said_d = notes_session(Path(name).stem)
+            if date:
+                try:
+                    date = parse_date(date)
+                except ValueError as exc:
+                    raise HTTPException(422, f"{date} isn't a date: write it like 2026-03-14.") from exc
+            if session is not None and not 1 <= session <= 9999:
+                raise HTTPException(422, "A session's number is 1 to 9999.")
+            if session is None and not date and said_n is None and not said_d:
+                raise HTTPException(422, f"Say which session {name} is: its number, or the day it was played.")
+            if (session is None or session == said_n) and (not date or date == said_d):
+                target = docs_dir / "sessions" / name          # its name says it already
+            else:
+                n = session if session is not None else said_n
+                stem = (f"Session {n}" if n is not None else "Notes") + (f" - {date or said_d}" if date or said_d else "")
+                target = docs_dir / "sessions" / f"{stem}{suffix}"
+        else:
+            c = next((c for c in engine.party.characters if c.id == character), None)
+            if c is None:
+                raise HTTPException(422, f"Say whose character sheet {name} is.")
+            sheet = engine.party.sheet_path(c)
+            folder = docs_dir / "characters"
+            if sheet and sheet.resolve().parent == folder.resolve():
+                return folder / f"{sheet.stem}{suffix}", sheet           # in place of the sheet there now
+            stem = c.name if name_slug(c.name) in ({name_slug(t) for t in c.terms if t.isascii()} | {c.id}) else c.id
+            target = folder / f"{stem}{suffix}"
+        return target, (target if target.exists() else None)
+
+    def compare_added(request: Request, paths: list[Path]) -> dict:
+        """Session notes just added: each one for a session the site has already is compared with it."""
+        if not paths or not can(request, "settle"):
+            return {}
+        out = []
+        for path in paths:
+            try:
+                rel = path.resolve().relative_to(config.root.resolve()).as_posix()
+                out.append({"note": rel} | compare_note(rel))
+            except HTTPException as exc:
+                out.append({"note": path.name, "started": False, "why": exc.detail})
+        return {"compared": out}
+
     def put_aside(target: Path) -> Path:
         """A library file out of the way, not erased: data/documents/.deleted, out of the index, to bring back by hand."""
         aside = docs_dir / ".deleted" / target.resolve().relative_to(docs_dir.resolve())
@@ -1702,10 +2031,14 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None, mai
         return aside
 
     @app.post("/api/documents")
-    def upload(request: Request, files: list[UploadFile] = File(...), same_name: str = Form("ask")):
-        """Files for the library. One called like a file there, with other contents: with same_name "ask"
-        it isn't saved but listed in `same`, for the page to ask; "replace" puts the old one aside
-        (.deleted) and saves this; "keep" keeps both, this one as "name (2)"."""
+    def upload(request: Request, files: list[UploadFile] = File(...), same_name: str = Form("ask"),
+               kind: str = Form("book"), session: int | None = Form(None), date: str = Form(""),
+               character: str = Form("")):
+        """Files for the library, of one `kind` (file_place): a book, a session's notes or write-up (its
+        number or date), a character's sheet (whose), lore or a rules book. One called like a file there,
+        or a second sheet for a character, with other contents: with same_name "ask" it isn't saved but
+        listed in `same`, for the page to ask; "replace" puts the old one aside (.deleted) and saves
+        this; "keep" keeps both, this one as "name (2)"."""
         require(request, "library", "change the library")
         if docs_dir is None:
             raise HTTPException(400, "no documents folder configured in rag.toml")
@@ -1723,23 +2056,45 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None, mai
             if len(data) > limit:
                 rejected[name] = f"larger than {config.server.max_upload_mb} MB"
                 continue
-            target = docs_dir / name
-            if target.exists() and target.read_bytes() != data:
+            target, clash = file_place(kind, name, session, date.strip(), character)
+            if clash is not None and clash.read_bytes() != data:
                 if same_name == "ask":
                     same.append(upload_file.filename or name)      # as sent, so the page knows which file
                     continue
                 if same_name == "replace":
-                    put_aside(target)
-                    replaced.append(name)
+                    put_aside(clash)
+                    replaced.append(clash.name)
                 else:                               # both: this one is "name (2)"
-                    n = 1
+                    n, first = 1, target
                     while target.exists() and target.read_bytes() != data:
                         n += 1
-                        target = docs_dir / f"{Path(name).stem} ({n}){Path(name).suffix}"
+                        target = first.with_name(f"{first.stem} ({n}){first.suffix}")
+            target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(data)
             saved.append(target.name)
         result = _reindex() if saved else {}
-        return {"saved": saved, "rejected": rejected, "same": same, "replaced": replaced, **result}
+        return {"saved": saved, "rejected": rejected, "same": same, "replaced": replaced, **result,
+                **compare_added(request, [docs_dir / "sessions" / n for n in saved] if kind == "session" else [])}
+
+    @app.post("/api/documents/kind")
+    def document_kind(request: Request, req: FileKind):
+        """A Library file moved to where its kind goes, renamed to say its session or whose sheet it is."""
+        require(request, "library", "change the library")
+        if docs_dir is None:
+            raise HTTPException(400, "no documents folder configured")
+        source = (config.root / req.path).resolve()
+        if not source.is_relative_to(docs_dir.resolve()) or not source.is_file():
+            raise HTTPException(404, f"{req.path} isn't a file in the Library")
+        target, clash = file_place(req.kind, source.name, req.session, req.date.strip(), req.character)
+        rel = lambda p: p.resolve().relative_to(config.root.resolve()).as_posix()  # noqa: E731
+        if target.resolve() == source:
+            return {"moved": rel(source)}
+        if clash is not None or target.exists():
+            other = clash if clash is not None else target
+            raise HTTPException(409, f"There's {rel(other)} there already: delete one of the two first.")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.move(str(source), target)
+        return {"moved": rel(target), **_reindex(), **compare_added(request, [target] if req.kind == "session" else [])}
 
     @app.delete("/api/documents")
     def delete_document(request: Request, path: str):
@@ -1793,6 +2148,18 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None, mai
         gone = users.pop(key)
         auth.save(list(users.values()))
         return {"removed": gone.name}
+
+    @app.post("/api/users/{name}/sign-out")
+    def sign_out_user(request: Request, name: str):
+        """An admin ends every sign-in of someone's (a lost phone), their password kept."""
+        require_admin(request, "sign people out")
+        me = request.state.user
+        try:
+            user = auth.sign_out_everywhere(name)
+        except KeyError:
+            raise HTTPException(404, f"no login called {name}") from None
+        response = JSONResponse({"signed_out": user.name})
+        return signed_in(request, response, user) if me and me.name.lower() == user.name.lower() else response
 
     @app.put("/api/users/{name}/character")
     def link_character(request: Request, name: str, req: LinkRequest):
@@ -2132,6 +2499,7 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None, mai
         order = session_order()
         notes = lore.notes()
         places = {n["note"]: n for n in notes if n.get("topic") == "Place"}
+        items = {n["note"]: n for n in notes if n.get("topic") == "Item"}
         names = {c.id: c.name for c in engine.party.characters}
         npcs = sorted(lore.npcs(), key=lambda n: n.get("added", ""), reverse=True)
 
@@ -2139,7 +2507,7 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None, mai
             if c["kind"] == "npc":
                 return f"#npcs/{c['target']}"
             if c["kind"] == "note":
-                return "#places" if c["target"] in places else "#lore"
+                return "#places" if c["target"] in places else "#items" if c["target"] in items else "#lore"
             return f"#{c['target']}"
 
         return {
@@ -2148,6 +2516,8 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None, mai
             "npcs": [{"id": n["id"], "title": n["name"], "sub": n.get("summary", ""), "href": f"#npcs/{n['id']}"} for n in npcs],
             "places": [{"id": k, "title": n.get("title", ""), "sub": n.get("kind", ""), "href": "#places",
                         "query": n.get("title", "")} for k, n in places.items()],
+            "items": [{"id": k, "title": n.get("title", ""), "sub": n.get("kind", ""), "href": "#items",
+                       "query": n.get("title", "")} for k, n in items.items()],
             "comics": [{"id": c.id, "title": c.title, "sub": c.summary or c.date, "href": f"#comics/{c.id}"}
                        for c in reversed(_comics())],
             "levels": [{"id": h["id"], "title": ", ".join(f"{names.get(x['character'], x['character'])} to level {x['level']}"
@@ -2452,17 +2822,22 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None, mai
 
         # each read once for every place: read per place, a page of many places took seconds
         read, maps, routes = lore.sessions_read("places"), lore.maps.all(), lore.routes.by_place()
+        read_items = lore.sessions_read("items")
         pinned = lore.maps.where(maps)
         own = {m["place"]: m["id"] for m in maps if m["place"]}
-        return {"notes": [titled(n) | updated(n, changed.get(n["note"]))
+        return {"notes": [titled(n) | updated(n, changed.get(n["note"])) | described(n.get("seen", []))
                           | ({"maps": pinned.get(n["note"], []), "own_map": own.get(n["note"], ""),
                               "routes": routes.get(n["note"], [])}
-                             if n.get("topic") == "Place" else {})
+                             if n.get("topic") == "Place" else {"holder": holder(n.get("seen", []))}
+                             if n.get("topic") == "Item" else {})
                           for n in lore.notes()],
                 "fields": FIELDS, "topics": TOPICS, "can_review": reviewer(request),
                 "places": {"can_find": can(request, "places"), "sessions": len(read),
                            "sessions_read": sum(bool(s["total"]) and s["done"] >= s["total"] for s in read),
                            "extraction": lore.place_extraction},
+                "items": {"can_find": can(request, "items"), "sessions": len(read_items),
+                          "sessions_read": sum(bool(s["total"]) and s["done"] >= s["total"] for s in read_items),
+                          "extraction": lore.item_extraction},
                 "routes": {"can_edit": can(request, "routes"), "how": [h for h in ROUTE_HOW if h]}}
 
     @app.post("/api/lore/suggestions")
@@ -2869,15 +3244,32 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None, mai
             note = lore.note(note_id)
         except KeyError as exc:
             raise HTTPException(404, "no such note") from exc
-        if not (can(request, "delete_notes") or (note.get("found") and can(request, "places"))):
+        finder = "items" if note.get("topic") == "Item" else "places"
+        if not (can(request, "delete_notes") or (note.get("found") and can(request, finder))):
             require(request, "delete_notes", "delete notes")
         lore.delete_note(note_id)
         return _after_change({"deleted": note_id})
 
+    @app.put("/api/lore/notes/{note_id}/got")
+    def lore_item_got(request: Request, note_id: str, req: GotRequest):
+        """Whether the party bought an item or found it."""
+        by = require(request, "items", "say how the party got an item")
+        try:
+            item = lore.set_got(note_id, req.got, by)
+        except KeyError as exc:
+            raise HTTPException(404, "no such item") from exc
+        except ValueError as exc:
+            raise HTTPException(422, sentence(str(exc))) from exc
+        return _after_change({"item": note_id, "got": item["got"]})
+
     @app.post("/api/lore/notes/{note_id}/merge")
     def lore_merge_places(request: Request, note_id: str, req: MergeRequest):
-        """One place found under two names: this one goes into `into`."""
-        require(request, "places", "merge places")
+        """One place (or item) found under two names: this one goes into `into`."""
+        try:
+            item = lore.note(note_id).get("topic") == "Item"
+        except KeyError as exc:
+            raise HTTPException(404, "no such place or item") from exc
+        require(request, "items" if item else "places", "merge items" if item else "merge places")
         try:
             kept = lore.merge_places(note_id, req.into)
         except KeyError as exc:
@@ -2997,11 +3389,21 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None, mai
         return maps_view(request, road=road["id"])
 
     @app.put("/api/maps/{map_id}/roads/{road_id}")
-    def roads_reshape(request: Request, map_id: str, road_id: str, req: RoadShape):
-        """A road's bends dragged, added or taken off; its ends stay."""
+    def roads_change(request: Request, map_id: str, road_id: str, req: RoadChange):
+        """A road's bends dragged, added or taken off, or its name or kind; its ends stay."""
         by = require(request, "maps", "change the roads on the maps")
-        map_call(lambda: lore.maps.reshape_road(map_id, road_id, [list(p) for p in req.points], by))
+        fields = req.model_dump(exclude_none=True)
+        if "points" in fields:
+            fields["points"] = [list(p) for p in fields["points"]]
+        map_call(lambda: lore.maps.change_road(map_id, road_id, fields, by))
         return maps_view(request, road=road_id)
+
+    @app.post("/api/maps/{map_id}/roads/{road_id}/cut")
+    def roads_cut(request: Request, map_id: str, road_id: str, req: RoadCut):
+        """Part of a road taken off, between two spots on it; the rest stays."""
+        require(request, "maps", "take roads off the maps")
+        map_call(lambda: lore.maps.cut_road(map_id, road_id, list(req.start), list(req.end)))
+        return maps_view(request)
 
     @app.delete("/api/maps/{map_id}/roads/{road_id}")
     def roads_delete(request: Request, map_id: str, road_id: str):
@@ -3057,12 +3459,13 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None, mai
                 "summary": npc.get("summary", ""), "sessions": len(ids), "moments": len(seen),
                 "first": title(ids[0]) if ids else "", "last": title(ids[-1]) if ids else "",
                 "last_n": sessions.get(ids[-1], (-1, ""))[0] if ids else -1, "session_ids": ids,
-                "starred": npc["id"] in starred, "important": npc["id"] in important,
+                "starred": npc["id"] in starred, "important": npc["id"] in important, "rank": npc.get("rank", ""),
                 "found": bool(npc.get("found")), "edited_by": npc.get("edited_by", ""), "by": npc.get("by", ""),
-                "added": npc.get("added", "")} | updated(npc, changed.get(npc["id"]))
+                "added": npc.get("added", "")} | described(seen) | updated(npc, changed.get(npc["id"]))
 
     def session_order() -> dict:
-        return {s["id"]: (n, s["title"]) for n, s in enumerate(engine.party.sessions())}
+        """Every session read for NPCs and places, in order: a session with only notes too (notes-<number>)."""
+        return {s["id"]: (n, s["title"]) for n, s in enumerate(lore.reading_sessions())}
 
     def _npc(npc_id: str) -> dict:
         try:
@@ -3078,7 +3481,7 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None, mai
         return {"npcs": [npc_card(n, starred, important, order, changed) for n in lore.npcs()],
                 # newest first, for the "mentioned in" filter
                 "session_list": [{"id": i, "n": n, "title": t} for i, (n, t) in sorted(order.items(), key=lambda kv: -kv[1][0])],
-                "can_mark": can(request, "npcs"), "can_edit": can(request, "npcs"),
+                "can_mark": can(request, "npcs"), "can_edit": can(request, "npcs"), "can_rank": can(request, "bosses"),
                 "sessions": len(read), "sessions_read": sum(bool(s["total"]) and s["done"] >= s["total"] for s in read),
                 "extraction": lore.extraction}
 
@@ -3096,7 +3499,7 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None, mai
                 for s in npc.get("seen", [])]
         return npc_card(npc, set(lore.starred(who(request))), set(lore.important()), order) | {
             "details": npc.get("details", ""), "seen": seen, "added": npc.get("added", ""),
-            "edited": npc.get("edited", ""), "waiting": len(waiting),
+            "edited": npc.get("edited", ""), "waiting": len(waiting), "can_rank": can(request, "bosses"),
             "your_waiting": [s for s in waiting if s["by"].lower() == me],
             "others": [{"id": n["id"], "name": n["name"]} for n in lore.npcs() if n["id"] != npc_id]}
 
@@ -3112,6 +3515,17 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None, mai
         _npc(npc_id)
         lore.mark(npc_id, req.on)
         return {"id": npc_id, "important": req.on}
+
+    @app.put("/api/npcs/{npc_id}/rank")
+    def npc_rank(request: Request, npc_id: str, req: RankRequest):
+        """A boss, a mini boss, or a plain NPC."""
+        by = require(request, "bosses", "mark the bosses")
+        _npc(npc_id)
+        try:
+            npc = lore.set_rank(npc_id, req.rank, by)
+        except ValueError as exc:
+            raise HTTPException(422, sentence(str(exc))) from exc
+        return _after_change({"id": npc_id, "rank": npc.get("rank", "")})
 
     @app.post("/api/npcs/{npc_id}/merge")
     def npc_merge(request: Request, npc_id: str, req: MergeRequest):
@@ -3143,7 +3557,8 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None, mai
         return _after_change({"deleted": npc_id})
 
     def _find(redo: bool, sessions: list[str], what: str = "npcs") -> None:
-        status, run = (lore.extraction, find_npcs) if what == "npcs" else (lore.place_extraction, find_places)
+        status, run = {"npcs": (lore.extraction, find_npcs), "places": (lore.place_extraction, find_places),
+                       "items": (lore.item_extraction, find_items)}[what]
         try:
             result = run(engine, sessions or None, redo, lambda s: status.update(s, running=True))
             status.update(result)
@@ -3160,9 +3575,10 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None, mai
     def _start_finding(what: str, req: ExtractRequest | None) -> dict:
         """Read the sessions for NPCs or places in the background: how many sessions and LLM calls first."""
         req = req or ExtractRequest()
-        status, planner = (lore.extraction, plan_npc_search) if what == "npcs" else (lore.place_extraction, plan_place_search)
+        status, planner = {"npcs": (lore.extraction, plan_npc_search), "places": (lore.place_extraction, plan_place_search),
+                           "items": (lore.item_extraction, plan_item_search)}[what]
         if status.get("running"):
-            raise HTTPException(409, f"already finding the {'NPCs' if what == 'npcs' else 'places'} in the sessions")
+            raise HTTPException(409, f"already finding the {'NPCs' if what == 'npcs' else what} in the sessions")
         plan = planner(lore, req.sessions or None, req.redo)
         calls = sum(len(p["batches"]) - p["start"] for p in plan)
         if not calls or req.dry_run:
@@ -3187,12 +3603,26 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None, mai
         require(request, "places", "find the places in the sessions")
         return _start_finding("places", req)
 
+    @app.get("/api/items/find")
+    def items_find_status():
+        return lore.item_extraction
+
+    @app.post("/api/items/find")
+    def items_find(request: Request, req: ExtractRequest | None = None):
+        require(request, "items", "find the items in the sessions")
+        return _start_finding("items", req)
+
     @app.post("/api/chat")
-    def chat(req: ChatRequest):
+    def chat(request: Request, req: ChatRequest):
         if req.mode not in ("auto", "single", "multi"):
             raise HTTPException(400, "mode must be auto, single or multi")
         if req.scope not in SCOPES:
             raise HTTPException(400, f"scope must be {' or '.join(SCOPES)}")
+        if request.state.user:                  # their share of the day's AI calls (usage.py)
+            try:
+                usage.take(request.state.user.name, can(request, "ask_more"))
+            except ShareUsed as exc:
+                raise HTTPException(429, str(exc)) from exc
         history = [m.model_dump() for m in req.history]
 
         def events():

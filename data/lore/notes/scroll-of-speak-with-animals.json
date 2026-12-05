@@ -1,0 +1,24 @@
+{
+ "note": "scroll-of-speak-with-animals",
+ "topic": "Item",
+ "title": "scroll of Speak with Animals",
+ "text": "A spell scroll containing the spell Speak with Animals.",
+ "aliases": [],
+ "kind": "scroll",
+ "seen": [
+  {
+   "session": "undated-session",
+   "session_title": "Session 12",
+   "at": 4260.779,
+   "clock": "01:11:00",
+   "what": "Kael purchases this spell scroll in the village so he can study and transcribe it into his spellbook.",
+   "quote": "speak with animals موجودة",
+   "looks": "",
+   "detail": 0,
+   "holder": "Kael"
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-04"
+}

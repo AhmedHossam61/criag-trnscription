@@ -1,0 +1,28 @@
+{
+ "note": "wooden-sword",
+ "topic": "Item",
+ "title": "wooden sword",
+ "text": "Wooden swords crafted by Kael for the party to practice and train with.",
+ "aliases": [
+  "سيوف خشبية"
+ ],
+ "kind": "weapon",
+ "seen": [
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 19, part 1 (2026-11-21)",
+   "at": 227.203,
+   "clock": "00:03:47",
+   "what": "Kael crafts them for training; one breaks against Kael during practice with Ronald.",
+   "quote": "سيوف خشبية",
+   "looks": "Wooden sword",
+   "detail": 1,
+   "holder": "the party"
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-04",
+ "got": "found",
+ "got_by": "Ahmed"
+}

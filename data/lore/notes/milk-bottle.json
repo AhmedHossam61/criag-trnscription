@@ -1,0 +1,26 @@
+{
+ "note": "milk-bottle",
+ "topic": "Item",
+ "title": "milk bottle",
+ "text": "A small bottle of milk brought for breakfast to help with the hangover.",
+ "aliases": [
+  "ازازة لبن"
+ ],
+ "kind": "potion",
+ "seen": [
+  {
+   "session": "AqliOggnsXbo",
+   "session_title": "Session 2026-08-29",
+   "at": 2344.744,
+   "clock": "00:39:04",
+   "what": "Brought on a tray with breakfast to Thalion and Lafayette.",
+   "quote": "من ضمن الحاجات في زي ما تقول ازازة لبن صغيرة و كوبايتين",
+   "looks": "A small bottle of milk with two cups.",
+   "detail": 2,
+   "holder": "Thalion"
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-04"
+}

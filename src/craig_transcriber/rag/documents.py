@@ -101,6 +101,9 @@ def scan_sources(config: RagConfig) -> list[SourceFile]:
         # only what an admin accepted; suggestions and stars stay out of the index
         for path in sorted((lore / folder).glob("*.json")):
             add(SourceFile(_doc_id(path, config.root), path, "lore", rule_store_title(path)))
+    # what the group settled from a session's notes (settle.py): searched with more weight than the transcripts
+    for path in sorted((lore / "settled").glob("*.json")) if lore else ():
+        add(SourceFile(_doc_id(path, config.root), path, "settled", settled_title(path)))
     if transcripts_dir and transcripts_dir.exists():
         for path in sorted(transcripts_dir.glob("*/transcript.json")):
             found.append(SourceFile(_doc_id(path, config.root), path, "transcript",
@@ -116,6 +119,7 @@ def read_sections(src: SourceFile) -> list[Section]:
     reader = {
         "md": read_markdown, "txt": read_text, "pdf": read_pdf, "docx": read_docx,
         "html": read_html, "transcript": read_transcript, "rules": read_rule_store, "lore": read_lore_store,
+        "settled": read_settled,
     }[src.kind]
     if src.collection == "rules" and src.kind == "pdf":
         from .books import read_book_pdf     # a rulebook: one section per rule, not per page
@@ -349,6 +353,20 @@ def read_lore_store(path: Path) -> list[Section]:
     """data/lore/*/<id>.json: a character's details, a lore note or an NPC, as the archive reads them."""
     from .lore import lore_sections     # lore.py reads files with this module's helpers
     return [Section(text, heading) for heading, text in lore_sections(json.loads(path.read_text(encoding="utf-8")))]
+
+
+def settled_title(path: Path) -> str:
+    try:
+        title = json.loads(path.read_text(encoding="utf-8")).get("title") or path.stem
+    except (OSError, ValueError):
+        title = path.stem
+    return f"{title}: settled from the notes"
+
+
+def read_settled(path: Path) -> list[Section]:
+    """data/lore/settled/<session>.json: one section per fact the group settled."""
+    from .settle import settled_sections
+    return [Section(text, heading) for heading, text in settled_sections(json.loads(path.read_text(encoding="utf-8")))]
 
 
 def read_transcript(path: Path) -> list[Section]:

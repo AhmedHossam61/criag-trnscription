@@ -1,0 +1,49 @@
+{
+ "note": "ball-bearings",
+ "topic": "Item",
+ "title": "ball bearings",
+ "text": "Small metal spheres used to hinder movement.",
+ "aliases": [
+  "بول بيرينج",
+  "الـ ball bearings"
+ ],
+ "kind": "wondrous item",
+ "seen": [
+  {
+   "session": "5oTKajQzwGEm",
+   "session_title": "Session 2026-10-24",
+   "at": 7026.443,
+   "clock": "01:57:06",
+   "what": "Thalion throws them at the door to distract or hinder pursuers.",
+   "quote": "هطلع كابشه كده بعزمه مفيه من الـ boring وارميها على الباب",
+   "looks": "",
+   "detail": 1,
+   "holder": "Thalion"
+  },
+  {
+   "session": "5oTKajQzwGEm",
+   "session_title": "Session 2026-10-24",
+   "at": 7029.444,
+   "clock": "01:57:09",
+   "what": "The battle master notices them on the floor.",
+   "quote": "ال battle master notices ال ball bearings اللي مرميه على الارض",
+   "looks": "",
+   "detail": 0,
+   "holder": "the party"
+  },
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 19, part 1 (2026-11-21)",
+   "at": 1427.746,
+   "clock": "00:23:47",
+   "what": "Thalion uses them to create a combined trap and later tries to playfully trip Arnok with them.",
+   "quote": "ball bearings",
+   "looks": "شوية كور صغيرة",
+   "detail": 2,
+   "holder": "Thalion"
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-04"
+}

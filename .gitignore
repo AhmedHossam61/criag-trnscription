@@ -245,5 +245,7 @@ data/sound.json
 data/visits.json
 # The tasks given to the players and their replies (server/tasks.py)
 data/tasks/
+# Each player's questions asked today, and their daily share (server/usage.py)
+data/usage.json
 # The lock the site and the scribe commands share while changing the lore (rag/sharedlock.py)
 data/lore/.lock

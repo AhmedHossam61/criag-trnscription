@@ -101,3 +101,26 @@ def test_copies_of_pictures_nobody_asks_for_are_cleared(tmp_path):
 def test_the_voice_prints_and_visits_are_backed_up():
     from craig_transcriber.server.backup import INCLUDE
     assert {"data/voices.npz", "data/visits.json"} <= set(INCLUDE)
+
+
+
+def test_only_admins_bring_things_back_from_a_backup(archive):
+    """E7 over the API: what differs from today, and bringing one back; players can't."""
+    site(archive.root)
+    save_users(archive.root / "config" / "users.toml",
+               [User("Ahmed", "admin", hash_password("a-long-password")),
+                User("Seif", "member", hash_password("a-long-password"))])
+    engine = RagEngine(archive, embedder=FakeEmbedder(), reranker=FakeReranker(), llm=FakeLLM())
+    app = create_app(engine, warm_up=False)
+    with TestClient(app) as admin, TestClient(app) as seif:
+        admin.post("/login", data={"name": "Ahmed", "password": "a-long-password"})
+        seif.post("/login", data={"name": "Seif", "password": "a-long-password"})
+        name = admin.post("/api/backups").json()["made"]["name"]
+        note = archive.root / "data" / "lore" / "notes" / "a.json"
+        note.unlink()
+        assert seif.get(f"/api/backups/{name}/things").status_code == 403
+        [thing] = admin.get(f"/api/backups/{name}/things").json()["things"]
+        assert thing["id"] == "file:data/lore/notes/a.json" and thing["state"] == "gone since"
+        assert admin.post(f"/api/backups/{name}/things", json={"thing": thing["id"]}).json()["kept"] == ""
+        assert note.is_file() and admin.get(f"/api/backups/{name}/things").json()["things"] == []
+        assert admin.get("/api/backups/nope.zip/things").status_code == 404

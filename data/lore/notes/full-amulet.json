@@ -1,0 +1,50 @@
+{
+ "note": "full-amulet",
+ "topic": "Item",
+ "title": "Full Amulet",
+ "text": "A cursed custom magical amulet that allows anyone to cast spells using Constitution as the spellcasting ability without consuming spell slots, but with a chance of misfire affecting random creatures.",
+ "aliases": [
+  "فول أميوليت",
+  "الأميلت",
+  "amulet"
+ ],
+ "kind": "amulet",
+ "seen": [
+  {
+   "session": "2026-06-27",
+   "session_title": "Session 2026-06-27",
+   "at": 27438.4,
+   "clock": "07:37:18",
+   "what": "Found in the chest, investigated by Thalion and Kael, evaluated with history and arcana checks, identified as cursed, and placed in Kael's inventory.",
+   "quote": "فيه في وسط الجولد اه زي اموليت اه شكلها كانها معمولة من الخشب",
+   "looks": "made of wood or rusted iron, brownish faded colour, shaped like chains with a solid wooden circle at the center where the neck goes, emitting a magical aura and a tobacco smell",
+   "detail": 3,
+   "holder": "Kael"
+  },
+  {
+   "session": "nzvn2MK67jmS",
+   "session_title": "Session 2026-07-04",
+   "at": 4348.77,
+   "clock": "01:12:28",
+   "what": "Thalion and the party show it to Alfonse von Asteria, who examines it and explains that it is possessed by a demon and lost to history.",
+   "quote": "الأميلت دي أنا كل اللي أعرفه عنها أنا قريتها في كتاب من الكتب بتاعت العيلة بتاعتي قبل كده",
+   "looks": "An amulet with strange writing on it.",
+   "detail": 2,
+   "holder": "the party"
+  },
+  {
+   "session": "5oTKajQzwGEm",
+   "session_title": "Session 2026-10-24",
+   "at": 9797.444,
+   "clock": "02:43:17",
+   "what": "Kael mentions it to Placcido as a possible reason for his strange magical nature.",
+   "quote": "كان معايا زي amulet كده بقدر استعملها في تعويض كتير",
+   "looks": "",
+   "detail": 1,
+   "holder": "Kael"
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-04"
+}

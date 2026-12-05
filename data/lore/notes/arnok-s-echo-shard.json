@@ -1,0 +1,35 @@
+{
+ "note": "arnok-s-echo-shard",
+ "topic": "Item",
+ "title": "Arnok's echo shard",
+ "text": "A man-made magical stone embedded in Arnok's chest that channels magical weave, connected to experimental arcane research in Eldathor.",
+ "aliases": [],
+ "kind": "artifact",
+ "seen": [
+  {
+   "session": "undated-session",
+   "session_title": "Session 12",
+   "at": 5430.464,
+   "clock": "01:30:30",
+   "what": "Arnok wonders if the shard and his missing memories are tied to experiments on disappeared people, prompting Aurelias to examine it and discuss the kingdom's history.",
+   "quote": "الأول مرة Aurelius بيركز على الإك شارد اللي موجودة في صدر أرنوق وبياخد باله من طبيعتها",
+   "looks": "It is an echo shard visibly embedded into Arnok's chest.",
+   "detail": 1,
+   "holder": "Arnok"
+  },
+  {
+   "session": "undated-session",
+   "session_title": "Session 12",
+   "at": 20232.823,
+   "clock": "05:37:12",
+   "what": "It is mentioned as part of the context and checks.",
+   "quote": "",
+   "looks": "",
+   "detail": 0,
+   "holder": "Arnok"
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-04"
+}

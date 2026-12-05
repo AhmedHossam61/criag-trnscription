@@ -7,7 +7,8 @@ site adds to each picture, under its file name:
                              "place": "klifra",           # the place this map shows, if one
                              "parent": "eldathor",        # the map it's a sub-map of, if one
                              "pins": [{"id": "a1b2c3d4", "x": 0.25, "y": 0.6, "place": "klifra"}],
-                             "roads": [{"id": "r1b2c3d4", "ends": ["a1b2c3d4", "f9e8d7c6"], "points": [[0.3, 0.55]]}],
+                             "roads": [{"id": "r1b2c3d4", "ends": ["a1b2c3d4", "f9e8d7c6"], "points": [[0.3, 0.55]],
+                                        "name": "the King's Road", "kind": "road"}],   # name and kind if given
                              "forks": [{"id": "f9e8d7c6", "x": 0.4, "y": 0.5}],
                              "scale": {"across": 300, "unit": "miles"}}}}   # how wide the picture is, if said
 
@@ -98,6 +99,21 @@ def _bends(value) -> list[list[float]]:
 
 
 UNITS = ("miles", "km", "leagues", "feet")
+# what a line drawn on a map is; each is drawn its own way
+KINDS = {"road": "road", "track": "track", "river": "river", "sea": "sea lane", "pass": "mountain pass"}
+
+
+def _road_fields(fields: dict) -> dict:
+    """A road's name and kind, as given: "" takes the name away, and the kind back to a road."""
+    out = {}
+    if "name" in fields:
+        out["name"] = " ".join(str(fields["name"] or "").split())[:80]
+    if "kind" in fields:
+        kind = str(fields["kind"] or "road").strip().lower()
+        if kind not in KINDS:
+            raise ValueError(f"a road is a {', '.join(KINDS.values())}")
+        out["kind"] = kind
+    return out
 
 
 def _scale_of(value) -> dict | None:
@@ -497,6 +513,7 @@ class Maps:
             after = after[1:]
         rest = {"id": "r" + secrets.token_hex(4), "ends": [fork["id"], road["ends"][1]], "points": after,
                 "by": road.get("by", ""), "added": road.get("added", ""), "cut_from": road["id"]}
+        rest |= {k: road[k] for k in ("name", "kind") if road.get(k)}
         road["ends"], road["points"] = [road["ends"][0], fork["id"]], before
         entry["roads"].insert(entry["roads"].index(road) + 1, rest)
         return fork["id"]
@@ -534,20 +551,28 @@ class Maps:
             if ends[0] == ends[1] and len(bends) < 2:
                 raise ValueError("a road goes from one spot to another")
             road = {"id": "r" + secrets.token_hex(4), "ends": ends, "points": bends, "by": by, "added": _today()}
+            road |= {k: v for k, v in _road_fields(fields).items() if v and v != "road"}
             entry["roads"].append(road)
             return road
         return self._change(map_id, apply)
 
-    def reshape_road(self, map_id: str, road_id: str, points: list, by: str) -> dict:
-        """The road's bends moved, added or taken off: it keeps its ends, so what it joins stays joined."""
+    def change_road(self, map_id: str, road_id: str, fields: dict, by: str) -> dict:
+        """The road's bends moved, added or taken off (`points`), its `name` or its `kind`. It keeps its
+        ends, so what it joins stays joined."""
         def apply(entry, _entries):
             road = next((r for r in entry.get("roads", []) if r["id"] == road_id), None)
             if road is None:
                 raise KeyError(road_id)
-            bends = _bends(points or [])
-            if road["ends"][0] == road["ends"][1] and len(bends) < 2:
-                raise ValueError("a road out and back to the same spot needs two bends at least")
-            road["points"] = bends
+            if "points" in fields:
+                bends = _bends(fields["points"] or [])
+                if road["ends"][0] == road["ends"][1] and len(bends) < 2:
+                    raise ValueError("a road out and back to the same spot needs two bends at least")
+                road["points"] = bends
+            for key, value in _road_fields(fields).items():
+                if value and value != "road":           # a plain road is the kind none is said for
+                    road[key] = value
+                else:
+                    road.pop(key, None)
             road["edited_by"], road["edited"] = by, _today()
             return road
         return self._change(map_id, apply)
@@ -560,6 +585,34 @@ class Maps:
             entry["roads"].remove(road)
             self._tidy(entry)
             return road
+        return self._change(map_id, apply)
+
+    def cut_road(self, map_id: str, road_id: str, start: list, end: list) -> dict:
+        """Part of a road taken off: the stretch between two spots on it (an end of it is a spot too).
+        What's left stays, each piece ending where it was cut; a branch that met the stretch keeps
+        its end there."""
+        def apply(entry, entries):
+            road = next((r for r in entry.get("roads", []) if r["id"] == road_id), None)
+            if road is None:
+                raise KeyError(road_id)
+            spots = [(_share(p[0], "a cut"), _share(p[1], "a cut")) for p in (start, end)]
+            scale = self._scale(entry, entries)
+            pieces = [road]
+            ends = []
+            for x, y in spots:
+                before = {r["id"] for r in entry["roads"]}
+                ends.append(self._cut(entry, pieces, x, y, scale))
+                pieces += [r for r in entry["roads"] if r["id"] not in before]
+            for r in entry["roads"]:
+                r.pop("cut_from", None)
+            if ends[0] == ends[1]:
+                raise ValueError("click two different spots on the road")
+            gone = next((r for r in pieces if sorted(r["ends"]) == sorted(ends)), None)
+            if gone is None:
+                raise ValueError("that part of the road couldn't be found: try again")
+            entry["roads"].remove(gone)
+            self._tidy(entry)
+            return gone
         return self._change(map_id, apply)
 
     def _unpin_roads(self, entry: dict, pin: dict) -> None:
@@ -643,14 +696,31 @@ class Maps:
         return out
 
     def describe_roads(self) -> str:
-        """For the chat: how far by road, measured on the maps."""
+        """For the chat: the roads given a name or a kind (a river, a pass) and the places they join,
+        and how far by road, measured on the maps."""
         names = {p["note"]: p.get("title", p["note"]) for p in self.lore.places()}
-        lines = [f"- {names.get(x['from'], x['from'])} to {names.get(x['to'], x['to'])}: {how_far(x['length'], x['unit'])} "
-                 f"(on the map {x['map_name']})" for x in self.by_road()]
-        if not lines:
-            return ""
-        return ("Distances by road, measured on the maps (each way; a longer trip is the legs added up):\n"
-                + "\n".join(lines))
+        maps = self.all()
+        place_of_map = {x["id"]: x["place"] for x in maps}
+        named = []
+        for m in maps:
+            ends = {p["id"]: names.get(p.get("place") or place_of_map.get(p.get("map"), ""), "") for p in m["pins"]}
+            for r in m["roads"]:
+                if not (r.get("name") or r.get("kind")):
+                    continue
+                what = KINDS[r.get("kind", "road")]
+                joins = [ends[e] for e in r["ends"] if ends.get(e)]
+                named.append(f"- {r.get('name') or 'A ' + what}" + (f" ({what})" if r.get("name") else "")
+                             + (f": between {' and '.join(joins)}" if len(joins) == 2 else f": from {joins[0]}" if joins else "")
+                             + f" (on the map {m['name']})")
+        far = [f"- {names.get(x['from'], x['from'])} to {names.get(x['to'], x['to'])}: {how_far(x['length'], x['unit'])} "
+               f"(on the map {x['map_name']})" for x in self.by_road()]
+        parts = []
+        if named:
+            parts.append("Roads, rivers and passes drawn on the maps:\n" + "\n".join(named))
+        if far:
+            parts.append("Distances by road, measured on the maps (each way; a longer trip is the legs added up):\n"
+                         + "\n".join(far))
+        return "\n\n".join(parts)
 
     # -- what's written on it: pins to suggest ----------------------------------
 

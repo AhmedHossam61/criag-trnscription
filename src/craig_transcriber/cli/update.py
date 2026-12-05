@@ -14,6 +14,7 @@ The steps, in order, each doing only what's new:
     rules       the rules in the sessions not read yet                    (scribe rules extract)
     npcs        the NPCs in them                                          (scribe npcs find)
     places      the places in them                                        (scribe places find)
+    items       the items in them                                         (scribe items find)
     recaps      a "Previously on..." for each session without one         (scribe recaps write)
     stories     the characters' stories not read yet, or changed          (scribe stories read)
     levels      the class and level of a character without one yet       (scribe levels read)
@@ -39,9 +40,9 @@ from pathlib import Path
 
 from ..rag.config import DEFAULT_CONFIG, load_config
 
-STEPS = ("transcribe", "correct", "rules", "npcs", "places", "recaps", "stories", "levels", "index")
+STEPS = ("transcribe", "correct", "rules", "npcs", "places", "items", "recaps", "stories", "levels", "index")
 TITLES = {"transcribe": "Transcribe new recordings", "correct": "Correct them with Gemini",
-          "rules": "Find the rules in the sessions", "npcs": "Find the NPCs", "places": "Find the places", "recaps": "Write the recaps",
+          "rules": "Find the rules in the sessions", "npcs": "Find the NPCs", "places": "Find the places", "items": "Find the items", "recaps": "Write the recaps",
           "stories": "Read the characters' stories", "levels": "Read the classes and levels", "index": "Index it all for the chats"}
 CRAIG_ZIP = re.compile(r"craig-([A-Za-z0-9]+)-.*\.zip$", re.IGNORECASE)
 
@@ -89,7 +90,7 @@ def run(main, argv: list[str]) -> bool:
 
 def still_to_do(config, steps: list[str], craig: list[tuple[Path, Path]]) -> list[str]:
     """What a next run would still do: corrections and LLM calls a quota (or an error) cut short."""
-    from ..rag.lore import Lore, plan_npc_search, plan_place_search
+    from ..rag.lore import Lore, plan_item_search, plan_npc_search, plan_place_search
     from ..rag.party import Party
     from ..rag.rules import Rules, plan_extraction
     from .correct import windows_left
@@ -101,7 +102,8 @@ def still_to_do(config, steps: list[str], craig: list[tuple[Path, Path]]) -> lis
         left += [f"correcting {d.name} ({n} window{'s' if n > 1 else ''})" for d, _ in craig if (n := windows_left(d))]
     for step, what, count in (("rules", "rules", lambda: calls(plan_extraction(Rules(config, party)))),
                               ("npcs", "NPCs", lambda: calls(plan_npc_search(lore))),
-                              ("places", "places", lambda: calls(plan_place_search(lore)))):
+                              ("places", "places", lambda: calls(plan_place_search(lore))),
+                              ("items", "items", lambda: calls(plan_item_search(lore)))):
         if step in steps and (n := count()):
             left.append(f"finding the {what} ({n} call{'s' if n > 1 else ''})")
     return left
@@ -135,6 +137,7 @@ def update(args) -> int:
     from . import levels as levels_cli
     from . import craig as craig_cli
     from . import npcs as npcs_cli
+    from . import items as items_cli
     from . import places as places_cli
     from . import rag as rag_cli
     from . import recaps as recaps_cli
@@ -219,17 +222,20 @@ def update(args) -> int:
                           "once they are, so their names are right: run scribe update again (tomorrow, if the "
                           "daily limit stopped it).")
 
-        elif step in ("rules", "npcs", "places"):
+        elif step in ("rules", "npcs", "places", "items"):
             sessions: list[str] = []
             if held:
+                from ..rag.lore import Lore
                 from ..rag.party import Party
-                sessions = [s["id"] for s in Party(config).sessions() if s["id"] not in held]
+                party = Party(config)      # the finders read a session's notes too, and sessions with only notes
+                every = party.sessions() if step == "rules" else Lore(config, party).reading_sessions()
+                sessions = [s["id"] for s in every if s["id"] not in held]
                 if not sessions:
                     print("Every session is still being corrected: nothing to read yet.")
                     continue
             only = [x for sid in sessions for x in ("--session", sid)]
             main, command = {"rules": (rules_cli.main, "extract"), "npcs": (npcs_cli.main, "find"),
-                             "places": (places_cli.main, "find")}[step]
+                             "places": (places_cli.main, "find"), "items": (items_cli.main, "find")}[step]
             if not run(main, conf + [command, "--no-index", *only, *dry]):
                 trouble.append(TITLES[step].lower())
 
