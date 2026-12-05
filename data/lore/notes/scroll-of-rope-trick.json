@@ -1,0 +1,52 @@
+{
+ "note": "scroll-of-rope-trick",
+ "topic": "Item",
+ "title": "scroll of Rope Trick",
+ "text": "A spell scroll containing the Rope Trick spell.",
+ "aliases": [
+  "scrolls"
+ ],
+ "kind": "scroll",
+ "got": "found",
+ "seen": [
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 19, part 1 (2026-11-21)",
+   "at": 8810.459,
+   "clock": "02:26:50",
+   "what": "Kael hands it over to Thalion.",
+   "quote": "دول تمام عشان الـ rope trick والـ rope trick والـ water breathing والـ locate object",
+   "looks": "",
+   "detail": 1,
+   "holder": "Thalion",
+   "got": "found"
+  },
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 19, part 1 (2026-11-21)",
+   "at": 8810.459,
+   "clock": "02:26:50",
+   "what": "Kael gives it to Thalion.",
+   "quote": "دول تمام عشان الـ rope trick والـ rope trick والـ water breathing والـ locate object",
+   "looks": "",
+   "detail": 1,
+   "holder": "Thalion",
+   "got": "found"
+  },
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 19, part 1 (2026-11-21)",
+   "at": 8810.459,
+   "clock": "02:26:50",
+   "what": "Kael gives it to Thalion.",
+   "quote": "دول تمام عشان الـ rope trick والـ rope trick والـ water breathing والـ locate object",
+   "looks": "",
+   "detail": 1,
+   "holder": "Thalion",
+   "got": "found"
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-05"
+}

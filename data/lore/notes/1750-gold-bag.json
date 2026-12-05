@@ -1,0 +1,26 @@
+{
+ "note": "1750-gold-bag",
+ "topic": "Item",
+ "title": "1750 gold bag",
+ "text": "A bag containing 1750 gold pieces given to Kael by Hareedy as payment for the emblem.",
+ "aliases": [],
+ "kind": "treasure",
+ "got": "found",
+ "seen": [
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 19, part 1 (2026-11-21)",
+   "at": 7966.983,
+   "clock": "02:12:46",
+   "what": "Hareedy hands it over to Kael on the table.",
+   "quote": "هريدي بيحط على الترابيزة 1750 gold. A bag with 1750 gold.",
+   "looks": "A bag with 1750 gold",
+   "detail": 1,
+   "holder": "Kael",
+   "got": "found"
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-05"
+}

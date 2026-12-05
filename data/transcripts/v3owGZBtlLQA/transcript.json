@@ -43921,25 +43921,25 @@
       "speaker": "Vaylor",
       "start_s": 18005.284,
       "end_s": 18009.324,
-      "text": "اها ده كلون كلون اللي بي",
+      "text": "اها ده clone clone اللي بي",
       "language": "Arabic",
       "track_index": 4,
       "chunk_id": 676,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "اها ده كلون كلون اللي بي"
     },
     {
       "speaker": "Kael",
       "start_s": 18007.659,
       "end_s": 18013.904,
-      "text": "انا انا انا انا الباب كله كان ممكن يسمع صوتي بقى شغل يعني ايه يعني ايه 30",
+      "text": "انا انا انا انا الباب كله كان ممكن يسمع صوتي بس خلاص",
       "language": "Arabic",
       "track_index": 1,
       "chunk_id": 924,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "انا انا انا انا الباب كله كان ممكن يسمع صوتي بقى شغل يعني ايه يعني ايه 30"
     },
     {
       "speaker": "Arnok",
@@ -43969,13 +43969,13 @@
       "speaker": "Vaylor",
       "start_s": 18014.743,
       "end_s": 18017.499,
-      "text": "كده اللي ده زفتت مك",
+      "text": "ده كده اللي hit زفت مك",
       "language": "Arabic",
       "track_index": 4,
       "chunk_id": 677,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "كده اللي ده زفتت مك"
     },
     {
       "speaker": "Kael",
@@ -44005,25 +44005,25 @@
       "speaker": "Vaylor",
       "start_s": 18023.443,
       "end_s": 18029.844,
-      "text": "دي نوامي دي نوامي راحنا بيحصل لنا تي في كي دي نوامي",
+      "text": "دينا أمي دينا أمي احنا بيحصلنا team kill دينا أمي",
       "language": "Arabic",
       "track_index": 4,
       "chunk_id": 678,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "دي نوامي دي نوامي راحنا بيحصل لنا تي في كي دي نوامي"
     },
     {
       "speaker": "Kael",
       "start_s": 18030.919,
       "end_s": 18035.984,
-      "text": "انت فاضل 12 ATV",
+      "text": "انت فاضل لك 12 HP",
       "language": "Arabic",
       "track_index": 1,
       "chunk_id": 926,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "انت فاضل 12 ATV"
     },
     {
       "speaker": "Thalion",
@@ -44077,13 +44077,13 @@
       "speaker": "Dungeon Master",
       "start_s": 18041.324,
       "end_s": 18042.864,
-      "text": "ده سكان ده تك",
+      "text": "ده sec던 attack يا",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1563,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "ده سكان ده تك"
     },
     {
       "speaker": "Dungeon Master",
@@ -44101,13 +44101,13 @@
       "speaker": "Kael",
       "start_s": 18045.039,
       "end_s": 18047.839,
-      "text": "يا يا دي اه منين يا جدعان",
+      "text": "يا اه دي اه منين يا جدعان",
       "language": "Arabic",
       "track_index": 1,
       "chunk_id": 928,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "يا يا دي اه منين يا جدعان"
     },
     {
       "speaker": "Kael",
@@ -44125,37 +44125,37 @@
       "speaker": "Kael",
       "start_s": 18054.519,
       "end_s": 18058.744,
-      "text": "مش بكونت كونتريت على حاجة أصلاً ده ده فيه تكتيكات شغالة خلاص",
+      "text": "مش بكونسنتريت على حاجة أصلاً، لا ده فيه تكتيكات شغالة خلاص",
       "language": "Arabic",
       "track_index": 1,
       "chunk_id": 930,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "مش بكونت كونتريت على حاجة أصلاً ده ده فيه تكتيكات شغالة خلاص"
     },
     {
       "speaker": "Arnok",
       "start_s": 18056.443,
       "end_s": 18057.504,
-      "text": "اهو",
+      "text": "حس",
       "language": "Arabic",
       "track_index": 5,
       "chunk_id": 734,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "اهو"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 18056.655,
       "end_s": 18067.964,
-      "text": "ما هو جايب له اه ما جايب له احنا لسه هناك انا هرول انا هرول فور ده مش على حس هرول الكريتيكال على حس انت المكسيل شيب بتاعك",
+      "text": "ما هو جايب له اه ما جايب له احنا لسه هناك انا هرول انا هرول فور دمج على حس هرول الكريتيكال على حس انت الماكس HP بتاعك",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1565,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "ما هو جايب له اه ما جايب له احنا لسه هناك انا هرول انا هرول فور ده مش على حس هرول الكريتيكال على حس انت المكسيل شيب بتاعك"
     },
     {
       "speaker": "Vaylor",
@@ -44173,73 +44173,73 @@
       "speaker": "Kael",
       "start_s": 18068.131,
       "end_s": 18073.344,
-      "text": "يا عم رولو قول لي يا عم الـ HDA كام الـ max 37 يا اصل 37 يا اصل",
+      "text": "يا عم رولو قول لي يا عم الـ HP كام الـ max 37 يا اسطى، 37 يا اسطى",
       "language": "Arabic",
       "track_index": 1,
       "chunk_id": 931,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "يا عم رولو قول لي يا عم الـ HDA كام الـ max 37 يا اصل 37 يا اصل"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 18070.519,
       "end_s": 18075.304,
-      "text": "المكسيشيف على كامبس طب الحمد لله هتاخد 36 ده مش بس",
+      "text": "المكسات تشيف على كامبس طب الحمد لله هتاخد 36 دمج بس",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1566,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "المكسيشيف على كامبس طب الحمد لله هتاخد 36 ده مش بس"
     },
     {
       "speaker": "Vaylor",
       "start_s": 18075.519,
       "end_s": 18078.299,
-      "text": "دي امي",
+      "text": "دينا أمي",
       "language": "Arabic",
       "track_index": 4,
       "chunk_id": 681,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "دي امي"
     },
     {
       "speaker": "Kael",
       "start_s": 18077.064,
       "end_s": 18084.384,
-      "text": "انا هو انا عايز اعرف بس هو انت اللي ميرس في بينا النهارده ولا ولا هو جاب 36 بجد",
+      "text": "انا هو انا عايز اعرف بس هو انت اللي ميرسفيل بينا النهارده ولا ولا هو جاب 36 بجد",
       "language": "Arabic",
       "track_index": 1,
       "chunk_id": 932,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "انا هو انا عايز اعرف بس هو انت اللي ميرس في بينا النهارده ولا ولا هو جاب 36 بجد"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 18084.219,
       "end_s": 18087.144,
-      "text": "ام لا انت هو جاب 6 30 انت مش مصدقني",
+      "text": "ام لا انت هو جاب 36 بجد انت مش مصدقني",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1567,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "ام لا انت هو جاب 6 30 انت مش مصدقني"
     },
     {
       "speaker": "Kael",
       "start_s": 18088.504,
       "end_s": 18097.605,
-      "text": "اه ماشي الحمد لله الحمد لله",
+      "text": "اه ماشي يا نهار أحرار أرق",
       "language": "Arabic",
       "track_index": 1,
       "chunk_id": 933,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "اه ماشي الحمد لله الحمد لله"
     },
     {
       "speaker": "Arnok",
@@ -44293,13 +44293,13 @@
       "speaker": "Dungeon Master",
       "start_s": 18107.263,
       "end_s": 18108.444,
-      "text": "استايلون",
+      "text": "يا تاليون",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1569,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "استايلون"
     },
     {
       "speaker": "Thalion",
@@ -44341,13 +44341,13 @@
       "speaker": "Arnok",
       "start_s": 18116.543,
       "end_s": 18129.544,
-      "text": "نيجي ها سلام كتير دكتور دوم دكتور دوم اللي ملوش دوم",
+      "text": "نيجيها سلام كتير دكتور دوم دكتور دوم اللي ملوش دوم",
       "language": "Arabic",
       "track_index": 5,
       "chunk_id": 736,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "نيجي ها سلام كتير دكتور دوم دكتور دوم اللي ملوش دوم"
     },
     {
       "speaker": "Dungeon Master",
@@ -44365,25 +44365,25 @@
       "speaker": "Thalion",
       "start_s": 18133.804,
       "end_s": 18139.324,
-      "text": "I would be good",
+      "text": "I will take 25 points",
       "language": "Arabic",
       "track_index": 2,
       "chunk_id": 1054,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "I would be good"
     },
     {
       "speaker": "Vaylor",
       "start_s": 18135.303,
       "end_s": 18138.845,
-      "text": "انا خلاص هتدي في السجاير متوتر لا خبيط",
+      "text": "انا خلاص هتبتدي في السجاير متوتر لا خبيط",
       "language": "Arabic",
       "track_index": 4,
       "chunk_id": 684,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "انا خلاص هتدي في السجاير متوتر لا خبيط"
     },
     {
       "speaker": "Kael",
@@ -44425,37 +44425,25 @@
       "speaker": "Kael",
       "start_s": 18145.859,
       "end_s": 18147.977,
-      "text": "كل انسان بيجي",
+      "text": "كل إنسان بيجي",
       "language": "Arabic",
       "track_index": 1,
       "chunk_id": 936,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "كل انسان بيجي"
     },
     {
       "speaker": "Arnok",
       "start_s": 18146.244,
       "end_s": 18154.304,
-      "text": "بقولك ايه يا لاريكا انا عايز اسال سؤال how far between me and the orb او ال",
+      "text": "بقولك ايه يا لريكا أنا عايز أسال سؤال how far between me and the orb أو الـ",
       "language": "Arabic",
       "track_index": 5,
       "chunk_id": 737,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
-    },
-    {
-      "speaker": "Vaylor",
-      "start_s": 18146.979,
-      "end_s": 18147.979,
-      "text": "يا استاذ",
-      "language": "Arabic",
-      "track_index": 4,
-      "chunk_id": 686,
-      "dropped": false,
-      "drop_reason": "",
-      "original_text": ""
+      "original_text": "بقولك ايه يا لاريكا انا عايز اسال سؤال how far between me and the orb او ال"
     },
     {
       "speaker": "Dungeon Master",
@@ -44471,39 +44459,15 @@
     },
     {
       "speaker": "Thalion",
-      "start_s": 18154.804,
-      "end_s": 18158.839,
-      "text": "صواني بس انا هرولت وهت اوكي",
-      "language": "Arabic",
-      "track_index": 2,
-      "chunk_id": 1056,
-      "dropped": false,
-      "drop_reason": "",
-      "original_text": ""
-    },
-    {
-      "speaker": "Dungeon Master",
-      "start_s": 18158.683,
-      "end_s": 18159.604,
-      "text": "طب",
-      "language": "Arabic",
-      "track_index": 3,
-      "chunk_id": 1577,
-      "dropped": false,
-      "drop_reason": "",
-      "original_text": ""
-    },
-    {
-      "speaker": "Thalion",
       "start_s": 18160.724,
       "end_s": 18162.283,
-      "text": "ده 22 hit",
+      "text": "זה 22 hit",
       "language": "Arabic",
       "track_index": 2,
       "chunk_id": 1057,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "ده 22 hit"
     },
     {
       "speaker": "Dungeon Master",
@@ -44521,37 +44485,37 @@
       "speaker": "Thalion",
       "start_s": 18165.824,
       "end_s": 18167.604,
-      "text": "مش عارف انت تاني",
+      "text": "مش بعقيد ثاني",
       "language": "Arabic",
       "track_index": 2,
       "chunk_id": 1058,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "مش عارف انت تاني"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 18167.399,
       "end_s": 18180.625,
-      "text": "انت حاسب الsnick attack صح عشان ار نوك يعني واقف دمبو كده اوكي i'm just making sure that was how much was that that was",
+      "text": "انت حاسب الsneak attack صح عشان أرنوك يعني واقف جنبه كده ok i'm just making sure that was how much was that that was",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1579,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "انت حاسب الsnick attack صح عشان ار نوك يعني واقف دمبو كده اوكي i'm just making sure that was how much was that that was"
     },
     {
       "speaker": "Thalion",
       "start_s": 18175.499,
       "end_s": 18177.539,
-      "text": "ورطة تاني كده",
+      "text": "وعد التاني كده",
       "language": "Arabic",
       "track_index": 2,
       "chunk_id": 1060,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "ورطة تاني كده"
     },
     {
       "speaker": "Thalion",
@@ -44569,25 +44533,25 @@
       "speaker": "Vaylor",
       "start_s": 18179.804,
       "end_s": 18186.504,
-      "text": "قال لي لو تفتحني دلوقتي صحية عشان أعمل اللي قلت لك عليه لو تعرف ما عرفتش خلاص بقى",
+      "text": "قال لي لو تفتحني دلوقتي صحيني عشان أعمل اللي قلت لك عليه لو تعرف ما عرفتش خلاص بقى",
       "language": "Arabic",
       "track_index": 4,
       "chunk_id": 687,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "قال لي لو تفتحني دلوقتي صحية عشان أعمل اللي قلت لك عليه لو تعرف ما عرفتش خلاص بقى"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 18185.904,
       "end_s": 18192.864,
-      "text": "فليون يو اللي هي will take 13 points of damage",
+      "text": "تاليو you will you will take 13 points of damage",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1580,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "فليون يو اللي هي will take 13 points of damage"
     },
     {
       "speaker": "Thalion",
@@ -44617,37 +44581,37 @@
       "speaker": "Kael",
       "start_s": 18195.599,
       "end_s": 18199.164,
-      "text": "ليه بقى كافير ولا انا انا نكد داون ها",
+      "text": "ليه بقى كافير ولا انا انا أنا نوكد داون ولا ايه",
       "language": "Arabic",
       "track_index": 1,
       "chunk_id": 937,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "ليه بقى كافير ولا انا انا نكد داون ها"
     },
     {
       "speaker": "Vaylor",
       "start_s": 18199.323,
       "end_s": 18203.444,
-      "text": "اه ما انا عشان كده بقوله فاهم وبيتيكر chances",
+      "text": "اه ما أنا عشان كده بقوله فاهم وبيتيكر chances",
       "language": "Arabic",
       "track_index": 4,
       "chunk_id": 688,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "اه ما انا عشان كده بقوله فاهم وبيتيكر chances"
     },
     {
       "speaker": "Thalion",
       "start_s": 18202.296,
       "end_s": 18205.344,
-      "text": "ده 20 ده 2016",
+      "text": "ده 20 ده 20 ليت",
       "language": "Arabic",
       "track_index": 2,
       "chunk_id": 1063,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "ده 20 ده 2016"
     },
     {
       "speaker": "Dungeon Master",
@@ -44665,13 +44629,13 @@
       "speaker": "Kael",
       "start_s": 18205.384,
       "end_s": 18209.404,
-      "text": "انا بتكلم ان انا ما كنتش هقدر ار اكت دلوقتي",
+      "text": "انا بتكلم ان انا ما كنتش هقدر react دلوقتي",
       "language": "Arabic",
       "track_index": 1,
       "chunk_id": 938,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "انا بتكلم ان انا ما كنتش هقدر ار اكت دلوقتي"
     },
     {
       "speaker": "Thalion",
@@ -44701,13 +44665,13 @@
       "speaker": "Dungeon Master",
       "start_s": 18211.824,
       "end_s": 18223.285,
-      "text": "اه yes yes yes it does it does it does however corneville will raise his hands and i need you to roll that hit again",
+      "text": "اه yes yes yes it does it does it does however Chronovile will raise his hands and i need you to roll that hit again",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1583,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "اه yes yes yes it does it does it does however corneville will raise his hands and i need you to roll that hit again"
     },
     {
       "speaker": "Thalion",
@@ -44737,37 +44701,37 @@
       "speaker": "Dungeon Master",
       "start_s": 18233.779,
       "end_s": 18236.664,
-      "text": "يقول take 7 points of damage",
+      "text": "you will take 7 points of damage",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1585,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "يقول take 7 points of damage"
     },
     {
       "speaker": "Thalion",
       "start_s": 18235.179,
       "end_s": 18239.304,
-      "text": "بصوا لي ال 12 دي ما حاسبتش",
+      "text": "بص لي الـ 12 دي ما حسبتش",
       "language": "Arabic",
       "track_index": 2,
       "chunk_id": 1068,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "بصوا لي ال 12 دي ما حاسبتش"
     },
     {
       "speaker": "Kael",
       "start_s": 18236.564,
       "end_s": 18240.324,
-      "text": "هو انت انا سالي مش انا صبيتش",
+      "text": "هو انت انا سالي مش أنا صبيحتش",
       "language": "Arabic",
       "track_index": 1,
       "chunk_id": 940,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "هو انت انا سالي مش انا صبيتش"
     },
     {
       "speaker": "Dungeon Master",
@@ -44809,13 +44773,13 @@
       "speaker": "Thalion",
       "start_s": 18251.304,
       "end_s": 18257.284,
-      "text": "with my bonus يعني cunning action okay",
+      "text": "with my bonus يعني cunning action ok",
       "language": "Arabic",
       "track_index": 2,
       "chunk_id": 1070,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "with my bonus يعني cunning action okay"
     },
     {
       "speaker": "Dungeon Master",
@@ -44845,25 +44809,25 @@
       "speaker": "Thalion",
       "start_s": 18266.343,
       "end_s": 18270.625,
-      "text": "Okay, before right before Arnoq",
+      "text": "Ok, before right before Arnoq",
       "language": "Arabic",
       "track_index": 2,
       "chunk_id": 1072,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "Okay, before right before Arnoq"
     },
     {
       "speaker": "Kael",
       "start_s": 18268.484,
       "end_s": 18271.264,
-      "text": "ما كنتش عايزك تديش English هنا",
+      "text": "ما كنتش عايزك تدich English هنا",
       "language": "Arabic",
       "track_index": 1,
       "chunk_id": 941,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "ما كنتش عايزك تديش English هنا"
     },
     {
       "speaker": "Thalion",
@@ -44881,25 +44845,25 @@
       "speaker": "Thalion",
       "start_s": 18276.105,
       "end_s": 18282.264,
-      "text": "ماشي ال mesh hand اللي معايا تعرف تعمل helical vellum ولا متعرفش",
+      "text": "ماشي الmage hand اللي معايا تعرف تعمل heal for vellum ولا متعرفش",
       "language": "Arabic",
       "track_index": 2,
       "chunk_id": 1074,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "ماشي ال mesh hand اللي معايا تعرف تعمل helical vellum ولا متعرفش"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 18283.564,
       "end_s": 18302.144,
-      "text": "هو هنا انت لازم تديله بوش انت لو عايز تعمل mid sentence check عشان تستابليزه فيوقف انه هو يعمل saving throws دي الsaving throws لو انت عايزه لو انت عايزه يقوم لازم تهييله او تديله بوش of some kind",
+      "text": "هو هنا انت لازم تديله بوش، أنت لو عايز تعمل mid sentence check عشان تستابليزه فيوقف انه هو يعمل saving throws دي الsaving throws لو انت عايزه لو انت عايزه يقوم لازم تهييله او تديله بوش of some kind",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1589,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "هو هنا انت لازم تديله بوش انت لو عايز تعمل mid sentence check عشان تستابليزه فيوقف انه هو يعمل saving throws دي الsaving throws لو انت عايزه لو انت عايزه يقوم لازم تهييله او تديله بوش of some kind"
     },
     {
       "speaker": "Kael",
@@ -44929,25 +44893,25 @@
       "speaker": "Kael",
       "start_s": 18301.963,
       "end_s": 18304.344,
-      "text": "لو استعملت الeraser كده مش ده بيهاقهقه",
+      "text": "لو استعملت الhealing kit مش ده بيحيهوك",
       "language": "Arabic",
       "track_index": 1,
       "chunk_id": 943,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "لو استعملت الeraser كده مش ده بيهاقهقه"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 18304.419,
       "end_s": 18307.104,
-      "text": "ما هو لازم هو اللي يستعملها مش المجهد",
+      "text": "ما هو لازم هو اللي يستعملها مش الmage hand",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1590,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "ما هو لازم هو اللي يستعملها مش المجهد"
     },
     {
       "speaker": "Vaylor",
@@ -45001,25 +44965,25 @@
       "speaker": "Thalion",
       "start_s": 18315.804,
       "end_s": 18319.821,
-      "text": "انا مش بعرفش اعمل ايه",
+      "text": "انا مش بعرف اعمل ايه",
       "language": "Arabic",
       "track_index": 2,
       "chunk_id": 1078,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "انا مش بعرفش اعمل ايه"
     },
     {
       "speaker": "Kael",
       "start_s": 18320.579,
       "end_s": 18322.504,
-      "text": "صرفنا البوشانات بتاعتنا",
+      "text": "صرفنا البوشانات بتاعتنة",
       "language": "Arabic",
       "track_index": 1,
       "chunk_id": 945,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "صرفنا البوشانات بتاعتنا"
     },
     {
       "speaker": "Vaylor",
@@ -45037,13 +45001,13 @@
       "speaker": "Arnok",
       "start_s": 18323.304,
       "end_s": 18324.944,
-      "text": "It's my raunsa",
+      "text": "It's my round so",
       "language": "Arabic",
       "track_index": 5,
       "chunk_id": 740,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "It's my raunsa"
     },
     {
       "speaker": "Thalion",
@@ -45061,13 +45025,13 @@
       "speaker": "Dungeon Master",
       "start_s": 18325.459,
       "end_s": 18350.424,
-      "text": "yes it is your turn اه لا استنى راديش اه راديش الاول اه انا عايز عشان ام كيبينج ام كيبينج تراكو سامفينج هنا مشرين اوكي راديش راديش is confused man راديش ده صدقني what the fuck is going on man راديش will touch will touch قايل",
+      "text": "yes it is your turn اه لا استنى راديش اه راديش الأول اه أنا عايز عشان I'm keeping I'm keeping track of something here مش عارف ok راديش راديش is confused man راديش ده صدقني what the fuck is going on man راديش will touch will touch قائل",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1592,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "yes it is your turn اه لا استنى راديش اه راديش الاول اه انا عايز عشان ام كيبينج ام كيبينج تراكو سامفينج هنا مشرين اوكي راديش راديش is confused man راديش ده صدقني what the fuck is going on man راديش will touch will touch قايل"
     },
     {
       "speaker": "Vaylor",
@@ -45085,13 +45049,13 @@
       "speaker": "Thalion",
       "start_s": 18329.364,
       "end_s": 18331.244,
-      "text": "دور رادش",
+      "text": "دور راديش",
       "language": "Arabic",
       "track_index": 2,
       "chunk_id": 1080,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "دور رادش"
     },
     {
       "speaker": "Kael",
@@ -45109,49 +45073,49 @@
       "speaker": "Thalion",
       "start_s": 18351.203,
       "end_s": 18354.544,
-      "text": "touching healing touch ماشي وياك",
+      "text": "healing touching healing touch ماشي وياك",
       "language": "Arabic",
       "track_index": 2,
       "chunk_id": 1081,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "touching healing touch ماشي وياك"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 18352.984,
       "end_s": 18357.104,
-      "text": "والtouch قايل to cure his wounds",
+      "text": "will touch قايل to cure his wounds",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1593,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "والtouch قايل to cure his wounds"
     },
     {
       "speaker": "Thalion",
       "start_s": 18358.144,
       "end_s": 18362.384,
-      "text": "يا يا رادش تعرف تهيئ الفيلر",
+      "text": "يا يا راديش تعرف تهيل Vaylor",
       "language": "Arabic",
       "track_index": 2,
       "chunk_id": 1082,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "يا يا رادش تعرف تهيئ الفيلر"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 18360.045,
       "end_s": 18377.584,
-      "text": "ايه اللي هيتوه الفولينتس ده الvisual exhaustion باين على الرايدش انت هتايل 12 بونت على حس هيمدي ايده ناحيه فيلور بزنجع",
+      "text": "ايه اللي هيتوه الفيلونس ده الvisual exhaustion باين على راديش انت هايل 12 بونت على حس هيمدي ايده ناحيه فيلور بزنجع",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1594,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "ايه اللي هيتوه الفولينتس ده الvisual exhaustion باين على الرايدش انت هتايل 12 بونت على حس هيمدي ايده ناحيه فيلور بزنجع"
     },
     {
       "speaker": "Vaylor",
@@ -45166,40 +45130,28 @@
       "original_text": ""
     },
     {
-      "speaker": "Arnok",
-      "start_s": 18379.504,
-      "end_s": 18380.624,
-      "text": "همم",
-      "language": "Arabic",
-      "track_index": 5,
-      "chunk_id": 743,
-      "dropped": false,
-      "drop_reason": "",
-      "original_text": ""
-    },
-    {
       "speaker": "Dungeon Master",
       "start_s": 18382.224,
       "end_s": 18387.384,
-      "text": "ده انت هتايل 11 points على مدمن",
+      "text": "ده انت هايل 11 points على مدمن",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1595,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "ده انت هتايل 11 points على مدمن"
     },
     {
       "speaker": "Vaylor",
       "start_s": 18386.579,
       "end_s": 18394.184,
-      "text": "بجد هو ممكن يكون دلوقتي كراتش جيم، دلوقتي بجد ممكن يكون كراتش جيم، بجد",
+      "text": "بجد هو ممكن يكون دلوقتي clutch game، دلوقتي بجد ممكن يكون clutch game، بجد",
       "language": "Arabic",
       "track_index": 4,
       "chunk_id": 695,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "بجد هو ممكن يكون دلوقتي كراتش جيم، دلوقتي بجد ممكن يكون كراتش جيم، بجد"
     },
     {
       "speaker": "Arnok",
@@ -45217,25 +45169,13 @@
       "speaker": "Thalion",
       "start_s": 18393.304,
       "end_s": 18399.404,
-      "text": "يا استاذ فيدر ممكن تاخد الضربه وتعمل disengage ورا بس عشان ما يديكش كيسك تاني",
+      "text": "يا استاذ فيدر ممكن تاخد الضربة وتعمل disengage ورا بس عشان ما يديكش كيسك تاني",
       "language": "Arabic",
       "track_index": 2,
       "chunk_id": 1085,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
-    },
-    {
-      "speaker": "Kael",
-      "start_s": 18393.724,
-      "end_s": 18395.344,
-      "text": "رو رو",
-      "language": "Arabic",
-      "track_index": 1,
-      "chunk_id": 949,
-      "dropped": false,
-      "drop_reason": "",
-      "original_text": ""
+      "original_text": "يا استاذ فيدر ممكن تاخد الضربه وتعمل disengage ورا بس عشان ما يديكش كيسك تاني"
     },
     {
       "speaker": "Arnok",
@@ -45253,13 +45193,13 @@
       "speaker": "Vaylor",
       "start_s": 18400.199,
       "end_s": 18401.484,
-      "text": "ادور يا صاحبي",
+      "text": "ده دورك يا صاحبي",
       "language": "Arabic",
       "track_index": 4,
       "chunk_id": 696,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "ادور يا صاحبي"
     },
     {
       "speaker": "Thalion",
@@ -45277,37 +45217,37 @@
       "speaker": "Dungeon Master",
       "start_s": 18403.199,
       "end_s": 18420.164,
-      "text": "okay في نهاية التيرن بتاعت بتاع رادش he will have actually grabbed Kronovile's interest Kronovile will teleport himself",
+      "text": "okay في نهاية التيرن بتاعت بتاع رادش he will have actually grabbed Chronovile's interest Kronovile will teleport himself",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1596,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "okay في نهاية التيرن بتاعت بتاع رادش he will have actually grabbed Kronovile's interest Kronovile will teleport himself"
     },
     {
       "speaker": "Thalion",
       "start_s": 18418.183,
       "end_s": 18421.624,
-      "text": "يا حمدي يا حمدي",
+      "text": "يا عمري يا حمدي",
       "language": "Arabic",
       "track_index": 2,
       "chunk_id": 1087,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "يا حمدي يا حمدي"
     },
     {
       "speaker": "Kael",
       "start_s": 18418.264,
       "end_s": 18422.884,
-      "text": "يا بنت اهني",
+      "text": "يا بنت الهنا",
       "language": "Arabic",
       "track_index": 1,
       "chunk_id": 950,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "يا بنت اهني"
     },
     {
       "speaker": "Dungeon Master",
@@ -45337,49 +45277,49 @@
       "speaker": "Arnok",
       "start_s": 18425.224,
       "end_s": 18426.884,
-      "text": "انا يا تك",
+      "text": "انا يا اتك",
       "language": "Arabic",
       "track_index": 5,
       "chunk_id": 746,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "انا يا تك"
     },
     {
       "speaker": "Thalion",
       "start_s": 18428.144,
       "end_s": 18435.584,
-      "text": "هو عمل disengage ولا نضربه surprise اسمه ايه دي opportunity attack",
+      "text": "هو عمل disengage ولا نضربه opportunity attack",
       "language": "Arabic",
       "track_index": 2,
       "chunk_id": 1088,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "هو عمل disengage ولا نضربه surprise اسمه ايه دي opportunity attack"
     },
     {
       "speaker": "Kael",
       "start_s": 18428.439,
       "end_s": 18429.419,
-      "text": "لا يا",
+      "text": "لا يا عم",
       "language": "Arabic",
       "track_index": 1,
       "chunk_id": 951,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "لا يا"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 18432.419,
       "end_s": 18457.944,
-      "text": "so here is انا هقول نقطتين اول نقطه الاتنين اللي واقفين قدامه الاتنين خسروا الرياكشن بتاعهم either ways تاني حاجه هو teleported هو ما مشيش it doesn't count he used one of his legendary actions and he teleported",
+      "text": "so here is انا هقول نقطتين أول نقطة الاتنين اللي واقفين قدامه الاتنين خسروا الرياكشن بتاعهم either ways تاني حاجه هو teleported هو ما مشيش it doesn't count he used one of his legendary actions and he teleported",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1599,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "so here is انا هقول نقطتين اول نقطه الاتنين اللي واقفين قدامه الاتنين خسروا الرياكشن بتاعهم either ways تاني حاجه هو teleported هو ما مشيش it doesn't count he used one of his legendary actions and he teleported"
     },
     {
       "speaker": "Kael",
@@ -45409,13 +45349,13 @@
       "speaker": "Kael",
       "start_s": 18456.603,
       "end_s": 18464.304,
-      "text": "اه سؤال انت قصدك الاتنين اللي قدام دوت اللي هو فيلور وارنوك صح اه فكرت بعد ما تليبورت اللي هو احنا ماشي",
+      "text": "اه سؤال أنت قصدك الاتنين اللي قدام دوت اللي هو فيلور وارنوك صح؟ اه فكرت بعد ما تليپورت اللي هو احنا ماشي",
       "language": "Arabic",
       "track_index": 1,
       "chunk_id": 954,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "اه سؤال انت قصدك الاتنين اللي قدام دوت اللي هو فيلور وارنوك صح اه فكرت بعد ما تليبورت اللي هو احنا ماشي"
     },
     {
       "speaker": "Dungeon Master",
@@ -45433,37 +45373,37 @@
       "speaker": "Dungeon Master",
       "start_s": 18466.864,
       "end_s": 18481.584,
-      "text": "so he moved he moved بس انا عايز اتكمل حاجه عشان انا i need to make sure اه اوكي تمام زي الفل لا مش قلت هيت على حد هو teleported used one of his interactions to teleport",
+      "text": "so he moved he moved بس انا عايز اتكلم في حاجة عشان أنا i need to make sure اه اوكي تمام زي الفل لا مش هيدت على حد هو teleported used one of his interactions to teleport",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1602,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "so he moved he moved بس انا عايز اتكمل حاجه عشان انا i need to make sure اه اوكي تمام زي الفل لا مش قلت هيت على حد هو teleported used one of his interactions to teleport"
     },
     {
       "speaker": "Kael",
       "start_s": 18466.944,
       "end_s": 18468.824,
-      "text": "هيروت على مين بقى",
+      "text": "هيرول على مين بقى",
       "language": "Arabic",
       "track_index": 1,
       "chunk_id": 955,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "هيروت على مين بقى"
     },
     {
       "speaker": "Vaylor",
       "start_s": 18481.679,
       "end_s": 18486.304,
-      "text": "طيب هل بتاع لسه مفتوت فوق ايه ولا فوق هنا دلوقتي",
+      "text": "طيب هل بتاع لسه مفتول فوق ايه ولا فوق هنا دلوقتي",
       "language": "Arabic",
       "track_index": 4,
       "chunk_id": 697,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "طيب هل بتاع لسه مفتوت فوق ايه ولا فوق هنا دلوقتي"
     },
     {
       "speaker": "Dungeon Master",
@@ -45481,13 +45421,13 @@
       "speaker": "Vaylor",
       "start_s": 18489.959,
       "end_s": 18493.684,
-      "text": "انا كاست مست ستيب ان انا مسكها من الجو",
+      "text": "انا كاست misty step ان انا امسكها من الجو",
       "language": "Arabic",
       "track_index": 4,
       "chunk_id": 698,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "انا كاست مست ستيب ان انا مسكها من الجو"
     },
     {
       "speaker": "Dungeon Master",
@@ -45505,13 +45445,13 @@
       "speaker": "Vaylor",
       "start_s": 18500.091,
       "end_s": 18507.264,
-      "text": "yes, Mr. Steve, I can't teleport up to 30 feet to an occupied space, I can't see you",
+      "text": "yes, Mr. Steve, I can't teleport up to 30 feet to an unoccupied space, I can't see you",
       "language": "Arabic",
       "track_index": 4,
       "chunk_id": 699,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "yes, Mr. Steve, I can't teleport up to 30 feet to an occupied space, I can't see you"
     },
     {
       "speaker": "Dungeon Master",
@@ -45529,25 +45469,25 @@
       "speaker": "Dungeon Master",
       "start_s": 18509.083,
       "end_s": 18511.224,
-      "text": "فهتريبورت في الهوا",
+      "text": "فهتليپورت في الهوا",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1607,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "فهتريبورت في الهوا"
     },
     {
       "speaker": "Vaylor",
       "start_s": 18511.063,
       "end_s": 18517.224,
-      "text": "Yes, I'm going free fall my way down, hoping in Arnak el Otni",
+      "text": "Yes, I'm going free fall my way down, hoping in Arnok el Otní",
       "language": "Arabic",
       "track_index": 4,
       "chunk_id": 700,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "Yes, I'm going free fall my way down, hoping in Arnak el Otni"
     },
     {
       "speaker": "Dungeon Master",
@@ -45565,25 +45505,25 @@
       "speaker": "Vaylor",
       "start_s": 18524.024,
       "end_s": 18528.384,
-      "text": "فكان هل اول تيجي تشردن ام بريس",
+      "text": "فكان هل أو تيجي تشرد ان بريس",
       "language": "Arabic",
       "track_index": 4,
       "chunk_id": 701,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "فكان هل اول تيجي تشردن ام بريس"
     },
     {
       "speaker": "Kael",
       "start_s": 18526.624,
       "end_s": 18530.284,
-      "text": "ده هو هو هو قرنك يعرف يلقطوا اساسا",
+      "text": "ده هو هو هو أرنوك يعرف يلقطها أساسا",
       "language": "Arabic",
       "track_index": 1,
       "chunk_id": 956,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "ده هو هو هو قرنك يعرف يلقطوا اساسا"
     },
     {
       "speaker": "Dungeon Master",
@@ -45647,339 +45587,291 @@
     },
     {
       "speaker": "Vaylor",
-      "start_s": 18559.864,
-      "end_s": 18562.564,
-      "text": "ايه اللي بيحصل بقى لما انا بمسك الشرد من الهوا",
-      "language": "Arabic",
-      "track_index": 4,
-      "chunk_id": 704,
-      "dropped": false,
-      "drop_reason": "",
-      "original_text": ""
-    },
-    {
-      "speaker": "Dungeon Master",
-      "start_s": 18565.063,
-      "end_s": 18568.024,
-      "text": "give me a constitution saving throw",
-      "language": "Arabic",
-      "track_index": 3,
-      "chunk_id": 1611,
-      "dropped": false,
-      "drop_reason": "",
-      "original_text": ""
-    },
-    {
-      "speaker": "Vaylor",
       "start_s": 18568.045,
       "end_s": 18572.004,
-      "text": "طب ده انا لاريك",
+      "text": "إيه اللي بيحصل بقى لما أنا بمسك الشرد من الهوا",
       "language": "Arabic",
       "track_index": 4,
       "chunk_id": 705,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
-    },
-    {
-      "speaker": "Kael",
-      "start_s": 18572.839,
-      "end_s": 18589.224,
-      "text": "اه يا ده انا حطت راتخلي عن رادش ماشي تقف هنا عشان احمي بس يعني",
-      "language": "Arabic",
-      "track_index": 1,
-      "chunk_id": 959,
-      "dropped": false,
-      "drop_reason": "",
-      "original_text": ""
-    },
-    {
-      "speaker": "Thalion",
-      "start_s": 18576.904,
-      "end_s": 18582.805,
-      "text": "يا حاول اللي هي رب مالها مالها بس في ايه في ايه في ايه",
-      "language": "Arabic",
-      "track_index": 2,
-      "chunk_id": 1090,
-      "dropped": false,
-      "drop_reason": "",
-      "original_text": ""
+      "original_text": "طب ده انا لاريك"
     },
     {
       "speaker": "Kael",
       "start_s": 18590.664,
       "end_s": 18591.704,
-      "text": "هو ده صعب",
+      "text": "give me a constitution saving throw",
       "language": "Arabic",
       "track_index": 1,
       "chunk_id": 960,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "هو ده صعب"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 18591.264,
       "end_s": 18602.964,
-      "text": "the shard will reject your approach it will send a ripple of force energy",
+      "text": "طب ده انا لسه",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1612,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "the shard will reject your approach it will send a ripple of force energy"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 18604.203,
       "end_s": 18606.585,
-      "text": "throwing you away",
+      "text": "اه يا ده انا حطيت رتخلي عن رادش ماشي تقف هنا عشان احمي بس يعني",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1613,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "throwing you away"
     },
     {
       "speaker": "Vaylor",
       "start_s": 18608.024,
       "end_s": 18609.604,
-      "text": "fuck man",
+      "text": "يا حاول اللي هي رب مالها مالها بس في ايه في ايه في ايه",
       "language": "Arabic",
       "track_index": 4,
       "chunk_id": 706,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "fuck man"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 18610.264,
       "end_s": 18614.464,
-      "text": "and you will take 15 points of force damage",
+      "text": "هو ده صعب",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1614,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "and you will take 15 points of force damage"
     },
     {
       "speaker": "Vaylor",
       "start_s": 18614.205,
       "end_s": 18616.484,
-      "text": "15 من الفل دي",
+      "text": "the shard will reject your approach it will send a ripple of force energy",
       "language": "Arabic",
       "track_index": 4,
       "chunk_id": 707,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "15 من الفل دي"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 18616.759,
       "end_s": 18619.824,
-      "text": "لا من غير بلو فورس",
+      "text": "throwing you away",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1615,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "لا من غير بلو فورس"
     },
     {
       "speaker": "Thalion",
       "start_s": 18619.165,
       "end_s": 18626.019,
-      "text": "ما ينفعش اللي تعمل اللي احنا شفناه في الحص",
+      "text": "fuck man",
       "language": "Arabic",
       "track_index": 2,
       "chunk_id": 1091,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "ما ينفعش اللي تعمل اللي احنا شفناه في الحص"
     },
     {
       "speaker": "Kael",
       "start_s": 18626.439,
       "end_s": 18629.985,
-      "text": "انا حلقه من السكوت بس يعني هو already",
+      "text": "and you will take 15 points of force damage",
       "language": "Arabic",
       "track_index": 1,
       "chunk_id": 961,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "انا حلقه من السكوت بس يعني هو already"
     },
     {
       "speaker": "Vaylor",
       "start_s": 18630.619,
       "end_s": 18634.465,
-      "text": "انا اوريدي دف له يعني حاجه بتي بتناكها يعني",
+      "text": "15 من الفولدي",
       "language": "Arabic",
       "track_index": 4,
       "chunk_id": 708,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "انا اوريدي دف له يعني حاجه بتي بتناكها يعني"
     },
     {
       "speaker": "Thalion",
       "start_s": 18633.879,
       "end_s": 18638.764,
-      "text": "لا هو الريبل يجي عن الاتداد لو خبط الارض هياخد الرقم ده",
+      "text": "لا من غير بلو فورس",
       "language": "Arabic",
       "track_index": 2,
       "chunk_id": 1092,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "لا هو الريبل يجي عن الاتداد لو خبط الارض هياخد الرقم ده"
     },
     {
       "speaker": "Kael",
       "start_s": 18638.443,
       "end_s": 18645.404,
-      "text": "لا يا ابني هو خد فرص ده مش من البتاع يا ريكا مش هو بتاع ضربت عليه فرص ده مش زي الراجل ما بيضرب دوت فرص ده مش",
+      "text": "ما ينفعش اللي تعمل اللي احنا شفناه في الحصة",
       "language": "Arabic",
       "track_index": 1,
       "chunk_id": 962,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "لا يا ابني هو خد فرص ده مش من البتاع يا ريكا مش هو بتاع ضربت عليه فرص ده مش زي الراجل ما بيضرب دوت فرص ده مش"
     },
     {
       "speaker": "Vaylor",
       "start_s": 18641.819,
       "end_s": 18643.379,
-      "text": "مش حاولش مسكها",
+      "text": "انا حلقه من السكوت بس هو already",
       "language": "Arabic",
       "track_index": 4,
       "chunk_id": 709,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "مش حاولش مسكها"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 18646.019,
       "end_s": 18647.804,
-      "text": "not the same بس اه",
+      "text": "انا اوريدي دافعله يعني حاجه بتي بتناكها يعني",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1616,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "not the same بس اه"
     },
     {
       "speaker": "Kael",
       "start_s": 18648.424,
       "end_s": 18654.364,
-      "text": "بس هي مش مش من الارتطام يعني بالارض هي بجرد لمسها فخد الفرصه ده مش",
+      "text": "لا هو الريبل بيجي عن الارتداد لو خبط الارض هياخد الرقم ده",
       "language": "Arabic",
       "track_index": 1,
       "chunk_id": 963,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "بس هي مش مش من الارتطام يعني بالارض هي بجرد لمسها فخد الفرصه ده مش"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 18651.22,
       "end_s": 18652.124,
-      "text": "لا",
+      "text": "لا يا ابني هو خد فرص دمج من البتاع يا ريكا مش هو بتاع ضربت عليه فرص دمج زي الراجل ما بيضرب دوت فرص دمج",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1617,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "لا"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 18653.484,
       "end_s": 18657.284,
-      "text": "الشرط ريجيكتت الapproach بتاعته",
+      "text": "مش حاولش مسكها",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1618,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "الشرط ريجيكتت الapproach بتاعته"
     },
     {
       "speaker": "Vaylor",
       "start_s": 18661.439,
       "end_s": 18664.925,
-      "text": "حاسس ان الطبخت خالص يعني",
+      "text": "not the same بس اه",
       "language": "Arabic",
       "track_index": 4,
       "chunk_id": 710,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "حاسس ان الطبخت خالص يعني"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 18665.243,
       "end_s": 18668.164,
-      "text": "ايه ده ازاي ازاي ده ازاي ده",
+      "text": "بس هي مش مش من الارتطام يعني بالارض هي بمجرد لمسها فخد الفرصة دمج",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1619,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "ايه ده ازاي ازاي ده ازاي ده"
     },
     {
       "speaker": "Thalion",
       "start_s": 18665.264,
       "end_s": 18666.384,
-      "text": "مش",
+      "text": "لا",
       "language": "Arabic",
       "track_index": 2,
       "chunk_id": 1093,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "مش"
     },
     {
       "speaker": "Kael",
       "start_s": 18668.059,
       "end_s": 18673.904,
-      "text": "هو انا لو لو استعملت الhilaris جت عشان اقومه هل بيعتبر اكل",
+      "text": "الشرط ريجيكتت الapproach بتاعته",
       "language": "Arabic",
       "track_index": 1,
       "chunk_id": 965,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "هو انا لو لو استعملت الhilaris جت عشان اقومه هل بيعتبر اكل"
     },
     {
       "speaker": "Vaylor",
       "start_s": 18672.343,
       "end_s": 18683.065,
-      "text": "يا جدعان في كوكو اتخاص في كوكو جدعان انت اقوموني يعني انا لو whatever happens to me happens انا متنك ده ما يطلعش من هنا عايش",
+      "text": "حاسس إنها طبخت خالص يعني",
       "language": "Arabic",
       "track_index": 4,
       "chunk_id": 711,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "يا جدعان في كوكو اتخاص في كوكو جدعان انت اقوموني يعني انا لو whatever happens to me happens انا متنك ده ما يطلعش من هنا عايش"
     },
     {
       "speaker": "Thalion",
       "start_s": 18684.424,
       "end_s": 18697.484,
-      "text": "بس بتكلمش بس بالحواره دي اللي احنا كنا بنعملها دلوقتي كمل يا رجال كملوا كملوا يا ردوه ورفقان دوت",
+      "text": "ايه ده ازاي ازاي ده ازاي ده",
       "language": "Arabic",
       "track_index": 2,
       "chunk_id": 1094,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "بس بتكلمش بس بالحواره دي اللي احنا كنا بنعملها دلوقتي كمل يا رجال كملوا كملوا يا ردوه ورفقان دوت"
     },
     {
       "speaker": "Dungeon Master",
@@ -45997,3073 +45889,3073 @@
       "speaker": "Dungeon Master",
       "start_s": 18692.179,
       "end_s": 18695.584,
-      "text": "اوكي دور مين دور كايل صح",
+      "text": "هو انا لو لو استعملت الhealing kit عشان اقومه هل بيعتبر action",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1621,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "اوكي دور مين دور كايل صح"
     },
     {
       "speaker": "Kael",
       "start_s": 18695.783,
       "end_s": 18701.024,
-      "text": "ده قايل يا ده قايل",
+      "text": "يا جدعان في كوكو اتخاص في كوكو جدعان انتوا أقوموني يعني انا لو whatever happens to me happens انا متنك ده ما يطلعش من هنا عايش",
       "language": "Arabic",
       "track_index": 1,
       "chunk_id": 966,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "ده قايل يا ده قايل"
     },
     {
       "speaker": "Kael",
       "start_s": 18704.579,
       "end_s": 18707.165,
-      "text": "طيب يعني انت مش عايزنا قومك",
+      "text": "بس بتكلمش بس بالحواره دي اللي احنا كنا بنعملها دلوقتي كمل يا رجال كملوا كملوا يا رادش ورفقان دوت",
       "language": "Arabic",
       "track_index": 1,
       "chunk_id": 967,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "طيب يعني انت مش عايزنا قومك"
     },
     {
       "speaker": "Vaylor",
       "start_s": 18707.419,
       "end_s": 18710.484,
-      "text": "focus ان انت تطلعوا 200 كصمة",
+      "text": "اهه",
       "language": "Arabic",
       "track_index": 4,
       "chunk_id": 712,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "focus ان انت تطلعوا 200 كصمة"
     },
     {
       "speaker": "Kael",
       "start_s": 18711.544,
       "end_s": 18712.664,
-      "text": "طيب",
+      "text": "أما أنا عشان كده بقوله فاهم وبيتيكر chances",
       "language": "Arabic",
       "track_index": 1,
       "chunk_id": 968,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "طيب"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 18711.984,
       "end_s": 18715.644,
-      "text": "يا انا انتريستينج امانتو في HPI على حسب",
+      "text": "أوقي دور مين دور كايل صح",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1622,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "يا انا انتريستينج امانتو في HPI على حسب"
     },
     {
       "speaker": "Kael",
       "start_s": 18716.984,
       "end_s": 18718.725,
-      "text": "اه",
+      "text": "ده قايل يا ده قايل",
       "language": "Arabic",
       "track_index": 1,
       "chunk_id": 969,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "اه"
     },
     {
       "speaker": "Thalion",
       "start_s": 18717.159,
       "end_s": 18718.484,
-      "text": "عادي ده",
+      "text": "طيب يعني انت مش عايزنا قومك",
       "language": "Arabic",
       "track_index": 2,
       "chunk_id": 1095,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "عادي ده"
     },
     {
       "speaker": "Kael",
       "start_s": 18721.304,
       "end_s": 18722.285,
-      "text": "اوكي",
+      "text": "focus ان انتوا تطلعوا 200 كصمة",
       "language": "Arabic",
       "track_index": 1,
       "chunk_id": 970,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "اوكي"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 18721.619,
       "end_s": 18724.984,
-      "text": "you are very bulky for a for a road",
+      "text": "طيب",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1623,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "you are very bulky for a for a road"
     },
     {
       "speaker": "Thalion",
       "start_s": 18724.345,
       "end_s": 18731.379,
-      "text": "تاني تاني تاني session تقول لي البتاعه تقول لي order",
+      "text": "يا انا انترستنج امانتو في HP على حسب",
       "language": "Arabic",
       "track_index": 2,
       "chunk_id": 1096,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "تاني تاني تاني session تقول لي البتاعه تقول لي order"
     },
     {
       "speaker": "Kael",
       "start_s": 18728.346,
       "end_s": 18730.544,
-      "text": "هو ما بينه ما بين رادش قد ايه",
+      "text": "اه",
       "language": "Arabic",
       "track_index": 1,
       "chunk_id": 971,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "هو ما بينه ما بين رادش قد ايه"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 18728.984,
       "end_s": 18729.944,
-      "text": "انا بقى",
+      "text": "عادي ده",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1624,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "انا بقى"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 18732.244,
       "end_s": 18736.144,
-      "text": "نفس المسافة بينه وبينك يعني",
+      "text": "اوكي",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1625,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "نفس المسافة بينه وبينك يعني"
     },
     {
       "speaker": "Kael",
       "start_s": 18735.764,
       "end_s": 18738.764,
-      "text": "يعني هيطيرنا بالميلي الاتك بتاعه ولا يتحرك",
+      "text": "you are very bulky for a rogue",
       "language": "Arabic",
       "track_index": 1,
       "chunk_id": 972,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "يعني هيطيرنا بالميلي الاتك بتاعه ولا يتحرك"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 18738.543,
       "end_s": 18739.825,
-      "text": "اه",
+      "text": "تاني تاني تاني session تقول لي البتاعه تقول لي order",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1626,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "اه"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 18740.964,
       "end_s": 18749.344,
-      "text": "لا مش انتوا مش في الميلي رينج بتاع ضي ركلي بص هو هو طايلك بالاتك بتاعه لكن هو بينه وبينك 10 feet",
+      "text": "هو ما بينه وما بين رادش قد ايه",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1627,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "لا مش انتوا مش في الميلي رينج بتاع ضي ركلي بص هو هو طايلك بالاتك بتاعه لكن هو بينه وبينك 10 feet"
     },
     {
       "speaker": "Kael",
       "start_s": 18750.379,
       "end_s": 18752.525,
-      "text": "يعني هيقدر يضربني من غير ما اتحرك",
+      "text": "انا بقى",
       "language": "Arabic",
       "track_index": 1,
       "chunk_id": 973,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "يعني هيقدر يضربني من غير ما اتحرك"
     },
     {
       "speaker": "Thalion",
       "start_s": 18761.184,
       "end_s": 18765.424,
-      "text": "هو مين اللي كل شوية عمال يخش ويطلع يخش ويطلع ده",
+      "text": "نفس المسافة بينه وبينك يعني",
       "language": "Arabic",
       "track_index": 2,
       "chunk_id": 1098,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "هو مين اللي كل شوية عمال يخش ويطلع يخش ويطلع ده"
     },
     {
       "speaker": "Kael",
       "start_s": 18764.583,
       "end_s": 18768.844,
-      "text": "so i casted Mr. Stib عليكم سلام يا جدع",
+      "text": "يعني هيطيرنا بالميلي الاتك بتاعه ولا يتحرك",
       "language": "Arabic",
       "track_index": 1,
       "chunk_id": 976,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "so i casted Mr. Stib عليكم سلام يا جدع"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 18767.504,
       "end_s": 18769.644,
-      "text": "السلام عليكم ورحمه الله وبركاته",
+      "text": "اه",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1629,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "السلام عليكم ورحمه الله وبركاته"
     },
     {
       "speaker": "Thalion",
       "start_s": 18768.265,
       "end_s": 18771.164,
-      "text": "السلام",
+      "text": "لا مش انتوا مش في الميلي رينج بتاع دي ريكتلي بص هو هو طايلك بالاتك بتاعه لكن هو بينه وبينك 10 feet",
       "language": "Arabic",
       "track_index": 2,
       "chunk_id": 1099,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "السلام"
     },
     {
       "speaker": "Kael",
       "start_s": 18771.079,
       "end_s": 18774.204,
-      "text": "30 feet ماشي",
+      "text": "يعني هيقدر يضربني من غير ما اتحرك",
       "language": "Arabic",
       "track_index": 1,
       "chunk_id": 977,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "30 feet ماشي"
     },
     {
       "speaker": "Kael",
       "start_s": 18776.604,
       "end_s": 18782.224,
-      "text": "و هتحرك 25 هنا كده اوكي",
+      "text": "هو مين اللي كل شوية عمال يخش ويطلع يخش ويطلع ده",
       "language": "Arabic",
       "track_index": 1,
       "chunk_id": 978,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "و هتحرك 25 هنا كده اوكي"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 18782.499,
       "end_s": 18784.484,
-      "text": "وانت كده اتحركت مسافه دي",
+      "text": "so I casted misty step عليكم سلام يا رجالة",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1630,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "وانت كده اتحركت مسافه دي"
     },
     {
       "speaker": "Kael",
       "start_s": 18784.883,
       "end_s": 18788.924,
-      "text": "30 فيت مست سيب و 25 ناقص 20",
+      "text": "السلام عليكم ورحمة الله وبركاته",
       "language": "Arabic",
       "track_index": 1,
       "chunk_id": 979,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "30 فيت مست سيب و 25 ناقص 20"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 18791.124,
       "end_s": 18792.644,
-      "text": "خلاص كده",
+      "text": "السلام",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1632,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "خلاص كده"
     },
     {
       "speaker": "Kael",
       "start_s": 18792.239,
       "end_s": 18795.404,
-      "text": "لا انا كنت اضربت مستي بس ايه",
+      "text": "30 feet ماشي",
       "language": "Arabic",
       "track_index": 1,
       "chunk_id": 980,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "لا انا كنت اضربت مستي بس ايه"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 18795.499,
       "end_s": 18797.204,
-      "text": "I'm just making sure, man.",
+      "text": "و هتحرك 25 هنا كده اوكي",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1633,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "I'm just making sure, man."
     },
     {
       "speaker": "Kael",
       "start_s": 18798.143,
       "end_s": 18799.104,
-      "text": "طيب",
+      "text": "وأنت كده اتحركت مسافة دي",
       "language": "Arabic",
       "track_index": 1,
       "chunk_id": 981,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "طيب"
     },
     {
       "speaker": "Kael",
       "start_s": 18806.144,
       "end_s": 18807.624,
-      "text": "الله ده فاربل",
+      "text": "30 feet misty step و 25 ناقص 20",
       "language": "Arabic",
       "track_index": 1,
       "chunk_id": 983,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "الله ده فاربل"
     },
     {
       "speaker": "Kael",
       "start_s": 18809.743,
       "end_s": 18812.944,
-      "text": "فاربول يعني فهمت جيبوا هما الاتنين كده بس",
+      "text": "خلاص كده",
       "language": "Arabic",
       "track_index": 1,
       "chunk_id": 984,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "فاربول يعني فهمت جيبوا هما الاتنين كده بس"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 18810.759,
       "end_s": 18820.984,
-      "text": "اهلا يا كده كده شور",
+      "text": "لا انا كنت اضربت misty step ايه",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1634,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "اهلا يا كده كده شور"
     },
     {
       "speaker": "Vaylor",
       "start_s": 18820.699,
       "end_s": 18825.104,
-      "text": "عارف الكل يبلع فاربول يلعن كسور من السليستيا زود المتنك",
+      "text": "I'm just making sure, man.",
       "language": "Arabic",
       "track_index": 4,
       "chunk_id": 713,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "عارف الكل يبلع فاربول يلعن كسور من السليستيا زود المتنك"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 18825.039,
       "end_s": 18836.024,
-      "text": "I really damaged, no no no, I really damaged, okay, I I get it, I get it, I respected, I respected, so how about the dexterity saving throw, صح كده",
+      "text": "طيب",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1635,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "I really damaged, no no no, I really damaged, okay, I I get it, I get it, I respected, I respected, so how about the dexterity saving throw, صح كده"
     },
     {
       "speaker": "Kael",
       "start_s": 18835.559,
       "end_s": 18836.484,
-      "text": "اه",
+      "text": "الله ده fireball",
       "language": "Arabic",
       "track_index": 1,
       "chunk_id": 985,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "اه"
     },
     {
       "speaker": "Arnok",
       "start_s": 18835.984,
       "end_s": 18842.804,
-      "text": "I have seen this before",
+      "text": "فاربول يعني فهمت جيبوا هما الاتنين كده بس",
       "language": "Arabic",
       "track_index": 5,
       "chunk_id": 749,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "I have seen this before"
     },
     {
       "speaker": "Thalion",
       "start_s": 18837.823,
       "end_s": 18842.205,
-      "text": "I played this game before",
+      "text": "اه اهلا يا كدة كدة شور",
       "language": "Arabic",
       "track_index": 2,
       "chunk_id": 1101,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "I played this game before"
     },
     {
       "speaker": "Kael",
       "start_s": 18838.779,
       "end_s": 18840.644,
-      "text": "بصوا بس",
+      "text": "عارف الكل يبلع fireball يلعن كسور من السليستيا زود المتنك",
       "language": "Arabic",
       "track_index": 1,
       "chunk_id": 986,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "بصوا بس"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 18838.959,
       "end_s": 18840.244,
-      "text": "اه",
+      "text": "I really damaged, no no no, I really damaged, okay, I I get it, I get it, I respected, I respected, so how about the dexterity saving throw, صح كده",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1636,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "اه"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 18841.804,
       "end_s": 18844.004,
-      "text": "اه اوكي",
+      "text": "اه",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1637,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "اه اوكي"
     },
     {
       "speaker": "Thalion",
       "start_s": 18845.664,
       "end_s": 18848.644,
-      "text": "في القراية بتاعتك يا ابني",
+      "text": "I have seen this before",
       "language": "Arabic",
       "track_index": 2,
       "chunk_id": 1102,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "في القراية بتاعتك يا ابني"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 18848.059,
       "end_s": 18851.624,
-      "text": "okay here's the thing",
+      "text": "I played this game before",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1638,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "okay here's the thing"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 18854.344,
       "end_s": 18875.205,
-      "text": "it's Cronovile was able to nimbly avoid the center of explosion of the fireball however the clone it seems like it's crumbling عارف yes I know however the clone is crumbling",
+      "text": "بصوا بس",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1639,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "it's Cronovile was able to nimbly avoid the center of explosion of the fireball however the clone it seems like it's crumbling عارف yes I know however the clone is crumbling"
     },
     {
       "speaker": "Kael",
       "start_s": 18867.239,
       "end_s": 18871.404,
-      "text": "انت عارف ان انا اخدت هاف ده مش لو لو نجح صح تمام",
+      "text": "اه",
       "language": "Arabic",
       "track_index": 1,
       "chunk_id": 988,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "انت عارف ان انا اخدت هاف ده مش لو لو نجح صح تمام"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 18876.683,
       "end_s": 18884.504,
-      "text": "and it seems that the clone has suffered significant damage from this fireball",
+      "text": "اه اوكي",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1640,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "and it seems that the clone has suffered significant damage from this fireball"
     },
     {
       "speaker": "Kael",
       "start_s": 18882.799,
       "end_s": 18883.785,
-      "text": "امم",
+      "text": "في القرابة بتاعتك يا ابني",
       "language": "Arabic",
       "track_index": 1,
       "chunk_id": 989,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "امم"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 18886.619,
       "end_s": 18889.265,
-      "text": "That was a total of",
+      "text": "okay here's the thing",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1641,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "That was a total of"
     },
     {
       "speaker": "Thalion",
       "start_s": 18891.683,
       "end_s": 18895.179,
-      "text": "18 ده مش للكرونو فيل و 36 للبتاع",
+      "text": "it's Cronovile was able to nimbly avoid the center of explosion of the fireball however the clone it seems like it's crumbling عارف yes I know however the clone is crumbling",
       "language": "Arabic",
       "track_index": 2,
       "chunk_id": 1104,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "18 ده مش للكرونو فيل و 36 للبتاع"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 18891.744,
       "end_s": 18892.964,
-      "text": "ده",
+      "text": "انت عارف ان انا اخدت هاف دمج لو لو نجح صح تمام",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1642,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "ده"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 18894.943,
       "end_s": 18904.444,
-      "text": "yes yes that's very interesting i guess you are doing good stuff",
+      "text": "and it seems that the clone has suffered significant damage from this fireball",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1643,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "yes yes that's very interesting i guess you are doing good stuff"
     },
     {
       "speaker": "Kael",
       "start_s": 18905.964,
       "end_s": 18909.164,
-      "text": "هو البتاع ده ود يشتغل ايه hold person عادي",
+      "text": "امم",
       "language": "Arabic",
       "track_index": 1,
       "chunk_id": 990,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "هو البتاع ده ود يشتغل ايه hold person عادي"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 18910.999,
       "end_s": 18912.804,
-      "text": "if you are able to",
+      "text": "That was a total of",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1644,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "if you are able to"
     },
     {
       "speaker": "Kael",
       "start_s": 18914.119,
       "end_s": 18916.764,
-      "text": "لو انا ساكر سكسيتي دي يعني اصدق صح",
+      "text": "18 دمج للكرونوفيل و 36 للبتاع",
       "language": "Arabic",
       "track_index": 1,
       "chunk_id": 991,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "لو انا ساكر سكسيتي دي يعني اصدق صح"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 18917.379,
       "end_s": 18920.724,
-      "text": "yes it is a humanoid creature",
+      "text": "ده",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1645,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "yes it is a humanoid creature"
     },
     {
       "speaker": "Kael",
       "start_s": 18918.743,
       "end_s": 18934.984,
-      "text": "اوكي تمام انا ده اللي عايز اتاكد منه بس اوكي امم يا هتحرك 20 feet كمان لا ويت ويت ويت ما انا ضربت بونس اكشن عشان مس السيب عايز اتاكد بس ال",
+      "text": "yes yes that's very interesting i guess you are doing good stuff",
       "language": "Arabic",
       "track_index": 1,
       "chunk_id": 992,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "اوكي تمام انا ده اللي عايز اتاكد منه بس اوكي امم يا هتحرك 20 feet كمان لا ويت ويت ويت ما انا ضربت بونس اكشن عشان مس السيب عايز اتاكد بس ال"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 18922.865,
       "end_s": 18925.284,
-      "text": "ده انت خلص",
+      "text": "هو البتاع ده ود يشتغل ايه hold person عادي",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1646,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "ده انت خلص"
     },
     {
       "speaker": "Thalion",
       "start_s": 18928.164,
       "end_s": 18934.105,
-      "text": "ما انتش اي bonus action اه فك",
+      "text": "if you are able to",
       "language": "Arabic",
       "track_index": 2,
       "chunk_id": 1105,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "ما انتش اي bonus action اه فك"
     },
     {
       "speaker": "Kael",
       "start_s": 18937.324,
       "end_s": 18941.764,
-      "text": "عشان كده قاطرة عايز اصحيك ولا لا عشان لو هي لام مست سيب امهيلنجورد",
+      "text": "لو انا ساكسيدي دي يعني اصدق صح",
       "language": "Arabic",
       "track_index": 1,
       "chunk_id": 993,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "عشان كده قاطرة عايز اصحيك ولا لا عشان لو هي لام مست سيب امهيلنجورد"
     },
     {
       "speaker": "Vaylor",
       "start_s": 18941.479,
       "end_s": 18949.224,
-      "text": "لا لا لا انا كنت عارف ان انت عايز تطلع من المكان هنا ف انا كنت taking risk انا شايف الlocation بتاعك هناك",
+      "text": "yes it is a humanoid creature",
       "language": "Arabic",
       "track_index": 4,
       "chunk_id": 714,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "لا لا لا انا كنت عارف ان انت عايز تطلع من المكان هنا ف انا كنت taking risk انا شايف الlocation بتاعك هناك"
     },
     {
       "speaker": "Kael",
       "start_s": 18946.483,
       "end_s": 18948.124,
-      "text": "56",
+      "text": "اوكي تمام انا ده اللي عايز اتاكد منه بس اوكي امم يا هتحرك 20 feet كمان لا ويت ويت ويت ما انا ضربت bonus action عشان misty step عايز اتاكد بس الـ",
       "language": "Arabic",
       "track_index": 1,
       "chunk_id": 994,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "56"
     },
     {
       "speaker": "Kael",
       "start_s": 18950.585,
       "end_s": 18961.124,
-      "text": "طيب اسبر بس عايز اشوف لما معلش معلش bear with me bear with me okay طيب",
+      "text": "ده انت خلصت",
       "language": "Arabic",
       "track_index": 1,
       "chunk_id": 995,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "طيب اسبر بس عايز اشوف لما معلش معلش bear with me bear with me okay طيب"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 18956.484,
       "end_s": 18957.724,
-      "text": "انا معاك",
+      "text": "ما انت مش اي bonus action اه فك",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1649,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "انا معاك"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 18960.464,
       "end_s": 18962.385,
-      "text": "هو زول ادري",
+      "text": "عشان كده قاطرة عايز اصحيك ولا لا عشان لو هي لام misty step ايمهيلنجورد",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1650,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "هو زول ادري"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 18967.063,
       "end_s": 18969.284,
-      "text": "بصراحة انا كنت عايز الكلوندريموت",
+      "text": "لا لا لا انا كنت عارف ان انت عايز تطلع من المكان هنا ف انا كنت taking risk انا شايف الlocation بتاعك هناك",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1651,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "بصراحة انا كنت عايز الكلوندريموت"
     },
     {
       "speaker": "Kael",
       "start_s": 18970.859,
       "end_s": 18977.464,
-      "text": "لا ممكن تموت عادي يعني فاهم انت ال DM عادي ممكن تعملها اشطه مش هقولك مش هقولك لا",
+      "text": "56",
       "language": "Arabic",
       "track_index": 1,
       "chunk_id": 996,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "لا ممكن تموت عادي يعني فاهم انت ال DM عادي ممكن تعملها اشطه مش هقولك مش هقولك لا"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 18974.38,
       "end_s": 18978.905,
-      "text": "yes i i can i can are you done",
+      "text": "طيب استبر بس عايز اشوف لما معلش معلش bear with me bear with me okay طيب",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1652,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "yes i i can i can are you done"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 18981.964,
       "end_s": 19007.744,
-      "text": "Okay, at the end of your turn, Chronovile will look at you. That was a very neat trick, but why don't you come here for a moment? Time, time warp, time warps around you once again, and you find yourself",
+      "text": "انا معاك",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1653,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "Okay, at the end of your turn, Chronovile will look at you. That was a very neat trick, but why don't you come here for a moment? Time, time warp, time warps around you once again, and you find yourself"
     },
     {
       "speaker": "Thalion",
       "start_s": 18994.044,
       "end_s": 18998.657,
-      "text": "اه بقى",
+      "text": "هو زول أدري",
       "language": "Arabic",
       "track_index": 2,
       "chunk_id": 1106,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "اه بقى"
     },
     {
       "speaker": "Vaylor",
       "start_s": 18996.199,
       "end_s": 18997.104,
-      "text": "بجد",
+      "text": "بصراحة انا كنت عايز الكلوندريموت",
       "language": "Arabic",
       "track_index": 4,
       "chunk_id": 715,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "بجد"
     },
     {
       "speaker": "Kael",
       "start_s": 18997.843,
       "end_s": 19000.779,
-      "text": "هو يا جدعان",
+      "text": "لا ممكن تموت عادي يعني فاهم انت ال DM عادي ممكن تعملها اشطه مش هقولك مش هقولك لا",
       "language": "Arabic",
       "track_index": 1,
       "chunk_id": 998,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "هو يا جدعان"
     },
     {
       "speaker": "Vaylor",
       "start_s": 19000.119,
       "end_s": 19002.679,
-      "text": "اه هعمل زهاندو عارف زهاندو",
+      "text": "yes i i can i can are you done",
       "language": "Arabic",
       "track_index": 4,
       "chunk_id": 716,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "اه هعمل زهاندو عارف زهاندو"
     },
     {
       "speaker": "Kael",
       "start_s": 19006.079,
       "end_s": 19008.244,
-      "text": "طبعًا عايز أسأل سؤال بس هديسبل",
+      "text": "Okay, at the end of your turn, Chronovile will look at you. That was a very neat trick, but why don't you come here for a moment? Time, time warp, time warps around you once again, and you find yourself",
       "language": "Arabic",
       "track_index": 1,
       "chunk_id": 999,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "طبعًا عايز أسأل سؤال بس هديسبل"
     },
     {
       "speaker": "Vaylor",
       "start_s": 19009.119,
       "end_s": 19010.799,
-      "text": "legendary action",
+      "text": "اه بقى",
       "language": "Arabic",
       "track_index": 4,
       "chunk_id": 717,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "legendary action"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 19009.123,
       "end_s": 19020.564,
-      "text": "ايه السالشن ده يا اكشن اه you find yourself you find yourself back at the place you started the turnet",
+      "text": "بجد",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1654,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "ايه السالشن ده يا اكشن اه you find yourself you find yourself back at the place you started the turnet"
     },
     {
       "speaker": "Kael",
       "start_s": 19012.625,
       "end_s": 19015.864,
-      "text": "I'm cutting my fucking hair, كمل كمل",
+      "text": "هو يا جدعان",
       "language": "Arabic",
       "track_index": 1,
       "chunk_id": 1000,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "I'm cutting my fucking hair, كمل كمل"
     },
     {
       "speaker": "Thalion",
       "start_s": 19020.444,
       "end_s": 19023.884,
-      "text": "طب قدامش لسه ام برايد ولا كل حاجة جت",
+      "text": "اه هعمل زهاندو عارف زهاندو",
       "language": "Arabic",
       "track_index": 2,
       "chunk_id": 1107,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "طب قدامش لسه ام برايد ولا كل حاجة جت"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 19022.719,
       "end_s": 19025.944,
-      "text": "yes لا لا لا ال damage لسه applied",
+      "text": "طبعًا عايز أسأل سؤال بس هديسبل",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1655,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "yes لا لا لا ال damage لسه applied"
     },
     {
       "speaker": "Thalion",
       "start_s": 19026.203,
       "end_s": 19038.543,
-      "text": "ارنوك انت لازم ارنوك انت لازم تقتل العنكبوتة العنكبوتة اللي تحت دي انت لازم تقتله",
+      "text": "legendary action",
       "language": "Arabic",
       "track_index": 2,
       "chunk_id": 1108,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "ارنوك انت لازم ارنوك انت لازم تقتل العنكبوتة العنكبوتة اللي تحت دي انت لازم تقتله"
     },
     {
       "speaker": "Kael",
       "start_s": 19027.124,
       "end_s": 19029.224,
-      "text": "اوكي تمام تمام",
+      "text": "ايه السالشن ده يا اكشن اه you find yourself you find yourself back at the place you started the turn at",
       "language": "Arabic",
       "track_index": 1,
       "chunk_id": 1002,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "اوكي تمام تمام"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 19033.865,
       "end_s": 19036.364,
-      "text": "العندك ابو تنين",
+      "text": "I'm cutting my fucking hair, كمل كمل",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1656,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "العندك ابو تنين"
     },
     {
       "speaker": "Arnok",
       "start_s": 19040.724,
       "end_s": 19043.144,
-      "text": "يعني I have faith",
+      "text": "طب قدامش لسه impress ولا كل حاجة جت",
       "language": "Arabic",
       "track_index": 5,
       "chunk_id": 755,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "يعني I have faith"
     },
     {
       "speaker": "Thalion",
       "start_s": 19043.344,
       "end_s": 19045.284,
-      "text": "طب يا عم طول يا عم",
+      "text": "yes لا لا لا الdamage لسه applied",
       "language": "Arabic",
       "track_index": 2,
       "chunk_id": 1109,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "طب يا عم طول يا عم"
     },
     {
       "speaker": "Arnok",
       "start_s": 19044.523,
       "end_s": 19057.784,
-      "text": "I will enlarge this is first of all ماشي امشي معاه بقى اللي كده دلوقتي يوجينا proficiency primary knowledge",
+      "text": "ارنوك انت لازم ارنوك انت لازم تقتل العنكبوتة العنكبوتة اللي تحت دي انت لازم تقتله",
       "language": "Arabic",
       "track_index": 5,
       "chunk_id": 756,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "I will enlarge this is first of all ماشي امشي معاه بقى اللي كده دلوقتي يوجينا proficiency primary knowledge"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 19052.019,
       "end_s": 19053.524,
-      "text": "اهه",
+      "text": "اوكي تمام تمام",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1657,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "اهه"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 19054.963,
       "end_s": 19056.124,
-      "text": "تمام",
+      "text": "العنكبوت التنين",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1658,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "تمام"
     },
     {
       "speaker": "Kael",
       "start_s": 19055.644,
       "end_s": 19059.004,
-      "text": "هو هو انا في حاجه احنا ناسيينها هو فين حسنين",
+      "text": "يعني I have faith",
       "language": "Arabic",
       "track_index": 1,
       "chunk_id": 1003,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "هو هو انا في حاجه احنا ناسيينها هو فين حسنين"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 19059.824,
       "end_s": 19062.904,
-      "text": "حسن مستخبي حسن مستخبي عند الباب",
+      "text": "طب يا عم طول يا عم",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1659,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "حسن مستخبي حسن مستخبي عند الباب"
     },
     {
       "speaker": "Thalion",
       "start_s": 19059.944,
       "end_s": 19061.343,
-      "text": "مش عارف ايه",
+      "text": "I will enlarge this is first of all ماشي امشي معاه بقى اللي كده دلوقتي يو جيم بروفيشنال بروفيشنسي ان اند سكيل فير تشويس فروم السكيلز تافيلابل تو باربنين اتليفول وان اند اديشن واي ويل يوريج اس اكتيف يكان شانل اه يكان شانل برايمال باور وين يو اتتمت سيرننت تاس",
       "language": "Arabic",
       "track_index": 2,
       "chunk_id": 1110,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "مش عارف ايه"
     },
     {
       "speaker": "Kael",
       "start_s": 19063.019,
       "end_s": 19063.824,
-      "text": "ماشي",
+      "text": "اهه",
       "language": "Arabic",
       "track_index": 1,
       "chunk_id": 1004,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "ماشي"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 19064.043,
       "end_s": 19067.464,
-      "text": "I totally forgot about حسنين عامة بس يعني",
+      "text": "تمام",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1660,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "I totally forgot about حسنين عامة بس يعني"
     },
     {
       "speaker": "Arnok",
       "start_s": 19064.084,
       "end_s": 19085.233,
-      "text": "بريمير نوليدج يوجين بروفيشنال بروفيشن سي ان اند سكيلر فير تشويس فروم السكيلز تافيلابل تو باربنين اتليفول وان اند اديشن واي ويل يوريج اس اكتيف يكان شانل اه يكان شانل برايمال باور وين يو اتتمت سيرننت تاس",
+      "text": "هو هو انا في حاجه احنا ناسيينها هو فين حسنين",
       "language": "Arabic",
       "track_index": 5,
       "chunk_id": 757,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "بريمير نوليدج يوجين بروفيشنال بروفيشن سي ان اند سكيلر فير تشويس فروم السكيلز تافيلابل تو باربنين اتليفول وان اند اديشن واي ويل يوريج اس اكتيف يكان شانل اه يكان شانل برايمال باور وين يو اتتمت سيرننت تاس"
     },
     {
       "speaker": "Thalion",
       "start_s": 19068.539,
       "end_s": 19069.984,
-      "text": "يلا انا لو",
+      "text": "حسن مستخبي حسن مستخبي عند الباب",
       "language": "Arabic",
       "track_index": 2,
       "chunk_id": 1111,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "يلا انا لو"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 19078.319,
       "end_s": 19081.445,
-      "text": "هو انت بجد هو انت بجد هتقرالي ال",
+      "text": "مش عارف ايه",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1661,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "هو انت بجد هو انت بجد هتقرالي ال"
     },
     {
       "speaker": "Arnok",
       "start_s": 19085.233,
       "end_s": 19093.784,
-      "text": "to never make an ability check even if it's normally using a different ability acrobatics intimidation perception stealth or survival what are no cool do",
+      "text": "ماشي",
       "language": "Arabic",
       "track_index": 5,
       "chunk_id": 758,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "to never make an ability check even if it's normally using a different ability acrobatics intimidation perception stealth or survival what are no cool do"
     },
     {
       "speaker": "Arnok",
       "start_s": 19096.023,
       "end_s": 19117.673,
-      "text": "هي while he's enlarging he seen his friends بيموتوا بيموتوا يصحوا بيشوف اصحابه بيموتوا يصحوا",
+      "text": "I totally forgot about حسنين عامة بس يعني",
       "language": "Arabic",
       "track_index": 5,
       "chunk_id": 759,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "هي while he's enlarging he seen his friends بيموتوا بيموتوا يصحوا بيشوف اصحابه بيموتوا يصحوا"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 19098.063,
       "end_s": 19105.084,
-      "text": "ايوه ايوه هو الغلبان اللي جنبك ده هيقدر بيموت",
+      "text": "primer knowledge یو جيم بروفيشنال بروفيشنسي ان اند سكيلر فير تشويس فروم السكيلز تافيلابل تو باربنين اتليفول وان اند اديشن واي ويل يوريج اس اكتيف يكان شانل اه يكان شانل برايمال باور وين يو اتتمت سيرننت تاس",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1662,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "ايوه ايوه هو الغلبان اللي جنبك ده هيقدر بيموت"
     },
     {
       "speaker": "Kael",
       "start_s": 19103.159,
       "end_s": 19113.424,
-      "text": "لو حد لو حد مشترينه يقول يشوف الشات الشات اللي هو ال WhatsApp WhatsApp",
+      "text": "يلا انا لو",
       "language": "Arabic",
       "track_index": 1,
       "chunk_id": 1005,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "لو حد لو حد مشترينه يقول يشوف الشات الشات اللي هو ال WhatsApp WhatsApp"
     },
     {
       "speaker": "Thalion",
       "start_s": 19111.904,
       "end_s": 19114.584,
-      "text": "قولي اكمل طيب كمل ايه كمل",
+      "text": "هو انت بجد هو انت بجد هتقرالي الـ",
       "language": "Arabic",
       "track_index": 2,
       "chunk_id": 1113,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "قولي اكمل طيب كمل ايه كمل"
     },
     {
       "speaker": "Arnok",
       "start_s": 19117.673,
       "end_s": 19130.344,
-      "text": "we thinks that if there is any chance to win this it will be by taking and embracing the power of the shard",
+      "text": "to never make an ability check even if it's normally using a different ability acrobatics intimidation perception stealth or survival what are no cool do",
       "language": "Arabic",
       "track_index": 5,
       "chunk_id": 760,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "we thinks that if there is any chance to win this it will be by taking and embracing the power of the shard"
     },
     {
       "speaker": "Arnok",
       "start_s": 19131.843,
       "end_s": 19146.664,
-      "text": "فأرنوق بيحاول يعمل كده out of despair ان هو ينقذ أصدقائه، أرنوق بيإنلارج وبيحاول ينط عشان يمسك الشارد",
+      "text": "هي while he's enlarging he seen his friends بيموتوا يصحوا بيشوف اصحابه بيموتوا يصحوا",
       "language": "Arabic",
       "track_index": 5,
       "chunk_id": 761,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "فأرنوق بيحاول يعمل كده out of despair ان هو ينقذ أصدقائه، أرنوق بيإنلارج وبيحاول ينط عشان يمسك الشارد"
     },
     {
       "speaker": "Arnok",
       "start_s": 19148.864,
       "end_s": 19160.244,
-      "text": "while using the strength or strength checks to whatever checks هيحصل",
+      "text": "ايوه ايوه هو الغلبان اللي جنبك ده هيقدر بيموت",
       "language": "Arabic",
       "track_index": 5,
       "chunk_id": 762,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "while using the strength or strength checks to whatever checks هيحصل"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 19158.104,
       "end_s": 19162.024,
-      "text": "give me an athletic set check",
+      "text": "لو حد لو حد مشترينه يقول يشوف الشات الشات اللي هو ال WhatsApp WhatsApp",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1667,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "give me an athletic set check"
     },
     {
       "speaker": "Vaylor",
       "start_s": 19170.024,
       "end_s": 19173.224,
-      "text": "يلا يا ارنوق طلع قسمه",
+      "text": "قولي اكمل طيب كمل ايه كمل",
       "language": "Arabic",
       "track_index": 4,
       "chunk_id": 718,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "يلا يا ارنوق طلع قسمه"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 19170.683,
       "end_s": 19179.524,
-      "text": "you are able to reach to the start",
+      "text": "we thinks that if there is any chance to win this it will be by taking and embracing the power of the shard",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1668,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "you are able to reach to the start"
     },
     {
       "speaker": "Thalion",
       "start_s": 19179.044,
       "end_s": 19181.584,
-      "text": "انا استشرت سيفي جزازه",
+      "text": "فأرنوق بيحاول يعمل كده out of despair ان هو ينقذ أصدقائه، أرنوق بيإنلارج وبيحاول ينط عشان يمسك الشارد",
       "language": "Arabic",
       "track_index": 2,
       "chunk_id": 1116,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "انا استشرت سيفي جزازه"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 19181.324,
       "end_s": 19184.304,
-      "text": "yes give me a constitution saving throw",
+      "text": "while using the strength or strength checks to whatever checks هيحصل",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1669,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "yes give me a constitution saving throw"
     },
     {
       "speaker": "Vaylor",
       "start_s": 19183.219,
       "end_s": 19189.539,
-      "text": "يلا انا ارمك يلا ارمك يلا ارمك مكتوب لك مكتوب لك ان شاء الله",
+      "text": "give me an athletic check",
       "language": "Arabic",
       "track_index": 4,
       "chunk_id": 719,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "يلا انا ارمك يلا ارمك يلا ارمك مكتوب لك مكتوب لك ان شاء الله"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 19189.923,
       "end_s": 19195.284,
-      "text": "Okay, ارنوك ازيو هولد شارد",
+      "text": "يلا يا ارنوق طلع قسمه",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1670,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "Okay, ارنوك ازيو هولد شارد"
     },
     {
       "speaker": "Thalion",
       "start_s": 19196.583,
       "end_s": 19197.604,
-      "text": "يبقى",
+      "text": "you are able to reach to the shard",
       "language": "Arabic",
       "track_index": 2,
       "chunk_id": 1117,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "يبقى"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 19196.863,
       "end_s": 19206.725,
-      "text": "you start to feel its its power coursing coursing through you",
+      "text": "انا استشرت سيفي جزاز",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1671,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "you start to feel its its power coursing coursing through you"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 19208.884,
       "end_s": 19210.424,
-      "text": "ام",
+      "text": "yes give me a constitution saving throw",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1672,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "ام"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 19213.259,
       "end_s": 19227.764,
-      "text": "the orb or the sphere that was encapsulating the shards breaking down and only the shard itself remains",
+      "text": "يلا انا ارمك يلا ارنوك يلا ارمك مكتوب لك مكتوب لك ان شاء الله",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1673,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "the orb or the sphere that was encapsulating the shards breaking down and only the shard itself remains"
     },
     {
       "speaker": "Kael",
       "start_s": 19228.984,
       "end_s": 19233.659,
-      "text": "اه معلش اقول الوصفة تاني يا رجالة انت قلت ايه عشان",
+      "text": "Okay, أرنوك as you hold the shard",
       "language": "Arabic",
       "track_index": 1,
       "chunk_id": 1006,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "اه معلش اقول الوصفة تاني يا رجالة انت قلت ايه عشان"
     },
     {
       "speaker": "Arnok",
       "start_s": 19232.02,
       "end_s": 19236.644,
-      "text": "السفير بتاع الشرد بيبريك داون ومابقاش غير الشرد بس هي اللي موجودة",
+      "text": "يبقى",
       "language": "Arabic",
       "track_index": 5,
       "chunk_id": 770,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "السفير بتاع الشرد بيبريك داون ومابقاش غير الشرد بس هي اللي موجودة"
     },
     {
       "speaker": "Kael",
       "start_s": 19235.864,
       "end_s": 19237.784,
-      "text": "اوكي نايس",
+      "text": "you start to feel its its power coursing coursing through you",
       "language": "Arabic",
       "track_index": 1,
       "chunk_id": 1007,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "اوكي نايس"
     },
     {
       "speaker": "Thalion",
       "start_s": 19239.524,
       "end_s": 19243.342,
-      "text": "يا جدع مش عايز اقول ده بريد بس",
+      "text": "ام",
       "language": "Arabic",
       "track_index": 2,
       "chunk_id": 1118,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "يا جدع مش عايز اقول ده بريد بس"
     },
     {
       "speaker": "Thalion",
       "start_s": 19244.839,
       "end_s": 19247.881,
-      "text": "man i am too smart to do shit come on",
+      "text": "the orb or the sphere that was encapsulating the shards breaking down and only the shard itself remains",
       "language": "Arabic",
       "track_index": 2,
       "chunk_id": 1119,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "man i am too smart to do shit come on"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 19249.699,
       "end_s": 19266.204,
-      "text": "you still are not able to grasp the full power of the shard but it surely will give you a taste of divine power as long as you are holding on to it",
+      "text": "اه معلش اقول الوصفة تاني يا رجالة انت قلت ايه عشان",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1675,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "you still are not able to grasp the full power of the shard but it surely will give you a taste of divine power as long as you are holding on to it"
     },
     {
       "speaker": "Thalion",
       "start_s": 19266.284,
       "end_s": 19273.303,
-      "text": "ممكن ممكن تغرسها انا يا ارنك ممكن تغرسها في فيلور مثلا ممكن تحصل حاجه",
+      "text": "السفير بتاع الشرد بيبريك داون ومابقاش غير الشرد بس هي اللي موجودة",
       "language": "Arabic",
       "track_index": 2,
       "chunk_id": 1120,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "ممكن ممكن تغرسها انا يا ارنك ممكن تغرسها في فيلور مثلا ممكن تحصل حاجه"
     },
     {
       "speaker": "Vaylor",
       "start_s": 19273.964,
       "end_s": 19275.364,
-      "text": "تتجرأوا فيها",
+      "text": "اوكي نايس",
       "language": "Arabic",
       "track_index": 4,
       "chunk_id": 720,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "تتجرأوا فيها"
     },
     {
       "speaker": "Kael",
       "start_s": 19277.279,
       "end_s": 19290.279,
-      "text": "يرهون جيمز على فير هيز هيز unconscious he's fucking unconscious he's not a fucking dead",
+      "text": "يا جدع مش عايز اقول ده بريد بس",
       "language": "Arabic",
       "track_index": 1,
       "chunk_id": 1009,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "يرهون جيمز على فير هيز هيز unconscious he's fucking unconscious he's not a fucking dead"
     },
     {
       "speaker": "Arnok",
       "start_s": 19277.764,
       "end_s": 19287.884,
-      "text": "I mean I mean he's dead",
+      "text": "man i am too smart to do shit come on",
       "language": "Arabic",
       "track_index": 5,
       "chunk_id": 772,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "I mean I mean he's dead"
     },
     {
       "speaker": "Thalion",
       "start_s": 19281.639,
       "end_s": 19284.761,
-      "text": "ما بالظبط بقى ممكن ت",
+      "text": "you still are not able to grasp the full power of the shard but it surely will give you a taste of divine power as long as you are holding on to it",
       "language": "Arabic",
       "track_index": 2,
       "chunk_id": 1121,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "ما بالظبط بقى ممكن ت"
     },
     {
       "speaker": "Thalion",
       "start_s": 19285.999,
       "end_s": 19291.639,
-      "text": "the the revive the revive him was completely new celestial power",
+      "text": "ممكن ممكن تغرسها انا يا ارنك ممكن تغرسها في فيلور مثلا ممكن تحصل حاجه",
       "language": "Arabic",
       "track_index": 2,
       "chunk_id": 1122,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "the the revive the revive him was completely new celestial power"
     },
     {
       "speaker": "Thalion",
       "start_s": 19293.959,
       "end_s": 19301.624,
-      "text": "That would be a great a great outcome, but you do you, sir, you're the one who grabbed it",
+      "text": "تتجرأوا فيها",
       "language": "Arabic",
       "track_index": 2,
       "chunk_id": 1123,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "That would be a great a great outcome, but you do you, sir, you're the one who grabbed it"
     },
     {
       "speaker": "Thalion",
       "start_s": 19302.999,
       "end_s": 19307.764,
-      "text": "ممكن تغرسها في نفسك يبقى عندك اتنين",
+      "text": "يرهون جيمز على فير هيز هيز unconscious he's fucking unconscious he's not a fucking dead",
       "language": "Arabic",
       "track_index": 2,
       "chunk_id": 1124,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "ممكن تغرسها في نفسك يبقى عندك اتنين"
     },
     {
       "speaker": "Arnok",
       "start_s": 19303.004,
       "end_s": 19311.684,
-      "text": "can i try to replace the shard",
+      "text": "I mean I mean he's dead",
       "language": "Arabic",
       "track_index": 5,
       "chunk_id": 773,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "can i try to replace the shard"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 19313.039,
       "end_s": 19318.244,
-      "text": "لو بيبليس قصدك انك تفتح صدرك وتطلع حته من",
+      "text": "ما بالظبط بقى ممكن ت",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1676,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "لو بيبليس قصدك انك تفتح صدرك وتطلع حته من"
     },
     {
       "speaker": "Arnok",
       "start_s": 19317.803,
       "end_s": 19322.004,
-      "text": "لا اشيل الشرد اللي في صدري واحط الشرد اللي جوه المعايا",
+      "text": "the revive the revive him was completely new celestial power",
       "language": "Arabic",
       "track_index": 5,
       "chunk_id": 774,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "لا اشيل الشرد اللي في صدري واحط الشرد اللي جوه المعايا"
     },
     {
       "speaker": "Kael",
       "start_s": 19320.123,
       "end_s": 19327.144,
-      "text": "انا لازم تفتح ستره يا اسطى هي جوه ستره انت بتقول ايه ايوه اوكي",
+      "text": "That would be a great a great outcome, but you do you, sir, you're the one who grabbed it",
       "language": "Arabic",
       "track_index": 1,
       "chunk_id": 1010,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "انا لازم تفتح ستره يا اسطى هي جوه ستره انت بتقول ايه ايوه اوكي"
     },
     {
       "speaker": "Thalion",
       "start_s": 19330.444,
       "end_s": 19333.103,
-      "text": "ممكن تغرسها في فيلم",
+      "text": "ممكن تغرسها في نفسك يبقى عندك اتنين",
       "language": "Arabic",
       "track_index": 2,
       "chunk_id": 1126,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "ممكن تغرسها في فيلم"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 19330.984,
       "end_s": 19333.364,
-      "text": "هو انت عايز تريفلز اصلا",
+      "text": "can i try to replace the shard",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1678,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "هو انت عايز تريفلز اصلا"
     },
     {
       "speaker": "Arnok",
       "start_s": 19333.323,
       "end_s": 19334.364,
-      "text": "ايه",
+      "text": "لو بيبليس قصدك انك تفتح صدرك وتطلع حته من",
       "language": "Arabic",
       "track_index": 5,
       "chunk_id": 776,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "ايه"
     },
     {
       "speaker": "Thalion",
       "start_s": 19335.115,
       "end_s": 19338.497,
-      "text": "كنت غرسه في الفيلو بقى ايه فاي غرسه في الفيلو يا ريكا",
+      "text": "لا اشيل الشرد اللي في صدري واحط الشرد اللي جوه معايا",
       "language": "Arabic",
       "track_index": 2,
       "chunk_id": 1127,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "كنت غرسه في الفيلو بقى ايه فاي غرسه في الفيلو يا ريكا"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 19338.623,
       "end_s": 19341.184,
-      "text": "I mean he is welcome to try",
+      "text": "انا لازم تفتح ستره يا اسطى هي جوه ستره انت بتقول ايه ايوه اوكي",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1679,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "I mean he is welcome to try"
     },
     {
       "speaker": "Thalion",
       "start_s": 19341.605,
       "end_s": 19346.004,
-      "text": "I think this is a thing",
+      "text": "ممكن تغرسها في فيلور",
       "language": "Arabic",
       "track_index": 2,
       "chunk_id": 1128,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "I think this is a thing"
     },
     {
       "speaker": "Kael",
       "start_s": 19344.719,
       "end_s": 19353.244,
-      "text": "طب انا عايز اعرف طيب هو دلوقتي لما ايدر يجربها ايه الtest bar اللي هو هياخدو مع ما فهمناش برده",
+      "text": "هو انت عايز تريفلز اصلا",
       "language": "Arabic",
       "track_index": 1,
       "chunk_id": 1011,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "طب انا عايز اعرف طيب هو دلوقتي لما ايدر يجربها ايه الtest bar اللي هو هياخدو مع ما فهمناش برده"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 19353.219,
       "end_s": 19363.164,
-      "text": "it's hard to explain علشان it's not completely bowing to him بس هو قادر انه يmanifest جزء من الpower بتاعته",
+      "text": "ايه",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1680,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "it's hard to explain علشان it's not completely bowing to him بس هو قادر انه يmanifest جزء من الpower بتاعته"
     },
     {
       "speaker": "Kael",
       "start_s": 19362.984,
       "end_s": 19367.364,
-      "text": "يعني في الattack rules بتاعته هيأدت extra damage مثلا",
+      "text": "كنت غرسته في الفيلو بقى ايه فاي غرسه في الفيلو يا ريكا",
       "language": "Arabic",
       "track_index": 1,
       "chunk_id": 1012,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "يعني في الattack rules بتاعته هيأدت extra damage مثلا"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 19367.543,
       "end_s": 19369.364,
-      "text": "هو محتاج بقى ايه",
+      "text": "I mean he is welcome to try",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1681,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "هو محتاج بقى ايه"
     },
     {
       "speaker": "Thalion",
       "start_s": 19367.707,
       "end_s": 19376.063,
-      "text": "طب يا ارنوك ارنوك انا عندي رق انا عندي فكره ارنوك اقمر النسخ دي ان هما هيتجمدوا الولاد الابن المره دي",
+      "text": "I think this is a thing",
       "language": "Arabic",
       "track_index": 2,
       "chunk_id": 1129,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "طب يا ارنوك ارنوك انا عندي رق انا عندي فكره ارنوك اقمر النسخ دي ان هما هيتجمدوا الولاد الابن المره دي"
     },
     {
       "speaker": "Arnok",
       "start_s": 19377.284,
       "end_s": 19387.224,
-      "text": "I try to communicate, I try to communicate with the eternity shard to attack Kronovile",
+      "text": "طب انا عايز اعرف طيب هو دلوقتي لما ايدر يجربها ايه الtest bar اللي هو هياخدو مع ما فهمناش برده",
       "language": "Arabic",
       "track_index": 5,
       "chunk_id": 778,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "I try to communicate, I try to communicate with the eternity shard to attack Kronovile"
     },
     {
       "speaker": "Thalion",
       "start_s": 19377.739,
       "end_s": 19379.159,
-      "text": "بكرة الشغل",
+      "text": "it's hard to explain علشان it's not completely bowing to him بس هو قادر انه يmanifest جزء من الpower بتاعته",
       "language": "Arabic",
       "track_index": 2,
       "chunk_id": 1130,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "بكرة الشغل"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 19388.024,
       "end_s": 19389.604,
-      "text": "اه",
+      "text": "يعني في الattack rules بتاعته هيأدت extra damage مثلا",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1682,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "اه"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 19391.524,
       "end_s": 19399.724,
-      "text": "Unfortunately the shards are sorry مش ال clones are part of him not from the shard",
+      "text": "هو محتاج بقى ايه",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1683,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "Unfortunately the shards are sorry مش ال clones are part of him not from the shard"
     },
     {
       "speaker": "Arnok",
       "start_s": 19399.704,
       "end_s": 19408.525,
-      "text": "سانيه سانيه واحده سانيه واحده هي اسمها ايه الشرد",
+      "text": "طب يا ارنوك ارنوك انا عندي رق انا عندي فكره ارنوك اقمر النسخ دي ان هما هيتجمدوا الولاد الابن المره دي",
       "language": "Arabic",
       "track_index": 5,
       "chunk_id": 779,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "سانيه سانيه واحده سانيه واحده هي اسمها ايه الشرد"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 19404.919,
       "end_s": 19405.904,
-      "text": "امم",
+      "text": "I try to communicate, I try to communicate with the eternity shard to attack Kronovile",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1684,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "امم"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 19407.299,
       "end_s": 19410.944,
-      "text": "الشرط في eternity",
+      "text": "بكرة الشغل",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1685,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "الشرط في eternity"
     },
     {
       "speaker": "Arnok",
       "start_s": 19410.939,
       "end_s": 19434.244,
-      "text": "ده شرط of eternity eternity ما بالظبط انا ده اللي انا بالظبط i that's what i'm trying to do what i'm trying ان انا احاول ارجع بالزمن واخلي واخلي ارجع ارجع وارجعوا full HP و touch feel",
+      "text": "اه",
       "language": "Arabic",
       "track_index": 5,
       "chunk_id": 780,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "ده شرط of eternity eternity ما بالظبط انا ده اللي انا بالظبط i that's what i'm trying to do what i'm trying ان انا احاول ارجع بالزمن واخلي واخلي ارجع ارجع وارجعوا full HP و touch feel"
     },
     {
       "speaker": "Kael",
       "start_s": 19411.603,
       "end_s": 19415.624,
-      "text": "ده لسه مجاش يا جدعان ومع تلاتة تاك ياباني",
+      "text": "Unfortunately the shards are sorry مش ال clones are part of him not from the shard",
       "language": "Arabic",
       "track_index": 1,
       "chunk_id": 1013,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "ده لسه مجاش يا جدعان ومع تلاتة تاك ياباني"
     },
     {
       "speaker": "Thalion",
       "start_s": 19413.724,
       "end_s": 19419.963,
-      "text": "يا استا شوف كده هل انت ريفع ترجع الوقت للزمن اللي فيله قبل ما يموت فيه",
+      "text": "سانيه سانيه واحده سانيه واحده هي اسمها ايه الشرد",
       "language": "Arabic",
       "track_index": 2,
       "chunk_id": 1131,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "يا استا شوف كده هل انت ريفع ترجع الوقت للزمن اللي فيله قبل ما يموت فيه"
     },
     {
       "speaker": "Thalion",
       "start_s": 19426.739,
       "end_s": 19430.784,
-      "text": "مش ترجع فيدر للزمن اللي قبل ما يموت فيه لما كان full HP",
+      "text": "امم",
       "language": "Arabic",
       "track_index": 2,
       "chunk_id": 1132,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "مش ترجع فيدر للزمن اللي قبل ما يموت فيه لما كان full HP"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 19435.179,
       "end_s": 19441.084,
-      "text": "okay i will need you to give me",
+      "text": "الشرط في eternity",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1687,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "okay i will need you to give me"
     },
     {
       "speaker": "Thalion",
       "start_s": 19442.183,
       "end_s": 19444.824,
-      "text": "من ورتو سمارت في الدشت يا نو",
+      "text": "ده شرط of eternity eternity ما بالظبط انا ده اللي انا بالظبط i that's what i'm trying to do what i'm trying ان انا احاول ارجع بالزمن واخلي واخلي ارجع ارجع وارجعوا full HP و touch feel",
       "language": "Arabic",
       "track_index": 2,
       "chunk_id": 1133,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "من ورتو سمارت في الدشت يا نو"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 19442.964,
       "end_s": 19448.524,
-      "text": "أه، وستم سيفنج ترو",
+      "text": "ده لسه مجاش يا جدعان ومع تلاتة تاك ياباني",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1688,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "أه، وستم سيفنج ترو"
     },
     {
       "speaker": "Thalion",
       "start_s": 19448.763,
       "end_s": 19457.819,
-      "text": "let's go no fuck this shit",
+      "text": "يا استا شوف كده هل أنت ريفع ترجع الوقت للزمن اللي فيلور قبل ما يموت فيه",
       "language": "Arabic",
       "track_index": 2,
       "chunk_id": 1134,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "let's go no fuck this shit"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 19457.8,
       "end_s": 19459.239,
-      "text": "ام",
+      "text": "مش ترجع فيلور للزمن اللي قبل ما يموت فيه لما كان full HP",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1689,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "ام"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 19460.679,
       "end_s": 19466.244,
-      "text": "you can only bring him back to the last time he was not dead",
+      "text": "okay i will need you to give me",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1690,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "you can only bring him back to the last time he was not dead"
     },
     {
       "speaker": "Thalion",
       "start_s": 19466.203,
       "end_s": 19469.524,
-      "text": "it's good enough it's good enough",
+      "text": "من ورتو سمارت في الدشت يا نو",
       "language": "Arabic",
       "track_index": 2,
       "chunk_id": 1135,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "it's good enough it's good enough"
     },
     {
       "speaker": "Vaylor",
       "start_s": 19470.044,
       "end_s": 19471.924,
-      "text": "ده اشتريتش بيادد",
+      "text": "أه، وستم سيفنج ترو",
       "language": "Arabic",
       "track_index": 4,
       "chunk_id": 723,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "ده اشتريتش بيادد"
     },
     {
       "speaker": "Arnok",
       "start_s": 19472.704,
       "end_s": 19477.864,
-      "text": "هو ده هو ده التاي يعتبر as an action ولا",
+      "text": "let's go no fuck this shit",
       "language": "Arabic",
       "track_index": 5,
       "chunk_id": 784,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "هو ده هو ده التاي يعتبر as an action ولا"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 19476.264,
       "end_s": 19478.945,
-      "text": "ايه كان تسترنت الاكشن والبوناسكشن بتاعتك",
+      "text": "ام",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1691,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "ايه كان تسترنت الاكشن والبوناسكشن بتاعتك"
     },
     {
       "speaker": "Arnok",
       "start_s": 19480.3,
       "end_s": 19484.684,
-      "text": "is there is a reaction",
+      "text": "you can only bring him back to the last time he was not dead",
       "language": "Arabic",
       "track_index": 5,
       "chunk_id": 785,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "is there is a reaction"
     },
     {
       "speaker": "Thalion",
       "start_s": 19486.144,
       "end_s": 19497.104,
-      "text": "مش، بس انت عارف انت المفروض تعمل ايه بقى، لو عايز ان انا اخدها واجري واحط shadow وافضل هيلكم اعمل ايه يعني بص",
+      "text": "it's good enough it's good enough",
       "language": "Arabic",
       "track_index": 2,
       "chunk_id": 1136,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "مش، بس انت عارف انت المفروض تعمل ايه بقى، لو عايز ان انا اخدها واجري واحط shadow وافضل هيلكم اعمل ايه يعني بص"
     },
     {
       "speaker": "Thalion",
       "start_s": 19500.363,
       "end_s": 19505.899,
-      "text": "so ممكن يعمل لي يقول لي come here",
+      "text": "ده اشتريتش بيادد",
       "language": "Arabic",
       "track_index": 2,
       "chunk_id": 1137,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "so ممكن يعمل لي يقول لي come here"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 19500.484,
       "end_s": 19506.505,
-      "text": "خلاص يا رب",
+      "text": "هو ده هو ده التاي يعتبر as an action ولا",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1694,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "خلاص يا رب"
     },
     {
       "speaker": "Kael",
       "start_s": 19500.879,
       "end_s": 19501.784,
-      "text": "ده",
+      "text": "ايه كان تسترنت الاكشن والبوناسكشن بتاعتك",
       "language": "Arabic",
       "track_index": 1,
       "chunk_id": 1015,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "ده"
     },
     {
       "speaker": "Kael",
       "start_s": 19503.479,
       "end_s": 19506.144,
-      "text": "اه مبارك",
+      "text": "is there is a reaction",
       "language": "Arabic",
       "track_index": 1,
       "chunk_id": 1016,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "اه مبارك"
     },
     {
       "speaker": "Arnok",
       "start_s": 19506.124,
       "end_s": 19509.704,
-      "text": "كان الجو انتك انتكهم",
+      "text": "مش، بس انت عارف انت المفروض تعمل ايه بقى، لو عايز ان انا اخدها واجري واحط shadow وافضل هيلكم اعمل ايه يعني بص",
       "language": "Arabic",
       "track_index": 5,
       "chunk_id": 787,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "كان الجو انتك انتكهم"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 19510.245,
       "end_s": 19512.184,
-      "text": "no action no bonus action",
+      "text": "so ممكن يعمل لي يقول لي come here",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1695,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "no action no bonus action"
     },
     {
       "speaker": "Arnok",
       "start_s": 19512.204,
       "end_s": 19515.624,
-      "text": "I have an second attack يعني",
+      "text": "خلاص يا رب",
       "language": "Arabic",
       "track_index": 5,
       "chunk_id": 788,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "I have an second attack يعني"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 19515.139,
       "end_s": 19524.224,
-      "text": "الsecond attack ده بيبقى انك استخدمت ال attack action انت استخدمت attack action خلاص",
+      "text": "ده",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1696,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "الsecond attack ده بيبقى انك استخدمت ال attack action انت استخدمت attack action خلاص"
     },
     {
       "speaker": "Kael",
       "start_s": 19518.143,
       "end_s": 19521.184,
-      "text": "بصوا ده ده action اه",
+      "text": "اه مبارك",
       "language": "Arabic",
       "track_index": 1,
       "chunk_id": 1018,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "بصوا ده ده action اه"
     },
     {
       "speaker": "Arnok",
       "start_s": 19518.203,
       "end_s": 19519.684,
-      "text": "التكريل",
+      "text": "كان الجو انتك انتكهم",
       "language": "Arabic",
       "track_index": 5,
       "chunk_id": 789,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "التكريل"
     },
     {
       "speaker": "Thalion",
       "start_s": 19522.963,
       "end_s": 19537.604,
-      "text": "كده جي جي كايل جي جي راديش جي جي انا تقريبا انا بقدم قد ماينوب قد ماينوب عشان يعني اخد شويه دمج مثلا",
+      "text": "no action no bonus action",
       "language": "Arabic",
       "track_index": 2,
       "chunk_id": 1139,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "كده جي جي كايل جي جي راديش جي جي انا تقريبا انا بقدم قد ماينوب قد ماينوب عشان يعني اخد شويه دمج مثلا"
     },
     {
       "speaker": "Kael",
       "start_s": 19523.503,
       "end_s": 19526.164,
-      "text": "امم",
+      "text": "I have an second attack يعني",
       "language": "Arabic",
       "track_index": 1,
       "chunk_id": 1019,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "امم"
     },
     {
       "speaker": "Arnok",
       "start_s": 19526.159,
       "end_s": 19528.704,
-      "text": "لا انا تمام",
+      "text": "الsecond attack ده بيبقى انك استخدمت ال attack action انت استخدمت attack action خلاص",
       "language": "Arabic",
       "track_index": 5,
       "chunk_id": 791,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "لا انا تمام"
     },
     {
       "speaker": "Kael",
       "start_s": 19527.484,
       "end_s": 19530.999,
-      "text": "الحرفية يعني",
+      "text": "بصوا ده ده action اه",
       "language": "Arabic",
       "track_index": 1,
       "chunk_id": 1020,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "الحرفية يعني"
     },
     {
       "speaker": "Arnok",
       "start_s": 19532.859,
       "end_s": 19540.824,
-      "text": "I will move, I will move forward to him as I am in the same height with him",
+      "text": "التكريل",
       "language": "Arabic",
       "track_index": 5,
       "chunk_id": 792,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "I will move, I will move forward to him as I am in the same height with him"
     },
     {
       "speaker": "Vaylor",
       "start_s": 19534.039,
       "end_s": 19535.259,
-      "text": "قبل عليه",
+      "text": "كذا جي جي كايل جي جي راديش جي جي انا تقريبا انا بقدم قد ماينوب قد ماينوب عشان يعني اخد شويه دمج مثلا",
       "language": "Arabic",
       "track_index": 4,
       "chunk_id": 724,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "قبل عليه"
     },
     {
       "speaker": "Thalion",
       "start_s": 19541.804,
       "end_s": 19546.924,
-      "text": "انا جيت يا ابني البابا جه البابا حضر ماشي",
+      "text": "امم",
       "language": "Arabic",
       "track_index": 2,
       "chunk_id": 1140,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "انا جيت يا ابني البابا جه البابا حضر ماشي"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 19545.483,
       "end_s": 19552.024,
-      "text": "اوكي ازاي ده end of your turn",
+      "text": "لا انا تمام",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1698,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "اوكي ازاي ده end of your turn"
     },
     {
       "speaker": "Vaylor",
       "start_s": 19547.839,
       "end_s": 19550.084,
-      "text": "اخويا عموجي اخويا",
+      "text": "الحرفية يعني",
       "language": "Arabic",
       "track_index": 4,
       "chunk_id": 725,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "اخويا عموجي اخويا"
     },
     {
       "speaker": "Thalion",
       "start_s": 19550.384,
       "end_s": 19556.064,
-      "text": "ولا عم جه ولا عم الواد ارنو جه ولا ارنو جه",
+      "text": "I will move, I will move forward to him as I am in the same height with him",
       "language": "Arabic",
       "track_index": 2,
       "chunk_id": 1141,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "ولا عم جه ولا عم الواد ارنو جه ولا ارنو جه"
     },
     {
       "speaker": "Kael",
       "start_s": 19556.483,
       "end_s": 19559.064,
-      "text": "أجد عن الفكرة إن هما دلوقتي تلاتة بيدربوا",
+      "text": "قبل عليه",
       "language": "Arabic",
       "track_index": 1,
       "chunk_id": 1021,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "أجد عن الفكرة إن هما دلوقتي تلاتة بيدربوا"
     },
     {
       "speaker": "Thalion",
       "start_s": 19558.939,
       "end_s": 19567.739,
-      "text": "يا عم اللي ورا ده ان شاء الله يموت ان شاء الله يعني",
+      "text": "انا جيت يا ابني البابا جه البابا حضر ماشي",
       "language": "Arabic",
       "track_index": 2,
       "chunk_id": 1142,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "يا عم اللي ورا ده ان شاء الله يموت ان شاء الله يعني"
     },
     {
       "speaker": "Kael",
       "start_s": 19563.623,
       "end_s": 19572.284,
-      "text": "هما التلاتة هتضربوا دلوقتي اللي بيقوم لنا الـ playlist بتاعته وبتشحط لا هو ورلوك يعني",
+      "text": "ok ازاي ده end of your turn",
       "language": "Arabic",
       "track_index": 1,
       "chunk_id": 1022,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "هما التلاتة هتضربوا دلوقتي اللي بيقوم لنا الـ playlist بتاعته وبتشحط لا هو ورلوك يعني"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 19573.659,
       "end_s": 19576.544,
-      "text": "لاش دلوقتي",
+      "text": "اخويا عموجي اخويا",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1700,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "لاش دلوقتي"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 19578.464,
       "end_s": 19579.724,
-      "text": "لا ازهقت",
+      "text": "ولا عم جه ولا عم الواد ارنو جه ولا ارنو جه",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1701,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "لا ازهقت"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 19585.459,
       "end_s": 19586.545,
-      "text": "امم",
+      "text": "أجد عن الفكرة ان هما دلوقتي تلاتة بيدربوا",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1702,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "امم"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 19591.883,
       "end_s": 19598.244,
-      "text": "هم اوكي",
+      "text": "يا عم اللي ورا ده ان شاء الله يموت ان شاء الله يعني",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1703,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "هم اوكي"
     },
     {
       "speaker": "Arnok",
       "start_s": 19595.5,
       "end_s": 19598.424,
-      "text": "I keep holding on that the sharp",
+      "text": "هما التلاتة هتضربوا دلوقتي اللي بيقوم لنا الـ playlist بتاعته وبتشحط لا هو ورلوك يعني",
       "language": "Arabic",
       "track_index": 5,
       "chunk_id": 798,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "I keep holding on that the sharp"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 19599.864,
       "end_s": 19609.384,
-      "text": "ماشي، اه، كرونو فيل بيبصلك كده، انت تعديت حدودك، أيوه يا المورتل",
+      "text": "لاش دلوقتي",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1704,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "ماشي، اه، كرونو فيل بيبصلك كده، انت تعديت حدودك، أيوه يا المورتل"
     },
     {
       "speaker": "Arnok",
       "start_s": 19611.025,
       "end_s": 19620.284,
-      "text": "انا بعيش بقالي هنا بقالي 500 سنة فما ظنننش ان mortal دي كلمة تليق بيها",
+      "text": "لا ازهقت",
       "language": "Arabic",
       "track_index": 5,
       "chunk_id": 800,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "انا بعيش بقالي هنا بقالي 500 سنة فما ظنننش ان mortal دي كلمة تليق بيها"
     },
     {
       "speaker": "Thalion",
       "start_s": 19619.043,
       "end_s": 19638.439,
-      "text": "تقولي تلم تلم تلم كلقت كلقت كلقت بعمل كده بقى كورة كلقت يا دي امي",
+      "text": "امم",
       "language": "Arabic",
       "track_index": 2,
       "chunk_id": 1144,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "تقولي تلم تلم تلم كلقت كلقت كلقت بعمل كده بقى كورة كلقت يا دي امي"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 19626.523,
       "end_s": 19629.719,
-      "text": "هو طيب حاجة على حسب",
+      "text": "هم اوكي",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1705,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "هو طيب حاجة على حسب"
     },
     {
       "speaker": "Arnok",
       "start_s": 19628.124,
       "end_s": 19632.464,
-      "text": "هو",
+      "text": "I keep holding on that the shard",
       "language": "Arabic",
       "track_index": 5,
       "chunk_id": 802,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "هو"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 19630.939,
       "end_s": 19631.864,
-      "text": "اه",
+      "text": "ماشي، اه، كرونو فيل بيبصلك كده، انت تعديت حدودك، أيوه يا المورتل",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1706,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "اه"
     },
     {
       "speaker": "Arnok",
       "start_s": 19633.679,
       "end_s": 19639.085,
-      "text": "ايه ده انا شكل ما بمكنش افهم اقول ده",
+      "text": "انا بعيش بقالي هنا بقالي 500 سنة فما ظنننش ان mortal دي كلمة تليق بيها",
       "language": "Arabic",
       "track_index": 5,
       "chunk_id": 803,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "ايه ده انا شكل ما بمكنش افهم اقول ده"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 19635.92,
       "end_s": 19650.984,
-      "text": "ايه لو circle appears from underneath you شكلها يشبه how do i say this عارف شكل الساعة",
+      "text": "تقولي تلم تلم تلم كلقت كلقت كلقت بعمل كده بقى كورة كلقت يا دي امي",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1707,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "ايه لو circle appears from underneath you شكلها يشبه how do i say this عارف شكل الساعة"
     },
     {
       "speaker": "Vaylor",
       "start_s": 19641.159,
       "end_s": 19643.604,
-      "text": "ارجع المود تاني",
+      "text": "هو طيب حاجة على حسب",
       "language": "Arabic",
       "track_index": 4,
       "chunk_id": 726,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "ارجع المود تاني"
     },
     {
       "speaker": "Thalion",
       "start_s": 19644.459,
       "end_s": 19645.465,
-      "text": "هي",
+      "text": "هو",
       "language": "Arabic",
       "track_index": 2,
       "chunk_id": 1145,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "هي"
     },
     {
       "speaker": "Thalion",
       "start_s": 19651.323,
       "end_s": 19652.384,
-      "text": "او",
+      "text": "اه",
       "language": "Arabic",
       "track_index": 2,
       "chunk_id": 1146,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "او"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 19652.123,
       "end_s": 19658.764,
-      "text": "وكأن في عقارب بيلفوا تحتك يعني بشكل كبير",
+      "text": "ايوه انا شكل ما بمكنش افهم اقول ده",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1708,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "وكأن في عقارب بيلفوا تحتك يعني بشكل كبير"
     },
     {
       "speaker": "Vaylor",
       "start_s": 19652.299,
       "end_s": 19653.764,
-      "text": "زهق",
+      "text": "ايه لو circle appears from underneath you شكلها يشبه how do i say this عارف شكل الساعة",
       "language": "Arabic",
       "track_index": 4,
       "chunk_id": 727,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "زهق"
     },
     {
       "speaker": "Arnok",
       "start_s": 19655.144,
       "end_s": 19659.624,
-      "text": "هو زيليان ولا ايه",
+      "text": "ارجع المود تاني",
       "language": "Arabic",
       "track_index": 5,
       "chunk_id": 805,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "هو زيليان ولا ايه"
     },
     {
       "speaker": "Kael",
       "start_s": 19656.584,
       "end_s": 19665.424,
-      "text": "هو هي دي برضه دي برضه ايه feature مش spell feature مش spell",
+      "text": "هي",
       "language": "Arabic",
       "track_index": 1,
       "chunk_id": 1023,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "هو هي دي برضه دي برضه ايه feature مش spell feature مش spell"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 19661.939,
       "end_s": 19663.744,
-      "text": "لا لا ده دوره ده دوره",
+      "text": "او",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1709,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "لا لا ده دوره ده دوره"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 19665.285,
       "end_s": 19666.704,
-      "text": "ده attack",
+      "text": "وكأن في عقارب بيلفوا تحتك يعني بشكل كبير",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1710,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "ده attack"
     },
     {
       "speaker": "Kael",
       "start_s": 19668.203,
       "end_s": 19670.844,
-      "text": "حتى دي تخوف اكتر يعني",
+      "text": "زهق",
       "language": "Arabic",
       "track_index": 1,
       "chunk_id": 1024,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "حتى دي تخوف اكتر يعني"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 19668.883,
       "end_s": 19675.284,
-      "text": "it's an action it's a school",
+      "text": "هو زيليان ولا ايه",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1711,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "it's an action it's a school"
     },
     {
       "speaker": "Kael",
       "start_s": 19672.084,
       "end_s": 19674.245,
-      "text": "كمل كمل",
+      "text": "هو هي دي برضه دي برضه ايه feature مش spell feature مش spell",
       "language": "Arabic",
       "track_index": 1,
       "chunk_id": 1025,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "كمل كمل"
     },
     {
       "speaker": "Thalion",
       "start_s": 19673.684,
       "end_s": 19679.303,
-      "text": "انا بس عشان افهم حاجة بس انا معايا uncanny dodge i will use it",
+      "text": "لا لا ده دوره ده دوره",
       "language": "Arabic",
       "track_index": 2,
       "chunk_id": 1147,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "انا بس عشان افهم حاجة بس انا معايا uncanny dodge i will use it"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 19679.563,
       "end_s": 19685.384,
-      "text": "لا صاحبتي لا صاحبي حبيبي ايه ده عليا ايه ده عليا he's not rolling to hit",
+      "text": "ده attack",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1712,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "لا صاحبتي لا صاحبي حبيبي ايه ده عليا ايه ده عليا he's not rolling to hit"
     },
     {
       "speaker": "Arnok",
       "start_s": 19685.959,
       "end_s": 19689.239,
-      "text": "is running you are a",
+      "text": "حتى دي تخوف اكتر يعني",
       "language": "Arabic",
       "track_index": 5,
       "chunk_id": 806,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "is running you are a"
     },
     {
       "speaker": "Thalion",
       "start_s": 19686.023,
       "end_s": 19687.904,
-      "text": "ده سندان اتكرون",
+      "text": "it's an action it's a school",
       "language": "Arabic",
       "track_index": 2,
       "chunk_id": 1148,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "ده سندان اتكرون"
     },
     {
       "speaker": "Kael",
       "start_s": 19686.34,
       "end_s": 19687.244,
-      "text": "اه",
+      "text": "كمل كمل",
       "language": "Arabic",
       "track_index": 1,
       "chunk_id": 1026,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "اه"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 19686.923,
       "end_s": 19692.024,
-      "text": "ايسكو ايسكو كلوا تدوني constitution saving throw",
+      "text": "انا بس عشان افهم حاجة بس انا معايا uncanny dodge i will use it",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1713,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "ايسكو ايسكو كلوا تدوني constitution saving throw"
     },
     {
       "speaker": "Vaylor",
       "start_s": 19694.099,
       "end_s": 19701.004,
-      "text": "يلا فيلور باي فيلور لا تشوفوا انت جاي ناتشل 20 في دي ناقص السوما كفيلور",
+      "text": "لا صاحبي لا صاحبي حبيبي ايه ده عليا ايه ده عليا he's not rolling to hit",
       "language": "Arabic",
       "track_index": 4,
       "chunk_id": 728,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "يلا فيلور باي فيلور لا تشوفوا انت جاي ناتشل 20 في دي ناقص السوما كفيلور"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 19701.684,
       "end_s": 19704.204,
-      "text": "ماشي اه",
+      "text": "is running you are a",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1714,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "ماشي اه"
     },
     {
       "speaker": "Thalion",
       "start_s": 19704.103,
       "end_s": 19705.979,
-      "text": "أنا مغرور تاني بغلط",
+      "text": "ده سندان اتكرون",
       "language": "Arabic",
       "track_index": 2,
       "chunk_id": 1149,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "أنا مغرور تاني بغلط"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 19706.803,
       "end_s": 19709.704,
-      "text": "قد فيكوا عنده force resistance",
+      "text": "اه",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1715,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "قد فيكوا عنده force resistance"
     },
     {
       "speaker": "Thalion",
       "start_s": 19710.959,
       "end_s": 19713.203,
-      "text": "مش عارف لا ما اظنش",
+      "text": "ايسكو ايسكو كلوا تدوني constitution saving throw",
       "language": "Arabic",
       "track_index": 2,
       "chunk_id": 1150,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "مش عارف لا ما اظنش"
     },
     {
       "speaker": "Kael",
       "start_s": 19711.964,
       "end_s": 19712.884,
-      "text": "لا",
+      "text": "يلا فيلور باي فيلور لا تشوفوا انت جاي ناتشل 20 في دي ناقص السوما كفيلور",
       "language": "Arabic",
       "track_index": 1,
       "chunk_id": 1027,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "لا"
     },
     {
       "speaker": "Vaylor",
       "start_s": 19713.139,
       "end_s": 19714.384,
-      "text": "لا ما",
+      "text": "ماشي اه",
       "language": "Arabic",
       "track_index": 4,
       "chunk_id": 729,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "لا ما"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 19713.243,
       "end_s": 19716.944,
-      "text": "حلو اي حد فيكم",
+      "text": "أنا مغرور تاني بغلط",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1716,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "حلو اي حد فيكم"
     },
     {
       "speaker": "Thalion",
       "start_s": 19717.003,
       "end_s": 19723.483,
-      "text": "انا ما عنديش ما بيقابلش عليا critical hit وهي التاك ده مش بتاعي ايه اللي بواحد",
+      "text": "قد فيكوا عنده force resistance",
       "language": "Arabic",
       "track_index": 2,
       "chunk_id": 1151,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "انا ما عنديش ما بيقابلش عليا critical hit وهي التاك ده مش بتاعي ايه اللي بواحد"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 19723.06,
       "end_s": 19727.624,
-      "text": "ما هو مفيش critical ان زي ما قلتلك هي مش attacker هو مش فلوت هتي على حسب",
+      "text": "مش عارف لا ما اظنش",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1717,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "ما هو مفيش critical ان زي ما قلتلك هي مش attacker هو مش فلوت هتي على حسب"
     },
     {
       "speaker": "Thalion",
       "start_s": 19727.539,
       "end_s": 19730.204,
-      "text": "مش عارف for your information",
+      "text": "لا",
       "language": "Arabic",
       "track_index": 2,
       "chunk_id": 1152,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "مش عارف for your information"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 19729.924,
       "end_s": 19733.384,
-      "text": "اوكي ماشي",
+      "text": "لا ما",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1718,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "اوكي ماشي"
     },
     {
       "speaker": "Kael",
       "start_s": 19730.419,
       "end_s": 19731.684,
-      "text": "انا كنت محتاجة",
+      "text": "حلو اي حد فيكم",
       "language": "Arabic",
       "track_index": 1,
       "chunk_id": 1028,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "انا كنت محتاجة"
     },
     {
       "speaker": "Thalion",
       "start_s": 19733.939,
       "end_s": 19737.724,
-      "text": "وبيقول لي on a field saves okay خلاص خلاص",
+      "text": "انا ما عنديش ما بيقابلش عليا critical hit وهي التاك ده مش بتاعي ايه اللي بواحد",
       "language": "Arabic",
       "track_index": 2,
       "chunk_id": 1153,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "وبيقول لي on a field saves okay خلاص خلاص"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 19738.364,
       "end_s": 19746.264,
-      "text": "لا صح بس عشان انا بحاول اظبط حاجه بس يا عم اهدى",
+      "text": "ما هو مفيش critical ان زي ما قلتلك هي مش attacker هو مش فلوت هتي على حسب",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1719,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "لا صح بس عشان انا بحاول اظبط حاجه بس يا عم اهدى"
     },
     {
       "speaker": "Kael",
       "start_s": 19742.843,
       "end_s": 19744.504,
-      "text": "أشوف هاتيلك ازاي",
+      "text": "مش عارف for your information",
       "language": "Arabic",
       "track_index": 1,
       "chunk_id": 1029,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "أشوف هاتيلك ازاي"
     },
     {
       "speaker": "Kael",
       "start_s": 19745.964,
       "end_s": 19748.379,
-      "text": "انا يا حضرتك",
+      "text": "اوكي ماشي",
       "language": "Arabic",
       "track_index": 1,
       "chunk_id": 1030,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "انا يا حضرتك"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 19750.339,
       "end_s": 19752.284,
-      "text": "ايه ده بجد واو",
+      "text": "انا كنت محتاجة",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1720,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "ايه ده بجد واو"
     },
     {
       "speaker": "Thalion",
       "start_s": 19752.463,
       "end_s": 19757.604,
-      "text": "واو ده كلكم موتوا واو",
+      "text": "وبيقلي on a field saves okay خلاص خلاص",
       "language": "Arabic",
       "track_index": 2,
       "chunk_id": 1155,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "واو ده كلكم موتوا واو"
     },
     {
       "speaker": "Vaylor",
       "start_s": 19753.399,
       "end_s": 19755.719,
-      "text": "يا جدعان",
+      "text": "لا صح بس عشان انا بحاول اظبط حاجه بس يا عم اهدى",
       "language": "Arabic",
       "track_index": 4,
       "chunk_id": 730,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "يا جدعان"
     },
     {
       "speaker": "Arnok",
       "start_s": 19753.783,
       "end_s": 19756.379,
-      "text": "yeah",
+      "text": "أشوف هاتيلك ازاي",
       "language": "Arabic",
       "track_index": 5,
       "chunk_id": 807,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "yeah"
     },
     {
       "speaker": "Kael",
       "start_s": 19754.524,
       "end_s": 19757.399,
-      "text": "هو هو هو",
+      "text": "انا يا حضرتك",
       "language": "Arabic",
       "track_index": 1,
       "chunk_id": 1031,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "هو هو هو"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 19754.999,
       "end_s": 19761.864,
-      "text": "لحظة لحظة لحظة لحظة هي هو ليه هنا حاسب الدمج",
+      "text": "ايه ده بجد واو",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1721,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "لحظة لحظة لحظة لحظة هي هو ليه هنا حاسب الدمج"
     },
     {
       "speaker": "Vaylor",
       "start_s": 19756.939,
       "end_s": 19757.704,
-      "text": "اه",
+      "text": "واو ده كلكم موتوا واو",
       "language": "Arabic",
       "track_index": 4,
       "chunk_id": 731,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "اه"
     },
     {
       "speaker": "Vaylor",
       "start_s": 19759.719,
       "end_s": 19761.865,
-      "text": "بالالاف",
+      "text": "يا جدعان",
       "language": "Arabic",
       "track_index": 4,
       "chunk_id": 732,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "بالالاف"
     },
     {
       "speaker": "Thalion",
       "start_s": 19761.298,
       "end_s": 19764.725,
-      "text": "والله هو ليه حاسس ده مش بالبيات",
+      "text": "yeah",
       "language": "Arabic",
       "track_index": 2,
       "chunk_id": 1156,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "والله هو ليه حاسس ده مش بالبيات"
     },
     {
       "speaker": "Kael",
       "start_s": 19762.219,
       "end_s": 19763.779,
-      "text": "اه اه اه",
+      "text": "هو هو هو",
       "language": "Arabic",
       "track_index": 1,
       "chunk_id": 1032,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "اه اه اه"
     },
     {
       "speaker": "Arnok",
       "start_s": 19762.584,
       "end_s": 19766.824,
-      "text": "ب 500 بس",
+      "text": "لحظة لحظة لحظة لحظة هي هو ليه هنا حاسب الدمج",
       "language": "Arabic",
       "track_index": 5,
       "chunk_id": 808,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "ب 500 بس"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 19764.559,
       "end_s": 19773.264,
-      "text": "يا استاذ اهدى اهدى اهدى ام طالع تهيلبى هنا يا مالك ايه بس جدّاً respect for my",
+      "text": "اه",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1722,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "يا استاذ اهدى اهدى اهدى ام طالع تهيلبى هنا يا مالك ايه بس جدّاً respect for my"
     },
     {
       "speaker": "Thalion",
       "start_s": 19770.404,
       "end_s": 19777.852,
-      "text": "this is the this is the GM dilemma either to obey or to not obey",
+      "text": "بالالاف",
       "language": "Arabic",
       "track_index": 2,
       "chunk_id": 1157,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "this is the this is the GM dilemma either to obey or to not obey"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 19778.78,
       "end_s": 19782.144,
-      "text": "don't worry about it",
+      "text": "والله هو ليه حاسس ده مش بالبيات",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1723,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "don't worry about it"
     },
     {
       "speaker": "Kael",
       "start_s": 19782.099,
       "end_s": 19787.324,
-      "text": "مش ما تقول لي كده ليك هو CR كامل بتاع الـ Adam ده",
+      "text": "اه اه اه",
       "language": "Arabic",
       "track_index": 1,
       "chunk_id": 1034,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "مش ما تقول لي كده ليك هو CR كامل بتاع الـ Adam ده"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 19783.819,
       "end_s": 19785.804,
-      "text": "اوكي so",
+      "text": "ب 500 بس",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1724,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "اوكي so"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 19787.724,
       "end_s": 19794.364,
-      "text": "وي الجد تدات حلو اي حد جاب اقل من 18",
+      "text": "يا استاذ اهدى اهدى اهدى ام طالع تهيلبى هنا يا مالك ايه بس جدّاً respect for my",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1725,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "وي الجد تدات حلو اي حد جاب اقل من 18"
     },
     {
       "speaker": "Thalion",
       "start_s": 19794.323,
       "end_s": 19795.397,
-      "text": "يبقى",
+      "text": "this is the this is the GM dilemma either to obey or to not obey",
       "language": "Arabic",
       "track_index": 2,
       "chunk_id": 1158,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "يبقى"
     },
     {
       "speaker": "Dungeon Master",
       "start_s": 19795.583,
       "end_s": 19798.164,
-      "text": "هياخد 27 force damage",
+      "text": "don't worry about it",
       "language": "Arabic",
       "track_index": 3,
       "chunk_id": 1726,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "هياخد 27 force damage"
     },
     {
       "speaker": "Thalion",
       "start_s": 19799.124,
       "end_s": 19807.144,
-      "text": "طيب وانا معايا ال attack roll في اي هم ده ايه اسمه ايه",
+      "text": "مش ما تقول لي كده ليك هو CR كامل بتاع الـ Adam ده",
       "language": "Arabic",
       "track_index": 2,
       "chunk_id": 1159,
       "dropped": false,
       "drop_reason": "",
-      "original_text": ""
+      "original_text": "طيب وانا معايا ال attack roll في اي هم ده ايه اسمه ايه"
     },
     {
       "speaker": "Dungeon Master",

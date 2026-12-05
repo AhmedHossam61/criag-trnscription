@@ -345,11 +345,18 @@ class RagEngine:
         yield {"type": "sources", "sources": sources}
 
         prompt = prompts.answer_prompt(question, sources, history, self.config.llm.history_turns, focus_titles)
+        system = self._system(answer_system)
+        try:     # what the things the question names are linked to (links.py), a step or two out
+            linked = self.lore.links.describe_for(query) if scope == "story" else ""
+        except (OSError, ValueError, KeyError):
+            linked = ""
+        if linked:
+            system += "\n\n" + linked
         t_answer = time.time()
         answer = []
         pieces = None
         try:
-            pieces = self.llm.stream(self._system(answer_system), prompt, temperature=self.config.llm.temperature)
+            pieces = self.llm.stream(system, prompt, temperature=self.config.llm.temperature)
             for piece in pieces:
                 if piece is RESTART:        # that model broke off; the next one starts over
                     answer.clear()

@@ -22,8 +22,15 @@ Kept beside them, not indexed:
                            the notes first; one with only notes is notes-<number>
     found_places/<session>.json   the same for the places (`scribe places find`)
     found_items/<session>.json    and for the items (`scribe items find`)
-    not_npcs.json, not_places.json, not_items.json   names found in a session that weren't one there, so reading it
-                           again doesn't bring them back
+    found_links/<session>.json    and for the links between them (`scribe links find`, links.py)
+    not_npcs.json, not_places.json, not_items.json   names taken off (not one, or one of the party), so reading
+                           any session again doesn't bring them back
+    links.json             the links between the party, NPCs, places and items, and those taken off (links.py)
+
+A place or item renamed keeps its old title in "former" (an NPC renamed keeps it as another
+spelling): not shown, but a session read again that says it finds the renamed page. A spelling
+someone took off a page goes to its "not_spelled": that spelling isn't this one, so a session that
+says it no longer finds this page, and it isn't added back to it.
 """
 
 from __future__ import annotations
@@ -44,6 +51,7 @@ from .config import RagConfig
 from .documents import fmt_clock
 from .index import file_hash
 from .levels import Levels
+from .links import Links
 from .maps import Maps
 from .recaps import Recaps, story_sessions
 from .routes import Routes
@@ -62,7 +70,8 @@ TOPICS = ["Place", "Faction", "Person", "Creature", "Item", "Event", "History", 
 SHORT = {"title": 140, "name": 80, "topic": 40, "aliases": 300}   # one line each
 LONG = 8000
 IMPORTANT = "*"          # marks.json: the NPCs marked important for everyone
-FOUND = {"npcs": "found", "places": "found_places", "items": "found_items"}   # how far reading the sessions for each has got
+FOUND = {"npcs": "found", "places": "found_places", "items": "found_items",   # how far reading the sessions for each has got
+         "links": "found_links"}
 FOUND_TOPIC = {"places": "Place", "items": "Item"}        # places and items are lore notes under these topics
 NOT_FILE = {"Place": "not_places", "Item": "not_items"}
 RANKS = ("boss", "mini boss")  # what an NPC can be marked besides a plain NPC: a foe the party fought as a boss
@@ -121,6 +130,43 @@ def _norm(name: str) -> str:
     """A name to compare: no case, no punctuation, no leading "the"."""
     text = re.sub(r"[^\w\s]", " ", normalize_arabic(name).lower())
     return re.sub(r"^the\s+", "", " ".join(text.split()))
+
+
+def _names(page: dict) -> set[str]:
+    """Every name a page answers to: its name or title, its other spellings, and the ones it had before."""
+    return {_norm(t) for t in [page.get("name") or page.get("title", ""), *page.get("aliases", []), *page.get("former", [])]} - {""}
+
+
+def _now_names(page: dict) -> set[str]:
+    """The names a page has now: its name or title and its other spellings, not the ones it had before."""
+    return {_norm(t) for t in [page.get("name") or page.get("title", ""), *page.get("aliases", [])]} - {""}
+
+
+def _first(pages: list[dict], names: tuple[str, ...]) -> dict | None:
+    """The page these names are: one called that now first, then one renamed from it (an old name
+    never takes a moment from the page that has that name now)."""
+    wanted = {_norm(n) for n in names if n and _norm(n)}
+    return (next((p for p in pages if wanted & _now_names(p)), None)
+            or next((p for p in pages if wanted & _names(p)), None))
+
+
+def _wrong(page: dict) -> set[str]:
+    """The spellings someone took off a page: not this one."""
+    return {_norm(t) for t in page.get("not_spelled", [])}
+
+
+def _spelled_off(page: dict, before: list[str]) -> None:
+    """The spellings taken off a page's other spellings go to its not_spelled; one given back leaves it."""
+    now = _now_names(page)
+    off = [a for a in before if _norm(a) not in now]
+    page["not_spelled"] = [a for a in split_aliases([*page.get("not_spelled", []), *off]) if _norm(a) not in now]
+    if not page["not_spelled"]:
+        page.pop("not_spelled")
+
+
+def _taken_off(gone: list[dict], said: set[str]) -> bool:
+    """One of `said` was taken off before, in any session: it stays off."""
+    return any(said & {_norm(t) for t in [x["name"], *x.get("aliases", [])]} for x in gone)
 
 
 SOUNDS_ALIKE = 0.8   # how close two names must sound for one to be the other misheard
@@ -257,6 +303,8 @@ class Lore:
         self.on_rename: Callable[[str, str, str], None] | None = None
         self.maps = Maps(config.path(config.lore.maps) or config.root / "data" / "Maps", self)
         self.routes = Routes(self.maps.dir, self)       # how far apart the places are, beside the maps
+        self.links = Links(self.dir, self)              # who carries, guards, serves what (links.py)
+        self.link_extraction: dict = {"running": False}
         self.levels = Levels(self.dir / "levels.json")
         self.recaps = Recaps(self.dir / "recaps")
 
@@ -305,20 +353,22 @@ class Lore:
             raise KeyError(note_id)
         return data
 
-    def delete_note(self, note_id: str) -> dict:
-        """Take a note off. A place (or an item) found in the sessions is remembered as not one there."""
+    def delete_note(self, note_id: str, by: str = "") -> dict:
+        """Take a note off. A place (or an item) is remembered as not one, so reading any session again
+        doesn't bring it back (removed(), allow_again())."""
         with self._lock:
             note = self.note(note_id)
-            sessions = list(dict.fromkeys(s["session"] for s in note.get("seen", []) if s.get("session")))
-            if sessions:
-                name = NOT_FILE.get(note.get("topic", ""), "not_places")
+            if note.get("topic") in NOT_FILE:
+                sessions = list(dict.fromkeys(s["session"] for s in note.get("seen", []) if s.get("session")))
+                name = NOT_FILE[note["topic"]]
                 gone = _read_json(self.dir / f"{name}.json").get(name, [])
-                gone.append({"name": note.get("title", ""), "aliases": note.get("aliases", []), "sessions": sessions,
-                             "date": _today()})
+                gone.append({"name": note.get("title", ""), "aliases": [*note.get("aliases", []), *note.get("former", [])],
+                             "sessions": sessions, "date": _today(), "by": by})
                 _write_json(self.dir / f"{name}.json", {name: gone})
             self._path("notes", note_id).unlink()
             self.maps.place_gone(note_id)                # its pins come off the maps
             self.routes.place_gone(note_id)              # and its routes go
+            self.links.gone(f"{'item' if note.get('topic') == 'Item' else 'place'}:{note_id}")
             return note
 
     # -- places: lore notes under Place, some found in the sessions -----------------
@@ -327,11 +377,8 @@ class Lore:
         return [n for n in self.notes() if n.get("topic") == "Place"]
 
     def find_place(self, *names: str) -> str | None:
-        wanted = {_norm(n) for n in names if n and _norm(n)}
-        for place in self.places():
-            if wanted & {_norm(t) for t in [place.get("title", ""), *place.get("aliases", [])]}:
-                return place["note"]
-        return None
+        place = _first(self.places(), names)
+        return place["note"] if place else None
 
     def not_places(self) -> list[dict]:
         """Names found in sessions that were not places there (deleted on the Places page)."""
@@ -346,7 +393,10 @@ class Lore:
             if gone.get("topic") not in FOUND_TOPIC.values() or gone.get("topic") != keep.get("topic"):
                 raise ValueError("only two places, or two items, can be merged")
             keep["aliases"] = [a for a in split_aliases([*keep.get("aliases", []), gone["title"], *gone.get("aliases", [])])
-                               if _norm(a) != _norm(keep["title"])]
+                               if _norm(a) != _norm(keep["title"]) and _norm(a) not in _wrong(keep) - {_norm(gone["title"])}]
+            if gone.get("former"):
+                keep["former"] = split_aliases([*keep.get("former", []), *gone["former"]])
+            _spelled_off(keep, gone.get("not_spelled", []))
             keep["seen"] = sorted([*keep.get("seen", []), *gone.get("seen", [])], key=self._order())
             texts = [t for t in (keep.get("text", ""), gone.get("text", "")) if t]
             keep["text"] = "\n\n".join(dict.fromkeys(texts))
@@ -357,6 +407,8 @@ class Lore:
             self._path("notes", note_id).unlink()
             self.maps.place_gone(note_id, into)          # its pins now stand for the place kept
             self.routes.place_gone(note_id, into)        # its routes too
+            kind = "item" if keep["topic"] == "Item" else "place"
+            self.links.gone(f"{kind}:{note_id}", f"{kind}:{into}")
             return keep
 
     def new_place(self, name: str, by: str) -> str:
@@ -379,11 +431,8 @@ class Lore:
         return [n for n in self.notes() if n.get("topic") == "Item"]
 
     def find_item(self, *names: str) -> str | None:
-        wanted = {_norm(n) for n in names if n and _norm(n)}
-        for item in self.items():
-            if wanted & {_norm(t) for t in [item.get("title", ""), *item.get("aliases", [])]}:
-                return item["note"]
-        return None
+        item = _first(self.items(), names)
+        return item["note"] if item else None
 
     def set_got(self, note_id: str, got: str, by: str) -> dict:
         """Say how the party came by an item: bought or found ("" when nobody knows)."""
@@ -444,11 +493,8 @@ class Lore:
         _write_json(self._path("npcs", npc["id"]), npc)
 
     def find_npc(self, *names: str) -> str | None:
-        wanted = {_norm(n) for n in names if n and _norm(n)}
-        for npc in self.npcs():
-            if wanted & {_norm(t) for t in [npc["name"], *npc.get("aliases", [])]}:
-                return npc["id"]
-        return None
+        npc = _first(self.npcs(), names)
+        return npc["id"] if npc else None
 
     # -- names as the glossary spells them ----------------------------------------
 
@@ -553,7 +599,7 @@ class Lore:
         """
         Not an NPC, or one of the party called something else ("the goliath" for
         Arnok, a race and not a name, so it doesn't become one of his). Reading
-        those sessions again won't bring it back.
+        any session again won't bring it back.
         """
         c = self.party.get(character_id) if character_id else None
         if character_id and c is None:
@@ -561,18 +607,36 @@ class Lore:
         with self._lock:
             npc = self.npc(npc_id)
             sessions = sorted({s["session"] for s in npc.get("seen", [])})
-            if sessions:
-                gone = self.not_npcs()
-                gone.append({"name": npc["name"], "aliases": npc.get("aliases", []), "character": c.id if c else "",
-                             "sessions": sessions, "date": _today()})
-                _write_json(self.dir / "not_npcs.json", {"not_npcs": gone})
+            gone = self.not_npcs()
+            gone.append({"name": npc["name"], "aliases": [*npc.get("aliases", []), *npc.get("former", [])],
+                         "character": c.id if c else "", "sessions": sessions, "date": _today()})
+            _write_json(self.dir / "not_npcs.json", {"not_npcs": gone})
             self._path("npcs", npc_id).unlink()
             self._drop_marks(npc_id)
+            self.links.gone(f"npc:{npc_id}", f"pc:{c.id}" if c else "")      # one of the party: their links are theirs
             return npc
 
     def not_npcs(self) -> list[dict]:
-        """Names found in sessions that were not NPCs there (deleted, or one of the party)."""
+        """Names found in sessions that were not NPCs (deleted, or one of the party)."""
         return _read_json(self.dir / "not_npcs.json").get("not_npcs", [])
+
+    def removed(self, what: str) -> list[dict]:
+        """The names taken off the NPCs, places or items, newest first, each with its place in the list (`n`)."""
+        name = {"npcs": "not_npcs", "places": "not_places", "items": "not_items"}[what]
+        gone = _read_json(self.dir / f"{name}.json").get(name, [])
+        return [x | {"n": n} for n, x in enumerate(gone)][::-1]
+
+    def allow_again(self, what: str, n: int, name: str) -> dict:
+        """A name taken off may be found again (the next time its sessions are read). `name` must still be the
+        n-th's, so two people at once can't let the wrong one back."""
+        file = {"npcs": "not_npcs", "places": "not_places", "items": "not_items"}[what]
+        with self._lock:
+            gone = _read_json(self.dir / f"{file}.json").get(file, [])
+            if not 0 <= n < len(gone) or gone[n]["name"] != name:
+                raise KeyError(name)
+            back = gone.pop(n)
+            _write_json(self.dir / f"{file}.json", {file: gone})
+            return back
 
     def merge_npcs(self, npc_id: str, into: str) -> dict:
         """One NPC found under two names: the moments, spellings and stars go to `into`."""
@@ -581,7 +645,11 @@ class Lore:
         with self._lock:
             gone, keep = self.npc(npc_id), self.npc(into)
             keep["aliases"] = split_aliases([*keep.get("aliases", []), gone["name"], *gone.get("aliases", [])])
-            keep["aliases"] = [a for a in keep["aliases"] if _norm(a) != _norm(keep["name"])]
+            keep["aliases"] = [a for a in keep["aliases"] if _norm(a) != _norm(keep["name"])
+                               and _norm(a) not in _wrong(keep) - {_norm(gone["name"])}]
+            if gone.get("former"):
+                keep["former"] = split_aliases([*keep.get("former", []), *gone["former"]])
+            _spelled_off(keep, gone.get("not_spelled", []))
             keep["seen"] = sorted([*keep.get("seen", []), *gone.get("seen", [])], key=self._order())
             keep["summary"] = keep.get("summary") or gone.get("summary", "")
             keep["details"] = "\n\n".join(x for x in (keep.get("details", ""), gone.get("details", "")) if x)
@@ -592,6 +660,7 @@ class Lore:
                 if npc_id in ids:
                     marks[who] = list(dict.fromkeys(into if i == npc_id else i for i in ids))
             _write_json(self.dir / "marks.json", marks)
+            self.links.gone(f"npc:{npc_id}", f"npc:{into}")
             return keep
 
     def titles(self) -> dict[str, str]:
@@ -678,7 +747,8 @@ class Lore:
 
     def expand_query(self, query: str) -> str:
         """Add an NPC's other spellings to a keyword search that names them."""
-        return add_spellings(query, ([n["name"], *n.get("aliases", [])] for n in self.npcs() if n.get("aliases")))
+        return add_spellings(query, ([n["name"], *n.get("aliases", []), *n.get("former", [])] for n in self.npcs()
+                                     if n.get("aliases") or n.get("former")))
 
     # -- stars ------------------------------------------------------------------
 
@@ -988,7 +1058,16 @@ class Lore:
             return target
         if kind == "note":
             if target:
-                note = self.note(target) | fields | {"edited_by": author, "edited": _today()}
+                was = self.note(target)
+                note = was | fields | {"edited_by": author, "edited": _today()}
+                if was.get("topic") in NOT_FILE and _norm(note["title"]) != _norm(was.get("title", "")):
+                    # the old title still finds it when the sessions are read again, and isn't shown
+                    note["former"] = [f for f in split_aliases([*was.get("former", []), was["title"]])
+                                      if _norm(f) != _norm(note["title"])]
+                    note["aliases"] = [a for a in note.get("aliases", []) if _norm(a) != _norm(note["title"])]
+                if was.get("topic") in NOT_FILE and "aliases" in fields:
+                    note["aliases"] = split_aliases(note["aliases"])
+                    _spelled_off(note, was.get("aliases", []))          # not this place: found no more, nor added
             else:
                 target = self._new_id("notes", fields["title"])
                 note = {"note": target, "topic": "Other"} | fields | {"by": author, "added": _today()}
@@ -1001,12 +1080,17 @@ class Lore:
             target = self._new_id("npcs", fields["name"])
             npc = {"npc": target, "id": target, "name": fields["name"], "aliases": [], "summary": "", "details": "",
                    "seen": [], "by": author, "added": _today()}
-        old_name = npc["name"]
+        old_name, old_aliases = npc["name"], list(npc.get("aliases", []))
         for key, value in fields.items():
             npc[key] = split_aliases(value) if key == "aliases" else value
         if npc["name"] != old_name and _norm(old_name) != _norm(npc["name"]):
             npc["aliases"] = split_aliases([*npc.get("aliases", []), old_name])   # the old name still finds them
         npc["aliases"] = [a for a in npc.get("aliases", []) if _norm(a) != _norm(npc["name"])]
+        if npc.get("former"):                         # a name given back is no longer a former one
+            npc["former"] = [f for f in npc["former"] if _norm(f) not in _now_names(npc)]
+        if target and ("aliases" in fields or npc.get("not_spelled")):
+            # spellings taken off: not this NPC, so a session read again neither finds them here nor adds them back
+            _spelled_off(npc, old_aliases if "aliases" in fields else [])
         npc |= {"edited_by": author, "edited": _today()}
         self._save_npc(npc)
         if npc["name"] != old_name and self.on_rename:
@@ -1158,12 +1242,14 @@ class Lore:
     def forget_session(self, session_id: str) -> None:
         """Before a session is read again: its moments go; NPCs only it had, that nobody edited, too."""
         with self._lock:
+            marked = {i for ids in self._marks().values() for i in ids}
             for npc in self.npcs():
                 if not any(s.get("session") == session_id for s in npc.get("seen", [])):
                     continue
                 npc = self.npc(npc["id"])
                 npc["seen"] = [s for s in npc["seen"] if s.get("session") != session_id]
-                if not npc["seen"] and npc.get("found") and not npc.get("edited_by"):
+                touched = npc.get("edited_by") or npc.get("rank_by") or npc["id"] in marked
+                if not npc["seen"] and npc.get("found") and not touched:
                     self._path("npcs", npc["id"]).unlink()
                     self._drop_marks(npc["id"])
                 else:
@@ -1179,9 +1265,8 @@ class Lore:
         if {_norm(name), _norm(spelled)} & party_names:
             return None                      # a player character or a companion
         said = {_norm(name), _norm(spelled)} - {""}
-        for x in self.not_npcs():
-            if session["id"] in x.get("sessions", []) and said & {_norm(t) for t in [x["name"], *x.get("aliases", [])]}:
-                return None                  # an admin said it wasn't an NPC in this session
+        if _taken_off(self.not_npcs(), said):
+            return None                      # someone said it isn't an NPC
         moment = _moment(raw, session, batch) | {"who": " ".join(str(raw.get("who", "")).split())[:600]}
         with self._lock:
             npc_id = self.find_npc(name, spelled)
@@ -1193,7 +1278,7 @@ class Lore:
                                 "added": _today()})
                 return "new"
             npc = self.npc(npc_id)
-            if spelled and _norm(spelled) not in {_norm(t) for t in [npc["name"], *npc.get("aliases", [])]}:
+            if spelled and _norm(spelled) not in _names(npc) | _wrong(npc):
                 npc["aliases"] = split_aliases([*npc.get("aliases", []), spelled])
             if not npc.get("summary"):
                 npc["summary"] = moment["who"]
@@ -1224,9 +1309,8 @@ class Lore:
         said = {_norm(name), _norm(spelled)} - {""}
         if said & {_norm(t) for c in self.party.characters for t in c.terms}:
             return None                      # one of the party, not a place
-        for x in self.not_places():
-            if session["id"] in x.get("sessions", []) and said & {_norm(t) for t in [x["name"], *x.get("aliases", [])]}:
-                return None                  # someone said it wasn't a place in this session
+        if _taken_off(self.not_places(), said):
+            return None                      # someone said it isn't a place
         moment = _moment(raw, session, batch) | {"been": str(raw.get("been", "")).strip().lower() in ("yes", "true")}
         about = " ".join(str(raw.get("about", "")).split())[:600]
         kind = " ".join(str(raw.get("kind", "")).split())[:40].lower()
@@ -1240,7 +1324,7 @@ class Lore:
                     "seen": [moment], "found": True, "by": "", "added": _today()})
                 return "new"
             place = self.note(note_id)
-            if spelled and _norm(spelled) not in {_norm(t) for t in [place["title"], *place.get("aliases", [])]}:
+            if spelled and _norm(spelled) not in _names(place) | _wrong(place):
                 place["aliases"] = split_aliases([*place.get("aliases", []), spelled])
             place["text"] = place.get("text") or about
             place["kind"] = place.get("kind") or kind
@@ -1257,9 +1341,8 @@ class Lore:
         said = {_norm(name), _norm(spelled)} - {""}
         if said & {_norm(t) for c in self.party.characters for t in c.terms}:
             return None                      # one of the party, not an item
-        for x in self.not_items():
-            if session["id"] in x.get("sessions", []) and said & {_norm(t) for t in [x["name"], *x.get("aliases", [])]}:
-                return None                  # someone said it wasn't an item in this session
+        if _taken_off(self.not_items(), said):
+            return None                      # someone said it isn't an item
         got = str(raw.get("got", "")).strip().lower()
         moment = _moment(raw, session, batch) | {"holder": " ".join(str(raw.get("holder", "")).split())[:80],
                                                  "got": got if got in GOT else ""}
@@ -1276,13 +1359,17 @@ class Lore:
                 return "new"
             item = self.note(note_id)
             item["got"] = item.get("got") or moment["got"]      # the first time it's said; a person's word stays
-            if spelled and _norm(spelled) not in {_norm(t) for t in [item["title"], *item.get("aliases", [])]}:
+            if spelled and _norm(spelled) not in _names(item) | _wrong(item):
                 item["aliases"] = split_aliases([*item.get("aliases", []), spelled])
             item["text"] = item.get("text") or about
             item["kind"] = item.get("kind") or kind
             item["seen"] = sorted([*item.get("seen", []), moment], key=self._order())
             _write_json(self._path("notes", note_id), item)
             return "seen"
+
+    def add_link(self, raw: dict, session: dict, batch) -> str | None:
+        """One link the LLM found in a batch, between two things already known. Returns "new"/"seen"."""
+        return self.links.add_found(raw, _moment(raw, session, batch))
 
     def sessions_read(self, what: str = "npcs") -> list[dict]:
         """Every session read for NPCs (or places), with how far that has got: its transcript (path None
@@ -1485,6 +1572,22 @@ def find_places(engine, session_ids: list[str] | None = None, redo: bool = False
     return _find_in_sessions(engine, "places", session_ids, redo, progress)
 
 
+def plan_link_search(lore: Lore, session_ids: list[str] | None = None, redo: bool = False) -> list[dict]:
+    """Which sessions need reading for links, and how many LLM calls each will take."""
+    return plan_search(lore, "links", session_ids, redo)
+
+
+def find_links(engine, session_ids: list[str] | None = None, redo: bool = False,
+               progress: Callable[[dict], None] = lambda _: None) -> dict:
+    """
+    The same for the links between the party, the NPCs, the places and the items
+    already found: read last, so the things they join are there. Links someone
+    kept, changed or added stay when a session is read again; those taken off
+    don't come back.
+    """
+    return _find_in_sessions(engine, "links", session_ids, redo, progress)
+
+
 def find_items(engine, session_ids: list[str] | None = None, redo: bool = False,
                progress: Callable[[dict], None] = lambda _: None) -> dict:
     """
@@ -1499,8 +1602,8 @@ def _find_in_sessions(engine, what: str, session_ids, redo, progress) -> dict:
     lore: Lore = engine.lore
     npcs = what == "npcs"
     system = engine._system({"npcs": prompts.SESSION_NPCS_SYSTEM, "places": prompts.SESSION_PLACES_SYSTEM,
-                             "items": prompts.SESSION_ITEMS_SYSTEM}[what])
-    add = {"npcs": lore.add_sighting, "places": lore.add_place, "items": lore.add_item}[what]
+                             "items": prompts.SESSION_ITEMS_SYSTEM, "links": prompts.SESSION_LINKS_SYSTEM}[what])
+    add = {"npcs": lore.add_sighting, "places": lore.add_place, "items": lore.add_item, "links": lore.add_link}[what]
     try:   # a name the glossary lists as another spelling becomes the one to use
         listed = {_norm(v): g[0] for g in engine.glossary.current.spellings for v in g[1:]}
     except (OSError, ValueError):
@@ -1514,6 +1617,8 @@ def _find_in_sessions(engine, what: str, session_ids, redo, progress) -> dict:
         if not p["start"]:
             if npcs:
                 lore.forget_session(session["id"])
+            elif what == "links":
+                lore.links.forget_session(session["id"])
             else:
                 lore.forget_places(session["id"], FOUND_TOPIC[what])
         for b in range(p["start"], len(p["batches"])):
@@ -1527,6 +1632,13 @@ def _find_in_sessions(engine, what: str, session_ids, redo, progress) -> dict:
             elif what == "places":
                 known = [n["title"] + (f" ({', '.join(n['aliases'])})" if n.get("aliases") else "") for n in lore.places()]
                 prompt, schema = prompts.place_prompt(known, text), prompts.SESSION_PLACES_SCHEMA
+            elif what == "links":
+                spelled = lambda name, also: name + (f" ({', '.join(also)})" if also else "")   # noqa: E731
+                known = {"party": [spelled(c.name, [t for t in c.terms if t != c.name]) for c in lore.party.characters],
+                         "npcs": [spelled(n["name"], n.get("aliases", [])) for n in lore.npcs()],
+                         "places": [spelled(n["title"], n.get("aliases", [])) for n in lore.places()],
+                         "items": [spelled(n["title"], n.get("aliases", [])) for n in lore.items()]}
+                prompt, schema = prompts.link_prompt(known, text), prompts.SESSION_LINKS_SCHEMA
             else:
                 known = [n["title"] + (f" ({', '.join(n['aliases'])})" if n.get("aliases") else "") for n in lore.items()]
                 prompt, schema = prompts.item_prompt(known, text), prompts.SESSION_ITEMS_SCHEMA
@@ -1539,7 +1651,7 @@ def _find_in_sessions(engine, what: str, session_ids, redo, progress) -> dict:
             except (json.JSONDecodeError, AttributeError):
                 items = []     # a garbled answer loses this batch only
             for item in items if isinstance(items, list) else []:
-                if isinstance(item, dict) and _norm(str(item.get("name", ""))) in listed:
+                if isinstance(item, dict) and item.get("name") and _norm(str(item["name"])) in listed:
                     item = item | {"name": listed[_norm(str(item["name"]))], "spelled": item.get("spelled") or item["name"]}
                 got = add(item, session, batch) if isinstance(item, dict) else None
                 status["found"] += bool(got)

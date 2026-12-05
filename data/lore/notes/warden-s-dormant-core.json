@@ -1,0 +1,28 @@
+{
+ "note": "warden-s-dormant-core",
+ "topic": "Item",
+ "title": "Warden's Dormant Core",
+ "text": "A magical core obtained from the defeated warden enemy.",
+ "aliases": [
+  "dormant core"
+ ],
+ "kind": "wondrous item",
+ "got": "",
+ "seen": [
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 19, part 1 (2026-11-21)",
+   "at": 11606.523,
+   "clock": "03:13:26",
+   "what": "Thalion places it into the temple bowl to see if it triggers anything, but nothing happens.",
+   "quote": "الـ dormant core بتاع الحارس. طب حد كده يجرب يحطه في الـ bowl؟",
+   "looks": "",
+   "detail": 1,
+   "holder": "Thalion",
+   "got": ""
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-05"
+}

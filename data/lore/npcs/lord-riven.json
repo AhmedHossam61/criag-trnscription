@@ -8,11 +8,24 @@
   "اللورد ريفين",
   "الورد ريفين",
   "اللورد ريفن",
-  "اللورد"
+  "اللورد",
+  "Lord Riven Blackthorn"
  ],
  "summary": "A previous party member and fallen noble carrying a mysterious black ring, who enters the scene later during the fight.",
  "details": "",
  "seen": [
+  {
+   "session": "notes-1",
+   "session_title": "Session 1",
+   "at": null,
+   "clock": "",
+   "notes": "Session 1 - 2026-06-01",
+   "what": "He is at the ship's bar with Thalion, gets nearly killed by the captain after an accident, spares the captain's friend's life, gets a free spoon, and joins the fight against orcs and dire wolves later.",
+   "quote": "Lord Riven Blackthorn",
+   "looks": "",
+   "detail": 1,
+   "who": "A previous party member and fallen noble carrying a mysterious black ring, who is part of the group on the ship and in the village."
+  },
   {
    "session": "2026-06-27",
    "session_title": "Session 2026-06-27 (2026-06-27)",
@@ -93,15 +106,6 @@
    "who": "One of the previous party members, a fallen noble. He has a personal quest to find his sister.",
    "what": "Arnok states he benefited from knowing him. Kael addresses him during an argument. Vaelor questions if he would stay with the party after finding his sister. Thalion states he objected to the party's decision regarding Chris.",
    "quote": "استفدت بمعرفة اللورد ومعرفة كورونا"
-  },
-  {
-   "session": "v3owGZBtlLQA",
-   "session_title": "Session 2026-11-21 (v3owGZBtlLQA)",
-   "at": 8803.219,
-   "clock": "02:26:43",
-   "who": "One of the previous party members, carrier of a mysterious black ring, a fallen noble.",
-   "what": "He is mentioned during the session.",
-   "quote": "اللورد ريفين"
   }
  ],
  "found": true,

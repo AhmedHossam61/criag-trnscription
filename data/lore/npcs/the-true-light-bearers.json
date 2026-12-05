@@ -1,8 +1,10 @@
 {
  "npc": "the-true-light-bearers",
  "id": "the-true-light-bearers",
- "name": "The True Light Bearers",
- "aliases": [],
+ "name": "The TrueLight Bearers",
+ "aliases": [
+  "The True Light Bearers"
+ ],
  "summary": "A group or faction in Solonia that helped heal Chris and Edgar.",
  "details": "",
  "seen": [
@@ -18,7 +20,7 @@
  ],
  "found": true,
  "added": "2026-11-28",
- "title": "NPC: The True Light Bearers",
- "edited_by": "the glossary",
- "edited": "2026-11-29"
+ "title": "NPC: The TrueLight Bearers",
+ "edited_by": "Ahmed",
+ "edited": "2026-12-05"
 }

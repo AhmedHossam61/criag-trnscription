@@ -9989,10 +9989,10 @@
   ده 30
 
 [05:00:05.284] Vaylor:
-  اها ده كلون كلون اللي بي
+  [mixed] اها ده clone clone اللي بي
 
 [05:00:07.659] Kael:
-  انا انا انا انا الباب كله كان ممكن يسمع صوتي بقى شغل يعني ايه يعني ايه 30
+  انا انا انا انا الباب كله كان ممكن يسمع صوتي بس خلاص
 
 [05:00:11.804] Arnok:
   اه
@@ -10001,7 +10001,7 @@
   [en] does it hit
 
 [05:00:14.743] Vaylor:
-  كده اللي ده زفتت مك
+  [mixed] ده كده اللي hit زفت مك
 
 [05:00:15.524] Kael:
   [mixed] it's fucking hit ya it's يعني ايه the 25
@@ -10010,10 +10010,10 @@
   [en] you will take 25 points of force damage yes
 
 [05:00:23.443] Vaylor:
-  دي نوامي دي نوامي راحنا بيحصل لنا تي في كي دي نوامي
+  [mixed] دينا أمي دينا أمي احنا بيحصلنا team kill دينا أمي
 
 [05:00:30.919] Kael:
-  [mixed] انت فاضل 12 ATV
+  [mixed] انت فاضل لك 12 HP
 
 [05:00:33.144] Thalion:
   يبقى عمة تهزوش يا جدعان وافضل ربوه جناه
@@ -10026,40 +10026,40 @@
   اه
 
 [05:00:41.324] Dungeon Master:
-  ده سكان ده تك
+  [mixed] ده sec던 attack يا
   [mixed] تنساش تعمل concentration، تنساش تعمل concentration saving throw بس بتاعتك، ولا دي كانت مش عارف، هي دي ايه يا صاحبي، دي الwitchbolt ولا حاجة تانية
 
 [05:00:45.039] Kael:
-  يا يا دي اه منين يا جدعان
+  يا اه دي اه منين يا جدعان
   [mixed] concentration على ايه انا كنت كونسنتريت على ايه
-  مش بكونت كونتريت على حاجة أصلاً ده ده فيه تكتيكات شغالة خلاص
+  مش بكونسنتريت على حاجة أصلاً، لا ده فيه تكتيكات شغالة خلاص
 
 [05:00:56.443] Arnok:
-  اهو
+  حس
 
 [05:00:56.655] Dungeon Master:
-  ما هو جايب له اه ما جايب له احنا لسه هناك انا هرول انا هرول فور ده مش على حس هرول الكريتيكال على حس انت المكسيل شيب بتاعك
+  ما هو جايب له اه ما جايب له احنا لسه هناك انا هرول انا هرول فور دمج على حس هرول الكريتيكال على حس انت الماكس HP بتاعك
 
 [05:01:05.559] Vaylor:
   يا حيانة
 
 [05:01:08.131] Kael:
-  يا عم رولو قول لي يا عم الـ HDA كام الـ max 37 يا اصل 37 يا اصل
+  يا عم رولو قول لي يا عم الـ HP كام الـ max 37 يا اسطى، 37 يا اسطى
 
 [05:01:10.519] Dungeon Master:
-  المكسيشيف على كامبس طب الحمد لله هتاخد 36 ده مش بس
+  المكسات تشيف على كامبس طب الحمد لله هتاخد 36 دمج بس
 
 [05:01:15.519] Vaylor:
-  دي امي
+  دينا أمي
 
 [05:01:17.064] Kael:
-  انا هو انا عايز اعرف بس هو انت اللي ميرس في بينا النهارده ولا ولا هو جاب 36 بجد
+  انا هو انا عايز اعرف بس هو انت اللي ميرسفيل بينا النهارده ولا ولا هو جاب 36 بجد
 
 [05:01:24.219] Dungeon Master:
-  ام لا انت هو جاب 6 30 انت مش مصدقني
+  ام لا انت هو جاب 36 بجد انت مش مصدقني
 
 [05:01:28.504] Kael:
-  اه ماشي الحمد لله الحمد لله
+  اه ماشي يا نهار أحرار أرق
 
 [05:01:28.879] Arnok:
   يا نهار أزرق
@@ -10074,7 +10074,7 @@
   هو احنا كنا المفروض نجي هنا level 10 مثلا ولا ايه طيب يا شباب
 
 [05:01:47.263] Dungeon Master:
-  استايلون
+  يا تاليون
 
 [05:01:48.444] Thalion:
   [en] what would I do right that's what you gonna ask me
@@ -10086,16 +10086,16 @@
   [en] I'm gonna fucking go right in this bitch ass and using my sneak attack yeah using my sneak attack activated
 
 [05:01:56.543] Arnok:
-  نيجي ها سلام كتير دكتور دوم دكتور دوم اللي ملوش دوم
+  نيجيها سلام كتير دكتور دوم دكتور دوم اللي ملوش دوم
 
 [05:02:01.404] Dungeon Master:
   ايه ده
 
 [05:02:13.804] Thalion:
-  [en] I would be good
+  [en] I will take 25 points
 
 [05:02:15.303] Vaylor:
-  انا خلاص هتدي في السجاير متوتر لا خبيط
+  انا خلاص هتبتدي في السجاير متوتر لا خبيط
 
 [05:02:20.164] Kael:
   من دلوقتي كنت هبطلها برضه
@@ -10107,44 +10107,35 @@
   انا بس
 
 [05:02:25.859] Kael:
-  كل انسان بيجي
+  كل إنسان بيجي
 
 [05:02:26.244] Arnok:
-  [mixed] بقولك ايه يا لاريكا انا عايز اسال سؤال how far between me and the orb او ال
-
-[05:02:26.979] Vaylor:
-  يا استاذ
+  [mixed] بقولك ايه يا لريكا أنا عايز أسال سؤال how far between me and the orb أو الـ
 
 [05:02:29.304] Dungeon Master:
   طب
 
-[05:02:34.804] Thalion:
-  صواني بس انا هرولت وهت اوكي
-
-[05:02:38.683] Dungeon Master:
-  طب
-
 [05:02:40.724] Thalion:
-  [mixed] ده 22 hit
+  [en] זה 22 hit
 
 [05:02:42.444] Dungeon Master:
   [en] it will hit
 
 [05:02:45.824] Thalion:
-  مش عارف انت تاني
+  مش بعقيد ثاني
 
 [05:02:47.399] Dungeon Master:
-  [mixed] انت حاسب الsnick attack صح عشان ار نوك يعني واقف دمبو كده اوكي i'm just making sure that was how much was that that was
+  [mixed] انت حاسب الsneak attack صح عشان أرنوك يعني واقف جنبه كده ok i'm just making sure that was how much was that that was
 
 [05:02:55.499] Thalion:
-  ورطة تاني كده
+  وعد التاني كده
   13
 
 [05:02:59.804] Vaylor:
-  قال لي لو تفتحني دلوقتي صحية عشان أعمل اللي قلت لك عليه لو تعرف ما عرفتش خلاص بقى
+  قال لي لو تفتحني دلوقتي صحيني عشان أعمل اللي قلت لك عليه لو تعرف ما عرفتش خلاص بقى
 
 [05:03:05.904] Dungeon Master:
-  [mixed] فليون يو اللي هي will take 13 points of damage
+  [en] تاليو you will you will take 13 points of damage
 
 [05:03:12.823] Thalion:
   مش مش رول تاني
@@ -10153,19 +10144,19 @@
   امم
 
 [05:03:15.599] Kael:
-  ليه بقى كافير ولا انا انا نكد داون ها
+  ليه بقى كافير ولا انا انا أنا نوكد داون ولا ايه
 
 [05:03:19.323] Vaylor:
-  [mixed] اه ما انا عشان كده بقوله فاهم وبيتيكر chances
+  [mixed] اه ما أنا عشان كده بقوله فاهم وبيتيكر chances
 
 [05:03:22.296] Thalion:
-  ده 20 ده 2016
+  ده 20 ده 20 ليت
 
 [05:03:25.100] Dungeon Master:
   [en] yes yes it does it does
 
 [05:03:25.384] Kael:
-  انا بتكلم ان انا ما كنتش هقدر ار اكت دلوقتي
+  انا بتكلم ان انا ما كنتش هقدر react دلوقتي
 
 [05:03:28.879] Thalion:
   مش عارف
@@ -10174,20 +10165,20 @@
   أو تقدر اسكرين
 
 [05:03:31.824] Dungeon Master:
-  [en] اه yes yes yes it does it does it does however corneville will raise his hands and i need you to roll that hit again
+  [en] اه yes yes yes it does it does it does however Chronovile will raise his hands and i need you to roll that hit again
 
 [05:03:46.119] Thalion:
   هي
 
 [05:03:47.603] Dungeon Master:
   [en] it will barely hit roll for damage again
-  [mixed] يقول take 7 points of damage
+  [en] you will take 7 points of damage
 
 [05:03:55.179] Thalion:
-  بصوا لي ال 12 دي ما حاسبتش
+  بص لي الـ 12 دي ما حسبتش
 
 [05:03:56.564] Kael:
-  هو انت انا سالي مش انا صبيتش
+  هو انت انا سالي مش أنا صبيحتش
 
 [05:04:00.279] Dungeon Master:
   [mixed] لا لانه خلاك تعيد الroll
@@ -10197,24 +10188,24 @@
 
 [05:04:02.977] Thalion:
   اوكي طيب
-  [en] with my bonus يعني cunning action okay
+  [en] with my bonus يعني cunning action ok
 
 [05:04:16.559] Dungeon Master:
   امم
 
 [05:04:18.443] Thalion:
   [en] I will I will disengage
-  [en] Okay, before right before Arnoq
+  [en] Ok, before right before Arnoq
 
 [05:04:28.484] Kael:
-  [mixed] ما كنتش عايزك تديش English هنا
+  [mixed] ما كنتش عايزك تدich English هنا
 
 [05:04:32.864] Thalion:
   ربنا يوفقك اوكي
-  [mixed] ماشي ال mesh hand اللي معايا تعرف تعمل helical vellum ولا متعرفش
+  [mixed] ماشي الmage hand اللي معايا تعرف تعمل heal for vellum ولا متعرفش
 
 [05:04:43.564] Dungeon Master:
-  [mixed] هو هنا انت لازم تديله بوش انت لو عايز تعمل mid sentence check عشان تستابليزه فيوقف انه هو يعمل saving throws دي الsaving throws لو انت عايزه لو انت عايزه يقوم لازم تهييله او تديله بوش of some kind
+  [mixed] هو هنا انت لازم تديله بوش، أنت لو عايز تعمل mid sentence check عشان تستابليزه فيوقف انه هو يعمل saving throws دي الsaving throws لو انت عايزه لو انت عايزه يقوم لازم تهييله او تديله بوش of some kind
 
 [05:04:46.824] Kael:
   ايه ده
@@ -10223,10 +10214,10 @@
   اه فده ينفع ولا ما ينفعش
 
 [05:05:01.963] Kael:
-  [mixed] لو استعملت الeraser كده مش ده بيهاقهقه
+  [mixed] لو استعملت الhealing kit مش ده بيحيهوك
 
 [05:05:04.419] Dungeon Master:
-  ما هو لازم هو اللي يستعملها مش المجهد
+  [mixed] ما هو لازم هو اللي يستعملها مش الmage hand
 
 [05:05:08.379] Vaylor:
   ايه ده
@@ -10241,141 +10232,135 @@
   [mixed] الهيلرز ممكن تشربوا له بس in this case you have already used your bonus action
 
 [05:05:15.804] Thalion:
-  انا مش بعرفش اعمل ايه
+  انا مش بعرف اعمل ايه
 
 [05:05:20.579] Kael:
-  صرفنا البوشانات بتاعتنا
+  صرفنا البوشانات بتاعتنة
 
 [05:05:21.644] Vaylor:
   كيت كيت كيت كيت كيت
 
 [05:05:23.304] Arnok:
-  [en] It's my raunsa
+  [en] It's my round so
 
 [05:05:25.299] Thalion:
   اه
 
 [05:05:25.459] Dungeon Master:
-  [mixed] yes it is your turn اه لا استنى راديش اه راديش الاول اه انا عايز عشان ام كيبينج ام كيبينج تراكو سامفينج هنا مشرين اوكي راديش راديش is confused man راديش ده صدقني what the fuck is going on man راديش will touch will touch قايل
+  [mixed] yes it is your turn اه لا استنى راديش اه راديش الأول اه أنا عايز عشان I'm keeping I'm keeping track of something here مش عارف ok راديش راديش is confused man راديش ده صدقني what the fuck is going on man راديش will touch will touch قائل
 
 [05:05:26.819] Vaylor:
   ده دور دور اسمه ده
 
 [05:05:29.364] Thalion:
-  دور رادش
+  دور راديش
 
 [05:05:32.704] Kael:
   يا جماعة
 
 [05:05:51.203] Thalion:
-  [mixed] touching healing touch ماشي وياك
+  [mixed] healing touching healing touch ماشي وياك
 
 [05:05:52.984] Dungeon Master:
-  [mixed] والtouch قايل to cure his wounds
+  [en] will touch قايل to cure his wounds
 
 [05:05:58.144] Thalion:
-  يا يا رادش تعرف تهيئ الفيلر
+  [mixed] يا يا راديش تعرف تهيل Vaylor
 
 [05:06:00.045] Dungeon Master:
-  [mixed] ايه اللي هيتوه الفولينتس ده الvisual exhaustion باين على الرايدش انت هتايل 12 بونت على حس هيمدي ايده ناحيه فيلور بزنجع
+  [mixed] ايه اللي هيتوه الفيلونس ده الvisual exhaustion باين على راديش انت هايل 12 بونت على حس هيمدي ايده ناحيه فيلور بزنجع
 
 [05:06:17.704] Vaylor:
   انا مش هنسى بجد مش هنسى الواد ده مش هنسى جميله هو ده
 
-[05:06:19.504] Arnok:
-  همم
-
 [05:06:22.224] Dungeon Master:
-  [mixed] ده انت هتايل 11 points على مدمن
+  [mixed] ده انت هايل 11 points على مدمن
 
 [05:06:26.579] Vaylor:
-  بجد هو ممكن يكون دلوقتي كراتش جيم، دلوقتي بجد ممكن يكون كراتش جيم، بجد
+  [mixed] بجد هو ممكن يكون دلوقتي clutch game، دلوقتي بجد ممكن يكون clutch game، بجد
 
 [05:06:33.106] Arnok:
   [en] look what I do
 
 [05:06:33.304] Thalion:
-  يا استاذ فيدر ممكن تاخد الضربه وتعمل disengage ورا بس عشان ما يديكش كيسك تاني
-
-[05:06:33.724] Kael:
-  رو رو
+  يا استاذ فيدر ممكن تاخد الضربة وتعمل disengage ورا بس عشان ما يديكش كيسك تاني
 
 [05:06:39.924] Arnok:
   [en] look what I will do
 
 [05:06:40.199] Vaylor:
-  ادور يا صاحبي
+  ده دورك يا صاحبي
 
 [05:06:42.144] Thalion:
   دورك اه
 
 [05:06:43.199] Dungeon Master:
-  [mixed] okay في نهاية التيرن بتاعت بتاع رادش he will have actually grabbed Kronovile's interest Kronovile will teleport himself
+  [mixed] okay في نهاية التيرن بتاعت بتاع رادش he will have actually grabbed Chronovile's interest Kronovile will teleport himself
 
 [05:06:58.183] Thalion:
-  يا حمدي يا حمدي
+  يا عمري يا حمدي
 
 [05:06:58.264] Kael:
-  يا بنت اهني
+  يا بنت الهنا
 
 [05:07:01.599] Dungeon Master:
   [en] right in front of them
   انت مصمم مثير للاهتمام جدا
 
 [05:07:05.224] Arnok:
-  انا يا تك
+  انا يا اتك
 
 [05:07:08.144] Thalion:
-  [mixed] هو عمل disengage ولا نضربه surprise اسمه ايه دي opportunity attack
+  [mixed] هو عمل disengage ولا نضربه opportunity attack
 
 [05:07:08.439] Kael:
-  لا يا
+  لا يا عم
 
 [05:07:12.419] Dungeon Master:
-  [mixed] so here is انا هقول نقطتين اول نقطه الاتنين اللي واقفين قدامه الاتنين خسروا الرياكشن بتاعهم either ways تاني حاجه هو teleported هو ما مشيش it doesn't count he used one of his legendary actions and he teleported
+  [mixed] so here is انا هقول نقطتين أول نقطة الاتنين اللي واقفين قدامه الاتنين خسروا الرياكشن بتاعهم either ways تاني حاجه هو teleported هو ما مشيش it doesn't count he used one of his legendary actions and he teleported
 
 [05:07:12.679] Kael:
   أقوله تاتا تك
   اه يا عم
-  اه سؤال انت قصدك الاتنين اللي قدام دوت اللي هو فيلور وارنوك صح اه فكرت بعد ما تليبورت اللي هو احنا ماشي
+  اه سؤال أنت قصدك الاتنين اللي قدام دوت اللي هو فيلور وارنوك صح؟ اه فكرت بعد ما تليپورت اللي هو احنا ماشي
 
 [05:07:40.484] Dungeon Master:
   اه
-  [mixed] so he moved he moved بس انا عايز اتكمل حاجه عشان انا i need to make sure اه اوكي تمام زي الفل لا مش قلت هيت على حد هو teleported used one of his interactions to teleport
+  [mixed] so he moved he moved بس انا عايز اتكلم في حاجة عشان أنا i need to make sure اه اوكي تمام زي الفل لا مش هيدت على حد هو teleported used one of his interactions to teleport
 
 [05:07:46.944] Kael:
-  هيروت على مين بقى
+  هيرول على مين بقى
 
 [05:08:01.679] Vaylor:
-  طيب هل بتاع لسه مفتوت فوق ايه ولا فوق هنا دلوقتي
+  طيب هل بتاع لسه مفتول فوق ايه ولا فوق هنا دلوقتي
 
 [05:08:06.523] Dungeon Master:
   ايه لسه مكانها فوق
 
 [05:08:09.959] Vaylor:
-  انا كاست مست ستيب ان انا مسكها من الجو
+  [mixed] انا كاست misty step ان انا امسكها من الجو
 
 [05:08:18.463] Dungeon Master:
   [en] excuse me
 
 [05:08:20.091] Vaylor:
-  [en] yes, Mr. Steve, I can't teleport up to 30 feet to an occupied space, I can't see you
+  [en] yes, Mr. Steve, I can't teleport up to 30 feet to an unoccupied space, I can't see you
 
 [05:08:24.219] Dungeon Master:
   ايوه
-  فهتريبورت في الهوا
+  فهتليپورت في الهوا
 
 [05:08:31.063] Vaylor:
-  [en] Yes, I'm going free fall my way down, hoping in Arnak el Otni
+  [en] Yes, I'm going free fall my way down, hoping in Arnok el Otní
 
 [05:08:39.179] Dungeon Master:
   [mixed] you know what شور
 
 [05:08:44.024] Vaylor:
-  فكان هل اول تيجي تشردن ام بريس
+  فكان هل أو تيجي تشرد ان بريس
 
 [05:08:46.624] Kael:
-  ده هو هو هو قرنك يعرف يلقطوا اساسا
+  ده هو هو هو أرنوك يعرف يلقطها أساسا
 
 [05:08:50.319] Dungeon Master:
   لا
@@ -10391,779 +10376,767 @@
 
 [05:09:15.939] Vaylor:
   اوكي
-  ايه اللي بيحصل بقى لما انا بمسك الشرد من الهوا
-
-[05:09:25.063] Dungeon Master:
-  [en] give me a constitution saving throw
-
-[05:09:28.045] Vaylor:
-  طب ده انا لاريك
-
-[05:09:32.839] Kael:
-  اه يا ده انا حطت راتخلي عن رادش ماشي تقف هنا عشان احمي بس يعني
-
-[05:09:36.904] Thalion:
-  يا حاول اللي هي رب مالها مالها بس في ايه في ايه في ايه
+  إيه اللي بيحصل بقى لما أنا بمسك الشرد من الهوا
 
 [05:09:50.664] Kael:
-  هو ده صعب
+  [en] give me a constitution saving throw
 
 [05:09:51.264] Dungeon Master:
-  [en] the shard will reject your approach it will send a ripple of force energy
-  [en] throwing you away
+  طب ده انا لسه
+  اه يا ده انا حطيت رتخلي عن رادش ماشي تقف هنا عشان احمي بس يعني
 
 [05:10:08.024] Vaylor:
-  [en] fuck man
+  يا حاول اللي هي رب مالها مالها بس في ايه في ايه في ايه
 
 [05:10:10.264] Dungeon Master:
-  [en] and you will take 15 points of force damage
+  هو ده صعب
 
 [05:10:14.205] Vaylor:
-  15 من الفل دي
+  [en] the shard will reject your approach it will send a ripple of force energy
 
 [05:10:16.759] Dungeon Master:
-  لا من غير بلو فورس
+  [en] throwing you away
 
 [05:10:19.165] Thalion:
-  ما ينفعش اللي تعمل اللي احنا شفناه في الحص
+  [en] fuck man
 
 [05:10:26.439] Kael:
-  [mixed] انا حلقه من السكوت بس يعني هو already
+  [en] and you will take 15 points of force damage
 
 [05:10:30.619] Vaylor:
-  انا اوريدي دف له يعني حاجه بتي بتناكها يعني
+  15 من الفولدي
 
 [05:10:33.879] Thalion:
-  لا هو الريبل يجي عن الاتداد لو خبط الارض هياخد الرقم ده
+  لا من غير بلو فورس
 
 [05:10:38.443] Kael:
-  لا يا ابني هو خد فرص ده مش من البتاع يا ريكا مش هو بتاع ضربت عليه فرص ده مش زي الراجل ما بيضرب دوت فرص ده مش
+  ما ينفعش اللي تعمل اللي احنا شفناه في الحصة
 
 [05:10:41.819] Vaylor:
-  مش حاولش مسكها
+  [mixed] انا حلقه من السكوت بس هو already
 
 [05:10:46.019] Dungeon Master:
-  [mixed] not the same بس اه
+  انا اوريدي دافعله يعني حاجه بتي بتناكها يعني
 
 [05:10:48.424] Kael:
-  بس هي مش مش من الارتطام يعني بالارض هي بجرد لمسها فخد الفرصه ده مش
+  لا هو الريبل بيجي عن الارتداد لو خبط الارض هياخد الرقم ده
 
 [05:10:51.220] Dungeon Master:
-  لا
-  [mixed] الشرط ريجيكتت الapproach بتاعته
+  لا يا ابني هو خد فرص دمج من البتاع يا ريكا مش هو بتاع ضربت عليه فرص دمج زي الراجل ما بيضرب دوت فرص دمج
+  مش حاولش مسكها
 
 [05:11:01.439] Vaylor:
-  حاسس ان الطبخت خالص يعني
+  [mixed] not the same بس اه
 
 [05:11:05.243] Dungeon Master:
-  ايه ده ازاي ازاي ده ازاي ده
+  بس هي مش مش من الارتطام يعني بالارض هي بمجرد لمسها فخد الفرصة دمج
 
 [05:11:05.264] Thalion:
-  مش
+  لا
 
 [05:11:08.059] Kael:
-  هو انا لو لو استعملت الhilaris جت عشان اقومه هل بيعتبر اكل
+  [mixed] الشرط ريجيكتت الapproach بتاعته
 
 [05:11:12.343] Vaylor:
-  [mixed] يا جدعان في كوكو اتخاص في كوكو جدعان انت اقوموني يعني انا لو whatever happens to me happens انا متنك ده ما يطلعش من هنا عايش
+  حاسس إنها طبخت خالص يعني
 
 [05:11:24.424] Thalion:
-  بس بتكلمش بس بالحواره دي اللي احنا كنا بنعملها دلوقتي كمل يا رجال كملوا كملوا يا ردوه ورفقان دوت
+  ايه ده ازاي ازاي ده ازاي ده
 
 [05:11:29.479] Dungeon Master:
   اهه
-  اوكي دور مين دور كايل صح
+  [mixed] هو انا لو لو استعملت الhealing kit عشان اقومه هل بيعتبر action
 
 [05:11:35.783] Kael:
-  ده قايل يا ده قايل
-  طيب يعني انت مش عايزنا قومك
+  [mixed] يا جدعان في كوكو اتخاص في كوكو جدعان انتوا أقوموني يعني انا لو whatever happens to me happens انا متنك ده ما يطلعش من هنا عايش
+  بس بتكلمش بس بالحواره دي اللي احنا كنا بنعملها دلوقتي كمل يا رجال كملوا كملوا يا رادش ورفقان دوت
 
 [05:11:47.419] Vaylor:
-  [mixed] focus ان انت تطلعوا 200 كصمة
+  اهه
 
 [05:11:51.544] Kael:
-  طيب
+  [mixed] أما أنا عشان كده بقوله فاهم وبيتيكر chances
 
 [05:11:51.984] Dungeon Master:
-  يا انا انتريستينج امانتو في HPI على حسب
+  أوقي دور مين دور كايل صح
 
 [05:11:56.984] Kael:
-  اه
+  ده قايل يا ده قايل
 
 [05:11:57.159] Thalion:
-  عادي ده
+  طيب يعني انت مش عايزنا قومك
 
 [05:12:01.304] Kael:
-  اوكي
+  [mixed] focus ان انتوا تطلعوا 200 كصمة
 
 [05:12:01.619] Dungeon Master:
-  [en] you are very bulky for a for a road
+  طيب
 
 [05:12:04.345] Thalion:
-  [mixed] تاني تاني تاني session تقول لي البتاعه تقول لي order
+  يا انا انترستنج امانتو في HP على حسب
 
 [05:12:08.346] Kael:
-  هو ما بينه ما بين رادش قد ايه
+  اه
 
 [05:12:08.984] Dungeon Master:
-  انا بقى
-  نفس المسافة بينه وبينك يعني
+  عادي ده
+  اوكي
 
 [05:12:15.764] Kael:
-  يعني هيطيرنا بالميلي الاتك بتاعه ولا يتحرك
+  [en] you are very bulky for a rogue
 
 [05:12:18.543] Dungeon Master:
-  اه
-  لا مش انتوا مش في الميلي رينج بتاع ضي ركلي بص هو هو طايلك بالاتك بتاعه لكن هو بينه وبينك 10 feet
+  [mixed] تاني تاني تاني session تقول لي البتاعه تقول لي order
+  هو ما بينه وما بين رادش قد ايه
 
 [05:12:30.379] Kael:
-  يعني هيقدر يضربني من غير ما اتحرك
+  انا بقى
 
 [05:12:41.184] Thalion:
-  هو مين اللي كل شوية عمال يخش ويطلع يخش ويطلع ده
+  نفس المسافة بينه وبينك يعني
 
 [05:12:44.583] Kael:
-  [mixed] so i casted Mr. Stib عليكم سلام يا جدع
+  يعني هيطيرنا بالميلي الاتك بتاعه ولا يتحرك
 
 [05:12:47.504] Dungeon Master:
-  السلام عليكم ورحمه الله وبركاته
+  اه
 
 [05:12:48.265] Thalion:
-  السلام
+  لا مش انتوا مش في الميلي رينج بتاع دي ريكتلي بص هو هو طايلك بالاتك بتاعه لكن هو بينه وبينك 10 feet
 
 [05:12:51.079] Kael:
-  [mixed] 30 feet ماشي
-  و هتحرك 25 هنا كده اوكي
+  يعني هيقدر يضربني من غير ما اتحرك
+  هو مين اللي كل شوية عمال يخش ويطلع يخش ويطلع ده
 
 [05:13:02.499] Dungeon Master:
-  وانت كده اتحركت مسافه دي
+  [mixed] so I casted misty step عليكم سلام يا رجالة
 
 [05:13:04.883] Kael:
-  30 فيت مست سيب و 25 ناقص 20
+  السلام عليكم ورحمة الله وبركاته
 
 [05:13:11.124] Dungeon Master:
-  خلاص كده
+  السلام
 
 [05:13:12.239] Kael:
-  لا انا كنت اضربت مستي بس ايه
+  [mixed] 30 feet ماشي
 
 [05:13:15.499] Dungeon Master:
-  [en] I'm just making sure, man.
+  و هتحرك 25 هنا كده اوكي
 
 [05:13:18.143] Kael:
-  طيب
-  الله ده فاربل
-  فاربول يعني فهمت جيبوا هما الاتنين كده بس
+  وأنت كده اتحركت مسافة دي
+  [mixed] 30 feet misty step و 25 ناقص 20
+  خلاص كده
 
 [05:13:30.759] Dungeon Master:
-  اهلا يا كده كده شور
+  [mixed] لا انا كنت اضربت misty step ايه
 
 [05:13:40.699] Vaylor:
-  عارف الكل يبلع فاربول يلعن كسور من السليستيا زود المتنك
+  [en] I'm just making sure, man.
 
 [05:13:45.039] Dungeon Master:
-  [en] I really damaged, no no no, I really damaged, okay, I I get it, I get it, I respected, I respected, so how about the dexterity saving throw, صح كده
+  طيب
 
 [05:13:55.559] Kael:
-  اه
+  [mixed] الله ده fireball
 
 [05:13:55.984] Arnok:
-  [en] I have seen this before
+  فاربول يعني فهمت جيبوا هما الاتنين كده بس
 
 [05:13:57.823] Thalion:
-  [en] I played this game before
+  اه اهلا يا كدة كدة شور
 
 [05:13:58.779] Kael:
-  بصوا بس
+  [mixed] عارف الكل يبلع fireball يلعن كسور من السليستيا زود المتنك
 
 [05:13:58.959] Dungeon Master:
+  [en] I really damaged, no no no, I really damaged, okay, I I get it, I get it, I respected, I respected, so how about the dexterity saving throw, صح كده
   اه
-  اه اوكي
 
 [05:14:05.664] Thalion:
-  في القراية بتاعتك يا ابني
+  [en] I have seen this before
 
 [05:14:08.059] Dungeon Master:
-  [en] okay here's the thing
-  [en] it's Cronovile was able to nimbly avoid the center of explosion of the fireball however the clone it seems like it's crumbling عارف yes I know however the clone is crumbling
+  [en] I played this game before
+  بصوا بس
 
 [05:14:27.239] Kael:
-  انت عارف ان انا اخدت هاف ده مش لو لو نجح صح تمام
+  اه
 
 [05:14:36.683] Dungeon Master:
-  [en] and it seems that the clone has suffered significant damage from this fireball
+  اه اوكي
 
 [05:14:42.799] Kael:
-  امم
+  في القرابة بتاعتك يا ابني
 
 [05:14:46.619] Dungeon Master:
-  [en] That was a total of
+  [en] okay here's the thing
 
 [05:14:51.683] Thalion:
-  18 ده مش للكرونو فيل و 36 للبتاع
+  [en] it's Cronovile was able to nimbly avoid the center of explosion of the fireball however the clone it seems like it's crumbling عارف yes I know however the clone is crumbling
 
 [05:14:51.744] Dungeon Master:
-  ده
-  [en] yes yes that's very interesting i guess you are doing good stuff
+  انت عارف ان انا اخدت هاف دمج لو لو نجح صح تمام
+  [en] and it seems that the clone has suffered significant damage from this fireball
 
 [05:15:05.964] Kael:
-  [mixed] هو البتاع ده ود يشتغل ايه hold person عادي
+  امم
 
 [05:15:10.999] Dungeon Master:
-  [en] if you are able to
+  [en] That was a total of
 
 [05:15:14.119] Kael:
-  لو انا ساكر سكسيتي دي يعني اصدق صح
+  18 دمج للكرونوفيل و 36 للبتاع
 
 [05:15:17.379] Dungeon Master:
-  [en] yes it is a humanoid creature
+  ده
 
 [05:15:18.743] Kael:
-  اوكي تمام انا ده اللي عايز اتاكد منه بس اوكي امم يا هتحرك 20 feet كمان لا ويت ويت ويت ما انا ضربت بونس اكشن عشان مس السيب عايز اتاكد بس ال
+  [en] yes yes that's very interesting i guess you are doing good stuff
 
 [05:15:22.865] Dungeon Master:
-  ده انت خلص
+  [mixed] هو البتاع ده ود يشتغل ايه hold person عادي
 
 [05:15:28.164] Thalion:
-  [mixed] ما انتش اي bonus action اه فك
+  [en] if you are able to
 
 [05:15:37.324] Kael:
-  عشان كده قاطرة عايز اصحيك ولا لا عشان لو هي لام مست سيب امهيلنجورد
+  لو انا ساكسيدي دي يعني اصدق صح
 
 [05:15:41.479] Vaylor:
-  [mixed] لا لا لا انا كنت عارف ان انت عايز تطلع من المكان هنا ف انا كنت taking risk انا شايف الlocation بتاعك هناك
+  [en] yes it is a humanoid creature
 
 [05:15:46.483] Kael:
-  56
-  [mixed] طيب اسبر بس عايز اشوف لما معلش معلش bear with me bear with me okay طيب
+  [mixed] اوكي تمام انا ده اللي عايز اتاكد منه بس اوكي امم يا هتحرك 20 feet كمان لا ويت ويت ويت ما انا ضربت bonus action عشان misty step عايز اتاكد بس الـ
+  ده انت خلصت
 
 [05:15:56.484] Dungeon Master:
-  انا معاك
-  هو زول ادري
-  بصراحة انا كنت عايز الكلوندريموت
+  [mixed] ما انت مش اي bonus action اه فك
+  [mixed] عشان كده قاطرة عايز اصحيك ولا لا عشان لو هي لام misty step ايمهيلنجورد
+  [mixed] لا لا لا انا كنت عارف ان انت عايز تطلع من المكان هنا ف انا كنت taking risk انا شايف الlocation بتاعك هناك
 
 [05:16:10.859] Kael:
-  لا ممكن تموت عادي يعني فاهم انت ال DM عادي ممكن تعملها اشطه مش هقولك مش هقولك لا
+  56
 
 [05:16:14.380] Dungeon Master:
-  [en] yes i i can i can are you done
-  [en] Okay, at the end of your turn, Chronovile will look at you. That was a very neat trick, but why don't you come here for a moment? Time, time warp, time warps around you once again, and you find yourself
+  [mixed] طيب استبر بس عايز اشوف لما معلش معلش bear with me bear with me okay طيب
+  انا معاك
 
 [05:16:34.044] Thalion:
-  اه بقى
+  هو زول أدري
 
 [05:16:36.199] Vaylor:
-  بجد
+  بصراحة انا كنت عايز الكلوندريموت
 
 [05:16:37.843] Kael:
-  هو يا جدعان
+  لا ممكن تموت عادي يعني فاهم انت ال DM عادي ممكن تعملها اشطه مش هقولك مش هقولك لا
 
 [05:16:40.119] Vaylor:
-  اه هعمل زهاندو عارف زهاندو
+  [en] yes i i can i can are you done
 
 [05:16:46.079] Kael:
-  طبعًا عايز أسأل سؤال بس هديسبل
+  [en] Okay, at the end of your turn, Chronovile will look at you. That was a very neat trick, but why don't you come here for a moment? Time, time warp, time warps around you once again, and you find yourself
 
 [05:16:49.119] Vaylor:
-  [en] legendary action
+  اه بقى
 
 [05:16:49.123] Dungeon Master:
-  [mixed] ايه السالشن ده يا اكشن اه you find yourself you find yourself back at the place you started the turnet
+  بجد
 
 [05:16:52.625] Kael:
-  [mixed] I'm cutting my fucking hair, كمل كمل
+  هو يا جدعان
 
 [05:17:00.444] Thalion:
-  طب قدامش لسه ام برايد ولا كل حاجة جت
+  اه هعمل زهاندو عارف زهاندو
 
 [05:17:02.719] Dungeon Master:
-  [mixed] yes لا لا لا ال damage لسه applied
+  طبعًا عايز أسأل سؤال بس هديسبل
 
 [05:17:06.203] Thalion:
-  ارنوك انت لازم ارنوك انت لازم تقتل العنكبوتة العنكبوتة اللي تحت دي انت لازم تقتله
+  [en] legendary action
 
 [05:17:07.124] Kael:
-  اوكي تمام تمام
+  [mixed] ايه السالشن ده يا اكشن اه you find yourself you find yourself back at the place you started the turn at
 
 [05:17:13.865] Dungeon Master:
-  العندك ابو تنين
+  [mixed] I'm cutting my fucking hair, كمل كمل
 
 [05:17:20.724] Arnok:
-  [mixed] يعني I have faith
+  [mixed] طب قدامش لسه impress ولا كل حاجة جت
 
 [05:17:23.344] Thalion:
-  طب يا عم طول يا عم
+  [mixed] yes لا لا لا الdamage لسه applied
 
 [05:17:24.523] Arnok:
-  [mixed] I will enlarge this is first of all ماشي امشي معاه بقى اللي كده دلوقتي يوجينا proficiency primary knowledge
+  ارنوك انت لازم ارنوك انت لازم تقتل العنكبوتة العنكبوتة اللي تحت دي انت لازم تقتله
 
 [05:17:32.019] Dungeon Master:
-  اهه
-  تمام
+  اوكي تمام تمام
+  العنكبوت التنين
 
 [05:17:35.644] Kael:
-  هو هو انا في حاجه احنا ناسيينها هو فين حسنين
+  [mixed] يعني I have faith
 
 [05:17:39.824] Dungeon Master:
-  حسن مستخبي حسن مستخبي عند الباب
+  طب يا عم طول يا عم
 
 [05:17:39.944] Thalion:
-  مش عارف ايه
+  I will enlarge this is first of all ماشي امشي معاه بقى اللي كده دلوقتي يو جيم بروفيشنال بروفيشنسي ان اند سكيل فير تشويس فروم السكيلز تافيلابل تو باربنين اتليفول وان اند اديشن واي ويل يوريج اس اكتيف يكان شانل اه يكان شانل برايمال باور وين يو اتتمت سيرننت تاس
 
 [05:17:43.019] Kael:
-  ماشي
+  اهه
 
 [05:17:44.043] Dungeon Master:
-  [mixed] I totally forgot about حسنين عامة بس يعني
+  تمام
 
 [05:17:44.084] Arnok:
-  بريمير نوليدج يوجين بروفيشنال بروفيشن سي ان اند سكيلر فير تشويس فروم السكيلز تافيلابل تو باربنين اتليفول وان اند اديشن واي ويل يوريج اس اكتيف يكان شانل اه يكان شانل برايمال باور وين يو اتتمت سيرننت تاس
+  هو هو انا في حاجه احنا ناسيينها هو فين حسنين
 
 [05:17:48.539] Thalion:
-  يلا انا لو
+  حسن مستخبي حسن مستخبي عند الباب
 
 [05:17:58.319] Dungeon Master:
-  هو انت بجد هو انت بجد هتقرالي ال
+  مش عارف ايه
 
 [05:18:05.233] Arnok:
-  [en] to never make an ability check even if it's normally using a different ability acrobatics intimidation perception stealth or survival what are no cool do
-  [mixed] هي while he's enlarging he seen his friends بيموتوا بيموتوا يصحوا بيشوف اصحابه بيموتوا يصحوا
+  ماشي
+  [mixed] I totally forgot about حسنين عامة بس يعني
 
 [05:18:18.063] Dungeon Master:
-  ايوه ايوه هو الغلبان اللي جنبك ده هيقدر بيموت
+  primer knowledge یو جيم بروفيشنال بروفيشنسي ان اند سكيلر فير تشويس فروم السكيلز تافيلابل تو باربنين اتليفول وان اند اديشن واي ويل يوريج اس اكتيف يكان شانل اه يكان شانل برايمال باور وين يو اتتمت سيرننت تاس
 
 [05:18:23.159] Kael:
-  [mixed] لو حد لو حد مشترينه يقول يشوف الشات الشات اللي هو ال WhatsApp WhatsApp
+  يلا انا لو
 
 [05:18:31.904] Thalion:
-  قولي اكمل طيب كمل ايه كمل
+  هو انت بجد هو انت بجد هتقرالي الـ
 
 [05:18:37.673] Arnok:
-  [en] we thinks that if there is any chance to win this it will be by taking and embracing the power of the shard
-  فأرنوق بيحاول يعمل كده out of despair ان هو ينقذ أصدقائه، أرنوق بيإنلارج وبيحاول ينط عشان يمسك الشارد
-  [en] while using the strength or strength checks to whatever checks هيحصل
+  [en] to never make an ability check even if it's normally using a different ability acrobatics intimidation perception stealth or survival what are no cool do
+  [mixed] هي while he's enlarging he seen his friends بيموتوا يصحوا بيشوف اصحابه بيموتوا يصحوا
+  ايوه ايوه هو الغلبان اللي جنبك ده هيقدر بيموت
 
 [05:19:18.104] Dungeon Master:
-  [en] give me an athletic set check
+  [mixed] لو حد لو حد مشترينه يقول يشوف الشات الشات اللي هو ال WhatsApp WhatsApp
 
 [05:19:30.024] Vaylor:
-  يلا يا ارنوق طلع قسمه
+  قولي اكمل طيب كمل ايه كمل
 
 [05:19:30.683] Dungeon Master:
-  [en] you are able to reach to the start
+  [en] we thinks that if there is any chance to win this it will be by taking and embracing the power of the shard
 
 [05:19:39.044] Thalion:
-  انا استشرت سيفي جزازه
+  فأرنوق بيحاول يعمل كده out of despair ان هو ينقذ أصدقائه، أرنوق بيإنلارج وبيحاول ينط عشان يمسك الشارد
 
 [05:19:41.324] Dungeon Master:
-  [en] yes give me a constitution saving throw
+  [en] while using the strength or strength checks to whatever checks هيحصل
 
 [05:19:43.219] Vaylor:
-  يلا انا ارمك يلا ارمك يلا ارمك مكتوب لك مكتوب لك ان شاء الله
+  [en] give me an athletic check
 
 [05:19:49.923] Dungeon Master:
-  [mixed] Okay, ارنوك ازيو هولد شارد
+  يلا يا ارنوق طلع قسمه
 
 [05:19:56.583] Thalion:
-  يبقى
+  [en] you are able to reach to the shard
 
 [05:19:56.863] Dungeon Master:
+  انا استشرت سيفي جزاز
+  [en] yes give me a constitution saving throw
+  يلا انا ارمك يلا ارنوك يلا ارمك مكتوب لك مكتوب لك ان شاء الله
+
+[05:20:28.984] Kael:
+  [mixed] Okay, أرنوك as you hold the shard
+
+[05:20:32.020] Arnok:
+  يبقى
+
+[05:20:35.864] Kael:
   [en] you start to feel its its power coursing coursing through you
+
+[05:20:39.524] Thalion:
   ام
   [en] the orb or the sphere that was encapsulating the shards breaking down and only the shard itself remains
 
-[05:20:28.984] Kael:
+[05:20:49.699] Dungeon Master:
   اه معلش اقول الوصفة تاني يا رجالة انت قلت ايه عشان
 
-[05:20:32.020] Arnok:
+[05:21:06.284] Thalion:
   السفير بتاع الشرد بيبريك داون ومابقاش غير الشرد بس هي اللي موجودة
 
-[05:20:35.864] Kael:
+[05:21:13.964] Vaylor:
   اوكي نايس
 
-[05:20:39.524] Thalion:
-  يا جدع مش عايز اقول ده بريد بس
-  [en] man i am too smart to do shit come on
-
-[05:20:49.699] Dungeon Master:
-  [en] you still are not able to grasp the full power of the shard but it surely will give you a taste of divine power as long as you are holding on to it
-
-[05:21:06.284] Thalion:
-  ممكن ممكن تغرسها انا يا ارنك ممكن تغرسها في فيلور مثلا ممكن تحصل حاجه
-
-[05:21:13.964] Vaylor:
-  تتجرأوا فيها
-
 [05:21:17.279] Kael:
-  [mixed] يرهون جيمز على فير هيز هيز unconscious he's fucking unconscious he's not a fucking dead
+  يا جدع مش عايز اقول ده بريد بس
 
 [05:21:17.764] Arnok:
-  [en] I mean I mean he's dead
+  [en] man i am too smart to do shit come on
 
 [05:21:21.639] Thalion:
-  ما بالظبط بقى ممكن ت
-  [en] the the revive the revive him was completely new celestial power
-  [en] That would be a great a great outcome, but you do you, sir, you're the one who grabbed it
-  ممكن تغرسها في نفسك يبقى عندك اتنين
+  [en] you still are not able to grasp the full power of the shard but it surely will give you a taste of divine power as long as you are holding on to it
+  ممكن ممكن تغرسها انا يا ارنك ممكن تغرسها في فيلور مثلا ممكن تحصل حاجه
+  تتجرأوا فيها
+  [mixed] يرهون جيمز على فير هيز هيز unconscious he's fucking unconscious he's not a fucking dead
 
 [05:21:43.004] Arnok:
-  [en] can i try to replace the shard
+  [en] I mean I mean he's dead
 
 [05:21:53.039] Dungeon Master:
-  لو بيبليس قصدك انك تفتح صدرك وتطلع حته من
+  ما بالظبط بقى ممكن ت
 
 [05:21:57.803] Arnok:
-  لا اشيل الشرد اللي في صدري واحط الشرد اللي جوه المعايا
+  [en] the revive the revive him was completely new celestial power
 
 [05:22:00.123] Kael:
-  انا لازم تفتح ستره يا اسطى هي جوه ستره انت بتقول ايه ايوه اوكي
+  [en] That would be a great a great outcome, but you do you, sir, you're the one who grabbed it
 
 [05:22:10.444] Thalion:
-  ممكن تغرسها في فيلم
+  ممكن تغرسها في نفسك يبقى عندك اتنين
 
 [05:22:10.984] Dungeon Master:
-  هو انت عايز تريفلز اصلا
+  [en] can i try to replace the shard
 
 [05:22:13.323] Arnok:
-  ايه
+  لو بيبليس قصدك انك تفتح صدرك وتطلع حته من
 
 [05:22:15.115] Thalion:
-  كنت غرسه في الفيلو بقى ايه فاي غرسه في الفيلو يا ريكا
+  لا اشيل الشرد اللي في صدري واحط الشرد اللي جوه معايا
 
 [05:22:18.623] Dungeon Master:
-  [en] I mean he is welcome to try
+  انا لازم تفتح ستره يا اسطى هي جوه ستره انت بتقول ايه ايوه اوكي
 
 [05:22:21.605] Thalion:
-  [en] I think this is a thing
+  ممكن تغرسها في فيلور
 
 [05:22:24.719] Kael:
-  طب انا عايز اعرف طيب هو دلوقتي لما ايدر يجربها ايه الtest bar اللي هو هياخدو مع ما فهمناش برده
+  هو انت عايز تريفلز اصلا
 
 [05:22:33.219] Dungeon Master:
-  [mixed] it's hard to explain علشان it's not completely bowing to him بس هو قادر انه يmanifest جزء من الpower بتاعته
+  ايه
 
 [05:22:42.984] Kael:
-  [mixed] يعني في الattack rules بتاعته هيأدت extra damage مثلا
+  كنت غرسته في الفيلو بقى ايه فاي غرسه في الفيلو يا ريكا
 
 [05:22:47.543] Dungeon Master:
-  هو محتاج بقى ايه
+  [en] I mean he is welcome to try
 
 [05:22:47.707] Thalion:
-  طب يا ارنوك ارنوك انا عندي رق انا عندي فكره ارنوك اقمر النسخ دي ان هما هيتجمدوا الولاد الابن المره دي
+  [en] I think this is a thing
 
 [05:22:57.284] Arnok:
-  [en] I try to communicate, I try to communicate with the eternity shard to attack Kronovile
+  طب انا عايز اعرف طيب هو دلوقتي لما ايدر يجربها ايه الtest bar اللي هو هياخدو مع ما فهمناش برده
 
 [05:22:57.739] Thalion:
-  بكرة الشغل
+  [mixed] it's hard to explain علشان it's not completely bowing to him بس هو قادر انه يmanifest جزء من الpower بتاعته
 
 [05:23:08.024] Dungeon Master:
-  اه
-  [en] Unfortunately the shards are sorry مش ال clones are part of him not from the shard
+  [mixed] يعني في الattack rules بتاعته هيأدت extra damage مثلا
+  هو محتاج بقى ايه
 
 [05:23:19.704] Arnok:
-  سانيه سانيه واحده سانيه واحده هي اسمها ايه الشرد
+  طب يا ارنوك ارنوك انا عندي رق انا عندي فكره ارنوك اقمر النسخ دي ان هما هيتجمدوا الولاد الابن المره دي
 
 [05:23:24.919] Dungeon Master:
-  امم
-  [mixed] الشرط في eternity
+  [en] I try to communicate, I try to communicate with the eternity shard to attack Kronovile
+  بكرة الشغل
 
 [05:23:30.939] Arnok:
-  [mixed] ده شرط of eternity eternity ما بالظبط انا ده اللي انا بالظبط i that's what i'm trying to do what i'm trying ان انا احاول ارجع بالزمن واخلي واخلي ارجع ارجع وارجعوا full HP و touch feel
+  اه
 
 [05:23:31.603] Kael:
-  ده لسه مجاش يا جدعان ومع تلاتة تاك ياباني
+  [en] Unfortunately the shards are sorry مش ال clones are part of him not from the shard
 
 [05:23:33.724] Thalion:
-  يا استا شوف كده هل انت ريفع ترجع الوقت للزمن اللي فيله قبل ما يموت فيه
-  مش ترجع فيدر للزمن اللي قبل ما يموت فيه لما كان full HP
+  سانيه سانيه واحده سانيه واحده هي اسمها ايه الشرد
+  امم
 
 [05:23:55.179] Dungeon Master:
-  [en] okay i will need you to give me
+  [mixed] الشرط في eternity
 
 [05:24:02.183] Thalion:
-  من ورتو سمارت في الدشت يا نو
+  [mixed] ده شرط of eternity eternity ما بالظبط انا ده اللي انا بالظبط i that's what i'm trying to do what i'm trying ان انا احاول ارجع بالزمن واخلي واخلي ارجع ارجع وارجعوا full HP و touch feel
 
 [05:24:02.964] Dungeon Master:
-  أه، وستم سيفنج ترو
+  ده لسه مجاش يا جدعان ومع تلاتة تاك ياباني
 
 [05:24:08.763] Thalion:
-  [en] let's go no fuck this shit
+  يا استا شوف كده هل أنت ريفع ترجع الوقت للزمن اللي فيلور قبل ما يموت فيه
 
 [05:24:17.800] Dungeon Master:
-  ام
-  [en] you can only bring him back to the last time he was not dead
+  مش ترجع فيلور للزمن اللي قبل ما يموت فيه لما كان full HP
+  [en] okay i will need you to give me
 
 [05:24:26.203] Thalion:
-  [en] it's good enough it's good enough
+  من ورتو سمارت في الدشت يا نو
 
 [05:24:30.044] Vaylor:
-  ده اشتريتش بيادد
+  أه، وستم سيفنج ترو
 
 [05:24:32.704] Arnok:
-  [mixed] هو ده هو ده التاي يعتبر as an action ولا
+  [en] let's go no fuck this shit
 
 [05:24:36.264] Dungeon Master:
-  ايه كان تسترنت الاكشن والبوناسكشن بتاعتك
+  ام
 
 [05:24:40.300] Arnok:
-  [en] is there is a reaction
+  [en] you can only bring him back to the last time he was not dead
 
 [05:24:46.144] Thalion:
-  مش، بس انت عارف انت المفروض تعمل ايه بقى، لو عايز ان انا اخدها واجري واحط shadow وافضل هيلكم اعمل ايه يعني بص
-  [mixed] so ممكن يعمل لي يقول لي come here
+  [en] it's good enough it's good enough
+  ده اشتريتش بيادد
 
 [05:25:00.484] Dungeon Master:
-  خلاص يا رب
+  [mixed] هو ده هو ده التاي يعتبر as an action ولا
 
 [05:25:00.879] Kael:
-  ده
-  اه مبارك
+  ايه كان تسترنت الاكشن والبوناسكشن بتاعتك
+  [en] is there is a reaction
 
 [05:25:06.124] Arnok:
-  كان الجو انتك انتكهم
+  مش، بس انت عارف انت المفروض تعمل ايه بقى، لو عايز ان انا اخدها واجري واحط shadow وافضل هيلكم اعمل ايه يعني بص
 
 [05:25:10.245] Dungeon Master:
-  [en] no action no bonus action
+  [mixed] so ممكن يعمل لي يقول لي come here
 
 [05:25:12.204] Arnok:
-  [mixed] I have an second attack يعني
+  خلاص يا رب
 
 [05:25:15.139] Dungeon Master:
-  [mixed] الsecond attack ده بيبقى انك استخدمت ال attack action انت استخدمت attack action خلاص
+  ده
 
 [05:25:18.143] Kael:
-  [mixed] بصوا ده ده action اه
+  اه مبارك
 
 [05:25:18.203] Arnok:
-  التكريل
+  كان الجو انتك انتكهم
 
 [05:25:22.963] Thalion:
-  كده جي جي كايل جي جي راديش جي جي انا تقريبا انا بقدم قد ماينوب قد ماينوب عشان يعني اخد شويه دمج مثلا
+  [en] no action no bonus action
 
 [05:25:23.503] Kael:
-  امم
+  [mixed] I have an second attack يعني
 
 [05:25:26.159] Arnok:
-  لا انا تمام
+  [mixed] الsecond attack ده بيبقى انك استخدمت ال attack action انت استخدمت attack action خلاص
 
 [05:25:27.484] Kael:
-  الحرفية يعني
+  [mixed] بصوا ده ده action اه
 
 [05:25:32.859] Arnok:
-  [en] I will move, I will move forward to him as I am in the same height with him
+  التكريل
 
 [05:25:34.039] Vaylor:
-  قبل عليه
+  كذا جي جي كايل جي جي راديش جي جي انا تقريبا انا بقدم قد ماينوب قد ماينوب عشان يعني اخد شويه دمج مثلا
 
 [05:25:41.804] Thalion:
-  انا جيت يا ابني البابا جه البابا حضر ماشي
+  امم
 
 [05:25:45.483] Dungeon Master:
-  [mixed] اوكي ازاي ده end of your turn
+  لا انا تمام
 
 [05:25:47.839] Vaylor:
-  اخويا عموجي اخويا
+  الحرفية يعني
 
 [05:25:50.384] Thalion:
-  ولا عم جه ولا عم الواد ارنو جه ولا ارنو جه
+  [en] I will move, I will move forward to him as I am in the same height with him
 
 [05:25:56.483] Kael:
-  أجد عن الفكرة إن هما دلوقتي تلاتة بيدربوا
+  قبل عليه
 
 [05:25:58.939] Thalion:
-  يا عم اللي ورا ده ان شاء الله يموت ان شاء الله يعني
+  انا جيت يا ابني البابا جه البابا حضر ماشي
 
 [05:26:03.623] Kael:
-  هما التلاتة هتضربوا دلوقتي اللي بيقوم لنا الـ playlist بتاعته وبتشحط لا هو ورلوك يعني
+  [mixed] ok ازاي ده end of your turn
 
 [05:26:13.659] Dungeon Master:
-  لاش دلوقتي
-  لا ازهقت
-  امم
-  هم اوكي
+  اخويا عموجي اخويا
+  ولا عم جه ولا عم الواد ارنو جه ولا ارنو جه
+  أجد عن الفكرة ان هما دلوقتي تلاتة بيدربوا
+  يا عم اللي ورا ده ان شاء الله يموت ان شاء الله يعني
 
 [05:26:35.500] Arnok:
-  [en] I keep holding on that the sharp
+  هما التلاتة هتضربوا دلوقتي اللي بيقوم لنا الـ playlist بتاعته وبتشحط لا هو ورلوك يعني
 
 [05:26:39.864] Dungeon Master:
-  ماشي، اه، كرونو فيل بيبصلك كده، انت تعديت حدودك، أيوه يا المورتل
+  لاش دلوقتي
 
 [05:26:51.025] Arnok:
-  انا بعيش بقالي هنا بقالي 500 سنة فما ظنننش ان mortal دي كلمة تليق بيها
+  لا ازهقت
 
 [05:26:59.043] Thalion:
-  تقولي تلم تلم تلم كلقت كلقت كلقت بعمل كده بقى كورة كلقت يا دي امي
+  امم
 
 [05:27:06.523] Dungeon Master:
-  هو طيب حاجة على حسب
+  هم اوكي
 
 [05:27:08.124] Arnok:
-  هو
+  [en] I keep holding on that the shard
 
 [05:27:10.939] Dungeon Master:
-  اه
+  ماشي، اه، كرونو فيل بيبصلك كده، انت تعديت حدودك، أيوه يا المورتل
 
 [05:27:13.679] Arnok:
-  ايه ده انا شكل ما بمكنش افهم اقول ده
+  انا بعيش بقالي هنا بقالي 500 سنة فما ظنننش ان mortal دي كلمة تليق بيها
 
 [05:27:15.920] Dungeon Master:
-  [mixed] ايه لو circle appears from underneath you شكلها يشبه how do i say this عارف شكل الساعة
+  تقولي تلم تلم تلم كلقت كلقت كلقت بعمل كده بقى كورة كلقت يا دي امي
 
 [05:27:21.159] Vaylor:
-  ارجع المود تاني
+  هو طيب حاجة على حسب
 
 [05:27:24.459] Thalion:
-  هي
-  او
+  هو
+  اه
 
 [05:27:32.123] Dungeon Master:
-  وكأن في عقارب بيلفوا تحتك يعني بشكل كبير
+  ايوه انا شكل ما بمكنش افهم اقول ده
 
 [05:27:32.299] Vaylor:
-  زهق
+  [mixed] ايه لو circle appears from underneath you شكلها يشبه how do i say this عارف شكل الساعة
 
 [05:27:35.144] Arnok:
-  هو زيليان ولا ايه
+  ارجع المود تاني
 
 [05:27:36.584] Kael:
-  [mixed] هو هي دي برضه دي برضه ايه feature مش spell feature مش spell
+  هي
 
 [05:27:41.939] Dungeon Master:
-  لا لا ده دوره ده دوره
-  [mixed] ده attack
+  او
+  وكأن في عقارب بيلفوا تحتك يعني بشكل كبير
 
 [05:27:48.203] Kael:
-  حتى دي تخوف اكتر يعني
+  زهق
 
 [05:27:48.883] Dungeon Master:
-  [en] it's an action it's a school
+  هو زيليان ولا ايه
 
 [05:27:52.084] Kael:
-  كمل كمل
+  [mixed] هو هي دي برضه دي برضه ايه feature مش spell feature مش spell
 
 [05:27:53.684] Thalion:
-  [mixed] انا بس عشان افهم حاجة بس انا معايا uncanny dodge i will use it
+  لا لا ده دوره ده دوره
 
 [05:27:59.563] Dungeon Master:
-  [mixed] لا صاحبتي لا صاحبي حبيبي ايه ده عليا ايه ده عليا he's not rolling to hit
+  [mixed] ده attack
 
 [05:28:05.959] Arnok:
-  [en] is running you are a
+  حتى دي تخوف اكتر يعني
 
 [05:28:06.023] Thalion:
-  ده سندان اتكرون
+  [en] it's an action it's a school
 
 [05:28:06.340] Kael:
-  اه
+  كمل كمل
 
 [05:28:06.923] Dungeon Master:
-  [mixed] ايسكو ايسكو كلوا تدوني constitution saving throw
+  [mixed] انا بس عشان افهم حاجة بس انا معايا uncanny dodge i will use it
 
 [05:28:14.099] Vaylor:
-  يلا فيلور باي فيلور لا تشوفوا انت جاي ناتشل 20 في دي ناقص السوما كفيلور
+  [mixed] لا صاحبي لا صاحبي حبيبي ايه ده عليا ايه ده عليا he's not rolling to hit
 
 [05:28:21.684] Dungeon Master:
-  ماشي اه
+  [en] is running you are a
 
 [05:28:24.103] Thalion:
-  أنا مغرور تاني بغلط
+  ده سندان اتكرون
 
 [05:28:26.803] Dungeon Master:
-  [mixed] قد فيكوا عنده force resistance
+  اه
 
 [05:28:30.959] Thalion:
-  مش عارف لا ما اظنش
+  [mixed] ايسكو ايسكو كلوا تدوني constitution saving throw
 
 [05:28:31.964] Kael:
-  لا
+  يلا فيلور باي فيلور لا تشوفوا انت جاي ناتشل 20 في دي ناقص السوما كفيلور
 
 [05:28:33.139] Vaylor:
-  لا ما
+  ماشي اه
 
 [05:28:33.243] Dungeon Master:
-  حلو اي حد فيكم
+  أنا مغرور تاني بغلط
 
 [05:28:37.003] Thalion:
-  [mixed] انا ما عنديش ما بيقابلش عليا critical hit وهي التاك ده مش بتاعي ايه اللي بواحد
+  [mixed] قد فيكوا عنده force resistance
 
 [05:28:43.060] Dungeon Master:
-  [mixed] ما هو مفيش critical ان زي ما قلتلك هي مش attacker هو مش فلوت هتي على حسب
+  مش عارف لا ما اظنش
 
 [05:28:47.539] Thalion:
-  [mixed] مش عارف for your information
+  لا
 
 [05:28:49.924] Dungeon Master:
-  اوكي ماشي
+  لا ما
 
 [05:28:50.419] Kael:
-  انا كنت محتاجة
+  حلو اي حد فيكم
 
 [05:28:53.939] Thalion:
-  [mixed] وبيقول لي on a field saves okay خلاص خلاص
+  [mixed] انا ما عنديش ما بيقابلش عليا critical hit وهي التاك ده مش بتاعي ايه اللي بواحد
 
 [05:28:58.364] Dungeon Master:
-  لا صح بس عشان انا بحاول اظبط حاجه بس يا عم اهدى
+  [mixed] ما هو مفيش critical ان زي ما قلتلك هي مش attacker هو مش فلوت هتي على حسب
 
 [05:29:02.843] Kael:
-  أشوف هاتيلك ازاي
-  انا يا حضرتك
+  [mixed] مش عارف for your information
+  اوكي ماشي
 
 [05:29:10.339] Dungeon Master:
-  ايه ده بجد واو
+  انا كنت محتاجة
 
 [05:29:12.463] Thalion:
-  واو ده كلكم موتوا واو
+  [mixed] وبيقلي on a field saves okay خلاص خلاص
 
 [05:29:13.399] Vaylor:
-  يا جدعان
+  لا صح بس عشان انا بحاول اظبط حاجه بس يا عم اهدى
 
 [05:29:13.783] Arnok:
-  [en] yeah
+  أشوف هاتيلك ازاي
 
 [05:29:14.524] Kael:
-  هو هو هو
+  انا يا حضرتك
 
 [05:29:14.999] Dungeon Master:
-  لحظة لحظة لحظة لحظة هي هو ليه هنا حاسب الدمج
+  ايه ده بجد واو
 
 [05:29:16.939] Vaylor:
-  اه
-  بالالاف
+  واو ده كلكم موتوا واو
+  يا جدعان
 
 [05:29:21.298] Thalion:
-  والله هو ليه حاسس ده مش بالبيات
+  [en] yeah
 
 [05:29:22.219] Kael:
-  اه اه اه
+  هو هو هو
 
 [05:29:22.584] Arnok:
-  ب 500 بس
+  لحظة لحظة لحظة لحظة هي هو ليه هنا حاسب الدمج
 
 [05:29:24.559] Dungeon Master:
-  [mixed] يا استاذ اهدى اهدى اهدى ام طالع تهيلبى هنا يا مالك ايه بس جدّاً respect for my
+  اه
 
 [05:29:30.404] Thalion:
-  [en] this is the this is the GM dilemma either to obey or to not obey
+  بالالاف
 
 [05:29:38.780] Dungeon Master:
-  [en] don't worry about it
+  والله هو ليه حاسس ده مش بالبيات
 
 [05:29:42.099] Kael:
-  [mixed] مش ما تقول لي كده ليك هو CR كامل بتاع الـ Adam ده
+  اه اه اه
 
 [05:29:43.819] Dungeon Master:
-  [mixed] اوكي so
-  وي الجد تدات حلو اي حد جاب اقل من 18
+  ب 500 بس
+  [mixed] يا استاذ اهدى اهدى اهدى ام طالع تهيلبى هنا يا مالك ايه بس جدّاً respect for my
 
 [05:29:54.323] Thalion:
-  يبقى
+  [en] this is the this is the GM dilemma either to obey or to not obey
 
 [05:29:55.583] Dungeon Master:
-  [mixed] هياخد 27 force damage
+  [en] don't worry about it
 
 [05:29:59.124] Thalion:
-  [mixed] طيب وانا معايا ال attack roll في اي هم ده ايه اسمه ايه
+  [mixed] مش ما تقول لي كده ليك هو CR كامل بتاع الـ Adam ده
 
 [05:30:03.479] Dungeon Master:
   [mixed] دي مش attack roll دي مش attack roll دي دي attack ده attack ده saving throw هنا ده saving throw

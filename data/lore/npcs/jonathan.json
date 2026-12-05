@@ -1,0 +1,27 @@
+{
+ "npc": "jonathan",
+ "id": "jonathan",
+ "name": "Jonathan",
+ "aliases": [
+  "جوناثون"
+ ],
+ "summary": "The mailman in the village.",
+ "details": "",
+ "seen": [
+  {
+   "session": "notes-4",
+   "session_title": "Session 4",
+   "at": null,
+   "clock": "",
+   "notes": "Notes for session 4",
+   "what": "He is mentioned by the notes in relation to the village.",
+   "quote": "جوناثون دا ساعي البريد ف القرية",
+   "looks": "",
+   "detail": 1,
+   "who": "The mailman in the village."
+  }
+ ],
+ "found": true,
+ "added": "2026-12-05",
+ "title": "NPC: Jonathan"
+}

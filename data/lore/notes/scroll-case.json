@@ -2,23 +2,25 @@
  "note": "scroll-case",
  "topic": "Item",
  "title": "scroll case",
- "text": "A case to hold scrolls and research papers, made by Kael using Carver's Tools.",
+ "text": "A case used to hold scrolls and research parchments.",
  "aliases": [],
  "kind": "wondrous item",
+ "got": "found",
  "seen": [
   {
    "session": "v3owGZBtlLQA",
    "session_title": "Session 19, part 1 (2026-11-21)",
-   "at": 227.203,
-   "clock": "00:03:47",
-   "what": "Kael makes it during the downtime in the journey.",
-   "quote": "scroll case",
-   "looks": "Wooden case",
-   "detail": 1,
-   "holder": "Kael"
+   "at": 214.799,
+   "clock": "00:03:34",
+   "what": "Kael mentions making it during the down time.",
+   "quote": "وهعمل الـ scroll case",
+   "looks": "",
+   "detail": 0,
+   "holder": "Kael",
+   "got": "found"
   }
  ],
  "found": true,
  "by": "",
- "added": "2026-12-04"
+ "added": "2026-12-05"
 }

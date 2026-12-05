@@ -1,0 +1,26 @@
+{
+ "note": "dagger",
+ "topic": "Item",
+ "title": "dagger",
+ "text": "A small bladed weapon used by Thalion in combat.",
+ "aliases": [],
+ "kind": "weapon",
+ "got": "",
+ "seen": [
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 19, part 1 (2026-11-21)",
+   "at": 16051.044,
+   "clock": "04:27:31",
+   "what": "Thalion attacks the enemy with his dagger.",
+   "quote": "هرول عليه بال dagger بتاعي",
+   "looks": "",
+   "detail": 0,
+   "holder": "Thalion",
+   "got": ""
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-05"
+}

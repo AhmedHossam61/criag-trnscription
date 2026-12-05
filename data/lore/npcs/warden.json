@@ -39,5 +39,7 @@
  ],
  "found": true,
  "added": "2026-11-28",
- "title": "NPC: Warden"
+ "title": "NPC: Warden",
+ "rank": "boss",
+ "rank_by": "Ahmed"
 }

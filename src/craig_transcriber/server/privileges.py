@@ -51,6 +51,10 @@ PRIVILEGES = {
     "items": Privilege("World", "Find the items in the sessions",
                        "Read the sessions for the items the party comes across, merge one found under two names, "
                        "and take off one found by mistake.", ("dm", "editor")),
+    "links": Privilege("World", "Manage the links",
+                       "Find the links between the party, NPCs, places and items in the sessions (who carries, guards, "
+                       "serves what); say one is right, change what it says, add one, and take one off. Everyone sees "
+                       "them on the Connections page.", ("dm", "editor")),
     "routes": Privilege("World", "Edit the travel times",
                         "Add, change and remove how long or far the trip is between two places.", ("dm", "editor")),
     "maps": Privilege("World", "Edit the maps",

@@ -675,6 +675,28 @@
    "decided": "2026-12-04 22:10",
    "reply": "",
    "seen": true
+  },
+  {
+   "id": "s-8b70b493",
+   "kind": "npc",
+   "target": "the-true-light-bearers",
+   "target_name": "The True Light Bearers",
+   "fields": {
+    "name": "The TrueLight Bearers"
+   },
+   "before": {
+    "name": "The True Light Bearers"
+   },
+   "source": "",
+   "by": "Ahmed",
+   "created": "2026-12-05 14:30",
+   "status": "accepted",
+   "change": "h-fc3d77d2",
+   "new": false,
+   "decided_by": "Ahmed",
+   "decided": "2026-12-05 14:30",
+   "reply": "",
+   "seen": true
   }
  ]
 }

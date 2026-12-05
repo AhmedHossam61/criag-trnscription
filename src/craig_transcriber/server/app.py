@@ -84,6 +84,13 @@ are refused.
     POST   /api/npcs/{id}/merge   {"into"} (admins);  DELETE /api/npcs/{id}
     POST   /api/places/find       read the sessions for places, as for NPCs;  GET: how far it has got
     POST   /api/items/find        the same for the items;  GET: how far it has got
+    GET    /api/links             the Connections page: every thing (the party, NPCs, places, items) and link
+    POST   /api/links             {from, to, says}: a link added by hand ("pc:kael", "item:iron-key", "carries")
+    PUT    /api/links/{id}        {says, kept}: change what it says, or say it's right;  DELETE: take it off for good
+    POST   /api/links/find        read the sessions for the links, as for the items;  GET: how far it has got
+    GET    /api/links/removed     the links taken off;  POST /api/links/removed/{n} {from, to}: let one be found again
+    GET    /api/lore/removed/{what}    the names taken off the NPCs, places or items, so reading the sessions
+                                  again doesn't bring them back;  POST /api/lore/removed/{what}/{n} {name}: let one back
     PUT    /api/lore/notes/{id}/got   {got}: an item bought or found ("" when nobody knows)
     PUT    /api/npcs/{id}/rank    {rank}: a boss, a mini boss, or "" for a plain NPC
     POST   /api/lore/notes/{id}/merge   {"into"}: one place found under two names
@@ -149,7 +156,8 @@ from ..rag.engine import SCOPES, RagEngine
 from ..rag.glossary import add_line, add_spelling, glossary_sections, name_sections, rename_in_glossary, write_glossary
 from ..llm.base import LLMUnavailable
 from ..rag.lore import (CHARACTER_FIELDS, FIELDS, TOPICS, check_suggestion, described, draft_merge, find_items,
-                        find_npcs, find_places, holder, plan_item_search, plan_npc_search, plan_place_search)
+                        find_links, find_npcs, find_places, holder, plan_item_search, plan_link_search,
+                        plan_npc_search, plan_place_search)
 from ..rag.art import PAGES as ART_PAGES, TYPES as ART_TYPES
 from ..rag.party import slug as name_slug
 from ..rag.party import PORTRAIT_TYPES, VIDEO_TYPES, image_version, pick_picture, pick_voice
@@ -428,6 +436,23 @@ class RoadChange(BaseModel):
 
 class RankRequest(BaseModel):
     rank: str = ""                 # boss, mini boss, or "" for a plain NPC
+
+
+class LinkFields(BaseModel):
+    from_: str = Field("", alias="from")      # "kind:id": pc:, npc:, place:, item:
+    to: str = ""
+    says: str = ""
+
+
+class LinkChange(BaseModel):
+    says: str | None = None
+    kept: bool | None = None
+
+
+class AllowAgain(BaseModel):
+    name: str = ""                 # a name taken off: still the n-th's
+    from_: str = Field("", alias="from")       # or a link taken off: its two ends
+    to: str = ""
 
 
 class GotRequest(BaseModel):
@@ -3247,7 +3272,7 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None, mai
         finder = "items" if note.get("topic") == "Item" else "places"
         if not (can(request, "delete_notes") or (note.get("found") and can(request, finder))):
             require(request, "delete_notes", "delete notes")
-        lore.delete_note(note_id)
+        lore.delete_note(note_id, who(request))
         return _after_change({"deleted": note_id})
 
     @app.put("/api/lore/notes/{note_id}/got")
@@ -3558,7 +3583,7 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None, mai
 
     def _find(redo: bool, sessions: list[str], what: str = "npcs") -> None:
         status, run = {"npcs": (lore.extraction, find_npcs), "places": (lore.place_extraction, find_places),
-                       "items": (lore.item_extraction, find_items)}[what]
+                       "items": (lore.item_extraction, find_items), "links": (lore.link_extraction, find_links)}[what]
         try:
             result = run(engine, sessions or None, redo, lambda s: status.update(s, running=True))
             status.update(result)
@@ -3576,7 +3601,8 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None, mai
         """Read the sessions for NPCs or places in the background: how many sessions and LLM calls first."""
         req = req or ExtractRequest()
         status, planner = {"npcs": (lore.extraction, plan_npc_search), "places": (lore.place_extraction, plan_place_search),
-                           "items": (lore.item_extraction, plan_item_search)}[what]
+                           "items": (lore.item_extraction, plan_item_search),
+                           "links": (lore.link_extraction, plan_link_search)}[what]
         if status.get("running"):
             raise HTTPException(409, f"already finding the {'NPCs' if what == 'npcs' else what} in the sessions")
         plan = planner(lore, req.sessions or None, req.redo)
@@ -3611,6 +3637,82 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None, mai
     def items_find(request: Request, req: ExtractRequest | None = None):
         require(request, "items", "find the items in the sessions")
         return _start_finding("items", req)
+
+    # -- the links between things, and the Connections page (rag/links.py) --------------
+
+    def link_call(call):
+        try:
+            return call()
+        except KeyError as exc:
+            raise HTTPException(404, "that isn't there any more") from exc
+        except ValueError as exc:
+            raise HTTPException(422, sentence(str(exc))) from exc
+
+    @app.get("/api/links")
+    def links_view(request: Request):
+        read = lore.sessions_read("links")
+        return lore.links.graph() | {
+            "can_edit": can(request, "links"), "removed": len(lore.links.removed()) if can(request, "links") else 0,
+            "sessions_read": sum(bool(s["total"]) and s["done"] >= s["total"] for s in read), "sessions_all": len(read),
+            "extraction": lore.link_extraction}
+
+    @app.post("/api/links")
+    def links_add(request: Request, req: LinkFields):
+        by = require(request, "links", "add links")
+        link = link_call(lambda: lore.links.add(req.from_, req.to, req.says, by))
+        return {"link": link} | links_view(request)
+
+    @app.put("/api/links/{link_id}")
+    def links_change(request: Request, link_id: str, req: LinkChange):
+        by = require(request, "links", "change links")
+        link = link_call(lambda: lore.links.change(link_id, by, req.says, req.kept))
+        return {"link": link} | links_view(request)
+
+    @app.delete("/api/links/{link_id}")
+    def links_delete(request: Request, link_id: str):
+        by = require(request, "links", "take links off")
+        link_call(lambda: lore.links.delete(link_id, by))
+        return links_view(request)
+
+    @app.get("/api/links/removed")
+    def links_removed(request: Request):
+        require(request, "links", "see the links taken off")
+        return {"removed": lore.links.removed()}
+
+    @app.post("/api/links/removed/{n}")
+    def links_allow(request: Request, n: int, req: AllowAgain):
+        require(request, "links", "let a link be found again")
+        link_call(lambda: lore.links.allow_again(n, req.from_, req.to))
+        return {"removed": lore.links.removed()}
+
+    @app.get("/api/links/find")
+    def links_find_status():
+        return lore.link_extraction
+
+    @app.post("/api/links/find")
+    def links_find(request: Request, req: ExtractRequest | None = None):
+        require(request, "links", "find the links in the sessions")
+        return _start_finding("links", req)
+
+    REMOVED_BY = {"npcs": "npcs", "places": "places", "items": "items"}     # who may let a name taken off back
+
+    @app.get("/api/lore/removed/{what}")
+    def lore_removed(request: Request, what: str):
+        if what not in REMOVED_BY:
+            raise HTTPException(404, "npcs, places or items")
+        require(request, REMOVED_BY[what], "see the names taken off")
+        return {"removed": lore.removed(what)}
+
+    @app.post("/api/lore/removed/{what}/{n}")
+    def lore_allow(request: Request, what: str, n: int, req: AllowAgain):
+        if what not in REMOVED_BY:
+            raise HTTPException(404, "npcs, places or items")
+        require(request, REMOVED_BY[what], "let a name taken off back")
+        try:
+            lore.allow_again(what, n, req.name)
+        except KeyError as exc:
+            raise HTTPException(404, "it isn't on the list any more") from exc
+        return {"removed": lore.removed(what)}
 
     @app.post("/api/chat")
     def chat(request: Request, req: ChatRequest):

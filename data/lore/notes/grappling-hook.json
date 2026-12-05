@@ -1,0 +1,26 @@
+{
+ "note": "grappling-hook",
+ "topic": "Item",
+ "title": "grappling hook",
+ "text": "A hook attached to a rope used for climbing or grabbing things from a distance.",
+ "aliases": [],
+ "kind": "wondrous item",
+ "got": "",
+ "seen": [
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 19, part 1 (2026-11-21)",
+   "at": 16142.724,
+   "clock": "04:29:02",
+   "what": "Thalion asks if he can use his grappling hook to grab the floating item.",
+   "quote": "can I use my grappling hook to fucking grab this shit or no",
+   "looks": "",
+   "detail": 0,
+   "holder": "Thalion",
+   "got": ""
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-05"
+}

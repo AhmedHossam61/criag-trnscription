@@ -269,7 +269,7 @@ def test_finding_npcs_in_sessions_resumes_and_keeps_edits(lore_archive):
     assert {n["id"] for n in engine.lore.npcs()} == {"thorin"}                     # reading it again doesn't bring it back
     other = {"id": "another-session", "title": "Another session"}
     raw = {"name": "The one-eyed innkeeper", "who": "Runs another inn."}
-    assert engine.lore.add_sighting(raw, other, [{"start_s": 3.0}]) == "new"        # elsewhere it can be an NPC
+    assert engine.lore.add_sighting(raw, other, [{"start_s": 3.0}]) is None         # nor does any other session
 
     # what the players write as a character's one line reaches the roster the LLM reads
     engine.lore.suggest("character", "vaelor", {"title": "Goliath barbarian"}, "Ahmed")
@@ -357,7 +357,7 @@ def test_finding_places_in_sessions(lore_archive):
     find_places(engine, redo=True)
     assert lore.find_place("The Old Mill") is None                                    # not brought back
     other = {"id": "another-session", "title": "Another session"}
-    assert lore.add_place({"name": "Old Mill", "what": "A real mill."}, other, [{"start_s": 3.0}]) == "new"
+    assert lore.add_place({"name": "Old Mill", "what": "A real mill."}, other, [{"start_s": 3.0}]) is None   # nor any other session
 
     # one place found under two names
     assert seif.post("/api/lore/notes/the-silver-inn/merge", json={"into": "solania"}).status_code == 403

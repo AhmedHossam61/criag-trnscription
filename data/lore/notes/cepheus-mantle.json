@@ -2,23 +2,25 @@
  "note": "cepheus-mantle",
  "topic": "Item",
  "title": "Cepheus Mantle",
- "text": "A shiny ivory-white robe with delicate golden embroidery that provides primordial resilience, bonus healing, and special restorative touches.",
+ "text": "A shiny ivory white robe with delicate golden embroidery and primordial resilience properties that Thalion wakes up wearing.",
  "aliases": [],
- "kind": "robe",
+ "kind": "wondrous item",
+ "got": "found",
  "seen": [
   {
    "session": "v3owGZBtlLQA",
    "session_title": "Session 19, part 1 (2026-11-21)",
    "at": 21451.239,
    "clock": "05:57:31",
-   "what": "Thalion wakes up wearing it on his shoulder after the trial.",
-   "quote": "Cepheus Cepheus Cepheus Mantle appearance the Mantle is ivory white with delicate golden embroidery along its edges its fabric feels unusually warm and faint gold threads occasionally shimmer across its surface",
-   "looks": "Ivory white with delicate golden embroidery along its edges, unusually warm fabric, faint gold threads occasionally shimmering across its surface.",
+   "what": "Thalion receives and wears the mantle after waking up from the trial.",
+   "quote": "Thalion will wake up and on his shoulder أو يعني on him he will be wearing a shiny robe Cepheus Cepheus Cepheus Mantle",
+   "looks": "Ivory white with delicate golden embroidery along its edges, unusual warmth, faint gold threads occasionally shimmering across its surface.",
    "detail": 3,
-   "holder": "Thalion"
+   "holder": "Thalion",
+   "got": "found"
   }
  ],
  "found": true,
  "by": "",
- "added": "2026-12-04"
+ "added": "2026-12-05"
 }

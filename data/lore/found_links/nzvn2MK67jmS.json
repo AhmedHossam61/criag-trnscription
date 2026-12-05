@@ -1,0 +1,9 @@
+{
+ "session": "nzvn2MK67jmS",
+ "transcript_sha256": "cc7d08f5a6648b7ec2b0ea5e2a5fe366fad97f01ac90f3dcf3a48093fab44a69",
+ "batch_words": 6000,
+ "batches_done": 5,
+ "batches_total": 5,
+ "model": "gemini-flash-lite-latest (1922 calls left today)",
+ "extracted": "2026-12-05 14:58"
+}

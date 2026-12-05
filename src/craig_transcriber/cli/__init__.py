@@ -2,7 +2,7 @@
 `scribe` -- one command for the whole project.
 
     scribe update    everything after a session, in one command: transcribe, correct,
-                     find the rules, NPCs, places and items, read the stories, and index
+                     find the rules, NPCs, places, items and the links between them, read the stories, and index
     scribe craig     transcribe a Craig Bot recording (one track per player)
     scribe phone     transcribe one mixed recording (phone, Zoom), or --enroll voices
     scribe correct   fix misheard lines with Gemini, listening to the audio
@@ -12,6 +12,7 @@
     scribe npcs      finding the NPCs the party has met in the session transcripts
     scribe places    finding the places the party has been or heard of in the transcripts
     scribe items     finding the items the party has found, been given, used or lost
+    scribe links     the links between the party, NPCs, places and items (who carries, guards what)
     scribe stories   reading each character's story for their timeline and the people in it
     scribe levels    the party's classes and levels, read once from the sheets
     scribe recaps    a "Previously on..." for each session, for the site's Home
@@ -37,6 +38,7 @@ COMMANDS = {
     "npcs": "craig_transcriber.cli.npcs",
     "places": "craig_transcriber.cli.places",
     "items": "craig_transcriber.cli.items",
+    "links": "craig_transcriber.cli.links",
     "stories": "craig_transcriber.cli.stories",
     "levels": "craig_transcriber.cli.levels",
     "recaps": "craig_transcriber.cli.recaps",

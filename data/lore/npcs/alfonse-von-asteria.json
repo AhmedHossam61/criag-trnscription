@@ -6,11 +6,24 @@
   "الفونز",
   "الفونس",
   "The old man",
-  "الرجل العجوز"
+  "الرجل العجوز",
+  "الفونس فون استوريا"
  ],
  "summary": "An elderly wizard living alone in Sweet Gallows and the last surviving member of the noble von Asteria family.",
  "details": "",
  "seen": [
+  {
+   "session": "notes-4",
+   "session_title": "Session 4",
+   "at": null,
+   "clock": "",
+   "notes": "Notes for session 4",
+   "what": "He is revealed to be the old man the party met, and the notes detail his family's history and the failed ritual involving shards and Valthoraak.",
+   "quote": "الراجل من عيلة استوريا و انا كشفته و الراجل اسمه الفونس فون استوريا و هو اخر البلود لاين الملعون دا",
+   "looks": "",
+   "detail": 2,
+   "who": "The last surviving member of the cursed von Asteria bloodline who hid in sweet gallows."
+  },
   {
    "session": "nzvn2MK67jmS",
    "session_title": "Session 2026-07-04 (nzvn2MK67jmS)",
@@ -49,12 +62,14 @@
   },
   {
    "session": "v3owGZBtlLQA",
-   "session_title": "Session 2026-11-21 (v3owGZBtlLQA)",
+   "session_title": "Session 19, part 1 (2026-11-21)",
    "at": 8803.219,
    "clock": "02:26:43",
-   "who": "The old man living alone in a house in the outskirts of sweet gallows, the last member alive of the von asteria family.",
-   "what": "He is mentioned by the group.",
-   "quote": "الفونز"
+   "what": "VAKT talks to Alfonse von Asteria, an elderly wizard living in Sweet Gallows, to gather information and information about the echo shards.",
+   "quote": "يعني أنت ما عندكش معلومات كفاية",
+   "looks": "An elderly wizard living alone.",
+   "detail": 1,
+   "who": "An elderly wizard living alone in Sweet Gallows and the last surviving member of the noble von Asteria family."
   }
  ],
  "found": true,

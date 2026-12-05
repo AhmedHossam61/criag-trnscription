@@ -9,6 +9,18 @@
  "details": "",
  "seen": [
   {
+   "session": "notes-1",
+   "session_title": "Session 1",
+   "at": null,
+   "clock": "",
+   "notes": "Session 1 - 2026-06-01",
+   "what": "He is involved in a quarrel with a passenger at the bar and later talks with Arnok in a corridor before meeting Thalion and Lord Riven Blackthorn.",
+   "quote": "Vergil became involved in a quarrel with a passenger in the bar because he hates Tieflings.",
+   "looks": "",
+   "detail": 1,
+   "who": "A tiefling who got into a quarrel with a passenger in the bar because the passenger hates tieflings, and later met Arnok in a corridor."
+  },
+  {
    "session": "5oTKajQzwGEm",
    "session_title": "Session 2026-10-24 (5oTKajQzwGEm)",
    "at": 16799.024,
@@ -16,15 +28,6 @@
    "who": "A tiefling from the cruiser, as identified in the campaign glossary.",
    "what": "The Dungeon Master identifies him by name, saying 'Bravo, that's Vergil.'",
    "quote": "برافو، ده مرجل"
-  },
-  {
-   "session": "v3owGZBtlLQA",
-   "session_title": "Session 2026-11-21 (v3owGZBtlLQA)",
-   "at": 8803.219,
-   "clock": "02:26:43",
-   "who": "The tiefling from the cruiser.",
-   "what": "He is referenced in the session.",
-   "quote": "مرجل"
   }
  ],
  "found": true,

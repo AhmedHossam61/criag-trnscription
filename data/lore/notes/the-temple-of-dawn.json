@@ -47,33 +47,41 @@
   {
    "session": "v3owGZBtlLQA",
    "session_title": "Session 19, part 1 (2026-11-21)",
-   "at": 8486.424,
-   "clock": "02:21:26",
-   "been": false,
-   "what": "The party asks Hareedy about it, and he warns them not to go because explorers lose their drive and spirit there.",
-   "quote": "احنا رايحين على المعبد. كان اسمه Temple of Tone. اه تعرف حاجة عنه؟"
+   "at": 8178.263,
+   "clock": "02:16:18",
+   "what": "The party discusses visiting it, and Master Hareedy warns them against going there.",
+   "quote": "المعبد. كان اسمه Temple of Tone. اه تعرف حاجة عنه؟",
+   "looks": "Ancient ruins that are not normal, where people feel as if they saw death.",
+   "detail": 2,
+   "been": false
   },
   {
    "session": "v3owGZBtlLQA",
    "session_title": "Session 19, part 1 (2026-11-21)",
    "at": 9588.604,
    "clock": "02:39:48",
-   "been": true,
-   "what": "The party travels to the temple, explores its ruins, sets an alarm, and attempts to solve the altar's puzzle before sleeping.",
-   "quote": "يلا على الـ Temple of Dawn"
+   "what": "The party arrives here around sunset, investigates the altar and ruins, sets up camp, and rests for the night while Arnok prays.",
+   "quote": "يلا على الـ Temple of Dawn",
+   "looks": "It's a very large ruin built on a mountain slope that doesn't feel crumbling despite its ancient historical appearance. As they approach, there are signs of past campfires and small sacks, with absolute silence cutting through the area and a faint trace of celestial magic all around.",
+   "detail": 3,
+   "been": true
   },
   {
    "session": "v3owGZBtlLQA",
    "session_title": "Session 19, part 1 (2026-11-21)",
-   "at": 21424.364,
-   "clock": "05:57:04",
-   "been": true,
-   "what": "The party comes back to the temple where they find themselves on the verge of death and wake up.",
-   "quote": "you you all come back to the temple that there is seven oh"
+   "at": 21391.844,
+   "clock": "05:56:31",
+   "what": "The party wakes back up here at the end of the trial after the old man intervenes and Cronovile's test concludes.",
+   "quote": "you you all come back to the temple that there is seven oh",
+   "looks": "",
+   "detail": 1,
+   "been": true
   }
  ],
  "aliases": [
   "don",
-  "Temple of Tone"
+  "Temple of Tone",
+  "الـ temple",
+  "الtemple"
  ]
 }

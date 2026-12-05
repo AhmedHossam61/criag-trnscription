@@ -10,6 +10,18 @@
  "kind": "village",
  "seen": [
   {
+   "session": "notes-4",
+   "session_title": "Session 4",
+   "at": null,
+   "clock": "",
+   "notes": "Notes for session 4",
+   "what": "Alfonse von Asteria is hiding here, and Jonathan is the delivery guy in the village.",
+   "quote": "Sweet gallows, a village in the south west of Danafor",
+   "looks": "",
+   "detail": 1,
+   "been": false
+  },
+  {
    "session": "undated-session",
    "session_title": "Session undated-session",
    "at": 20141.503,
@@ -53,15 +65,6 @@
    "been": true,
    "what": "The party talks about entering the village at night to avoid suspicion and visiting places like Gil's location.",
    "quote": "انا هخش القرية اجيب وقل يا باشا وانا مش عارف حاجة في القرية ده هي"
-  },
-  {
-   "session": "v3owGZBtlLQA",
-   "session_title": "Session 19, part 1 (2026-11-21)",
-   "at": 5783.624,
-   "clock": "01:36:23",
-   "been": true,
-   "what": "The party spends the night here in the tavern, working and resting before morning.",
-   "quote": "أنتوا تروحوا تناموا عامة"
   }
  ],
  "found": true,

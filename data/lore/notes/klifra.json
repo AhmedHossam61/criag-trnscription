@@ -6,10 +6,23 @@
  "aliases": [
   "كليفرا",
   "كليفره",
-  "جايدي"
+  "جايدي",
+  "Kalifra"
  ],
  "kind": "village",
  "seen": [
+  {
+   "session": "notes-2",
+   "session_title": "Session 2",
+   "at": null,
+   "clock": "",
+   "notes": "Session 2",
+   "what": "Arnok slept near a well, a man was pushed down and threatened to report them to the mayor, Ge'eady sneaked out to warn the party that guards are searching for them and that an orc lord is deep in the woods, and the party rented horses here to leave for Danafor.",
+   "quote": "The party had a peaceful night in the inn after beating the orc camp, while Arnok slept near a well in the village of Village of Kalifra.",
+   "looks": "A village with an inn, a well, and woods nearby.",
+   "detail": 2,
+   "been": true
+  },
   {
    "session": "undated-session",
    "session_title": "Session undated-session",
@@ -67,20 +80,46 @@
   {
    "session": "v3owGZBtlLQA",
    "session_title": "Session 19, part 1 (2026-11-21)",
+   "at": 184.199,
+   "clock": "00:03:04",
+   "what": "Mentioned as being close to Solenia.",
+   "quote": "Solenya جنب القرية بتاعتي",
+   "looks": "",
+   "detail": 0,
+   "been": false
+  },
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 19, part 1 (2026-11-21)",
+   "at": 4810.084,
+   "clock": "01:20:10",
+   "what": "Thalion asks how far Klifra is from their current location.",
+   "quote": "أنا بعد بعد كليفرا عن الموضوع ده قد إيه",
+   "looks": "",
+   "detail": 1,
+   "been": false
+  },
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 19, part 1 (2026-11-21)",
    "at": 7683.084,
    "clock": "02:08:03",
-   "been": false,
-   "what": "Thalion tells Hareedy to direct anyone with job requests for VAKT to their base in Ge'eady's house in Klifra.",
-   "quote": "قرية كليفرا في البيت بتاع جعيدي صاحب البار اللي هناك"
+   "what": "Thalion tells Hareedy to direct people with jobs and requests to their base here.",
+   "quote": "قرية كليفرا في البيت بتاع جعيدي صاحب البار اللي هناك.",
+   "looks": "",
+   "detail": 1,
+   "been": false
   },
   {
    "session": "v3owGZBtlLQA",
    "session_title": "Session 19, part 1 (2026-11-21)",
    "at": 8871.963,
    "clock": "02:27:51",
-   "been": false,
-   "what": "Vaylor mentions that greed exists even here in Klifra.",
-   "quote": "ده جشع التجار حتى هنا موجود في كليفرا."
+   "what": "Vaylor mentions the merchant greed existing even here in Klifra.",
+   "quote": "ده جشع التجار حتى هنا موجود في كليفرا",
+   "looks": "",
+   "detail": 0,
+   "been": false
   }
  ],
  "found": true,

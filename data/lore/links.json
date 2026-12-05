@@ -1,0 +1,1227 @@
+{
+ "links": [
+  {
+   "id": "k-37749eca",
+   "from": "npc:elena",
+   "to": "place:kingdom-of-eldrathor",
+   "says": "comes from",
+   "seen": [
+    {
+     "session": "notes-1",
+     "session_title": "Session 1",
+     "at": null,
+     "clock": "",
+     "notes": "Session 1 - 2026-06-01",
+     "what": "Elena leaves the ship very fast like a shadow.",
+     "quote": "Elena leaves the ship very fast like a shadow only Vaelor and Zhema notice."
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-05"
+  },
+  {
+   "id": "k-2e283dbd",
+   "from": "npc:ge-eady",
+   "to": "place:klifra",
+   "says": "lives in",
+   "seen": [
+    {
+     "session": "notes-1",
+     "session_title": "Session 1",
+     "at": null,
+     "clock": "",
+     "notes": "Session 1 - 2026-06-01",
+     "what": "The bartender of the village of Klifra is Gaeedy.",
+     "quote": "The bartender of this village named Gaeedy"
+    },
+    {
+     "session": "undated-session",
+     "session_title": "Session 12",
+     "at": 1313.364,
+     "clock": "00:21:53",
+     "what": "Ge'eady owns a tavern and lives or operates in Klifra.",
+     "quote": "على سبيل المثال اللي عرفه اعتقد جعادي عنده بيت كبير شويه وممكن ي"
+    },
+    {
+     "session": "AqliOggnsXbo",
+     "session_title": "Session 2026-08-29",
+     "at": 2940.884,
+     "clock": "00:49:00",
+     "what": "Ge'eady is in Klifra at the tavern.",
+     "quote": "رايتي انت داخل على جايدي تاورن بتاعه"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-05"
+  },
+  {
+   "id": "k-27f27086",
+   "from": "npc:aurelius",
+   "to": "npc:jenkins",
+   "says": "is the brother of",
+   "seen": [
+    {
+     "session": "notes-2",
+     "session_title": "Session 2",
+     "at": null,
+     "clock": "",
+     "notes": "Session 2",
+     "what": "Old man Jenkin had two sons Aurelias a second grade knight in the Echo Knights, and Malakar which is more troublesome and he's also a knight.",
+     "quote": "Old man Jenkin had two sons Aurelias a second grade knight in the Echo Knights, and Malakar which is more troublesome and he's also a knight."
+    },
+    {
+     "session": "undated-session",
+     "session_title": "Session 12",
+     "at": 5661.883,
+     "clock": "01:34:21",
+     "what": "Aurelias is the brother of Malachar, and both are sons of Jenkins.",
+     "quote": "خلاص هو الجنكيز ما جابش غير اتنين وريليون وهلاكو"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-05"
+  },
+  {
+   "id": "k-870ec178",
+   "from": "npc:malachar",
+   "to": "npc:jenkins",
+   "says": "is the brother of",
+   "seen": [
+    {
+     "session": "notes-2",
+     "session_title": "Session 2",
+     "at": null,
+     "clock": "",
+     "notes": "Session 2",
+     "what": "Old man Jenkin had two sons Aurelias a second grade knight in the Echo Knights, and Malakar which is more troublesome and he's also a knight.",
+     "quote": "Old man Jenkin had two sons Aurelias a second grade knight in the Echo Knights, and Malakar which is more troublesome and he's also a knight."
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-05"
+  },
+  {
+   "id": "k-1d9c07aa",
+   "from": "npc:jonathan",
+   "to": "place:sweet-gallows",
+   "says": "lives in",
+   "seen": [
+    {
+     "session": "notes-4",
+     "session_title": "Session 4",
+     "at": null,
+     "clock": "",
+     "notes": "Notes for session 4",
+     "what": "Jonathan is the postal delivery guy in the village of Sweet Gallows.",
+     "quote": "جوناثون دا ساعي البريد ف القرية و جاك الكبير عنده ابن صغير"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-05"
+  },
+  {
+   "id": "k-13ae1065",
+   "from": "npc:alfonse-von-asteria",
+   "to": "place:sweet-gallows",
+   "says": "hides in",
+   "seen": [
+    {
+     "session": "notes-4",
+     "session_title": "Session 4",
+     "at": null,
+     "clock": "",
+     "notes": "Notes for session 4",
+     "what": "Alfonse von Asteria is hiding in Sweet Gallows.",
+     "quote": "هو هرب من المملكة و قرر يدور علي مكان محدش يعرف مكانه عشان كدا مستخبي ف سويت جالوز"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-05"
+  },
+  {
+   "id": "k-9d97c013",
+   "from": "place:klifra",
+   "to": "npc:ge-eady",
+   "says": "guards",
+   "seen": [
+    {
+     "session": "undated-session",
+     "session_title": "Session 12",
+     "at": 442.065,
+     "clock": "00:07:22",
+     "what": "The transcript mentions Ge'eady's bar and Ge'eady being in Klifra.",
+     "quote": "لكن انا ممكن انصحك انك تقعد مع الشخص ده في البار بتاع جايدي"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-05"
+  },
+  {
+   "id": "k-749c4ee9",
+   "from": "pc:thalion",
+   "to": "npc:starsh",
+   "says": "is a friend of",
+   "seen": [
+    {
+     "session": "undated-session",
+     "session_title": "Session 12",
+     "at": 585.803,
+     "clock": "00:09:45",
+     "what": "Thalion talks and makes acquaintance with starsh at the tavern.",
+     "quote": "اتشرفت بمعرفتك يا starsh"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-05"
+  },
+  {
+   "id": "k-cf80afb8",
+   "from": "pc:thalion",
+   "to": "npc:ge-eady",
+   "says": "is a friend of",
+   "seen": [
+    {
+     "session": "undated-session",
+     "session_title": "Session 12",
+     "at": 2481.739,
+     "clock": "00:41:21",
+     "what": "Thalion goes to visit Ge'eady at his bar in Klifra.",
+     "quote": "اه لو استا ستاليون اخبارك"
+    },
+    {
+     "session": "AqliOggnsXbo",
+     "session_title": "Session 2026-08-29",
+     "at": 2944.513,
+     "clock": "00:49:04",
+     "what": "Thalion greets Ge'eady at the tavern.",
+     "quote": "جايدي صباح الخير"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-05"
+  },
+  {
+   "id": "k-8f754628",
+   "from": "npc:aurelius",
+   "to": "npc:malachar",
+   "says": "is the brother of",
+   "seen": [
+    {
+     "session": "undated-session",
+     "session_title": "Session 12",
+     "at": 5661.883,
+     "clock": "01:34:21",
+     "what": "Aurelias and Malachar are brothers, sons of Jenkins.",
+     "quote": "أخو أخو شقي من متنك اللي ما بيحبش يشتغل طلع أخو"
+    },
+    {
+     "session": "undated-session",
+     "session_title": "Session 12",
+     "at": 7361.239,
+     "clock": "02:02:41",
+     "what": "Aurelias is stated to be the brother of Malachar.",
+     "quote": "أوريولوس طلع أخو ملكار"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-05"
+  },
+  {
+   "id": "k-d9637bdc",
+   "from": "npc:aurelius",
+   "to": "npc:jenkins",
+   "says": "is a member of",
+   "seen": [
+    {
+     "session": "undated-session",
+     "session_title": "Session 12",
+     "at": 7361.239,
+     "clock": "02:02:41",
+     "what": "Aurelias is the son of Jenkins.",
+     "quote": "أوريولوس طلع أخو ملكار ابن الحاج جينكنز"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-05"
+  },
+  {
+   "id": "k-9818865c",
+   "from": "npc:chris",
+   "to": "npc:hareedy",
+   "says": "serves",
+   "seen": [
+    {
+     "session": "undated-session",
+     "session_title": "Session 12",
+     "at": 13947.664,
+     "clock": "03:52:27",
+     "what": "Chris serves as Hareedy's right hand man and employee at his shop.",
+     "quote": "برضه يعتبر صبي بتاع المعلم هاري دي"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-05"
+  },
+  {
+   "id": "k-46be650d",
+   "from": "npc:otto",
+   "to": "npc:hareedy",
+   "says": "serves",
+   "seen": [
+    {
+     "session": "undated-session",
+     "session_title": "Session 12",
+     "at": 13720.623,
+     "clock": "03:48:40",
+     "what": "Otto works as a helper in Hareedy's shop.",
+     "quote": "أنا اسمي اطه"
+    },
+    {
+     "session": "nzvn2MK67jmS",
+     "session_title": "Session 2026-07-04",
+     "at": 2375.94,
+     "clock": "00:39:35",
+     "what": "Otto is an employee of Hareedy.",
+     "quote": "ناخد اوتو واتجار ونرجع ونشوف هاريدي"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-05"
+  },
+  {
+   "id": "k-0384cc44",
+   "from": "pc:kael",
+   "to": "pc:hasaneen",
+   "says": "carries",
+   "seen": [
+    {
+     "session": "undated-session",
+     "session_title": "Session 12",
+     "at": 20232.823,
+     "clock": "05:37:12",
+     "what": "Kael carries Hasaneen while moving away from the area.",
+     "quote": "هشيل حسنين تمام اتحرك ال 30 feet بتوعي"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-05"
+  },
+  {
+   "id": "k-ccf41034",
+   "from": "npc:gaffar",
+   "to": "pc:thalion",
+   "says": "is in",
+   "seen": [
+    {
+     "session": "2026-06-27",
+     "session_title": "Session 2026-06-27",
+     "at": 2950.2,
+     "clock": "00:49:10",
+     "what": "Gaffar descends to Thalion's shoulder to warn him of danger ahead.",
+     "quote": "بينزل بسرعة على كتف ثيليون ويبدأ انه هو يشد في شعره كأنه بينبهه الحاجة قدام"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-05"
+  },
+  {
+   "id": "k-61d4d252",
+   "from": "pc:hasaneen",
+   "to": "pc:vaelor",
+   "says": "serves",
+   "seen": [
+    {
+     "session": "2026-06-27",
+     "session_title": "Session 2026-06-27",
+     "at": 2950.2,
+     "clock": "00:49:10",
+     "what": "Hasaneen leans on Vaelor and pulls his clothes.",
+     "quote": "حسنين بيميل على فيلور وبيشده من هدومه اللي هو ينزله وكده"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-05"
+  },
+  {
+   "id": "k-ae2838b6",
+   "from": "pc:hasaneen",
+   "to": "npc:disfigured-human",
+   "says": "guards",
+   "seen": [
+    {
+     "session": "2026-06-27",
+     "session_title": "Session 2026-06-27",
+     "at": 21145.0,
+     "clock": "05:52:25",
+     "what": "Hasaneen hits the Disfigured Human on the face with a tree branch and knocks him out.",
+     "quote": "حسنين بيجي بخصن شجرة ومخابط الـ Disfigured Human على وشه وبيغم عليه"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-05"
+  },
+  {
+   "id": "k-309f8061",
+   "from": "pc:vaelor",
+   "to": "npc:dharak",
+   "says": "serves",
+   "seen": [
+    {
+     "session": "2026-06-27",
+     "session_title": "Session 2026-06-27",
+     "at": 23651.4,
+     "clock": "06:34:11",
+     "what": "Vaelor is the disciple of Dharak.",
+     "quote": "Vaelor (The Fallen Sovereign and the disciple of Dharak)"
+    },
+    {
+     "session": "5oTKajQzwGEm",
+     "session_title": "Session 2026-10-24",
+     "at": 0.0,
+     "clock": "00:00:00",
+     "what": "Vaelor is a disciple and follower of Dharak.",
+     "quote": "Vaelor (The Fallen Sovereign and the disciple of Dharak)"
+    },
+    {
+     "session": "v3owGZBtlLQA",
+     "session_title": "Session 19, part 1 (2026-11-21)",
+     "at": 687.539,
+     "clock": "00:11:27",
+     "what": "Vaelor is explicitly mentioned as the disciple of Dharak and part of his cult.",
+     "quote": "أنتَ عارف إن أنا جديد في الـ cult بتاع Dark"
+    },
+    {
+     "session": "v3owGZBtlLQA",
+     "session_title": "Session 19, part 1 (2026-11-21)",
+     "at": 8810.459,
+     "clock": "02:26:50",
+     "what": "Vaelor is the disciple of Dharak.",
+     "quote": "disciple of Dharak"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-05"
+  },
+  {
+   "id": "k-d914abdb",
+   "from": "pc:kael",
+   "to": "npc:falorak",
+   "says": "is an enemy of",
+   "seen": [
+    {
+     "session": "2026-06-27",
+     "session_title": "Session 2026-06-27",
+     "at": 23651.4,
+     "clock": "06:34:11",
+     "what": "Kael is part of the party facing Valthoraak as the BBEG.",
+     "quote": "Valthoraak, the BBEG (probably)"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-05"
+  },
+  {
+   "id": "k-924e22da",
+   "from": "pc:kael",
+   "to": "item:echo-shard",
+   "says": "owns",
+   "seen": [
+    {
+     "session": "2026-06-27",
+     "session_title": "Session 2026-06-27",
+     "at": 28979.2,
+     "clock": "08:02:59",
+     "what": "Kael carries the amulet and items.",
+     "quote": "الاميوليت في الانفنتوري بتاع كيل"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-05"
+  },
+  {
+   "id": "k-53cb37f2",
+   "from": "pc:hasaneen",
+   "to": "item:gold",
+   "says": "carries",
+   "seen": [
+    {
+     "session": "2026-06-27",
+     "session_title": "Session 2026-06-27",
+     "at": 26747.2,
+     "clock": "07:25:47",
+     "what": "Hasaneen carries gold he brought back.",
+     "quote": "حسن ام بيطلع جاري وبيعرف يخرج وفيه في ايده دهب"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-05"
+  },
+  {
+   "id": "k-a34d905b",
+   "from": "pc:vaelor",
+   "to": "npc:mimic",
+   "says": "fought",
+   "seen": [
+    {
+     "session": "2026-06-27",
+     "session_title": "Session 2026-06-27",
+     "at": 31435.2,
+     "clock": "08:43:55",
+     "what": "Vaelor fought the Mimic and fell unconscious.",
+     "quote": "As you open the chest. الـ chest بيطلع منه صوت صويت عالي. و بيبرز منه اسنان"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-05"
+  },
+  {
+   "id": "k-3dcfe584",
+   "from": "pc:kael",
+   "to": "pc:vaelor",
+   "says": "is a friend of",
+   "seen": [
+    {
+     "session": "2026-06-27",
+     "session_title": "Session 2026-06-27",
+     "at": 29216.0,
+     "clock": "08:06:56",
+     "what": "Kael and Vaelor are party members exploring the rooms together.",
+     "quote": "نفعل. خلاص لو انت مش هتخش ممكن اخش يعني يبقى تلاتة."
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-05"
+  },
+  {
+   "id": "k-d3ae3f8a",
+   "from": "pc:thalion",
+   "to": "pc:kael",
+   "says": "is a friend of",
+   "seen": [
+    {
+     "session": "2026-06-27",
+     "session_title": "Session 2026-06-27",
+     "at": 29605.0,
+     "clock": "08:13:25",
+     "what": "Thalion asks Kael to check the statues and rooms for magic.",
+     "quote": "كايل كايل. اه ممكن تطلع انت وارنك كده. ممكن تطلع."
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-05"
+  },
+  {
+   "id": "k-3de9d0a9",
+   "from": "pc:arnok",
+   "to": "pc:thalion",
+   "says": "is a friend of",
+   "seen": [
+    {
+     "session": "2026-06-27",
+     "session_title": "Session 2026-06-27",
+     "at": 29882.4,
+     "clock": "08:18:02",
+     "what": "Arnok coordinates with Thalion regarding entering the rooms and ropes.",
+     "quote": "حازم يبقى ملفوف على الحبل جامد. وتفضل داخل"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-05"
+  },
+  {
+   "id": "k-0ac5f3d1",
+   "from": "pc:kael",
+   "to": "npc:warden",
+   "says": "fought",
+   "seen": [
+    {
+     "session": "2026-06-29",
+     "session_title": "Session 2026-06-29",
+     "at": 5993.0,
+     "clock": "01:39:53",
+     "what": "Kael fights the Warden and attacks it with lightning and witch bolt.",
+     "quote": "لكن انت الوقت الأرمور كله تشق من اللايتنينج بتاعك"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-05"
+  },
+  {
+   "id": "k-6e2084e4",
+   "from": "pc:arnok",
+   "to": "npc:warden",
+   "says": "fought",
+   "seen": [
+    {
+     "session": "2026-06-29",
+     "session_title": "Session 2026-06-29",
+     "at": 5963.0,
+     "clock": "01:39:23",
+     "what": "Arnok fights the Warden and deals damage to it.",
+     "quote": "الدمج اللي أرنوك عاملوا"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-05"
+  },
+  {
+   "id": "k-162544ef",
+   "from": "pc:thalion",
+   "to": "npc:warden",
+   "says": "fought",
+   "seen": [
+    {
+     "session": "2026-06-29",
+     "session_title": "Session 2026-06-29",
+     "at": 7354.0,
+     "clock": "02:02:34",
+     "what": "Thalion fights the Warden and casts spells during the encounter.",
+     "quote": "الكانتريب اوكي هعملها كده ماشي قدامه"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-05"
+  },
+  {
+   "id": "k-10ac3a69",
+   "from": "pc:vaelor",
+   "to": "npc:warden",
+   "says": "fought",
+   "seen": [
+    {
+     "session": "2026-06-29",
+     "session_title": "Session 2026-06-29",
+     "at": 7634.0,
+     "clock": "02:07:14",
+     "what": "Vaelor fights the Warden and uses dark energy against it.",
+     "quote": "هابدأ كده كفيلور أطلع كرة سودة من إيدي و داركي انرجي"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-05"
+  },
+  {
+   "id": "k-1042809e",
+   "from": "npc:gaffar",
+   "to": "pc:thalion",
+   "says": "belongs to",
+   "seen": [
+    {
+     "session": "2026-06-29",
+     "session_title": "Session 2026-06-29",
+     "at": 7244.0,
+     "clock": "02:00:44",
+     "what": "Gaffar is Thalion's owl familiar who rolls initiatives and participates in the encounter.",
+     "quote": "منيس جعفر. اه يرون ليه يا باشا ما يرونش ليه."
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-05"
+  },
+  {
+   "id": "k-b2bf5f4e",
+   "from": "npc:lord-riven",
+   "to": "npc:warden",
+   "says": "killed",
+   "seen": [
+    {
+     "session": "2026-06-29",
+     "session_title": "Session 2026-06-29",
+     "at": 9819.0,
+     "clock": "02:43:39",
+     "what": "Lord Riven's eldritch blast pierces the Warden's crystal shield, striking its core and causing it to fall down to its death.",
+     "quote": "الالدريت شبلست بتاع الورد ريفين بيبيرس الكريستال شيلد اللي بيحاوط الوردن وبيسترايك في الكور بتاعه الوردن بيبدأ ان هو يتحرق من جوة ويده الشمال بتبدأ تشقق وتتكسر بالكامل وبيفول داون تو هز ديث"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-05"
+  },
+  {
+   "id": "k-0f48149d",
+   "from": "npc:edgar",
+   "to": "npc:otto",
+   "says": "is a friend of",
+   "seen": [
+    {
+     "session": "nzvn2MK67jmS",
+     "session_title": "Session 2026-07-04",
+     "at": 2375.94,
+     "clock": "00:39:35",
+     "what": "Edgar and Otto are both employees of Hareedy found together at the camp.",
+     "quote": "ناخد اوتو واتجار ونرجع ونشوف هاريدي"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-05"
+  },
+  {
+   "id": "k-e71e3d11",
+   "from": "npc:edgar",
+   "to": "npc:hareedy",
+   "says": "serves",
+   "seen": [
+    {
+     "session": "nzvn2MK67jmS",
+     "session_title": "Session 2026-07-04",
+     "at": 2375.94,
+     "clock": "00:39:35",
+     "what": "Edgar is an employee of Hareedy.",
+     "quote": "ناخد اوتو واتجار ونرجع ونشوف هاريدي"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-05"
+  },
+  {
+   "id": "k-51ce0775",
+   "from": "npc:alfonse-von-asteria",
+   "to": "place:sweet-gallows",
+   "says": "lives in",
+   "seen": [
+    {
+     "session": "nzvn2MK67jmS",
+     "session_title": "Session 2026-07-04",
+     "at": 3890.48,
+     "clock": "01:04:50",
+     "what": "Alfonse von Asteria lives alone in his house in the outskirts of Sweet Gallows.",
+     "quote": "حابس نفسي في البيت ده"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-05"
+  },
+  {
+   "id": "k-30f94f74",
+   "from": "npc:chris",
+   "to": "place:danafor",
+   "says": "lives in",
+   "seen": [
+    {
+     "session": "nzvn2MK67jmS",
+     "session_title": "Session 2026-07-04",
+     "at": 6382.4,
+     "clock": "01:46:22",
+     "what": "Chris is in Danafor.",
+     "quote": "قارة دنافور"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-05"
+  },
+  {
+   "id": "k-840a23d5",
+   "from": "npc:hareedy",
+   "to": "npc:chris",
+   "says": "serves",
+   "seen": [
+    {
+     "session": "nzvn2MK67jmS",
+     "session_title": "Session 2026-07-04",
+     "at": 6443.46,
+     "clock": "01:47:23",
+     "what": "Chris is the master's subordinate.",
+     "quote": "رسالة جات من معلم لصاب بتاعه"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-05"
+  },
+  {
+   "id": "k-347ee4d3",
+   "from": "pc:arnok",
+   "to": "item:arnok-s-echo-shard",
+   "says": "carries",
+   "seen": [
+    {
+     "session": "nzvn2MK67jmS",
+     "session_title": "Session 2026-07-04",
+     "at": 6000.0,
+     "clock": "01:40:00",
+     "what": "Arnok has an echo shard.",
+     "quote": ""
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-05"
+  },
+  {
+   "id": "k-c440738d",
+   "from": "pc:thalion",
+   "to": "npc:fayt",
+   "says": "is a friend of",
+   "seen": [
+    {
+     "session": "AqliOggnsXbo",
+     "session_title": "Session 2026-08-29",
+     "at": 2222.904,
+     "clock": "00:37:02",
+     "what": "Thalion talks and dates with Lafayette in Klifra.",
+     "quote": "أطلع أكلم ستارش وهو هي مش حاسة أخليه يجيب الفطار على اللون"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-05"
+  },
+  {
+   "id": "k-27be4aa7",
+   "from": "npc:regulus",
+   "to": "npc:dharak",
+   "says": "serves",
+   "seen": [
+    {
+     "session": "5oTKajQzwGEm",
+     "session_title": "Session 2026-10-24",
+     "at": 0.0,
+     "clock": "00:00:00",
+     "what": "Regulus is the second disciple of Dharak.",
+     "quote": "Regulus (The second disciple of Dharak and a scholar)"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-05"
+  },
+  {
+   "id": "k-76f2a74d",
+   "from": "pc:thalion",
+   "to": "npc:gaffar",
+   "says": "carries",
+   "seen": [
+    {
+     "session": "5oTKajQzwGEm",
+     "session_title": "Session 2026-10-24",
+     "at": 5559.723,
+     "clock": "01:32:39",
+     "what": "Thalion carries Gaffar in his bag.",
+     "quote": "تطلع من ال bag of holding بتاعتي"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-05"
+  },
+  {
+   "id": "k-005abc94",
+   "from": "npc:the-battlemaster",
+   "to": "npc:shiva",
+   "says": "follows",
+   "seen": [
+    {
+     "session": "5oTKajQzwGEm",
+     "session_title": "Session 2026-10-24",
+     "at": 4453.563,
+     "clock": "01:14:13",
+     "what": "The BattleMaster follows Shiva's teachings.",
+     "quote": "اللقمة اللي بتمثل تعليم شيفا"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-05"
+  },
+  {
+   "id": "k-f121655a",
+   "from": "pc:thalion",
+   "to": "npc:weasel",
+   "says": "commands",
+   "seen": [
+    {
+     "session": "5oTKajQzwGEm",
+     "session_title": "Session 2026-10-24",
+     "at": 7621.544,
+     "clock": "02:07:01",
+     "what": "Thalion mentally communicates with the weasel and gives it orders.",
+     "quote": "بتل باثيكلي بتكلم مع تيمون وماشي وبحاول اوصل له"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-05"
+  },
+  {
+   "id": "k-7a0be12e",
+   "from": "npc:placcido",
+   "to": "place:the-veiled-horizon",
+   "says": "leads",
+   "seen": [
+    {
+     "session": "5oTKajQzwGEm",
+     "session_title": "Session 2026-10-24",
+     "at": 8873.705,
+     "clock": "02:27:53",
+     "what": "Placcido is the Archmage and leader of the Veiled Horizon, hosting the party at their headquarters.",
+     "quote": "المقر او الheadquarters الmin quarters بتاع الveld horizon"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-05"
+  },
+  {
+   "id": "k-dc8b373b",
+   "from": "pc:kael",
+   "to": "place:klifra",
+   "says": "comes from",
+   "seen": [
+    {
+     "session": "v3owGZBtlLQA",
+     "session_title": "Session 19, part 1 (2026-11-21)",
+     "at": 184.199,
+     "clock": "00:03:04",
+     "what": "The transcript mentions Klifra as Thalion's village near Solenya.",
+     "quote": "Solenya جنب القرية بتاعتي"
+    },
+    {
+     "session": "v3owGZBtlLQA",
+     "session_title": "Session 19, part 1 (2026-11-21)",
+     "at": 8810.459,
+     "clock": "02:26:50",
+     "what": "Kael is a Bladesinger of House Veyron from Klifra.",
+     "quote": "Bladesinger of House Veyron"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-05"
+  },
+  {
+   "id": "k-5aa765b2",
+   "from": "pc:ronald-raddish",
+   "to": "npc:dharak",
+   "says": "serves",
+   "seen": [
+    {
+     "session": "v3owGZBtlLQA",
+     "session_title": "Session 19, part 1 (2026-11-21)",
+     "at": 3715.273,
+     "clock": "01:01:55",
+     "what": "Ronald Raddish casts a spell using a pendant of Dharak.",
+     "quote": "بتاع بطيخة درك and will cast cure wounds on you"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-05"
+  },
+  {
+   "id": "k-e96cc60f",
+   "from": "pc:kael",
+   "to": "npc:hareedy",
+   "says": "lives in",
+   "seen": [
+    {
+     "session": "v3owGZBtlLQA",
+     "session_title": "Session 19, part 1 (2026-11-21)",
+     "at": 4756.503,
+     "clock": "01:19:16",
+     "what": "Kael plans to visit Hariri when arriving in Danafor.",
+     "quote": "أنا أول ما أوصل هروح لـ Hariri يعني اه أول وجهة ليا تكون Hariri في الـ"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-05"
+  },
+  {
+   "id": "k-820b3e02",
+   "from": "npc:hareedy",
+   "to": "place:danafor",
+   "says": "lives in",
+   "seen": [
+    {
+     "session": "v3owGZBtlLQA",
+     "session_title": "Session 19, part 1 (2026-11-21)",
+     "at": 7027.499,
+     "clock": "01:57:07",
+     "what": "Hareedy is in Danafor where the party visits his shop.",
+     "quote": "أنتو شايفين إن على غير المعتاد أو يعني على غير ما أتوا متعودين مفيش carriages خالص حوالين المحل الـ carriage بتاعت التجارة بتاعته كلها مش موجودة"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-05"
+  },
+  {
+   "id": "k-c39238d4",
+   "from": "npc:abo-el-wafa",
+   "to": "npc:hareedy",
+   "says": "serves",
+   "seen": [
+    {
+     "session": "v3owGZBtlLQA",
+     "session_title": "Session 19, part 1 (2026-11-21)",
+     "at": 7050.449,
+     "clock": "01:57:30",
+     "what": "Abo-el Wafa works as the assistant for Hareedy at his shop.",
+     "quote": "والمساعد الهزيل بتاعه قاعد قاعد في المقدمة بيتكلم مع بعض الناس واضح إن هما زباين"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-05"
+  },
+  {
+   "id": "k-a321c50d",
+   "from": "pc:kael",
+   "to": "npc:hareedy",
+   "says": "gave",
+   "seen": [
+    {
+     "session": "v3owGZBtlLQA",
+     "session_title": "Session 19, part 1 (2026-11-21)",
+     "at": 6992.143,
+     "clock": "01:56:32",
+     "what": "Kael previously gave an emblem to Hareedy to sell.",
+     "quote": "أنا هروح لـ Haridi برضه أشوف البتاعة اللي كنت مديها له دي الemblem of shields"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-05"
+  },
+  {
+   "id": "k-eca009ce",
+   "from": "pc:thalion",
+   "to": "npc:ge-eady",
+   "says": "lives in",
+   "seen": [
+    {
+     "session": "v3owGZBtlLQA",
+     "session_title": "Session 19, part 1 (2026-11-21)",
+     "at": 7677.564,
+     "clock": "02:07:57",
+     "what": "Thalion mentions their party base is at Ge'eady's house in Klifra.",
+     "quote": "احنا رحالة. بنرتحل. ما أظنش إن هي دي الكلمة يعني بس لا هي دي الكلمة. بنرتحل في أماكن كتيرة. احنا ما بنقفش بس احنا جبنا مكان مخصص لينا مؤقتا هتلاقيها في قرية كليفرا في البيت بتاع جعيدي صاحب البار اللي هناك."
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-05"
+  },
+  {
+   "id": "k-9d91bc7e",
+   "from": "npc:aurelius",
+   "to": "npc:jenkins",
+   "says": "is family",
+   "seen": [
+    {
+     "session": "v3owGZBtlLQA",
+     "session_title": "Session 19, part 1 (2026-11-21)",
+     "at": 8810.459,
+     "clock": "02:26:50",
+     "what": "Aurelias is the son of Jenkins.",
+     "quote": "son of Jenkins"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-05"
+  },
+  {
+   "id": "k-a0d21bfd",
+   "from": "npc:aurelius",
+   "to": "npc:malachar",
+   "says": "is family",
+   "seen": [
+    {
+     "session": "v3owGZBtlLQA",
+     "session_title": "Session 19, part 1 (2026-11-21)",
+     "at": 8810.459,
+     "clock": "02:26:50",
+     "what": "Aurelias is the brother of Malachar.",
+     "quote": "brother of Malachar"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-05"
+  },
+  {
+   "id": "k-91646b9c",
+   "from": "npc:chrono-vael",
+   "to": "place:chrono-vael-s-citadel",
+   "says": "lives in",
+   "seen": [
+    {
+     "session": "v3owGZBtlLQA",
+     "session_title": "Session 19, part 1 (2026-11-21)",
+     "at": 15276.703,
+     "clock": "04:14:36",
+     "what": "Chrono'vael is the guardian who protects the shard of eternity and stays in the citadel.",
+     "quote": "انا Chrono'vael الجارديان المسؤول عن حراسة الشارد ده شارد اوف Eternity"
+    },
+    {
+     "session": "v3owGZBtlLQA",
+     "session_title": "Session 19, part 1 (2026-11-21)",
+     "at": 15400.424,
+     "clock": "04:16:40",
+     "what": "Chrono'vael is associated with Chrono'vael's Citadel.",
+     "quote": "Chrono'vael's Citadel"
+    },
+    {
+     "session": "v3owGZBtlLQA",
+     "session_title": "Session 19, part 1 (2026-11-21)",
+     "at": 18626.439,
+     "clock": "05:10:26",
+     "what": "Chrono'vael is linked to Chrono'vael's Citadel.",
+     "quote": ""
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-05"
+  },
+  {
+   "id": "k-42a36267",
+   "from": "pc:thalion",
+   "to": "npc:gaffar",
+   "says": "owns",
+   "seen": [
+    {
+     "session": "v3owGZBtlLQA",
+     "session_title": "Session 19, part 1 (2026-11-21)",
+     "at": 15400.424,
+     "clock": "04:16:40",
+     "what": "Thalion owns the owl familiar Gaffar.",
+     "quote": "Gaffar"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-05"
+  },
+  {
+   "id": "k-88a59509",
+   "from": "npc:helios",
+   "to": "place:the-temple-of-dawn",
+   "says": "lives in",
+   "seen": [
+    {
+     "session": "v3owGZBtlLQA",
+     "session_title": "Session 19, part 1 (2026-11-21)",
+     "at": 18626.439,
+     "clock": "05:10:26",
+     "what": "Helios appears in the Temple of Dawn.",
+     "quote": ""
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-05"
+  },
+  {
+   "id": "k-9ad6cbe9",
+   "from": "pc:thalion",
+   "to": "item:cepheus-mantle",
+   "says": "carries",
+   "seen": [
+    {
+     "session": "v3owGZBtlLQA",
+     "session_title": "Session 19, part 1 (2026-11-21)",
+     "at": 21451.239,
+     "clock": "05:57:31",
+     "what": "Thalion wakes up wearing the Cepheus Mantle.",
+     "quote": "Thalion will wake up and on his shoulder أو يعني on him he will be wearing a shiny robe"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-05"
+  }
+ ],
+ "not_links": []
+}

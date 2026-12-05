@@ -509,6 +509,24 @@
    "when": "2026-12-04 22:10",
    "new": true,
    "why": "The stone armor was a creature the party fought, not an item (added by Claude at Ahmed's request)."
+  },
+  {
+   "id": "h-fc3d77d2",
+   "suggestion": "s-8b70b493",
+   "kind": "npc",
+   "target": "the-true-light-bearers",
+   "target_name": "The TrueLight Bearers",
+   "fields": {
+    "name": {
+     "before": "The True Light Bearers",
+     "after": "The TrueLight Bearers"
+    }
+   },
+   "by": "Ahmed",
+   "accepted_by": "Ahmed",
+   "when": "2026-12-05 14:30",
+   "new": false,
+   "why": ""
   }
  ]
 }

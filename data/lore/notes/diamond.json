@@ -2,23 +2,25 @@
  "note": "diamond",
  "topic": "Item",
  "title": "diamond",
- "text": "A diamond given by Hareedy to Arnok, which Arnok tries to sell back.",
+ "text": "A valuable diamond that Arnok tried to sell.",
  "aliases": [],
  "kind": "treasure",
+ "got": "",
  "seen": [
   {
    "session": "v3owGZBtlLQA",
    "session_title": "Session 19, part 1 (2026-11-21)",
    "at": 7289.004,
    "clock": "02:01:29",
-   "what": "Arnok tries to sell it to Abu el Wafa and Hareedy, but they say it is worth less than he expects.",
-   "quote": "أنا عايز ابيع الdiamond دي ب 1000 gold",
+   "what": "Arnok tried to sell it to Hareedy's assistant and then to Hareedy, but they refused to buy it or value it high.",
+   "quote": "طب انا عايز ابيع الdiamond دي ب 1000 gold",
    "looks": "",
-   "detail": 1,
-   "holder": "Arnok"
+   "detail": 0,
+   "holder": "Arnok",
+   "got": ""
   }
  ],
  "found": true,
  "by": "",
- "added": "2026-12-04"
+ "added": "2026-12-05"
 }

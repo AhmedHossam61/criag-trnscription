@@ -1,0 +1,27 @@
+{
+ "npc": "arthur",
+ "id": "arthur",
+ "name": "Arthur",
+ "aliases": [
+  "the captain"
+ ],
+ "summary": "The cruiser captain in charge of the ship who confronts the party after Arnok cuts a drunken man's head off, nearly killing Lord Riven.",
+ "details": "",
+ "seen": [
+  {
+   "session": "notes-1",
+   "session_title": "Session 1",
+   "at": null,
+   "clock": "",
+   "notes": "Session 1 - 2026-06-01",
+   "what": "He confronts the party after the bar incident and later leaves the bar while a friend of his attacks Lord Riven from the back.",
+   "quote": "the captain of the ship to confront the party",
+   "looks": "",
+   "detail": 1,
+   "who": "The cruiser captain in charge of the ship who confronts the party after Arnok cuts a drunken man's head off, nearly killing Lord Riven."
+  }
+ ],
+ "found": true,
+ "added": "2026-12-05",
+ "title": "NPC: Arthur"
+}

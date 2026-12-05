@@ -13,6 +13,30 @@
  "kind": "kingdom",
  "seen": [
   {
+   "session": "notes-2",
+   "session_title": "Session 2",
+   "at": null,
+   "clock": "",
+   "notes": "Session 2",
+   "what": "The party traveled toward this village from Klifra, passing an old house on the road along the way.",
+   "quote": "at afternoon the party met with the stable master Marco, who rented horses for the party to travel to Village of Danafor.",
+   "looks": "A road leading to it that is full of fields and emptiness.",
+   "detail": 1,
+   "been": false
+  },
+  {
+   "session": "notes-4",
+   "session_title": "Session 4",
+   "at": null,
+   "clock": "",
+   "notes": "Notes for session 4",
+   "what": "Sweet Gallows is located in the south west of Danafor, and Avarol Holdens used to live here.",
+   "quote": "Danafor",
+   "looks": "",
+   "detail": 1,
+   "been": false
+  },
+  {
    "session": "undated-session",
    "session_title": "Session undated-session",
    "at": 1440.304,
@@ -105,38 +129,46 @@
   {
    "session": "v3owGZBtlLQA",
    "session_title": "Session 19, part 1 (2026-11-21)",
-   "at": 121.023,
-   "clock": "00:02:01",
-   "been": false,
-   "what": "The party is traveling toward Danafor from Solenia.",
-   "quote": "As you know, the journey لـ Danafor من Solenia takes around two days."
+   "at": 3.763,
+   "clock": "00:00:03",
+   "what": "The party is traveling towards Danafor by carriage.",
+   "quote": "you were leaving Solenya for Danafor",
+   "looks": "",
+   "detail": 0,
+   "been": false
   },
   {
    "session": "v3owGZBtlLQA",
    "session_title": "Session 19, part 1 (2026-11-21)",
    "at": 4636.244,
    "clock": "01:17:16",
-   "been": true,
-   "what": "The party visits to do some shopping, buy scrolls, acquire tools, visit merchants, and check in on contacts like Hariri and Aurelius.",
-   "quote": "so you will be arriving at Danafor على حوالي يعني 6 أو 7 بالليل مثلاً"
+   "what": "The party travels here, goes shopping for spells, tools, and supplies, and plans to visit Hareedy, Aurelius, and the bar.",
+   "quote": "so you will be arriving at Danafor على حوالي يعني 6 أو 7 بالليل مثلاً",
+   "looks": "People start putting out their lights and sleeping about an hour after they arrive.",
+   "detail": 2,
+   "been": true
   },
   {
    "session": "v3owGZBtlLQA",
    "session_title": "Session 19, part 1 (2026-11-21)",
-   "at": 5947.124,
-   "clock": "01:39:07",
-   "been": true,
-   "what": "Mentioned as a place where you won't find certain bases unless you go to the guards' camp.",
-   "quote": "في تنافور أو مش هتلاقي حاجة زي اللي أنت بتدور عليها"
+   "at": 7027.499,
+   "clock": "01:57:07",
+   "what": "The party visits Hareedy's shop here, discusses business, buys items, and talks about local travel and contracts.",
+   "quote": "المحل بتاع your your friendly your friendly neighborhood trader Haridi",
+   "looks": "A busy trading hub with shops and merchant carriages.",
+   "detail": 2,
+   "been": true
   },
   {
    "session": "v3owGZBtlLQA",
    "session_title": "Session 19, part 1 (2026-11-21)",
    "at": 8876.339,
    "clock": "02:27:56",
-   "been": true,
-   "what": "The party discusses being in Danafor, visiting shops, and sending the owl back to the inn there.",
-   "quote": "تنافور يا أسطى."
+   "what": "The party is here before traveling to the temple, and Thalion sends an owl message to his beloved from here.",
+   "quote": "تنافور يا أسطى",
+   "looks": "",
+   "detail": 1,
+   "been": true
   }
  ],
  "found": true,

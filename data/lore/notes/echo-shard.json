@@ -59,27 +59,18 @@
   {
    "session": "v3owGZBtlLQA",
    "session_title": "Session 19, part 1 (2026-11-21)",
-   "at": 18498.463,
-   "clock": "05:08:18",
-   "what": "Vaylor teleports up to grab it from the air, triggering a constitution saving throw.",
-   "quote": "Shard of eternity يعني صح shard من ال shards في ال tag shards بنفسجي",
-   "looks": "purple",
-   "detail": 2,
-   "holder": "the air"
-  },
-  {
-   "session": "v3owGZBtlLQA",
-   "session_title": "Session 19, part 1 (2026-11-21)",
    "at": 19179.044,
    "clock": "05:19:39",
-   "what": "Arnok grabs it and feels its divine power, then Thalion uses it and attempts to alter time to save the party.",
-   "quote": "you are able to reach to the start",
-   "looks": "Encapsulated in an orb or sphere that breaks down, leaving only the glowing shard itself.",
-   "detail": 3,
-   "holder": "Arnok"
+   "what": "Arnok and later Thalion grab and hold the shard to try to manipulate time and bring back their fallen party members.",
+   "quote": "أرنوك بيإنلارج وبيحاول ينط عشان يمسك الشارد",
+   "looks": "An encapsulated orb or sphere that breaks down to reveal the glowing shard inside.",
+   "detail": 2,
+   "holder": "Arnok",
+   "got": "found"
   }
  ],
  "found": true,
  "by": "",
- "added": "2026-12-04"
+ "added": "2026-12-04",
+ "got": "found"
 }

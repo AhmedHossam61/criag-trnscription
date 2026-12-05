@@ -9,6 +9,18 @@
  "details": "",
  "seen": [
   {
+   "session": "notes-2",
+   "session_title": "Session 2",
+   "at": null,
+   "clock": "",
+   "notes": "Session 2",
+   "what": "He meets the party after Arnok knocks down his door, tells them about his missing son Malakar, and gives Vaelor a pendant to find him.",
+   "quote": "The Party knew that this man is Old man Jenkin and this is his family propery... He continued that Malakar is missing and he wants someone to search for him, and gave Vaelor a pendant.",
+   "looks": "",
+   "detail": 2,
+   "who": "An old man living in a lonely house on the road near Danafor, father to Aurelias and Malakar."
+  },
+  {
    "session": "undated-session",
    "session_title": "Session undated-session",
    "at": 4765.183,
@@ -16,15 +28,6 @@
    "who": "An old man living in Danafor, father of Aurelias and Malachar.",
    "what": "He is mentioned as the old man who gave the party a pendant belonging to his family.",
    "quote": "هطلع السلسلة للدهلي العجوز جينكنز"
-  },
-  {
-   "session": "v3owGZBtlLQA",
-   "session_title": "Session 2026-11-21 (v3owGZBtlLQA)",
-   "at": 8803.219,
-   "clock": "02:26:43",
-   "who": "Father of Aurelias and Malachar, known from the party's journey to Danafor.",
-   "what": "He is mentioned as part of the family context.",
-   "quote": "جينكنز"
   }
  ],
  "found": true,

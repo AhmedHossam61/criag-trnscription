@@ -3,11 +3,24 @@
  "id": "malachar",
  "name": "Malachar",
  "aliases": [
-  "هلاكو"
+  "هلاكو",
+  "Malakar"
  ],
  "summary": "Son of Jenkins and brother of Aurelias, a member of the guard who went missing under mysterious circumstances.",
  "details": "",
  "seen": [
+  {
+   "session": "notes-2",
+   "session_title": "Session 2",
+   "at": null,
+   "clock": "",
+   "notes": "Session 2",
+   "what": "His father asks the party to search for him.",
+   "quote": "and Malakar which is more troublesome and he's also a knight. He continued that Malakar is missing and he wants someone to search for him",
+   "looks": "",
+   "detail": 1,
+   "who": "A troublesome knight and son of Jenkins who is currently missing."
+  },
   {
    "session": "undated-session",
    "session_title": "Session undated-session",
@@ -25,15 +38,6 @@
    "who": "One of the old man Jenkins' sons.",
    "what": "He is not present in this scene, but his name is listed among the campaign's known NPCs.",
    "quote": ""
-  },
-  {
-   "session": "v3owGZBtlLQA",
-   "session_title": "Session 2026-11-21 (v3owGZBtlLQA)",
-   "at": 8803.219,
-   "clock": "02:26:43",
-   "who": "Brother of Aurelias and son of Jenkins.",
-   "what": "He is mentioned in relation to Aurelias and Jenkins.",
-   "quote": "هلاكو"
   }
  ],
  "found": true,

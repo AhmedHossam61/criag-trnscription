@@ -2,9 +2,23 @@
  "note": "ashen-peaks",
  "topic": "Place",
  "title": "ASHEN PEAKS",
- "text": "",
+ "text": "A mountainous place inhabited by dwarves known for crafting powerful weapons.",
  "aliases": [],
- "kind": "",
+ "kind": "mountain range",
  "by": "Ahmed",
- "added": "2026-12-02"
+ "added": "2026-12-02",
+ "seen": [
+  {
+   "session": "notes-1",
+   "session_title": "Session 1",
+   "at": null,
+   "clock": "",
+   "notes": "Session 1 - 2026-06-01",
+   "what": "Elena told Vaelor a rumor about this place where he can get strong.",
+   "quote": "Ashen Peaks",
+   "looks": "",
+   "detail": 1,
+   "been": false
+  }
+ ]
 }

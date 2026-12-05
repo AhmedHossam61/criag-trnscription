@@ -1,33 +1,37 @@
 {
  "npc": "abo-el-wafa",
  "id": "abo-el-wafa",
- "name": "Abo el Wafa",
+ "name": "Abo-el Wafa",
  "aliases": [
   "أبو الوفا"
  ],
- "summary": "The front desk man who works for Hareedy, described as a frail assistant.",
+ "summary": "The front desk man and assistant who works for Hareedy at his shop.",
  "details": "",
  "seen": [
   {
    "session": "v3owGZBtlLQA",
-   "session_title": "Session 2026-11-21 (v3owGZBtlLQA)",
-   "at": 7087.004,
-   "clock": "01:58:07",
-   "who": "The front desk man who works for Hareedy, described as a frail assistant.",
-   "what": "The party interacts with him at Hareedy's shop. He is busy with customers, then informs Hareedy of the party's arrival. He also evaluates a diamond Arnok tries to sell, determining its value is lower than Arnok claims.",
-   "quote": "ما هو ده أبو الوفا يا أسطى"
+   "session_title": "Session 19, part 1 (2026-11-21)",
+   "at": 7050.449,
+   "clock": "01:57:30",
+   "what": "He helps customers, greets the party, and inspects Arnok's diamond.",
+   "quote": "أهلاً بيكوا عاملين إيه؟",
+   "looks": "Described as a thin assistant sitting at the front.",
+   "detail": 1,
+   "who": "The front desk man and assistant who works for Hareedy at his shop."
   },
   {
    "session": "v3owGZBtlLQA",
-   "session_title": "Session 2026-11-21 (v3owGZBtlLQA)",
-   "at": 8803.219,
-   "clock": "02:26:43",
-   "who": "The front desk man who works for Hareedy.",
-   "what": "He is mentioned in conversation.",
-   "quote": "أبو الوفا"
+   "session_title": "Session 19, part 1 (2026-11-21)",
+   "at": 8984.464,
+   "clock": "02:29:44",
+   "what": "Kael asks if he knows anything about the contracts.",
+   "quote": "طيب أبو الوفا هيعرف يقول لي أي حاجة عن الـ contracts ولا بلح؟",
+   "looks": "",
+   "detail": 0,
+   "who": "The front desk man who works for Hareedy."
   }
  ],
  "found": true,
- "added": "2026-11-28",
- "title": "NPC: Abo el Wafa"
+ "added": "2026-12-05",
+ "title": "NPC: Abo-el Wafa"
 }

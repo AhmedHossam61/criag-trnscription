@@ -59,30 +59,25 @@
   },
   {
    "session": "v3owGZBtlLQA",
-   "session_title": "Session 2026-11-21 (v3owGZBtlLQA)",
-   "at": 4756.503,
-   "clock": "01:19:16",
-   "who": "The most famous trader in Danafor, known for his shop.",
-   "what": "Kael and Vaelor plan to visit Hareedy's shop upon arriving in Danafor to buy items.",
-   "quote": "أنا أول ما أوصل هروح لـ Hariri يعني اه أول وجهة ليا تكون Hariri في الـ"
+   "session_title": "Session 19, part 1 (2026-11-21)",
+   "at": 6988.339,
+   "clock": "01:56:28",
+   "what": "The party visits him to check on results, sell their items, negotiate putting their quest board location at his shop, and ask him about the Temple of Dawn.",
+   "quote": "أساعدكوا إزاي النهارده؟",
+   "looks": "He has a desk in his office and a thoughtful expression with a look of concern when Klifra is mentioned.",
+   "detail": 2,
+   "who": "The most famous trader in Danafor, well known across all Eldathor, who runs a trading business and buys and sells valuables like gems and emblems."
   },
   {
    "session": "v3owGZBtlLQA",
-   "session_title": "Session 2026-11-21 (v3owGZBtlLQA)",
-   "at": 6556.723,
-   "clock": "01:49:16",
-   "who": "The most famous trader in Danafor, well known across all Eldathor. The party visits his shop.",
-   "what": "The party visits his shop to inquire about their reputation, potential jobs, and to sell an item (an emblem of shields). He expresses concern when Klifra is mentioned and gives them information about the Temple of Tone, advising them not to go there.",
-   "quote": "ما الفكرة إن دلوقتي عايز أعرف لو يعني أنتوا هتروحوا لـ بطيخة ده هريدي كلكوا ولا"
-  },
-  {
-   "session": "v3owGZBtlLQA",
-   "session_title": "Session 2026-11-21 (v3owGZBtlLQA)",
-   "at": 8803.219,
-   "clock": "02:26:43",
-   "who": "The most famous trader in Danafor, well known across all Eldathor.",
-   "what": "He is mentioned during the conversation.",
-   "quote": "هريدي"
+   "session_title": "Session 19, part 1 (2026-11-21)",
+   "at": 8858.564,
+   "clock": "02:27:38",
+   "what": "He is mentioned by the party while they are interacting around Danafor and Klifra.",
+   "quote": "معلم هريدي.",
+   "looks": "",
+   "detail": 0,
+   "who": "A famous trader in Danafor and known across Eldathor."
   }
  ],
  "found": true,

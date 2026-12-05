@@ -1,0 +1,28 @@
+{
+ "note": "book-about-basics-of-magic",
+ "topic": "Item",
+ "title": "book about basics of magic",
+ "text": "A book about the basics of magic found in Placcido's temple.",
+ "aliases": [
+  "كتاب عن أساسيات السحر"
+ ],
+ "kind": "book",
+ "got": "found",
+ "seen": [
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 19, part 1 (2026-11-21)",
+   "at": 366.784,
+   "clock": "00:06:06",
+   "what": "Kael brings it up and adds it to his inventory.",
+   "quote": "كتاب عن أساسيات السحر",
+   "looks": "",
+   "detail": 1,
+   "holder": "Kael",
+   "got": "found"
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-05"
+}

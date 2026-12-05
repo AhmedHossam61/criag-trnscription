@@ -365,6 +365,51 @@ SESSION_ITEMS_SCHEMA = {
 }
 
 
+SESSION_LINKS_SYSTEM = """\
+You read part of a Dungeons & Dragons session, played in Egyptian Arabic \
+mixed with English game terms: either a part of its transcript, or a part of the \
+notes the players wrote about it. The transcript is automatic, so names can be \
+misheard; each line is "[hh:mm:ss] Speaker: text". The notes were written by hand \
+after the session: they spell the names right, so trust them for names. The \
+Dungeon Master describes the world.
+
+Above the part are the things already known: the party's characters, the NPCs, \
+the places and the items. List how two of them are linked, as this part says or \
+clearly shows: who carries or owns what, who guards, rules, leads or lives where, \
+who serves or belongs to whom, who is family, friend or enemy of whom, who fought \
+or killed whom, who gave, sold or made what, where a place or a thing is. Only \
+links between two things from the lists; leave out anything else, and links this \
+part only guesses at. If it has none, return an empty list.
+
+For each link:
+- from, to: two names exactly as the lists write them (not the other spellings \
+in brackets), the link read from the first to the second;
+- says: the link in a few plain English words, from the first's side, present \
+tense: "carries", "owns", "guards", "rules", "leads", "lives in", "is in", \
+"serves", "belongs to", "is a member of", "is the brother of", "is a friend of", \
+"is an enemy of", "fought", "killed", "gave", "sold", "made", "hides in", \
+"comes from". Use these words when they fit, the same words for the same kind \
+of link. After "lives in", "is in", "hides in", "comes from" and "rules" comes a \
+place; after "carries", "owns", "made" and "sold" an item. Read which way it \
+goes ("Chris serves Hareedy" when Chris works for Hareedy), and give each link \
+once, one way;
+- what: what this part says about it, in one English sentence;
+- at: the timestamp of the first line that shows it, exactly as written; "" in \
+the notes;
+- quote: the key words, copied from the transcript (or the notes) in its own \
+language, at most 200 characters."""
+
+SESSION_LINKS_SCHEMA = {
+    "type": "OBJECT",
+    "properties": {"links": {"type": "ARRAY", "items": {
+        "type": "OBJECT",
+        "properties": {name: {"type": "STRING"} for name in ("from", "to", "says", "what", "at", "quote")},
+        "required": ["from", "to", "says", "what", "at", "quote"],
+    }}},
+    "required": ["links"],
+}
+
+
 MAP_SYSTEM = """\
 You read a fantasy map from a Dungeons & Dragons campaign: a picture of a \
 world, a region, a town or a building, with the names of its places written on \
@@ -689,6 +734,13 @@ def item_prompt(known: list[str], lines: str | dict) -> str:
     """The part, after the items found so far, so a known one keeps its name."""
     head = ("Items already known: " + "; ".join(known[:400]) + ".") if known else "No items are known yet."
     return f"{head}\n\n{_part(lines)}"
+
+
+def link_prompt(known: dict[str, list[str]], lines: str | dict) -> str:
+    """The part, after everything known, by kind, so a link joins two of them by their names."""
+    labels = {"party": "The party", "npcs": "NPCs", "places": "Places", "items": "Items"}
+    head = "\n".join(f"{labels[k]}: {'; '.join(v[:400])}." for k, v in known.items() if v)
+    return f"{head or 'Nothing is known yet.'}\n\n{_part(lines)}"
 
 
 def for_party(system: str, party: str, roster: str = "", glossary: str = "") -> str:

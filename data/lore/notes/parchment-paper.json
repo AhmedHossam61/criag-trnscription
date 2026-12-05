@@ -5,7 +5,8 @@
  "text": "Rolls of paper used by the guards and Chris to roll things or write on.",
  "aliases": [
   "الورقة",
-  "parchment"
+  "parchment",
+  "parchments"
  ],
  "kind": "document",
  "seen": [
@@ -36,14 +37,16 @@
    "session_title": "Session 19, part 1 (2026-11-21)",
    "at": 9453.959,
    "clock": "02:37:33",
-   "what": "Kael buys 100 parchments for 1 gold (1 SP each) to use.",
-   "quote": "أنا هشتري 100 parchment لو موجودين عند أي حد",
+   "what": "Kael buys 100 parchments for one gold piece.",
+   "quote": "في الطريق دوت أنا هشتري 100 parchment لو موجودين عند أي حد",
    "looks": "",
-   "detail": 1,
-   "holder": "Kael"
+   "detail": 0,
+   "holder": "Kael",
+   "got": "bought"
   }
  ],
  "found": true,
  "by": "",
- "added": "2026-12-04"
+ "added": "2026-12-04",
+ "got": "bought"
 }

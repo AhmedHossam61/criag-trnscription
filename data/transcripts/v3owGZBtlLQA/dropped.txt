@@ -124,6 +124,15 @@
 [04:40:06.663] Arnok (boilerplate-hallucination): يا جماعة احنا بنعمل project في ال engineering college في ال Cairo University
 [04:41:40.205] Dungeon Master (token-loop): I will give an advice, I will give one piece of advice, I will give you a message, I will give you an advice, I will give you an advice, I will give you an advice, I will give you an advice, I will give you an advice, I will give you an advice, I will give you an advice, I will give you an advice, I will give you an advice, I will give you an advice, I will give you an advice, I will give you an advice, I will give you an advice, I will give you an advice, I will give you an advice, I will give you an advice, I will give you an advice, I will give you an advice, I will give you an advice, I will give you an advice, I will give you an advice, I will give you an advice, I will give you an advice, I will give you an advice, I will give you an advice
 [04:47:58.963] Arnok (token-loop): انا عايز اعمل video بتاع الـ YouTube بتاعي بتاع الـ YouTube بتاعي بتاع الـ YouTube بتاعي بتاع الـ YouTube بتاعي بتاع الـ YouTube بتاعي بتاع الـ YouTube بتاعي بتاع الـ YouTube بتاعي بتاع الـ YouTube بتاعي بتاع الـ YouTube بتاعي بتاع الـ YouTube بتاعي بتاع الـ YouTube بتاعي بتاع الـ YouTube بتاعي بتاع الـ YouTube بتاعي بتاع الـ YouTube بتاعي بتاع الـ YouTube بتاعي بتاع الـ YouTube بتاعي بتاع الـ YouTube بتاعي بتاع الـ YouTube بتاعي بتاع الـ YouTube بتاعي بتاع الـ YouTube بتاعي بتاع الـ YouTube بتاعي بتاع الـ YouTube بتاعي بتاع الـ YouTube بتاعي بتاع الـ YouTube بتاعي بتاع الـ YouTube بتاعي بتاع الـ YouTube بتاعي بتاع الـ YouTube بتاعي بتاع الـ YouTube بتاعي بتاع الـ YouTube بتاعي بتاع الـ YouTube بتاعي بتاع الـ YouTube بت
+[05:02:26.979] Vaylor (llm-no-speech): يا استاذ
+[05:02:34.804] Thalion (llm-no-speech): صواني بس انا هرولت وهت اوكي
+[05:02:38.683] Dungeon Master (llm-no-speech): طب
+[05:06:19.504] Arnok (llm-no-speech): همم
+[05:06:33.724] Kael (llm-no-speech): رو رو
+[05:09:19.864] Vaylor (llm-no-speech): ايه اللي بيحصل بقى لما انا بمسك الشرد من الهوا
+[05:09:25.063] Dungeon Master (llm-no-speech): give me a constitution saving throw
+[05:09:32.839] Kael (llm-no-speech): اه يا ده انا حطت راتخلي عن رادش ماشي تقف هنا عشان احمي بس يعني
+[05:09:36.904] Thalion (llm-no-speech): يا حاول اللي هي رب مالها مالها بس في ايه في ايه في ايه
 [05:17:15.244] Arnok (ngram-loop): انا هعمل انا هعمل انا هعمل حاجه تانيه
 [05:21:56.599] Thalion (boilerplate-hallucination): بصراحة أنا مش متأكد إن أنا بحبك
 [05:29:06.044] Thalion (boilerplate-hallucination): بصراحة أنا مش متأكد إن أنا بحبك

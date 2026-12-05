@@ -5,7 +5,8 @@
  "text": "A city mentioned by Arnok as a place with expert mages.\n\nA large academic complex, looking like a prestigious university or research center surrounded by gardens with flowers of all kinds.",
  "aliases": [
   "سولينيا",
-  "Solenya"
+  "Solenya",
+  "Solen"
  ],
  "kind": "city",
  "seen": [
@@ -86,18 +87,33 @@
    "session_title": "Session 19, part 1 (2026-11-21)",
    "at": 3.763,
    "clock": "00:00:03",
-   "been": true,
-   "what": "The party is leaving Solenia to travel toward Danafor.",
-   "quote": "and you were leaving Solenya for Danafor I believe"
+   "what": "The party is leaving Solenia for Danafor at the start of the session.",
+   "quote": "you were leaving Solenya for Danafor",
+   "looks": "",
+   "detail": 0,
+   "been": true
   },
   {
    "session": "v3owGZBtlLQA",
    "session_title": "Session 19, part 1 (2026-11-21)",
-   "at": 9871.043,
-   "clock": "02:44:31",
-   "been": false,
-   "what": "Vaylor and Kael mention spending two days there and two days traveling back from it.",
-   "quote": "مش هتطرق للموضوع ده بس احنا قعدنا يومين في Solenia قعدنا يومين راجعين"
+   "at": 3913.124,
+   "clock": "01:05:13",
+   "what": "Vaelor mentions it when discussing the fatal consequences of their sparring session.",
+   "quote": "مش هنرجع بـ Solen يعني",
+   "looks": "",
+   "detail": 1,
+   "been": false
+  },
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 19, part 1 (2026-11-21)",
+   "at": 9814.064,
+   "clock": "02:43:34",
+   "what": "The party spent two days there before traveling back.",
+   "quote": "قعدنا يومين في Solenia",
+   "looks": "",
+   "detail": 0,
+   "been": false
   }
  ],
  "found": false,

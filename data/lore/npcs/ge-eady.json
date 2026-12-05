@@ -4,11 +4,36 @@
  "name": "Ge'eady",
  "aliases": [
   "جايدي",
-  "جعيدي"
+  "جعيدي",
+  "Gaeedy"
  ],
  "summary": "The owner of the tavern in Klifra, also the current landlord for the party.",
  "details": "",
  "seen": [
+  {
+   "session": "notes-1",
+   "session_title": "Session 1",
+   "at": null,
+   "clock": "",
+   "notes": "Session 1 - 2026-06-01",
+   "what": "He takes a coin from Vaelor and tells him that there are bandits in the woods with a magical weapon.",
+   "quote": "The bartender of this village named Gaeedy",
+   "looks": "",
+   "detail": 1,
+   "who": "The bartender of the village inn where the party rests."
+  },
+  {
+   "session": "notes-2",
+   "session_title": "Session 2",
+   "at": null,
+   "clock": "",
+   "notes": "Session 2",
+   "what": "He warns the party that guards are searching for them and that they must leave Klifra immediately due to a dangerous Orc lord deep in the woods.",
+   "quote": "Ge'eady sneaked from his bar after the party to warn them that the guards are searching for them and they need to leave Kalifra now.",
+   "looks": "",
+   "detail": 1,
+   "who": "The owner of the tavern in Klifra, who sneaked out to warn the party about guards searching for them and about a strong Orc lord in the woods."
+  },
   {
    "session": "undated-session",
    "session_title": "Session undated-session",
@@ -44,15 +69,6 @@
    "who": "The owner of the tavern in Klifra and the party's landlord.",
    "what": "The party enters his tavern, and he greets them. He informs Thalion about a strange man who left a note for him.",
    "quote": "رايتي انت داخل على جايدي تاورن بتاعه"
-  },
-  {
-   "session": "v3owGZBtlLQA",
-   "session_title": "Session 2026-11-21 (v3owGZBtlLQA)",
-   "at": 7683.084,
-   "clock": "02:08:03",
-   "who": "The owner of the tavern in Klifra, and the party's current landlord.",
-   "what": "Thalion informs Hareedy that the party's temporary base is at Ge'eady's house in Klifra, and asks Hareedy to direct any job requests there.",
-   "quote": "في البيت بتاع جعيدي صاحب البار اللي هناك."
   }
  ],
  "found": true,

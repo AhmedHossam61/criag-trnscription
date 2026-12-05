@@ -2,10 +2,24 @@
  "npc": "the-nameless-beyond",
  "id": "the-nameless-beyond",
  "name": "The Nameless Beyond",
- "aliases": [],
+ "aliases": [
+  "Helios",
+  "الرجل العجوز"
+ ],
  "summary": "An entity who spoke to the party, offering advice and fading away into the Nameless Beyond. Vaylor identifies him as Helios.",
  "details": "",
  "seen": [
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 19, part 1 (2026-11-21)",
+   "at": 21227.339,
+   "clock": "05:53:47",
+   "what": "Appears out of nowhere to stop Chronovile, declares the party's test finished, and confirms they are the ones who can prevent Valforak's return.",
+   "quote": "appears the same old man That has met you in the temple",
+   "looks": "An old man who previously met them in the temple.",
+   "detail": 2,
+   "who": "An old man and deity of knowledge and insight who appears in the temple to end the test and vouch for the party."
+  },
   {
    "session": "F4fL0XAStKft",
    "session_title": "Session 2026-11-21 (F4fL0XAStKft)",
@@ -14,6 +28,15 @@
    "who": "An entity who spoke to the party, offering advice and fading away into the Nameless Beyond. Vaylor identifies him as Helios.",
    "what": "He advises the party on how to deal with the cult and the shards, and warns them about rushing. He fades away after the conversation.",
    "quote": "thank you the nameless beyond i knew it i knew it that motherfucker was the nameless beyond i fucking knew it"
+  },
+  {
+   "session": "F4fL0XAStKft",
+   "session_title": "Session 2026-11-21 (F4fL0XAStKft)",
+   "at": 331.379,
+   "clock": "00:05:31",
+   "who": "A deity of knowledge and insight, identified by Vaylor as the entity who spoke to them (The Nameless Beyond).",
+   "what": "Vaylor identifies the speaker as Helios, confirming his identity as The Nameless Beyond, based on his name and divine sensor.",
+   "quote": "أول ما قال Helios، استنى بس، أول ما قال Helios، أنا التأكيد اللي قدامي ده اتنقل من 100% لمليون في المية، لأن الdeities Helios ده..."
   }
  ],
  "found": true,

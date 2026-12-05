@@ -970,7 +970,7 @@ a.seat:hover { color: var(--ink); }
 .search-ask { margin-top: 8px; flex-direction: row; gap: 4px; border-top: 1px solid var(--rule); border-radius: 0 0 8px 8px; color: var(--accent); font-weight: 600; }
 
 /* ---- maps ---------------------------------------------------------------- */
-.profile-inner.maps-page, .profile-inner.map-page { max-width: 76rem; }
+.profile-inner.maps-page, .profile-inner.map-page, .profile-inner.connections-page { max-width: 76rem; }
 .map-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 16px; }
 .map-tile {
   display: flex; flex-direction: column; overflow: hidden;
@@ -1045,6 +1045,7 @@ a.seat:hover { color: var(--ink); }
 .map-routes .road.pass { stroke: #4b4b52; stroke-dasharray: 12 5 2 5; }
 .map-routes .edge.lit { stroke: #fff; stroke-width: 10; stroke-dasharray: none; }
 .map-routes .road.lit { stroke: var(--ember); stroke-width: 5.5; }
+.map-routes .path.lit { stroke: var(--ember); stroke-width: 5.5; }
 .map-routes .hit { stroke: transparent; stroke-width: 18; pointer-events: stroke; cursor: pointer; }
 .map-routes .draft { stroke: var(--ember); stroke-width: 3.5; stroke-dasharray: 7 5; }
 .map-routes .cut { stroke: #d33; stroke-width: 6; stroke-dasharray: 3 4; }   /* the part of a road about to be taken off */
@@ -1773,6 +1774,58 @@ a.tome:hover { border-color: var(--brass); }
   font: 600 0.72rem/1 var(--font-ui); white-space: nowrap;
 }
 .imp-badge { background: var(--brass-soft); color: var(--brass); }
+/* the Connections page: the graph, its card, its filters (app.js forceGraph) */
+.graph-tools { align-items: center; }
+.graph-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin: 4px 0 12px; }
+.graph-kinds { display: flex; flex-wrap: wrap; gap: 6px; border: 0; margin: 0; padding: 0; }
+.graph-kind { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 6px; border: 1px solid var(--rule); border-radius: 999px; font-size: var(--step--1); cursor: pointer; }
+.graph-kind input { margin: 0; }
+.graph-kind i, .graph-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--ink-3); flex: none; }
+.graph-kind.pc i, .graph-dot.pc { background: var(--brass); }
+.graph-kind.npc i, .graph-dot.npc { background: var(--accent); }
+.graph-kind.place i, .graph-dot.place { background: var(--ok); }
+.graph-kind.item i, .graph-dot.item { background: var(--mist); }
+.graph-dot.boss { background: transparent; box-shadow: inset 0 0 0 2px var(--ember); }
+.graph-dash { display: inline-block; width: 18px; border-top: 2px dashed var(--ink-3); vertical-align: middle; }
+.graph-toggles { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: var(--step--1); color: var(--ink-2); }
+.graph-toggles label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.graph-wrap { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 12px; align-items: start; }
+.graph-stage { position: relative; height: min(70vh, 680px); min-height: 380px; border: 1px solid var(--rule); border-radius: var(--radius);
+  background: var(--sunken); overflow: hidden; }
+.graph-stage.small { height: 300px; min-height: 0; margin-bottom: 10px; }
+.graph-canvas { display: block; touch-action: none; cursor: grab; }
+.graph-canvas:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.graph-card { border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); padding: 12px 14px;
+  max-height: min(70vh, 680px); overflow: auto; }
+.graph-card-head { display: flex; align-items: flex-start; gap: 10px; }
+.graph-card-head > div { flex: 1; min-width: 0; }
+.graph-card-head h3 { margin: 0; font-family: var(--font-display); overflow-wrap: anywhere; }
+.graph-card-head .graph-dot { margin-top: 8px; }
+.graph-card .form-actions { margin: 10px 0; }
+.graph-links { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.graph-links li { overflow-wrap: anywhere; }
+.graph-links li.unchecked > span:first-child { border-bottom: 1px dashed var(--ink-3); }
+.graph-links li p { margin: 2px 0 0; }
+.graph-links .chip { margin-left: 6px; font-size: 0.72rem; }
+.link-acts { display: flex; flex-wrap: wrap; gap: 2px 12px; }
+.link-acts .link-btn { padding: 0; }
+.link-edit, .link-add-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.link-edit input, .link-add-row input { flex: 1 1 8rem; min-width: 0; }
+.link-add { margin-top: 14px; border-top: 1px solid var(--rule); padding-top: 10px; }
+.link-add h4 { margin: 0 0 6px; font-size: var(--step--1); color: var(--ink-2); }
+.graph-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 8px 0; }
+.graph-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.graph-list { margin: 10px 0; }
+.graph-list summary, .removed-box summary { cursor: pointer; color: var(--ink-2); }
+.removed-box { margin: 14px 0; }
+.removed-list { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.removed-list .link-btn { margin-left: 8px; padding: 0; }
+.npc-links { margin-top: 22px; }
+@media (max-width: 760px) {
+  .graph-wrap { grid-template-columns: minmax(0, 1fr); }
+  .graph-stage { height: 60vh; min-height: 320px; }
+  .graph-card { max-height: none; }
+}
 /* a boss or a mini boss the party faced */
 .rank-badge {
   display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 999px;
