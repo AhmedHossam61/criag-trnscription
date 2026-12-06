@@ -1,18 +1,19 @@
 {
- "happened": "The party's adventures diverged. In Danafor, Vaelor, Arnok, and Kael investigated Avarol Holdens' house, discovering a disfigured body with an echo shard and mysterious papers, which they concealed from the guards. They later visited Hareedy's shop, learning about The True Light Bearers and inquiring about missing persons, while Kael had an emblem appraised and Vaelor a ruby. Meanwhile, Thalion in Klifra arranged a date with Lafayette, learning of a local theft and losing gold to Dealer Greed, before successfully seducing Lafayette during their romantic evening. Later, Kael crafted an amulet for Vaelor and tested it in the forest, summoning meteors that caused a massive explosion and injured Hasaneen. Vaelor and Arnok witnessed the blast from a rooftop; Arnok intercepted approaching guards, convincing them of a meteor strike, while Vaelor was injured in a fall.",
- "stopped": "Kael is currently navigating the forest, attempting to return to Danafor undetected, while Vaelor recovers from his fall on the rooftop. Arnok has joined the Knights to investigate the meteor impact site, leaving the party scattered and facing immediate consequences from Kael's powerful magical display.",
+ "happened": "In Danafor, Vaelor and Arnok met Commander Aurelias, learning that his brother Malachar had mysteriously vanished alongside several patrols. Armed with an entry pass, the party investigated the sealed home of the executed mage Avarol Holdens, secretly recovering hidden research papers and a crystal excised from a preserved corpse. Later that night, Kael tested a magical amulet in the woods and triggered devastating meteor strikes, forcing Vaelor and Arnok to bluff the investigating Echo Knights. Meanwhile in Klifra, Thalion enjoyed a romantic evening with Lafayette and scouted property for a guild hall. The next morning, Thalion received an unsettling message from a masked gambler addressing him as the Lord of Whispers.",
+ "stopped": "The members of VAKT remained divided between Danafor and Klifra, resting after their turbulent downtime before planning their reunion.",
  "open": [
-  "What secrets do the discovered echo shard and mysterious papers hold?",
-  "What are the immediate and long-term consequences of Kael's meteor strike?",
-  "What will Hareedy learn about the missing persons, and what is the truth behind Klifra's theft?",
-  "What are the long-term consequences of Thalion's romantic escapade?"
+  "The identity and intentions of Dealer Greed, who knows Thalion as the Lord of Whispers.",
+  "The dark secrets hidden inside Avarol Holdens's recovered papers and crystal.",
+  "The fate of Malachar and the vanished guards outside Danafor.",
+  "The Echo Knights' ongoing investigation into the meteor blast near the city."
  ],
  "session": "undated-session",
  "parts": [
-  "undated-session"
+  "undated-session",
+  "AqliOggnsXbo"
  ],
- "title": "Session undated-session",
- "model": "gemini-2.5-flash",
- "written": "2026-12-01 20:42",
- "calls": 4
+ "title": "Session 12",
+ "model": "gemini-flash-latest",
+ "written": "2026-12-05 19:17",
+ "calls": 5
 }

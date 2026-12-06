@@ -15,6 +15,8 @@ noob          = Arnok
 arnok         = Arnok
 abdoo_        = Arnok  
 hazemonsif    = Thalion
+# Hazem's other Discord account (Session 19, 2026-12-05)
+hazemmic*     = Thalion
 # Old name in transcripts made before the spelling was fixed (scribe import)
 vaylor        = Vaelor
 # Lord Riven Blackthorne's player; he left the party after the first sessions
@@ -31,6 +33,9 @@ jockie_music* = SKIP
 # Joined the channel but not part of the game
 seifmonster*  = SKIP
 saif_ahmad1*  = SKIP
+eezz_01*      = SKIP
+ahmedraafat*  = SKIP
+gasora*       = SKIP
 # bodaa: 0 min of speech in the sample -- probably a player who didn't talk.
 # Not skipping (costs zero GPU time either way). Add a real-name mapping
 # once you know who they are, e.g.:  bodaa* = Some Character

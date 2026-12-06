@@ -306,6 +306,10 @@ Speed: about 15 minutes per hour of recording on the RTX 3050.
 
 The speech model gets names, D&D terms and fast slang wrong: "religion check" comes out as "الريجيت شيك" and "Arnok" as "ارضك". After transcribing (Part A or B), this sends Gemini **the audio** of each window together with the transcript lines and your glossary. Gemini fixes what it hears is wrong, and marks lines where nobody actually spoke.
 
+From a Craig zip, Gemini hears **each line from its own speaker's microphone**: the lines are cut from their players' tracks and played one after another, with a short silence between. With everyone mixed together, two players talking at once could swap words: a check of Session 18 against its audio found Gemini putting one player's words on another's line. A phone recording has one microphone, so its window is sent as it is. A transcript begun the old way, with everyone mixed, is finished that way; `--redo` corrects it all again line by line.
+
+**Checking the quality.** To see how good a transcript is, give Gemini (2.5 Pro, in the browser) five busy minutes of the audio and our text of them, and ask for every mistake. `data\experiments\gemini-check\` has one made from Session 18 (01:42:00 to 01:47:00), with the instructions at the top of the text file; its report led to the line-by-line audio, the rules in the correcting prompt (Arabic prefixes on English words, Arabic that sounds like English, never moving a number or a word between lines) and the game terms added to the glossary.
+
 ### C.1 Setup (once)
 - **API keys:** put them in `.env` in the project folder (see `.env.example`):
   ```
@@ -326,8 +330,8 @@ scribe correct -o data\transcripts\v3owGZBtlLQA --audio "data\recordings\craig-v
 scribe correct -o data\transcripts\phone-session --audio "data\recordings\session.m4a"
 ```
 
-- **One call per 30 minutes of session.** A 6-hour session needs 12 calls; the free tier gives about 20 per key per day.
-- **Progress is saved after every call.** If the daily limit is reached, run the same command the next day and it continues.
+- **One call per 30 minutes of session.** A 6-hour session needs 12 calls; the free tier gives about 20 per key per day. Played one after another, a Craig window's lines make about 34 minutes of audio.
+- **Progress is saved after every call.** If the daily limit is reached, run the same command the next day and it continues. When Google is busy ("503 UNAVAILABLE", "high demand"), the window is tried again after 30 seconds and again after 90; if it's still busy, the run moves on and the next run of the same command (or `scribe update`) does that window. A session isn't read for NPCs, places, items, links or its recap until its every window is corrected.
 - **Try one call first:** add `--max-calls 1`. To see the plan without spending calls: `--dry-run`.
 - The call budget is shared with the archive's answers (Part D), counted per key and per model in `data\.gemini_usage.json`.
 

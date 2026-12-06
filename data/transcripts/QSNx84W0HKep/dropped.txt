@@ -1,0 +1,41 @@
+[00:02:41.285] Dungeon Master (token-loop): I'm gonna lose it, I'm gonna lose it, I'm gonna lose it, I'm gonna lose it, I'm gonna lose it, I'm gonna lose it, I'm gonna lose it, I'm gonna lose it, I'm gonna lose it, I'm gonna lose it, I'm gonna lose it, I'm gonna lose it, I'm gonna lose it, I'm gonna lose it, I'm gonna lose it, I'm gonna lose it, I'm gonna lose it, I'm gonna lose it, I'm gonna
+[00:03:06.924] Dungeon Master (boilerplate-hallucination): انا بحب اعمل ازاي اعمل ا
+[00:04:32.044] Dungeon Master (boilerplate-hallucination): انا بحبك انت بحبني انت ب
+[00:10:43.304] Thalion (boilerplate-hallucination): 好，咱们开始吧，别动
+[00:12:20.685] Kael (boilerplate-hallucination): بصراحة أنا مش متأكد إن أنا بحبك أو مش بحبك
+[00:13:08.924] Thalion (boilerplate-hallucination): انا بحبك انت بحبني ا
+[00:14:03.924] Thalion (boilerplate-hallucination): 你快点，这个，来了来了，这个，来
+[00:15:52.401] Dungeon Master (boilerplate-hallucination): بصراحة أنا مش متأكد إن أنا بحبك أو مش بحبك
+[00:19:03.703] Kael (token-loop): بصوا يا جماعة، أنا بقى في حاجة مهمة، أنا بقى في حاجة مهمة، أنا بقى في حاجة مهمة، أنا بقى في حاجة مهمة، أنا بقى في حاجة مهمة، أنا بقى في حاجة مهمة، أنا بقى في حاجة مهمة، أنا بقى في حاجة مهمة، أنا بقى في حاجة مهمة، أنا بقى في حاجة مهمة، أنا بقى في حاجة مهمة، أنا بقى في حاجة مهمة، أنا بقى في حاجة مهمة، أنا بقى في حاجة مهمة، أنا بقى في حاجة مهمة، أنا بقى في حاجة مهمة، أنا بقى في حاجة مهمة، أنا بقى في حاجة مهمة، أنا بقى في حاجة مهمة، أنا بقى في حاجة مهمة، أنا بقى في حاجة مهمة، أنا
+[00:29:16.920] Kael (boilerplate-hallucination): بصراحة أنا مش متأكد إن أنا بحبك أو مش بحبك
+[00:32:14.659] Thalion (llm-no-speech): مش
+[00:33:02.684] Thalion (llm-no-speech): يا
+[00:33:14.019] Dungeon Master (llm-no-speech): ده
+[00:33:17.243] Kael (boilerplate-hallucination): بصراحة أنا مش متأكد إن أنا بحبك أو مش بحبك
+[00:37:26.699] Dungeon Master (llm-no-speech): اه اه
+[00:37:28.843] Thalion (llm-no-speech): اه
+[00:39:39.763] Thalion (llm-no-speech): و
+[00:39:44.539] Thalion (llm-no-speech): بجد
+[00:41:10.880] Kael (llm-no-speech): مش
+[00:48:13.303] Dungeon Master (boilerplate-hallucination): اه انا بحبك انت بحبني انت ب
+[00:50:30.519] Kael (boilerplate-hallucination): بصراحة أنا مش متأكد إن أنا بحبك أو مش بحبك
+[00:52:23.159] Dungeon Master (ngram-loop): بص بص بص انا قرنك انت محتاج انت محتاج تنقي الفظاظه انت قلت هرميه على الارض لا لا لا لا لا لا لا
+[00:52:35.619] Dungeon Master (ngram-loop): لا لا لا لا لا لا لا انت انت عارف انت قلت ايه كويس you know what you did
+[00:57:51.939] Vaelor (boilerplate-hallucination): بصراحة انا مش عارف اعمل ايه
+[00:58:26.384] Dungeon Master (token-loop): اه اصل انا بعمل ايه اصل انا بعمل ايه اصل انا بعمل ايه اصل انا بعمل ايه اصل انا بعمل ايه اصل انا بعمل ايه اصل انا بعمل ايه اصل انا بعمل ايه اصل انا بعمل ايه اصل انا بعمل ايه اصل انا بعمل ايه اصل انا بعمل ايه اصل انا بعمل ايه اصل انا بعمل ايه اصل انا بعمل ايه ا
+[01:09:03.144] Dungeon Master (boilerplate-hallucination): انا بحبك انت بحبني انت بحبني انت بحبني انت بحبني انت بحبني انت بحبني
+[01:22:05.504] Thalion (boilerplate-hallucination): بصراحة أنا مش متأكد إن أنا بحبك
+[01:55:01.584] Dungeon Master (token-loop): at the end of the day i'm not a fan of the game i'm just a fan of the game i'm just a fan of the game i'm just a fan of the game i'm just a fan of the game i'm just a fan of the game i'm just a fan of the game i'm just a fan of the game i'm just a fan of the game i'm just a fan of the game i'm just a fan of the game i'm just a fan of the game i'm just a fan of the game i'm just a fan of the game i'm just a fan of the game i'm just a fan of the game i'm just a fan of the game i'm just a fan of the game i'm just a fan of the game i'm just a fan of the game i'm just a fan of the game i'm just a fan of the game i'm just a fan of the game i'm just a fan of the game i'm just a fan of the
+[02:06:50.684] Arnok (ngram-loop): أه عمود في الـ L عمود في الـ L الـ L عمود في الـ L
+[02:21:12.963] Thalion (token-loop): انا بقولك انا بقولك انا بقولك انا بقولك انا بقولك انا بقولك انا بقولك انا بقولك انا بقولك انا بقولك انا بقولك انا بقولك انا بقولك انا ب
+[02:38:57.403] Dungeon Master (boilerplate-hallucination): ده كان انا عيل صغير عايش في القرية بتاعتنا شايف كذا كذا فصيلة من فصائل التنانين بتحرق بيتنا بتشوه يعني بتشوه اشكالنا بポイزن بيجمدوا مصادر المايه بتاعتنا
+[02:41:38.164] Arnok (boilerplate-hallucination): انا بحبك انت بحبني ا
+[02:42:13.483] Thalion (boilerplate-hallucination): يا جماعة احنا بنعمل project جديد في الـ web design وانا بعمله
+[02:46:56.064] Thalion (boilerplate-hallucination): يا جماعة احنا بنعمل project جديد في الـ web design وانا بعمله
+[02:48:54.459] Kael (ngram-loop): بصوا بقى احنا بنعمل ايه ده احنا بنعمل ايه ده احنا بنعمل ايه ده احنا بنعمل ايه ده احنا بنعمل ايه ده احنا بن
+[02:51:55.824] Kael (boilerplate-hallucination): يا جماعة احنا بنعمل project في ال engineering college في ال Cairo University
+[02:54:41.464] Kael (boilerplate-hallucination): بصراحة أنا مش متأكد إن أنا بحبك
+[02:55:42.484] Kael (boilerplate-hallucination): بصراحة أنا مش متأكد إن أنا بحبك أو مش بحبك
+[03:05:08.519] Arnok (ngram-loop): أهلاً يا جماعة، أنا أحمد، ومرحباً بكم في قناتي، أنا بجد أعمل في مجال الـ AI وتقنية الـ AI، وأنا بحب أشارككم كل جديد وأحدث الأفكار اللي بتطلع في الـ AI، وأنا بحب أعمل فيديوهات تفاعلية، وأنا بحب أعمل فيديوهات تفاعلية، وأنا بحب أعمل فيديوهات تفاعلية، وأنا بحب أعمل فيديوهات تفاعلية، وأنا بحب أعمل فيديوهات تفاعلية، وأنا بحب أعمل فيديوهات تفاعلية، وأنا بحب أعمل فيديوهات تفاعلية، وأنا بحب أعمل فيديوهات تفاعلية، وأنا بحب أعمل فيديوهات تفاعلية،
+[03:15:54.184] Kael (text-exceeds-audio-duration): بصوا بقى يا جماعة، أنا بقى بعمل project جديد، وانا بقى بعمله في الـ coding، وانا بقى بعمله في الـ design، وانا بقى بعمله في الـ marketing، وانا بقى بعمله في الـ social media، وانا بقى بعمله في الـ content، وانا بقى بعمله في الـ analytics، وانا بقى بعمله في الـ data science، وانا بقى ب
+[03:16:12.623] Dungeon Master (token-loop): ايوه ايوه ايوه ايوه ايوه ايوه

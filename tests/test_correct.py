@@ -85,7 +85,11 @@ def test_text_corrections_are_kept_beside_the_transcript(tmp_path, monkeypatch, 
 
 def test_a_failed_window_is_left_for_the_next_run(tmp_path, monkeypatch):
     out = transcript(tmp_path)
-    run(tmp_path, monkeypatch, Gemini([RuntimeError("503 overloaded"), []]))
+    waited = []
+    monkeypatch.setattr(correct.time, "sleep", waited.append)
+    busy = RuntimeError("503 UNAVAILABLE: overloaded")
+    run(tmp_path, monkeypatch, Gemini([busy, busy, busy, []]))     # busy: tried again twice, then left
+    assert waited == [30, 90]
     assert load_json(out / "llm_progress.json", {})["done"] == [1] and correct.windows_left(out) == 1
     gemini = Gemini([[]])
     run(tmp_path, monkeypatch, gemini)                    # only the one left
@@ -135,3 +139,82 @@ def test_progress_is_written_whole(tmp_path):
     save_json(path, {"done": [0, 1]})
     assert load_json(path, {}) == {"done": [0, 1]} and not list(tmp_path.glob("*.tmp"))
     assert load_json(tmp_path / "none.json", {"x": 1}) == {"x": 1}
+
+
+def test_each_line_is_cut_from_its_own_microphone(tmp_path, monkeypatch):
+    """A Craig window: each line from its speaker's track, one after another; where each one is in the audio."""
+    import numpy as np
+    from craig_transcriber.transcription.audio import write_wav
+    from craig_transcriber.transcription.settings import SR
+
+    decoded = []
+
+    def decode(path, seek, length, dest):           # each track a steady tone of its own loudness
+        decoded.append((path.name, round(seek, 2), round(length, 2)))
+        return write_wav(np.full(int(length * SR), 0.1 * int(path.stem[0]), dtype=np.float32), dest)
+
+    monkeypatch.setattr(corrector, "decode_span", decode)
+    monkeypatch.setattr(corrector.subprocess, "run", lambda cmd, check: None)
+    src = AudioSource.__new__(AudioSource)
+    src.scratch, src.tracks = tmp_path, {1: (tmp_path / "1-Kael.flac", 0.0), 2: (tmp_path / "2-Arnok.flac", 5.0)}
+    talk = [Segment("Kael", 10.0, 13.0, "a", "ar", 1, 1), Segment("Arnok", 11.0, 12.0, "b", "ar", 2, 1),   # at once
+            Segment("Kael", 20.0, 21.0, "c", "ar", 1, 2), Segment("Ghost", 30.0, 31.0, "d", "ar", 9, 1)]
+    dest, spans = src.cut_lines(talk, 4)
+    assert dest.name == "window004.mp3"
+    # each track decoded once, from just before its first line to just after its last (Arnok's starts at 5 s)
+    assert sorted(decoded) == [("1-Kael.flac", 9.85, 11.3), ("2-Arnok.flac", 5.85, 1.3)]
+    assert [round(b - a, 2) for a, b in spans] == [3.3, 1.3, 1.3, 1.3]          # each line, a little wider
+    assert [round(a, 2) for a, _ in spans] == [0.0, 3.7, 5.4, 7.1]             # with 0.4 s between
+    import wave
+    with wave.open(str(tmp_path / "window004-lines.wav")) as wf:
+        audio = np.frombuffer(wf.readframes(wf.getnframes()), dtype="<i2") / 32768.0
+    level = lambda a, b: round(float(np.abs(audio[int(a * SR):int(b * SR)]).mean()), 1)   # noqa: E731
+    assert [level(a + 0.05, b - 0.05) for a, b in spans] == [0.1, 0.2, 0.1, 0.0]   # Arnok's line is Arnok's alone
+
+
+class OwnMics:
+    """AudioSource without ffmpeg: what it was asked for."""
+
+    def __init__(self, *args):
+        self.asked = []
+
+    def cut_lines(self, lines, index):
+        self.asked.append(("lines", index))
+        return None, [(i * 2.5, i * 2.5 + 1.25) for i in range(len(lines))]
+
+    def cut(self, start, end, index):
+        self.asked.append(("mix", index))
+
+
+def test_a_craig_zip_is_corrected_line_by_line(tmp_path, monkeypatch):
+    out = transcript(tmp_path)
+    made = []
+    monkeypatch.setattr(correct, "AudioSource", lambda *a: made.append(OwnMics()) or made[-1])
+    monkeypatch.setattr(correct, "require_ffmpeg", lambda: None)
+    gemini = Gemini([[{"id": 1, "text": "انا هعمل religion check"}], [], []])
+    run(tmp_path, monkeypatch, gemini, "--audio", str(tmp_path / "craig-x.zip"), "--max-calls", "1")
+    model, contents, system = gemini.sent[0]
+    assert system == correct.SYSTEM_LINES and "Arabic prefixes" in system
+    assert "1 | 00:00:00.0-00:00:01.2 | Kael |" in contents[-1] and "2 | 00:00:02.5-00:00:03.7 | Arnok |" in contents[-1]
+    assert made[0].asked == [("lines", 0)] and load_json(out / "llm_progress.json", {})["mode"] == "lines"
+
+    # one begun with everyone mixed is finished that way, so the two don't mix
+    progress = load_json(out / "llm_progress.json", {})
+    save_json(out / "llm_progress.json", progress | {"mode": "audio"})
+    run(tmp_path, monkeypatch, gemini, "--audio", str(tmp_path / "craig-x.zip"))
+    assert made[1].asked == [("mix", 2)] and gemini.sent[1][2] == correct.SYSTEM_AUDIO    # the second hour's
+    assert "1 | 00:06:40-00:06:43 | Kael | ham ham" in gemini.sent[1][1][-1]                 # at its time in the window
+
+
+def test_google_busy_once_is_tried_again(tmp_path, monkeypatch, capsys):
+    out = transcript(tmp_path)
+    waited = []
+    monkeypatch.setattr(correct.time, "sleep", waited.append)
+    gemini = Gemini([RuntimeError("503 UNAVAILABLE"), [{"id": 1, "text": "انا هعمل religion check"}], []])
+    run(tmp_path, monkeypatch, gemini)
+    assert waited == [30] and len(gemini.sent) == 3 and correct.windows_left(out) == 0
+    assert "trying again in 30 s" in capsys.readouterr().out
+    # not Google being busy: not tried again, it would fail the same way
+    out.joinpath("llm_progress.json").unlink()
+    run(tmp_path, monkeypatch, Gemini([RuntimeError("bad answer"), []]), "--redo")
+    assert waited == [30] and correct.windows_left(out) == 1

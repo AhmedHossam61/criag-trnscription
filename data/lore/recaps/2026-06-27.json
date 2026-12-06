@@ -1,18 +1,18 @@
 {
- "happened": "The party, joined by Hasaneen, found Edgar and then his transformed companion, Otto, whom Arnok grappled and Hasaneen knocked unconscious. Vaelor's Detect Thoughts revealed Otto's fragmented thoughts of being attacked by rats, before Edgar vowed to stay with his friend. Entering the Watchtower, they navigated crumbling stairs, where Lord Riven took damage and Arnok saved Vaelor from a fall. Inside, they retrieved gold and a cursed \"Foul Amulet\" from two illusionary side rooms. The party then faced a Mimic, which rendered Vaelor unconscious before Lord Riven arrived to deliver the final blow, yielding a Potion of Healing, gold, and a strange key. Following Lord Riven's theory, they moved books between rooms, causing statues in the previous room to point their swords upwards.",
- "stopped": "The party is currently in the second room of the puzzle, having just moved the books and observed the statues in the previous room change their sword positions. They are contemplating their next move.",
+ "happened": "Deep within the watchtower, VAKT solved a looping chamber puzzle and destroyed an ambushing mimic to claim a mysterious key. After resting and unlocking the central chamber, the adventurers descended on a floating platform and aligned five colored stones, shattering an ancient Living Armor that demanded fealty to a crown. The platform then sank further into the depths, leading the party to a subterranean archive guarded by a headless construct known as the Warden. Despite the Warden obliterating Gaffar with a radiant burst, Kael and Lord Riven cracked its crystalline defenses, enabling the group to destroy the guardian and its wisps.",
+ "stopped": "Standing victorious in the silent archive, VAKT gathered around the fallen Warden to search the chamber and examine the mysterious book on the central pedestal.",
  "open": [
-  "What does the strange key unlock?",
-  "What is the purpose of the sword-wielding statues?",
-  "What new challenge awaits the party?",
-  "Can the party take a long rest in the dungeon?"
+  "What secrets are recorded in the tome on the pedestal?",
+  "What lies beyond the glass door that the Warden was bound to protect?",
+  "What ancient kingdom or crown created the beacon and its guardian constructs?"
  ],
  "session": "2026-06-27",
  "parts": [
-  "2026-06-27"
+  "2026-06-27",
+  "2026-06-29"
  ],
- "title": "Session 2026-06-27",
- "model": "gemini-2.5-flash",
- "written": "2026-12-01 20:45",
- "calls": 4
+ "title": "Session 7",
+ "model": "gemini-flash-latest",
+ "written": "2026-12-05 19:22",
+ "calls": 5
 }

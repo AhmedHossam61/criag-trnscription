@@ -1,0 +1,25 @@
+{
+ "npc": "abo-gabal",
+ "id": "abo-gabal",
+ "name": "Abo Gabal",
+ "aliases": [],
+ "summary": "The barkeeper in the inn at Danafor where Vaelor goes.",
+ "details": "",
+ "seen": [
+  {
+   "session": "notes-3",
+   "session_title": "Session 3",
+   "at": null,
+   "clock": "",
+   "notes": "Session 3",
+   "what": "He tells Vaelor to get a drink quickly because he is about to close, and explains that the village is under the control of the Echo Knights who make people close early and spread fear.",
+   "quote": "The conversation revealed that the Bar keeper is named Abo Gabal.",
+   "looks": "",
+   "detail": 2,
+   "who": "The barkeeper in the inn at Danafor where Vaelor goes."
+  }
+ ],
+ "found": true,
+ "added": "2026-12-05",
+ "title": "NPC: Abo Gabal"
+}

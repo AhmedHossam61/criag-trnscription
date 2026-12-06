@@ -10,7 +10,7 @@
 
 ## Players and their characters
 Kael (player ahmedhoss61)
-Vaylor (player seifeldien) -- sometimes transcribed "velor"
+Vaelor (player seifeldien) -- older transcripts write "Vaylor"; sometimes transcribed "velor"
 Thalion (player hazemonsif)
 Arnok (player abdoo_) -- written أرنوك in Arabic; often misheard as ارضك / الارض / قرنق / ارنق
 Dungeon Master / DM (geniusgamerm) -- narrates and voices NPCs; sometimes speaks in a Sa'idi accent for a character
@@ -21,7 +21,7 @@ Ronald Raddish the Third -- called Ronald Raddish or Raddish, said "Ronald Radis
 
 ## Nicknames (keep them as said)
 Arnok's player is called "Noob" (نوب, e.g. "يا نوب")
-Vaylor's player (seifeldien) is called "Modmen" (مدمن, e.g. "يا مدمن")
+Vaelor's player (seifeldien) is called "Modmen" (مدمن, e.g. "يا مدمن", "عايز ايه يا مدمن") -- misheard as "أدمون"
 
 ## Campaign names (NPCs, places, factions, items)
 The Nameless Beyond -- misheard as "The Nihilist Beyond" / "The Nemesis Beyond"
@@ -79,6 +79,7 @@ Shiva, a human who achieved a form of ascension, mentioned as an example of some
 Tyr, a deity who supposedly gave Vaelor a blessing at birth but 'abandoned' him
 Mimic, a monster disguised as a chest that attacks the party and can generate pseudopods and mirror images
 Tiamat, a known entity or deity in Dungeons & Dragons lore
+Zhema, a companion or person present with Kael in the ship's library and who notices Elena leaving the ship very fast
 
 
 
@@ -125,6 +126,17 @@ altar -- "الألتر"
 detect magic
 dark vision
 session 19 -- sessions are numbered
+bag of holding -- misheard as "poker folding" / "bug folding" / "back of holding" / "background okay"
+shared treasure -- the party's shared loot; misheard as "الشدة تجر" / "الشدة رجع"
+sack / sacks -- a container in the inventory; misheard as "السكة" / "السكس" / "ساكن" / "السايق"
+carriage -- the party's carriage; misheard as "الكارتش"
+tinder box -- misheard as "تندب بوكس" / "تندربوكس"
+incense -- a spell component; misheard as "instance"
+roll -- "تـroll" (you roll), "هـroll"; misheard as "التترول" / "troll"
+persuasion check -- misheard as "برسويشر تشيك"
+tavern -- misheard as "التفرن"
+gold -- "5 gold"; misheard as "جولد" / "goals"
+IRL -- "in real life"; misheard as "يا ايرل"
 
 ## Egyptian expressions that get misheard
 يا اسطى -- often misheard as "master", "قسطه", "قسط"

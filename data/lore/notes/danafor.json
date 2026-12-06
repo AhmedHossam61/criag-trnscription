@@ -25,6 +25,18 @@
    "been": false
   },
   {
+   "session": "notes-3",
+   "session_title": "Session 3",
+   "at": null,
+   "clock": "",
+   "notes": "Session 3",
+   "what": "The party arrives here late, splits up to investigate, visits the bar and the merchant area, rents rooms for a long rest, and later meets with Hareedy to take on a quest.",
+   "quote": "arrive to Village of Danafor late after about half a day of travel",
+   "looks": "Villagers head to their houses early, streets have fewer people, all lights are shut, and all doors are closed although it is not very late.",
+   "detail": 2,
+   "been": true
+  },
+  {
    "session": "notes-4",
    "session_title": "Session 4",
    "at": null,

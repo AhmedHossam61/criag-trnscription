@@ -10,6 +10,18 @@
  "kind": "village",
  "seen": [
   {
+   "session": "notes-3",
+   "session_title": "Session 3",
+   "at": null,
+   "clock": "",
+   "notes": "Session 3",
+   "what": "Hareedy sends the party here to find his two missing men and recover an important cargo of expensive gems.",
+   "quote": "trade in Village of Sweet Gallows",
+   "looks": "",
+   "detail": 1,
+   "been": false
+  },
+  {
    "session": "notes-4",
    "session_title": "Session 4",
    "at": null,

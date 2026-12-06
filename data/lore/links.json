@@ -1019,6 +1019,15 @@
      "clock": "01:57:07",
      "what": "Hareedy is in Danafor where the party visits his shop.",
      "quote": "أنتو شايفين إن على غير المعتاد أو يعني على غير ما أتوا متعودين مفيش carriages خالص حوالين المحل الـ carriage بتاعت التجارة بتاعته كلها مش موجودة"
+    },
+    {
+     "session": "notes-3",
+     "session_title": "Session 3",
+     "at": null,
+     "clock": "",
+     "notes": "Session 3",
+     "what": "Hareedy's shop is located in Danafor.",
+     "quote": "Zhema and Riven discovered that this is Hareedy's shop"
     }
    ],
    "found": true,
@@ -1039,6 +1048,15 @@
      "clock": "01:57:30",
      "what": "Abo-el Wafa works as the assistant for Hareedy at his shop.",
      "quote": "والمساعد الهزيل بتاعه قاعد قاعد في المقدمة بيتكلم مع بعض الناس واضح إن هما زباين"
+    },
+    {
+     "session": "notes-3",
+     "session_title": "Session 3",
+     "at": null,
+     "clock": "",
+     "notes": "Session 3",
+     "what": "Abo El-Wafaa works as a small skinny boy at Hareedy's shop.",
+     "quote": "Zhema and Riven met a small skinny boy named Abo El-Wafaa, they asked him to meet Hareedy"
     }
    ],
    "found": true,
@@ -1221,6 +1239,148 @@
    "kept": "",
    "by": "",
    "added": "2026-12-05"
+  },
+  {
+   "id": "k-4b06b43d",
+   "from": "npc:lord-riven",
+   "to": "place:danafor",
+   "says": "lives in",
+   "seen": [
+    {
+     "session": "notes-3",
+     "session_title": "Session 3",
+     "at": null,
+     "clock": "",
+     "notes": "Session 3",
+     "what": "Lord Riven arrives to Village of Danafor late after about half a day of travel.",
+     "quote": "Arnok, Kael Veyron, Vaelor Duskryn, Thalion, and Lord Riven Blackthorn arrive to Village of Danafor late after about half a day of travel."
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-05"
+  },
+  {
+   "id": "k-52252df5",
+   "from": "npc:abo-gabal",
+   "to": "place:danafor",
+   "says": "lives in",
+   "seen": [
+    {
+     "session": "notes-3",
+     "session_title": "Session 3",
+     "at": null,
+     "clock": "",
+     "notes": "Session 3",
+     "what": "Abo Gabal is the bar keeper in the inn in Danafor.",
+     "quote": "The conversation revealed that the Bar keeper is named Abo Gabal."
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-05"
+  },
+  {
+   "id": "k-7c9c932a",
+   "from": "pc:thalion",
+   "to": "item:vorpal-scimitar",
+   "says": "owns",
+   "seen": [
+    {
+     "session": "QSNx84W0HKep",
+     "session_title": "Session 19 (2026-12-05)",
+     "at": 5474.743,
+     "clock": "01:31:14",
+     "what": "Thalion received a Vorpal Scimitar from Hareedy.",
+     "quote": "is tacks out a Vorpal Scimitar"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-06"
+  },
+  {
+   "id": "k-6b1bcd73",
+   "from": "npc:hareedy",
+   "to": "item:vorpal-scimitar",
+   "says": "owns",
+   "seen": [
+    {
+     "session": "QSNx84W0HKep",
+     "session_title": "Session 19 (2026-12-05)",
+     "at": 5453.804,
+     "clock": "01:30:53",
+     "what": "Hareedy kept a Vorpal Scimitar aside and gave it to Thalion.",
+     "quote": "هريدي بيه كاريج كده في الجنب وهو شايلها على جنب يعني مش شايلها على جنب هي محطوطة على جنب بعيد عن باقي الكاريجز بيطلع منها ما يشبه ان هو سيف"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-06"
+  },
+  {
+   "id": "k-8586deef",
+   "from": "npc:placcido",
+   "to": "place:the-veiled-horizon",
+   "says": "lives in",
+   "seen": [
+    {
+     "session": "QSNx84W0HKep",
+     "session_title": "Session 19 (2026-12-05)",
+     "at": 7111.383,
+     "clock": "01:58:31",
+     "what": "Placcido lives and works in the Veiled Horizon.",
+     "quote": "بلاش دي اوريدي المعمل بتاعه فوق"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-06"
+  },
+  {
+   "id": "k-6b12ffc9",
+   "from": "pc:kael",
+   "to": "npc:placcido",
+   "says": "is a friend of",
+   "seen": [
+    {
+     "session": "QSNx84W0HKep",
+     "session_title": "Session 19 (2026-12-05)",
+     "at": 7276.703,
+     "clock": "02:01:16",
+     "what": "Kael visits and talks with Placcido.",
+     "quote": "خلصنا مغامره من مغامراتنا وقلت ارجع لك"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-06"
+  },
+  {
+   "id": "k-3a205770",
+   "from": "pc:kael",
+   "to": "item:book-on-dragons",
+   "says": "owns",
+   "seen": [
+    {
+     "session": "QSNx84W0HKep",
+     "session_title": "Session 19 (2026-12-05)",
+     "at": 10714.683,
+     "clock": "02:58:34",
+     "what": "Kael takes the book about dragons from the DM.",
+     "quote": "تمام شكرا اخد منك كتاب"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-06"
   }
  ],
  "not_links": []

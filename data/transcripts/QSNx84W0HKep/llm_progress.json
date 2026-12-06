@@ -1,0 +1,12 @@
+{
+ "window_s": 1800.0,
+ "mode": "lines",
+ "model": "gemini-2.5-flash",
+ "done": [
+  1,
+  2,
+  3,
+  5,
+  6
+ ]
+}

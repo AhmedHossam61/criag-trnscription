@@ -1,0 +1,26 @@
+{
+ "note": "vorpal-scimitar",
+ "topic": "Item",
+ "title": "Vorpal Scimitar",
+ "text": "A powerful curved blade given to Thalion by Hareedy, who received it from a northern contact.",
+ "aliases": [],
+ "kind": "weapon",
+ "got": "found",
+ "seen": [
+  {
+   "session": "QSNx84W0HKep",
+   "session_title": "Session 19 (2026-12-05)",
+   "at": 5487.364,
+   "clock": "01:31:27",
+   "what": "Thalion gets it from Hareedy during their conversation at the shop.",
+   "quote": "He takes out a Vorpal Scimitar",
+   "looks": "شاينا بقى",
+   "detail": 2,
+   "holder": "Thalion",
+   "got": "found"
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-06"
+}

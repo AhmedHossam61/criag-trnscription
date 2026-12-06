@@ -18,6 +18,18 @@
    "detail": 0,
    "holder": "the party",
    "got": "found"
+  },
+  {
+   "session": "QSNx84W0HKep",
+   "session_title": "Session 19 (2026-12-05)",
+   "at": 2414.704,
+   "clock": "00:40:14",
+   "what": "Thalion gives a sack to Kael from his bag of holding.",
+   "quote": "واحدة sack",
+   "looks": "",
+   "detail": 1,
+   "holder": "Kael",
+   "got": "found"
   }
  ],
  "found": true,

@@ -5,7 +5,10 @@ The speech model gets names, D&D terms and fast slang wrong ("religion check"
 -> "الريجيت شيك", "Arnok" -> "ارضك"). This sends Gemini the audio of one window
 at a time together with the transcript lines in it and a glossary of your
 campaign's words, and asks it to correct only what it hears is wrong -- or to
-mark lines where nobody actually spoke (laughs, breathing).
+mark lines where nobody actually spoke (laughs, breathing). From a Craig zip,
+each line's audio comes from its own speaker's microphone, the lines played one
+after another, so two players talking at once don't get each other's words;
+a phone recording's window is sent as it is.
 
 Corrections go to <outdir>/corrections.json. segments.jsonl is never touched;
 transcript.txt shows the corrected text and transcript-uncorrected.txt the
@@ -37,8 +40,8 @@ from ..correction.corrector import (
     PROGRESS_FILE, AudioSource, ask_gemini, build_prompt, load_json, rewrite, save_json,
     speaker_names,
 )
-from ..correction.prompts import SYSTEM_AUDIO, SYSTEM_TEXT
-from ..llm.gemini import DEFAULT_MODEL, is_quota_error, make_client
+from ..correction.prompts import SYSTEM_AUDIO, SYSTEM_LINES, SYSTEM_TEXT
+from ..llm.gemini import DEFAULT_MODEL, is_quota_error, is_transient, make_client
 from ..llm.keys import KeyPool, api_keys, require_keys
 from ..paths import CONFIG_DIR
 from ..transcription.environment import require_ffmpeg
@@ -46,6 +49,9 @@ from ..transcription.filters import refresh_drops
 from ..transcription.outputs import CORRECTIONS_FILE, fmt_timestamp
 from ..transcription.pipeline import load_done
 from ..transcription.speakers import default_speaker_map, load_speaker_map
+
+
+BUSY_WAITS_S = (30, 90)   # Google busy (503 and the like): try the window again after these, then leave it for a re-run
 
 
 def split_windows(kept: list, window_s: float) -> list[tuple[int, list]]:
@@ -139,10 +145,17 @@ def main(argv: list[str] | None = None) -> None:
 
     use_audio = args.audio is not None
     window_s = (args.window_min or (30.0 if use_audio else 60.0)) * 60
-    mode = "audio" if use_audio else "text"
+    # a Craig zip (or its folder): each line from its own microphone ("lines"); a phone recording: as it is
+    own_mics = use_audio and (args.audio.suffix.lower() == ".zip" or args.audio.is_dir())
+    mode = "lines" if own_mics else "audio" if use_audio else "text"
     glossary = args.glossary.read_text(encoding="utf-8").strip() if args.glossary.exists() else ""
 
     progress = load_json(progress_path, {})
+    if mode == "lines" and progress.get("mode") == "audio" and not args.redo:
+        # begun before each line came from its own microphone: finished the same way, so the two don't mix
+        own_mics, mode = False, "audio"
+        print("note: this transcript was begun with everyone's microphones mixed; it's finished that way "
+              "(--redo corrects it all again, each line from its own microphone).")
     if args.redo:
         progress = {}
         corrections_path.unlink(missing_ok=True)
@@ -186,20 +199,26 @@ def main(argv: list[str] | None = None) -> None:
                 break
             start = w * window_s
             end = start + window_s
-            audio = audio_src.cut(start, end, w) if audio_src else None
+            spans = None                                   # where each line is in the audio, when not at its time
+            if own_mics:
+                audio, spans = audio_src.cut_lines(lines, w)
+            else:
+                audio = audio_src.cut(start, end, w) if audio_src else None
             ids = {}
             text_lines = []
             for i, seg in enumerate(lines, start=1):
                 ids[i] = seg
-                rel_a, rel_b = seg.start_s - start, seg.end_s - start
+                rel_a, rel_b = spans[i - 1] if spans else (seg.start_s - start, seg.end_s - start)
                 speaker = names.get(seg.speaker, seg.speaker)
-                text_lines.append(f"{i} | {fmt_timestamp(rel_a, comma=False)[:-4]}-"
-                                  f"{fmt_timestamp(rel_b, comma=False)[:-4]} | {speaker} | {seg.text}")
+                cut = -2 if spans else -4                  # lines played one after another: to a tenth of a second
+                text_lines.append(f"{i} | {fmt_timestamp(rel_a, comma=False)[:cut]}-"
+                                  f"{fmt_timestamp(rel_b, comma=False)[:cut]} | {speaker} | {seg.text}")
             speakers = sorted({names.get(s.speaker, s.speaker) for s in lines})
             prompt = build_prompt(glossary, speakers, text_lines, use_audio)
 
             label = f"{fmt_timestamp(start, comma=False)[:-4]}-{fmt_timestamp(end, comma=False)[:-4]}"
             fixes = None
+            busy = 0                                       # times Google was busy for this window
             while fixes is None:
                 picked = pool.current()
                 if picked is None and (rest := pool.wait_s()) is not None:
@@ -216,13 +235,19 @@ def main(argv: list[str] | None = None) -> None:
                 calls += 1
                 try:
                     fixes = ask_gemini(client, args.model,
-                                       SYSTEM_AUDIO if use_audio else SYSTEM_TEXT, prompt, audio)
+                                       SYSTEM_LINES if own_mics else SYSTEM_AUDIO if use_audio else SYSTEM_TEXT,
+                                       prompt, audio)
                 except Exception as exc:  # noqa: BLE001 -- keep what's done, report, move on
                     if is_quota_error(exc):
                         print(f"{key_label} was turned away (quota); trying the next key.")
                         pool.mark_exhausted(key_label, exc)
                         continue
                     print(f"failed.\n    {type(exc).__name__}: {str(exc)[:600]}")
+                    if is_transient(exc) and busy < len(BUSY_WAITS_S):
+                        print(f"    Google is busy; trying again in {BUSY_WAITS_S[busy]} s.")
+                        time.sleep(BUSY_WAITS_S[busy])
+                        busy += 1
+                        continue
                     code = getattr(exc, "code", None)
                     if isinstance(code, int) and 400 <= code < 500:
                         # Wrong model name, bad key, rejected request: every
