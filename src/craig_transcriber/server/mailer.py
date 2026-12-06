@@ -22,6 +22,7 @@ from ..paths import ENV_FILE
 
 HOST, PORT = "smtp.gmail.com", 465
 TIMEOUT_S = 20
+APP_PASSWORD_LEN = 16       # Google's App Passwords: four groups of four letters, spaces left out
 
 
 class MailError(RuntimeError):
@@ -52,6 +53,9 @@ class Mailer:
         address, password = self._account()
         if not (address and password):
             raise MailError("no Gmail set up to send from: GMAIL_ADDRESS and GMAIL_APP_PASSWORD in .env")
+        if len(password) != APP_PASSWORD_LEN:       # Gmail just hangs up on anything else, which says nothing
+            raise MailError(f"GMAIL_APP_PASSWORD in .env has {len(password)} letters, and an App Password has "
+                            f"{APP_PASSWORD_LEN} (not your Gmail password): make one at myaccount.google.com/apppasswords")
         message = EmailMessage()
         message["From"] = formataddr((from_name, address)) if from_name else address
         message["To"] = to

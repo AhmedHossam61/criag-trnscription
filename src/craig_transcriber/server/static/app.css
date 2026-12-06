@@ -2434,6 +2434,8 @@ a.tome:hover { border-color: var(--brass); }
 .art-row.is-off { opacity: .6; }
 .line-page h4 { margin: 14px 0 6px; }
 .line-add { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; align-items: flex-start; }
+.line-add > .form-hint { margin: 0; max-width: 36rem; }
+.line-add > .form-hint:empty { display: none; }
 .line-from { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; width: 100%; max-width: 36rem; }
 .line-from input, .line-from select { flex: 1 1 14rem; min-width: 0; }
 .art-words {

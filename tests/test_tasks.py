@@ -146,6 +146,9 @@ def test_email_addresses_and_gmail_refusals():
     mailer._account = lambda: ("dm@gmail.com", "abcdabcdabcdabcd")
     with pytest.raises(MailError, match="App Password"):
         mailer.send("seif@gmail.com", "s", "t")
+    mailer._account = lambda: ("dm@gmail.com", "mygmailpass")                # their own password: Gmail would hang up
+    with pytest.raises(MailError, match="has 11 letters, and an App Password has 16"):
+        mailer.send("seif@gmail.com", "s", "t")
     mailer._account = lambda: ("", "")
     assert not mailer.ready()
     with pytest.raises(MailError, match="GMAIL_ADDRESS"):

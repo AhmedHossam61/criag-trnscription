@@ -13,10 +13,12 @@ server/voice_clone.py, or this PC: server/voice_local.py), and what the clone
 says is kept beside the samples, to hear again, download or greet with.
 Deleting puts a file aside; Restore brings it back.
 
-Lines for each page: what a character says when their player opens a page (Home,
-NPCs, Places, Sessions, Comics), a recording or something their clone said. One
-is picked at random each time, never the same twice running; a line switched off
-stays, to switch on again.
+Lines for each page: what a character says when their player opens a page (any
+of PAGES), a recording or something their clone said. One is picked at random
+each time, never the same twice running; a line switched off stays, to switch on
+again. On another character's page they speak to them ("to:thalion"), and that
+character answers with one of their lines for them ("from:kael", else
+"from:anyone").
 
 A sample can have a mood ("angry", "gentle"). The voice on this PC says each
 line from one sample, and takes its mood from it: a line with a mood in square
@@ -41,7 +43,16 @@ TYPES = {"picture": (".png", ".jpg", ".jpeg", ".webp", ".gif", ".mp4", ".webm"),
          "phrase": (".mp3",),
          "line": (".mp3", ".m4a", ".ogg", ".opus", ".wav", ".aac")}
 WHAT = {"picture": "picture", "sample": "voice sample", "phrase": "phrase", "line": "line"}
-PAGES = {"home": "Home", "npcs": "NPCs", "places": "Places", "sessions": "Sessions", "comics": "Comics"}
+# Every page of the site, in the menus' order (app.js lineKey names the page open). Beside these,
+# "to:<who>" is said on opening another character's page, and "from:<who>" (or "from:anyone") is
+# their answer when <who> comes to theirs: a character, or "dm".
+PAGES = {"home": "Home", "chat": "Questions (the chat)", "mine": "Their own page", "companions": "Companions",
+         "recaps": "Recaps", "sessions": "Sessions", "comics": "Comics", "comic": "A comic",
+         "npcs": "NPCs", "npc": "An NPC's page", "places": "Places", "items": "Items", "maps": "Maps",
+         "map": "A map", "connections": "Connections", "rules": "Rules and books", "library": "Library",
+         "glossary": "Glossary", "plans": "Plans", "tasks": "Tasks", "suggestions": "Suggestions",
+         "art": "Picture and voice", "people": "People (admins)", "privileges": "Privileges (admins)"}
+ANYONE = "anyone"
 MAX_SAMPLES = 25        # the newest ones go to the clone
 MAX_MOOD = 60
 
@@ -74,6 +85,11 @@ def looks_like(suffix: str, head: bytes) -> bool:
             ".mp4": head[4:8] == b"ftyp", ".m4a": head[4:8] == b"ftyp", ".webm": head.startswith(b"\x1a\x45\xdf\xa3"),
             ".ogg": head.startswith(b"OggS"), ".opus": head.startswith(b"OggS"),
             ".mp3": head.startswith(b"ID3") or frame, ".aac": head.startswith(b"ADIF") or frame}[suffix]
+
+
+def is_page(page: str) -> bool:
+    """One of PAGES, or speaking to someone on their page ("to:thalion") or answering them ("from:kael")."""
+    return page in PAGES or bool(re.fullmatch(r"(to|from):[a-z0-9_-]{1,64}", page or ""))
 
 
 def _now() -> str:
@@ -229,8 +245,8 @@ class Art:
 
     def add_line(self, who: str, page: str, name: str, content: bytes, by: str, text: str = "") -> dict:
         """A line said when their player opens `page`: a recording, or what their clone said."""
-        if page not in PAGES:
-            raise ValueError(f"a line is for one of these pages: {', '.join(PAGES.values())}")
+        if not is_page(page):
+            raise ValueError(f"a line is for one of these pages: {', '.join(PAGES.values())}, or another character's")
         item = self.add(who, "line", name, content, by, text=text)
         with self._lock:
             data = self._data(who)
@@ -254,7 +270,7 @@ class Art:
             if on is not None:
                 item.pop("off", None) if on else item.update(off=True)
             if page is not None:
-                if page not in PAGES:
+                if not is_page(page):
                     raise ValueError("no such page")
                 item["page"] = page
             self._save(who, data)
@@ -267,6 +283,17 @@ class Art:
         if len(lines) > 1:
             lines = [i for i in lines if i["id"] != last]
         return random.choice(lines) if lines else None
+
+    def pick_answer(self, who: str, visitor: str, last: str = "") -> dict | None:
+        """What `who` says back when `visitor` comes to their page: a line for them, else one for anyone."""
+        return self.pick_line(who, f"from:{visitor}", last) or self.pick_line(who, f"from:{ANYONE}", last)
+
+    def answer_file(self, who: str, item_id: str, visitor: str) -> Path:
+        """The file of an answer `visitor` may hear: one of `who`'s lines for them (or for anyone), nothing else of theirs."""
+        item = self._find(self._data(who), item_id)
+        if item["kind"] != "line" or item.get("page") not in (f"from:{visitor}", f"from:{ANYONE}"):
+            raise KeyError(item_id)
+        return self.path(who, item)
 
     def delete(self, who: str, item_id: str, by: str) -> dict:
         with self._lock:

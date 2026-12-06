@@ -159,7 +159,7 @@ from ..llm.base import LLMUnavailable
 from ..rag.lore import (CHARACTER_FIELDS, FIELDS, TOPICS, check_suggestion, described, draft_merge, find_items,
                         find_links, find_npcs, find_places, holder, plan_item_search, plan_link_search,
                         plan_npc_search, plan_place_search)
-from ..rag.art import PAGES as ART_PAGES, TYPES as ART_TYPES
+from ..rag.art import ANYONE, PAGES as ART_PAGES, TYPES as ART_TYPES
 from ..rag.party import slug as name_slug
 from ..rag.party import PORTRAIT_TYPES, VIDEO_TYPES, image_version, pick_picture, pick_voice
 from ..rag.rules import BROKEN, BrokenFile, _read_json, _write_json, extract_sessions, plan_extraction, transcript_lines
@@ -1314,7 +1314,7 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None, mai
             "local": {"label": LocalVoice.label, "ready": bool(local_voice and local_voice.ready()),
                       "setup": "scripts\\setup_voice.cmd", "shortest": SHORTEST, "longest": LONGEST},
             "cloning": key in cloning, "max_phrase": config.voices.max_phrase,
-            "pages": ART_PAGES, "line_types": ART_TYPES["line"]}
+            "pages": line_pages(key), "line_types": ART_TYPES["line"]}
 
     def read_upload(upload_file: UploadFile) -> tuple[str, bytes]:
         name = safe_name(upload_file.filename or "")
@@ -1428,11 +1428,27 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None, mai
 
     # -- lines for each page: what your character says as you open a page ---------------
 
+    def line_pages(key: str) -> dict[str, str]:
+        """The pages `key` (a character, or "dm") has lines for: every page of the site; each other
+        character's, to speak to them there; and, for a character, their answer to each visitor."""
+        try:
+            others = [(c.id, c.name) for c in engine.party.characters if c.id != key]
+        except ValueError:
+            others = []
+        pages = {k: v for k, v in ART_PAGES.items() if not (key == "dm" and k == "mine")}
+        pages |= {f"to:{i}": f"Opening {n}'s page" for i, n in others}
+        if key != "dm":
+            pages |= {f"from:{i}": f"Answering {n}" for i, n in [*others, ("dm", "the DM")]}
+            pages[f"from:{ANYONE}"] = "Answering anyone else"
+        return pages
+
     @app.post("/api/art/{owner}/lines")
     def art_add_lines(request: Request, owner: str, page: str = Form(...), files: list[UploadFile] = File(default=[]),
                       phrase: str = Form(""), text: str = Form("")):
         """New lines for a page: recordings, one of their clone's phrases, or text their clone says now."""
         o = art_owner(request, owner)
+        if page not in line_pages(o["key"]):
+            raise HTTPException(422, "A line is for one of the pages listed.")
         added, rejected = [], {}
         if phrase:
             added.append(art_call(lambda: art.line_from(o["key"], phrase, page, who(request))))
@@ -1452,19 +1468,37 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None, mai
     @app.put("/api/art/{owner}/lines/{item_id}")
     def art_change_line(request: Request, owner: str, item_id: str, req: LineChange):
         o = art_owner(request, owner)
+        if req.page is not None and req.page not in line_pages(o["key"]):
+            raise HTTPException(422, "A line is for one of the pages listed.")
         art_call(lambda: art.set_line(o["key"], item_id, on=req.on, page=req.page))
         return art_page(o)
 
     @app.get("/api/lines/{page}")
-    def page_line(request: Request, page: str, last: str = ""):
-        """A line of your own character's for the page you just opened, if they have one: never someone else's."""
+    def page_line(request: Request, page: str, last: str = "", answer_last: str = ""):
+        """A line of your own character's for the page you just opened, if they have one. On another
+        character's page ("to:thalion"), with theirs: their answer to you, if they have one."""
         mine = played(request.state.user)
-        line = art.pick_line(mine["key"], page, last) if mine and page in ART_PAGES else None
+        line = art.pick_line(mine["key"], page, last) if mine and page in line_pages(mine["key"]) else None
         if not line:
             return {"line": None}
         path = art.path(mine["key"], line)
-        return {"line": {"id": line["id"], "text": line.get("text", ""),
-                         "url": f"/api/lines/{page}/{line['id']}?v={image_version(path)}"}}
+        out = {"line": {"id": line["id"], "text": line.get("text", ""),
+                        "url": f"/api/lines/{page}/{line['id']}?v={image_version(path)}"}, "answer": None}
+        host = page[3:] if page.startswith("to:") else ""
+        answer = art.pick_answer(host, mine["key"], answer_last) if host else None
+        if answer:
+            out["answer"] = {"id": answer["id"], "text": answer.get("text", ""), "by": host,
+                             "url": f"/api/lines/answer/{host}/{answer['id']}?v={image_version(art.path(host, answer))}"}
+        return out
+
+    @app.get("/api/lines/answer/{host}/{item_id}", include_in_schema=False)
+    def page_answer_audio(request: Request, host: str, item_id: str, v: str = ""):
+        """An answer you may hear: one of `host`'s lines for whoever you play, or for anyone."""
+        mine = played(request.state.user)
+        if not mine or host == mine["key"]:
+            raise HTTPException(404, "no such line")
+        _character(host)
+        return send_image(request, art_call(lambda: art.answer_file(host, item_id, mine["key"])), None, v)
 
     @app.get("/api/lines/{page}/{item_id}", include_in_schema=False)
     def page_line_audio(request: Request, page: str, item_id: str, v: str = ""):

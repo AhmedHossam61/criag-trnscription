@@ -387,7 +387,7 @@ def test_a_player_puts_up_lines_for_pages_and_hears_only_their_own(engine):
     assert seif.post("/api/art/arnok/lines", data={"page": "npcs"},
                      files=[("files", ("hi.mp3", MP3, "audio/mpeg"))]).status_code == 403   # not Seif's character
     assert abdo.post("/api/art/arnok/lines", data={"page": "the-moon"},
-                     files=[("files", ("hi.mp3", MP3, "audio/mpeg"))]).json()["rejected"]
+                     files=[("files", ("hi.mp3", MP3, "audio/mpeg"))]).status_code == 422
     page = abdo.post("/api/art/arnok/lines", data={"page": "npcs"},
                      files=[("files", ("one.mp3", MP3 + b"1", "audio/mpeg")), ("files", ("two.mp3", MP3 + b"2", "audio/mpeg"))]).json()
     one, two = page["added"]
@@ -411,3 +411,39 @@ def test_a_player_puts_up_lines_for_pages_and_hears_only_their_own(engine):
     abdo.delete(f"/api/art/arnok/items/{one}")
     assert abdo.get("/api/lines/npcs").json()["line"] is None                # off and deleted: nothing to say
     assert rica.get("/api/lines/comics").json()["line"] is None
+
+
+def test_on_another_characters_page_they_speak_and_that_character_answers(engine):
+    abdo, seif, rica = client(engine, "Abdo"), client(engine, "Seif"), client(engine, "Rica")
+    add = lambda c, who, page, data: c.post(f"/api/art/{who}/lines", data={"page": page},  # noqa: E731
+                                            files=[("files", ("l.mp3", MP3 + data, "audio/mpeg"))]).json()
+
+    pages = abdo.get("/api/art/arnok").json()["pages"]
+    assert pages["connections"] == "Connections" and pages["mine"] == "Their own page"       # every page of the site
+    assert pages["to:kael"] == "Opening Kael's page" and "to:arnok" not in pages
+    assert pages["from:kael"] == "Answering Kael" and pages["from:dm"] == "Answering the DM" and "from:anyone" in pages
+    dm_pages = rica.get("/api/art/dm").json()["pages"]
+    assert "to:arnok" in dm_pages and not any(k.startswith("from:") for k in dm_pages) and "mine" not in dm_pages
+    assert abdo.post("/api/art/arnok/lines", data={"page": "to:arnok"},
+                     files=[("files", ("l.mp3", MP3, "audio/mpeg"))]).status_code == 422       # not to themselves
+
+    hey = add(abdo, "arnok", "to:kael", b"hey")["added"][0]
+    assert abdo.get("/api/lines/to:kael").json()["answer"] is None                           # Kael has nothing to say back yet
+    back = add(seif, "kael", "from:arnok", b"back")["added"][0]
+    anyone = add(seif, "kael", "from:anyone", b"anyone")["added"][0]
+
+    said = abdo.get("/api/lines/to:kael").json()
+    assert said["line"]["id"] == hey and said["answer"]["id"] == back and said["answer"]["by"] == "kael"
+    assert abdo.get(said["answer"]["url"]).content == MP3 + b"back"                         # Arnok's player hears Kael answer
+    assert seif.get(said["answer"]["url"]).status_code == 404                                # it's for whoever came
+    assert rica.get(said["answer"]["url"]).status_code == 404                                # the DM gets "anyone"'s
+    assert abdo.get(f"/api/lines/answer/kael/{hey}").status_code == 404                      # nothing else of Kael's... or Arnok's
+    seif.put(f"/api/art/kael/lines/{back}", json={"on": False})
+    assert abdo.get("/api/lines/to:kael").json()["answer"]["id"] == anyone                   # then the answer for anyone
+
+    add(rica, "dm", "to:kael", b"dm")
+    said = rica.get("/api/lines/to:kael").json()
+    assert said["answer"]["id"] == anyone and rica.get(said["answer"]["url"]).content == MP3 + b"anyone"
+    assert seif.get("/api/lines/to:kael").json()["line"] is None                             # his own page is "mine"
+    add(seif, "kael", "mine", b"mine")
+    assert seif.get("/api/lines/mine").json()["line"] and seif.get("/api/lines/mine").json()["answer"] is None

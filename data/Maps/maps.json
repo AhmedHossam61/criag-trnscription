@@ -55,7 +55,18 @@
    "order": 1,
    "parent": "main-world-map",
    "bytes": 3222609,
-   "roads": [],
+   "roads": [
+    {
+     "id": "r1a3bd483",
+     "ends": [
+      "37df46df",
+      "d381b187"
+     ],
+     "points": [],
+     "by": "Ahmed",
+     "added": "2026-12-06"
+    }
+   ],
    "forks": []
   },
   "ChatGPT_Image_Jul_25_2026_09_43_22_AM.png": {

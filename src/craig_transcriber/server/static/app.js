@@ -3190,8 +3190,22 @@ function drawArt(a, note = null) {
   }
 
   // -- lines for each page: said as their player opens it, one at random
+  const groupOf = (k) => (k.startsWith("to:") ? "to" : k.startsWith("from:") ? "from" : "page");
   const linePage = el("select", { "aria-label": "For which page" },
-    Object.entries(a.pages).map(([k, v]) => el("option", { value: k, text: v })));
+    [["page", "Pages"], ["to", "Speaking to someone, on their page"], ["from", "Answering who comes to this page"]].map(([g, label]) => {
+      const pages = Object.entries(a.pages).filter(([k]) => groupOf(k) === g);
+      return pages.length ? el("optgroup", { label }, pages.map(([k, v]) => el("option", { value: k, text: v }))) : null;
+    }));
+  const pageHint = el("p", { class: "form-hint" });
+  const sayHint = () => {
+    const k = linePage.value, them = a.pages[k].replace(/^Opening (.*)'s page$/, "$1").replace(/^Answering /, "");
+    pageHint.textContent = groupOf(k) === "to" ? `Said as ${greeted} opens ${them}'s page. ${them} then answers with one of their lines for ${a.name}, if they have one (their Picture and voice page, Answering ${a.name}).`
+      : k === "from:anyone" ? `Said back to whoever speaks to ${a.name} on this page and has no answer of their own below.`
+      : groupOf(k) === "from" ? `Said back right after ${them} speaks to ${a.name} on this page (their line for Opening ${a.name}'s page). ${them === "the DM" ? "The DM hears" : `${them}'s player hears`} it.`
+      : "";
+  };
+  linePage.addEventListener("change", sayHint);
+  sayHint();
   const addLines = (form, said) => {
     form.append("page", linePage.value);
     tell("Adding…");
@@ -3209,7 +3223,7 @@ function drawArt(a, note = null) {
           `${named(l)} is ${l.off ? "on again" : "switched off: it stays here, never said"}.`, false) }, l.off ? "Switch on" : "Switch off"),
       el("button", { class: "link-btn", type: "button", onclick: () => remove(l) }, "Delete")));
   const lineAdders = el("div", { class: "line-add" },
-    el("label", { class: "field" }, el("span", { text: "For the page" }), linePage),
+    el("label", { class: "field" }, el("span", { text: "For the page" }), linePage), pageHint,
     el("div", { class: "art-buttons" }, filePicker("Add recordings…", a.line_types.join(","), true, (files) => {
       const big = files.find((f) => f.size > a.max_mb * 1024 * 1024);
       if (big) return tell(`${big.name} is larger than ${a.max_mb} MB.`, true);
@@ -3240,7 +3254,7 @@ function drawArt(a, note = null) {
   }
   const lines = el("section", { class: "art-section" },
     el("h3", { text: "Lines for each page" }),
-    el("p", { class: "form-hint", text: `What ${dm ? "the DM" : a.name} says as ${greeted} opens a page: one of its lines at random, never the same one twice running, at most once every few minutes, and never over another sound. Only ${greeted} hears them. A recording, or the clone's voice. Switched off, a line stays here.` }),
+    el("p", { class: "form-hint", text: `What ${dm ? "the DM" : a.name} says as ${greeted} opens a page: one of its lines at random, never the same one twice running, at most once every few minutes, and never over another sound. Only ${greeted} hears them${dm ? "" : `, but for ${a.name}'s answers, which whoever came to the page hears`}. A recording, or the clone's voice. Switched off, a line stays here.` }),
     ...Object.entries(a.pages).map(([k, v]) => {
       const mine = a.lines.filter((l) => l.page === k);
       return mine.length ? el("div", { class: "line-page" }, el("h4", { text: v }), el("ul", { class: "art-list" }, mine.map(lineRow))) : null;
@@ -7366,37 +7380,61 @@ function newsRoom() {
 }
 
 /* ----------------------------------------------------------------- page lines */
-// As you open Home, NPCs, Places, Sessions or Comics, your own character may say one of the
-// lines put up for that page (Picture and voice): at most once a page every few minutes,
-// never over another sound, and never on the first page of a visit, where the greeting is.
+// As you open a page, your own character may say one of the lines put up for it (Picture and
+// voice): at most once a page every few minutes, never over another sound, and never on the
+// first page of a visit, where the greeting is. On another character's page they speak to
+// them, and that character answers with a line of theirs for you, if they have one.
 
-const LINE_GAP = 4 * 60 * 1000, LINE_KEY = "lorekeeper.lines";
+const LINE_GAP = 4 * 60 * 1000, LINE_KEY = "lorekeeper.lines", ANSWER_PAUSE = 450;
+
+// The page a line is for (rag/art.py PAGES): yours, someone else's ("to:thalion"), or the kind of page
+function lineKey(view) {
+  const me = state.status && state.status.user;
+  if (view.kind === "character") return me && me.character === view.id ? "mine" : `to:${view.id}`;
+  return { lore: "places", book: "rules" }[view.kind] || view.kind;
+}
+
+// One recording, stopped by Escape or by leaving the page; true once it has played to the end
+function playLine(url, started = () => {}) {
+  return new Promise((resolve) => {
+    const audio = sound.track(new Audio(url));
+    audio.volume = soundLevel();
+    const hush = (e) => { if (e.key === "Escape") audio.pause(); };
+    const leave = () => audio.pause();
+    const done = () => {                                      // (at the end, "pause" comes just before "ended")
+      document.removeEventListener("keydown", hush);
+      window.removeEventListener("hashchange", leave);
+      resolve(audio.ended);
+    };
+    document.addEventListener("keydown", hush);
+    window.addEventListener("hashchange", leave);
+    for (const end of ["ended", "pause", "error"]) audio.addEventListener(end, done, { once: true });
+    audio.play().then(started, () => resolve(false));
+  });
+}
+
 async function pageLine(page) {
-  if (!["home", "npcs", "places", "sessions", "comics"].includes(page) || !window.sound) return;
-  if (!sound.get().lines || soundLevel() === 0 || sound.busy()) return;
+  if (!window.sound || !sound.get().lines || soundLevel() === 0 || sound.busy()) return;
   let kept = {};
   try { kept = JSON.parse(localStorage.getItem(LINE_KEY)) || {}; } catch (e) {}
   const mine = kept[page] || {};
   if (Date.now() - (mine.at || 0) < LINE_GAP) return;
-  let line;
-  try { ({ line } = await api(`/api/lines/${page}?last=${encodeURIComponent(mine.last || "")}`)); } catch (e) { return; }
+  let line, answer;
+  try {
+    ({ line, answer } = await api(`/api/lines/${encodeURIComponent(page)}?last=${encodeURIComponent(mine.last || "")}`
+      + `&answer_last=${encodeURIComponent(mine.answer || "")}`));
+  } catch (e) { return; }
   if (!line) return;
   await new Promise((ok) => setTimeout(ok, 700));          // the page first, then the voice
-  const now = state.view.kind === "lore" ? "places" : state.view.kind;
-  if (now !== page || sound.busy()) return;
-  const audio = sound.track(new Audio(line.url));
-  audio.volume = soundLevel();
-  // Escape or another page stops it; once it ends, is stopped or can't play, nothing is left listening
-  const hush = (e) => { if (e.key === "Escape") audio.pause(); };
-  const leave = () => audio.pause();
-  const done = () => { document.removeEventListener("keydown", hush); window.removeEventListener("hashchange", leave); };
-  document.addEventListener("keydown", hush);
-  window.addEventListener("hashchange", leave);
-  for (const end of ["ended", "pause", "error"]) audio.addEventListener(end, done, { once: true });
-  audio.play().then(() => {
-    kept[page] = { at: Date.now(), last: line.id };
+  if (lineKey(state.view) !== page || sound.busy()) return;
+  const played = () => {                                     // a line the browser held back doesn't count
+    kept[page] = { at: Date.now(), last: line.id, answer: answer ? answer.id : mine.answer || "" };
     try { localStorage.setItem(LINE_KEY, JSON.stringify(kept)); } catch (e) {}
-  }, done);
+  };
+  if (!(await playLine(line.url, played)) || !answer) return;
+  await new Promise((ok) => setTimeout(ok, ANSWER_PAUSE));  // a breath, then they answer
+  if (lineKey(state.view) !== page || sound.busy()) return;
+  playLine(answer.url);
 }
 
 /* ----------------------------------------------------------------- recaps */
@@ -9170,7 +9208,7 @@ async function route() {
     applyLayout();
   }
   markNav();
-  if (before && before.kind !== state.view.kind) pageLine(state.view.kind === "lore" ? "places" : state.view.kind);
+  if (before && lineKey(before) !== lineKey(state.view)) pageLine(lineKey(state.view));
   if (state.view.kind === "chat") { renderAll(); renderPartyList(); return; }
   if (state.view.kind === "home") { syncScope(); renderChatList(); renderHome(); renderPartyList(); return; }
   if (state.view.kind === "people") { $("#profile").scrollTop = 0; renderPeople(); return; }
