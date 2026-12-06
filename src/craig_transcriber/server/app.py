@@ -39,6 +39,7 @@ are refused.
     GET    /api/party/{id}/portrait, /picture, /voice   their portrait, full-body picture (or video), voice
     GET    /api/party/{id}/story  their timeline and the people in their story (the AI's reading)
     POST   /api/party/{id}/story  read their story again (LLM; their player, the DM or an admin)
+    POST   /api/party/{id}/sheet  a new copy of their sheet (multipart `file`; their player, or "sheets"), the old one put aside
     GET    /api/dm/picture, /api/dm/voice   the DM's own (assets/DM/): they play no one
     GET    /api/art/{who}         the pictures, voice samples and clone's phrases put up for a character (or "dm"),
                                    for their player, the DM and admins;  .../items/{id} one file, .../original/{kind}
@@ -921,6 +922,11 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None, mai
         user = request.state.user
         return bool(user and user.character == character_id) or can(request, "art")
 
+    def may_replace_sheet(request: Request, character_id: str) -> bool:
+        """Their own character's sheet; a role with "sheets" anyone's."""
+        user = request.state.user
+        return bool(user and user.character == character_id) or can(request, "sheets")
+
     def with_lore(card: dict) -> dict:
         """A title or summary the players wrote takes the place of the roster's."""
         written = lore.character(card["id"])["fields"]
@@ -947,6 +953,7 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None, mai
             "written": lore.character(c.id), "fields": CHARACTER_FIELDS,
             "can_suggest": may_write_about(request, c.id), "yours": bool(user and user.character == c.id),
             "can_change_art": may_change_art(request, c.id),
+            "can_replace_sheet": may_replace_sheet(request, c.id) and docs_dir is not None,
             "waiting": len(waiting), "your_waiting": [s for s in waiting if s["by"].lower() == me]}
 
     # -- their story: the AI reads each character's sheet once ------------------
@@ -989,6 +996,42 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None, mai
         story_jobs[c.id] = {"running": True, "error": None}
         threading.Thread(target=_read_story, args=(c, who(request)), daemon=True).start()
         return story_view(request, c)
+
+    @app.post("/api/party/{character_id}/sheet")
+    def party_sheet_upload(request: Request, character_id: str, file: UploadFile = File(...)):
+        """A new copy of their sheet in place of the old one, which is put aside (data/documents/.deleted);
+        then the archive is indexed again. Their story says it has changed, to be read again."""
+        c = _character(character_id)
+        if not may_replace_sheet(request, c.id):
+            raise HTTPException(403, f"only {c.name}'s player, or a role that may replace any sheet, "
+                                     f"can upload {c.name}'s sheet")
+        if docs_dir is None:
+            raise HTTPException(400, "no documents folder configured in rag.toml")
+        name = safe_name(file.filename or "")
+        suffix = Path(name).suffix.lower()
+        if suffix not in DOCUMENT_TYPES:
+            raise HTTPException(422, f"A sheet is one of: {', '.join(sorted(DOCUMENT_TYPES))}.")
+        limit = config.server.max_upload_mb * 1024 * 1024
+        data = file.file.read(limit + 1)
+        if len(data) > limit:
+            raise HTTPException(413, f"{name} is larger than {config.server.max_upload_mb} MB.")
+        if not data:
+            raise HTTPException(422, f"{name} is empty.")
+        target, old = file_place("character", name, None, "", c.id)
+        if c.sheet and target.resolve() != config.path(c.sheet).resolve():
+            raise HTTPException(422, f"{c.name}'s sheet is set to {c.sheet} in config/party.toml: upload a "
+                                     f"{Path(c.sheet).suffix} file, or have an admin change that line.")
+        if old is not None and old.read_bytes() == data:
+            return {"saved": None, "same": True}
+        if old is not None:
+            put_aside(old)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(data)
+        try:
+            indexed = _reindex()
+        except HTTPException:               # an index already under way: it's on the page now, searched after the next
+            indexed = {"summary": "The archive was being indexed already: the chats read it after the next Re-index."}
+        return {"saved": target.name, "replaced": old.name if old is not None else None, **indexed}
 
     # -- classes and levels: read from the sheets once, then milestones -------------------
     level_job: dict = {"running": False, "done": 0, "total": 0, "errors": [], "found": 0}

@@ -24,9 +24,9 @@
    "session_title": "Session 19 (2026-12-05)",
    "at": 2414.704,
    "clock": "00:40:14",
-   "what": "Thalion gives a sack to Kael from his bag of holding.",
-   "quote": "واحدة sack",
-   "looks": "",
+   "what": "Thalion puts a sack into Kael's hand from his bag of holding.",
+   "quote": "شنت صوت شنت صغير... واحدة sack",
+   "looks": "shant sound small",
    "detail": 1,
    "holder": "Kael",
    "got": "found"

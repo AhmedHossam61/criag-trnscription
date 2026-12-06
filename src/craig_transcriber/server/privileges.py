@@ -39,6 +39,9 @@ PRIVILEGES = {
                         "What they write themselves goes in without review.", ("dm", "editor")),
     "characters": Privilege("Lore", "Write about any character",
                             "Change any character's page, not only the one they play.", ("dm", "editor")),
+    "sheets": Privilege("Lore", "Replace any character's sheet",
+                        "Upload a new copy of any character's sheet (their story PDF); the old one is kept aside in "
+                        "data/documents/.deleted. Players always replace their own.", ("dm", "editor")),
     "delete_notes": Privilege("Lore", "Delete lore notes and places", "Take a note or a place off the site.", ()),
     "npcs": Privilege("World", "Manage the NPCs",
                       "Mark NPCs important for everyone, merge and delete them, and find them in the sessions.",

@@ -2300,6 +2300,7 @@ function sessionForm(d, top, cancel) {
 /* ------------------------------------------------------------------ party */
 
 const SHEET_PREVIEW = 4;      // sheet pages shown before "Show all"
+const SHEET_TYPES = ".pdf,.docx,.md,.markdown,.txt,.html,.htm";
 const MENTION_PREVIEW = 6;    // mentions per session shown before "Show all"
 const plural = (n, word) => `${n.toLocaleString()} ${word}${n === 1 ? "" : "s"}`;
 const mains = () => (state.party ? state.party.characters.filter((c) => c.role === "main") : []);
@@ -2379,28 +2380,58 @@ function renderPartyList() {
 
 // Sheets come from PDFs as printed lines; join them back into paragraphs,
 // lists and headings so they read like the document rather than a dump.
-function reflow(text) {
-  const lines = text.split("\n").map((l) => l.trim());
+// `drop` holds the lines printed on every page (a running header), left out.
+function reflow(text, drop = new Set()) {
+  const lines = text.split("\n").map((l) => l.trim()).filter((l) => !drop.has(l) && !/^\d{1,3}$/.test(l));
   const widths = lines.filter(Boolean).map((l) => l.length).sort((a, b) => a - b);
-  const full = widths.length ? widths[Math.floor(widths.length * 0.8)] : 80;
+  // a full line's width: high enough that a page of short labels and values doesn't pass for prose
+  const full = widths.length ? widths[Math.floor(widths.length * 0.9)] : 80;
   const blocks = [];
   let open = null;
   const close = () => { if (open) blocks.push(open); open = null; };
   for (const line of lines) {
     if (!line) { close(); continue; }
-    const bullet = line.match(/^[-•]\s+(.*)$/);
+    const bullet = line.match(/^[-•◆◇▪■●○]\s+(.*)$/);
     const short = line.length < full * 0.72;
     const ends = /[.!?:;…"”’)\]]$/.test(line);
+    const title = short && !ends && line.length < 64 && /^[\p{Lu}\p{N}"“]/u.test(line);
+    // a short title after a finished sentence starts something new ("Age" after "...as humans.")
+    if (open && title && line.length < 40 && /[.!?…"”]$/.test(open.text)) close();
     if (bullet) { close(); open = { type: "li", text: bullet[1] }; }
     else if (open) {
       open.text = /[a-z]-$/.test(open.text) ? open.text.slice(0, -1) + line : `${open.text} ${line}`;
-    } else if (short && !ends && line.length < 64 && /^[\p{Lu}\p{N}"“]/u.test(line)) {
+    } else if (title) {
       blocks.push({ type: "h", text: line }); continue;
     } else open = { type: "p", text: line };
     if (short) close();
   }
   close();
-  return blocks;
+  return facts(blocks);
+}
+
+// A sheet's "At a glance" table comes out as a label over each value (Race / Goliath...);
+// three or more in a row become a list of facts. (A label over a long passage is a story's heading.)
+function facts(blocks) {
+  const label = (b) => b && b.type === "h" && b.text.length <= 20 && b.text.split(/\s+/).length <= 2 && b.text !== b.text.toUpperCase();
+  const value = (b) => b && b.type !== "li" && b.text.length <= 140;
+  const out = [];
+  for (let i = 0; i < blocks.length;) {
+    let n = 0;
+    while (label(blocks[i + 2 * n]) && value(blocks[i + 2 * n + 1])) n++;
+    if (n >= 3) {
+      out.push({ type: "facts", pairs: Array.from({ length: n }, (_, k) => [blocks[i + 2 * k].text, blocks[i + 2 * k + 1].text]) });
+      i += 2 * n;
+    } else out.push(blocks[i++]);
+  }
+  return out;
+}
+
+// The lines printed on most pages of a sheet: its running header or footer.
+function runningLines(pages) {
+  if (pages.length < 3) return new Set();
+  const count = new Map();
+  for (const p of pages) for (const l of new Set(p.text.split("\n").map((x) => x.trim()).filter(Boolean))) count.set(l, (count.get(l) || 0) + 1);
+  return new Set([...count].filter(([l, n]) => l.length < 80 && n >= Math.max(3, pages.length / 2)).map(([l]) => l));
 }
 
 function renderBlocks(blocks) {
@@ -2409,6 +2440,10 @@ function renderBlocks(blocks) {
   for (const b of blocks) {
     if (b.type === "li") { if (!list) out.push(list = el("ul")); list.append(el("li", { dir: "auto", text: b.text })); continue; }
     list = null;
+    if (b.type === "facts") {
+      out.push(el("dl", { class: "sheet-facts" }, b.pairs.flatMap(([k, v]) => [el("dt", { dir: "auto", text: k }), el("dd", { dir: "auto", text: v })])));
+      continue;
+    }
     out.push(b.type === "h" ? el("h4", { dir: "auto", text: b.text }) : el("p", { dir: "auto", text: b.text }));
   }
   return out;
@@ -2436,22 +2471,24 @@ function renderSheet(c) {
   section.append(label);
   // the players see that it's missing; how to add it is for the admins, who keep the files
   const setup = (text) => (state.canEdit ? el("details", { class: "setup-hint" }, el("summary", {}, "How to add it"), el("p", { class: "muted small", text })) : null);
+  const tools = c.can_replace_sheet ? sheetUpload(c, section) : null;
   if (!c.sheet) {
-    section.append(el("p", { class: "muted note", text: "Character sheet unavailable." }), setup(c.role === "main"
+    section.append(el("p", { class: "muted note", text: "Character sheet unavailable." }), tools, tools ? null : setup(c.role === "main"
       ? `Put ${c.name}'s PDF in data/documents/characters, then set sheet = "data/documents/characters/${c.name}.pdf" for them in config/party.toml.`
       : `Notes about ${c.name} can go in data/documents/lore; set sheet in config/party.toml to show one here.`));
     return section;
   }
   if (c.sheet.error) {
-    section.append(el("p", { class: "muted note", text: "The character sheet can't be shown right now." }),
+    section.append(el("p", { class: "muted note", text: "The character sheet can't be shown right now." }), tools,
       setup(`${c.sheet.path} can't be read: ${c.sheet.error}`));
     return section;
   }
-  const pages = c.sheet.sections;
+  const pages = c.sheet.sections, running = runningLines(pages);
   label.append(el("span", { class: "label-meta", text: `${c.sheet.path.split("/").pop()} · ${plural(pages.length, "section")}` }));
+  if (tools) section.append(tools);
   const nodes = pages.map((p) => el("article", { class: "sheet-page" },
     el("div", { class: "page-no", text: p.location || "" }),
-    el("div", { class: "sheet-text" }, p.heading ? el("h4", { dir: "auto", text: p.heading }) : null, renderBlocks(reflow(p.text)))));
+    el("div", { class: "sheet-text" }, p.heading ? el("h4", { dir: "auto", text: p.heading }) : null, renderBlocks(reflow(p.text, running)))));
   const body = el("div", { class: "sheet-body" }, nodes.slice(0, SHEET_PREVIEW));
   section.append(body);
   if (nodes.length > SHEET_PREVIEW) {
@@ -2460,6 +2497,31 @@ function renderSheet(c) {
     section.append(more);
   }
   return section;
+}
+
+// Their player (or a role with "sheets") puts up a new copy of the sheet; the old one is kept aside.
+function sheetUpload(c, section) {
+  const note = el("span", { class: "muted small", role: "status" });
+  const picker = filePicker(c.sheet ? "Upload a new sheet" : "Upload their sheet", SHEET_TYPES, false, async ([file]) => {
+    const input = picker.querySelector("input");
+    input.disabled = true;
+    note.textContent = `Uploading ${file.name} and indexing it…`;
+    const form = new FormData();
+    form.append("file", file);
+    try {
+      const r = await api(`/api/party/${encodeURIComponent(c.id)}/sheet`, { method: "POST", body: form });
+      if (r.same) { note.textContent = "That's the sheet already here: nothing changed."; input.disabled = false; return; }
+      await renderProfile(c.id);
+      const said = document.querySelector(".sheet-tools [role=status]");
+      if (said) said.textContent = r.replaced ? `New sheet up. The old one is kept in data/documents/.deleted.` : "Sheet up.";
+    } catch (e) {
+      note.textContent = e.message;
+      input.disabled = false;
+    }
+  });
+  return el("div", { class: "sheet-tools" }, picker,
+    el("span", { class: "muted small", text: c.story && c.story.status !== "none"
+      ? "PDF, Word, Markdown or text. Then have the AI read their story again." : "PDF, Word, Markdown or text." }), note);
 }
 
 /* ------------------------------------------------------------ their story */

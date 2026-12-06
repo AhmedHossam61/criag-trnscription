@@ -177,3 +177,40 @@ def test_the_page_reads_a_story_for_the_player_the_dm_or_an_admin(story_archive)
     rica.post("/api/party/kael/story")
     s = wait_for_story(rica, "kael")
     assert "JSON" in s["error"] and s["story"]["by"] == "Noor"                   # the last good reading stays
+
+
+def test_a_player_uploads_a_new_copy_of_their_sheet(story_archive):
+    llm = StoryLLM()
+    engine = RagEngine(story_archive, embedder=FakeEmbedder(), reranker=FakeReranker(), llm=FakeLLM(), story_llm=llm)
+    engine.reindex(progress=lambda _: None)
+    seif, noor, rica = client(engine, "Seif"), client(engine, "Noor"), client(engine, "Rica")
+    sheets = story_archive.root / "data" / "documents" / "characters"
+    send = lambda c, cid, name, text: c.post(f"/api/party/{cid}/sheet", files={"file": (name, text, "text/plain")})  # noqa: E731
+
+    noor.post("/api/party/kael/story")
+    assert wait_for_story(noor, "kael")["status"] == "read"
+    assert noor.get("/api/party/kael").json()["can_replace_sheet"]
+    assert not seif.get("/api/party/kael").json()["can_replace_sheet"]
+    assert send(seif, "kael", "kael.md", b"# Mine now").status_code == 403         # not his character
+    assert send(noor, "kael", "kael.exe", b"MZ").status_code == 422               # not a document
+    assert send(noor, "kael", "kael.md", b"").status_code == 422
+
+    new = SHEET + "\n# Later\n\nHe left to find his sister.\n"
+    r = send(noor, "kael", "Kael story v2.md", new.encode())                      # any name: it takes the sheet's place
+    assert r.status_code == 200 and r.json()["saved"] == "kael.md" and r.json()["replaced"] == "kael.md"
+    assert (sheets / "kael.md").read_text(encoding="utf-8") == new
+    assert (story_archive.root / "data" / "documents" / ".deleted" / "characters" / "kael.md").read_text(encoding="utf-8") == SHEET
+    page = seif.get("/api/party/kael").json()
+    assert "find his sister" in page["sheet"]["sections"][-1]["text"] and page["story"]["status"] == "changed"
+    assert any("find his sister" in p.text for p in engine.index.passages)        # the chats read the new one
+    assert send(noor, "kael", "kael.md", new.encode()).json() == {"saved": None, "same": True}
+
+    assert send(seif, "vaelor", "my backstory.md", b"# Vaelor\n\nBorn under a red moon.").json()["saved"] == "Vaelor.md"
+    assert seif.get("/api/party/vaelor").json()["story"]["status"] == "unread"    # a first sheet, ready to read
+    assert send(rica, "kael", "kael.md", b"# The DM's copy").status_code == 200   # the DM may replace anyone's
+
+    roster = story_archive.root / "config" / "party.toml"                       # a sheet named in party.toml keeps its type
+    roster.write_text(ROSTER.replace('name = "Vaelor"\nrole = "main"',
+                                     'name = "Vaelor"\nrole = "main"\nsheet = "data/documents/characters/Vaelor.md"'), encoding="utf-8")
+    r = send(seif, "vaelor", "vaelor.pdf", b"%PDF-1.4")
+    assert r.status_code == 422 and "upload a .md file" in r.json()["detail"]
