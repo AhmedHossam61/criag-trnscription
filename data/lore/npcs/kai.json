@@ -1,0 +1,26 @@
+{
+ "npc": "kai",
+ "id": "kai",
+ "name": "Kai",
+ "aliases": [
+  "كاي"
+ ],
+ "summary": "A mysterious figure operating by proxy who gave a Vorpal Scimitar to Hareedy, and is rumored to lead a group of bandits in the north.",
+ "details": "",
+ "seen": [
+  {
+   "session": "QSNx84W0HKep",
+   "session_title": "Session 19 (2026-12-05)",
+   "at": 4928.379,
+   "clock": "01:22:08",
+   "what": "He is mentioned by Hareedy as the source of the Vorpal Scimitar and someone whose connection the party considers following.",
+   "quote": "كل اللي اعرفه نسمه كاي",
+   "looks": "",
+   "detail": 1,
+   "who": "A mysterious figure operating by proxy who gave a Vorpal Scimitar to Hareedy, and is rumored to lead a group of bandits in the north."
+  }
+ ],
+ "found": true,
+ "added": "2026-12-07",
+ "title": "NPC: Kai"
+}

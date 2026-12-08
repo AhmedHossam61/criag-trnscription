@@ -1,5 +1,6 @@
 import json
 import os
+import re
 
 import httpx
 import pytest
@@ -41,9 +42,11 @@ class FakeVoices:
         self.made.append((name, [p.read_bytes() for p in samples], clean))
         return {"voice_id": f"{self.label}-v{len(self.made)}", "requires_verification": False}
 
-    def say(self, voice_id, text, sample=None):
+    def say(self, voice_id, text, sample=None, moods=None):
         self._credits()
         self.said.append((voice_id, text))
+        if moods:       # as this PC does it (per_line): each [mood] from the sample that suits it
+            sample = [moods(m) for m in re.findall(r"\[([^\]]+)\]", text)]
         self.samples.append(sample)
         return b"ID3" + text.encode()
 
@@ -429,7 +432,10 @@ def test_on_another_characters_page_they_speak_and_that_character_answers(engine
 
     hey = add(abdo, "arnok", "to:kael", b"hey")["added"][0]
     assert abdo.get("/api/lines/to:kael").json()["answer"] is None                           # Kael has nothing to say back yet
+    assert seif.get("/api/art/kael").json()["talk"] == {"to_me": ["arnok"], "answer_me": []}  # Arnok waits for an answer
+    assert abdo.get("/api/art/arnok").json()["talk"] == {"to_me": [], "answer_me": []}
     back = add(seif, "kael", "from:arnok", b"back")["added"][0]
+    assert abdo.get("/api/art/arnok").json()["talk"]["answer_me"] == ["kael"]
     anyone = add(seif, "kael", "from:anyone", b"anyone")["added"][0]
 
     said = abdo.get("/api/lines/to:kael").json()
@@ -447,3 +453,22 @@ def test_on_another_characters_page_they_speak_and_that_character_answers(engine
     assert seif.get("/api/lines/to:kael").json()["line"] is None                             # his own page is "mine"
     add(seif, "kael", "mine", b"mine")
     assert seif.get("/api/lines/mine").json()["line"] and seif.get("/api/lines/mine").json()["answer"] is None
+
+    # The Voices page's conversations: the DM sees every square, a player only their own character's
+    square = lambda c, by, on: next((x for x in c.get("/api/conversations").json()["cells"]   # noqa: E731
+                                     if (x["by"], x["on"]) == (by, on)), None)
+    grid = rica.get("/api/conversations").json()
+    assert {(c["by"], c["on"]) for c in grid["cells"]} == {("arnok", "kael"), ("kael", "arnok"), ("dm", "arnok"), ("dm", "kael")}
+    assert grid["people"][-1] == {"id": "dm", "name": "the DM"} and set(grid["may"]) == {"arnok", "kael", "dm"}
+    assert {(c["by"], c["on"]) for c in abdo.get("/api/conversations").json()["cells"]} == {
+        ("arnok", "kael"), ("kael", "arnok"), ("dm", "arnok")}
+    mine = square(abdo, "arnok", "kael")         # what Arnok says on Kael's page, and Kael's answer for anyone
+    assert [x["id"] for x in mine["says"]] == [hey] and mine["anyone"]
+    assert abdo.get(mine["says"][0]["url"]).content == MP3 + b"hey"
+    assert [x["id"] for x in mine["answers"]] == [anyone] and abdo.get(mine["answers"][0]["url"]).content == MP3 + b"anyone"
+    theirs = square(seif, "arnok", "kael")       # Kael's player: that Arnok says something there, not what
+    assert theirs["says"] == [{"id": hey}] and theirs["answers"][0]["url"].startswith("/api/art/kael/items/")
+    assert square(seif, "dm", "kael")["says"][0].keys() == {"id"} and square(seif, "dm", "arnok") is None
+    assert square(abdo, "kael", "arnok") == {"by": "kael", "on": "arnok", "anyone": False, "says": [], "answers": []}
+    seif.put(f"/api/art/kael/lines/{back}", json={"on": True})
+    assert [x["id"] for x in square(abdo, "arnok", "kael")["answers"]] == [back] and not square(abdo, "arnok", "kael")["anyone"]

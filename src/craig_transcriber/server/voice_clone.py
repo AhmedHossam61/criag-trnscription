@@ -1,6 +1,6 @@
 """
 Voice clones from ElevenLabs (Instant Voice Cloning): the samples put up on a
-character's Picture and voice page become a voice that says whatever is typed.
+character's Voices page become a voice that says whatever is typed.
 
 The keys come from .env (or the environment), tried in this order:
     ELEVEN_API_KEY_<character>   their own (ELEVEN_API_KEY_vaelor, ELEVEN_API_KEY_vaelor_2;

@@ -87,7 +87,9 @@ PRIVILEGES = {
     "library": Privilege("Reference", "Manage the Library",
                          "Upload and delete documents, and re-index the archive.", ()),
     "art": Privilege("Pictures and voices", "Change anyone's picture and voice",
-                     "Every character's, and the DM's. Players always change their own character's.", ("dm",)),
+                     "Every character's, and the DM's: the picture and greeting, and on the Voices page the samples, "
+                     "the clone, the lines and every square of the conversations. Players always change their own "
+                     "character's.", ("dm",)),
     "listen": Privilege("Pictures and voices", "Hear answers read aloud",
                         "A Listen button under the chat's answers, read by ElevenLabs. Only for someone with a key "
                         "of their own in .env, which pays for it.", ("dm", "editor", "member")),

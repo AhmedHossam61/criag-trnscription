@@ -26,8 +26,60 @@
 [01:09:03.144] Dungeon Master (boilerplate-hallucination): انا بحبك انت بحبني انت بحبني انت بحبني انت بحبني انت بحبني انت بحبني
 [01:22:05.504] Thalion (boilerplate-hallucination): بصراحة أنا مش متأكد إن أنا بحبك
 [01:55:01.584] Dungeon Master (token-loop): at the end of the day i'm not a fan of the game i'm just a fan of the game i'm just a fan of the game i'm just a fan of the game i'm just a fan of the game i'm just a fan of the game i'm just a fan of the game i'm just a fan of the game i'm just a fan of the game i'm just a fan of the game i'm just a fan of the game i'm just a fan of the game i'm just a fan of the game i'm just a fan of the game i'm just a fan of the game i'm just a fan of the game i'm just a fan of the game i'm just a fan of the game i'm just a fan of the game i'm just a fan of the game i'm just a fan of the game i'm just a fan of the game i'm just a fan of the game i'm just a fan of the game i'm just a fan of the
+[02:04:38.103] Kael (llm-no-speech): غالباً هتقدر تكاست ديس وورد كده اولا ما نبدا طيب عشان يعني ابقى مطمن
+[02:05:07.704] Arnok (llm-no-speech): احنا نعرف ان النوم ده
+[02:06:19.943] Arnok (llm-no-speech): او تي ليز
 [02:06:50.684] Arnok (ngram-loop): أه عمود في الـ L عمود في الـ L الـ L عمود في الـ L
+[02:09:58.879] Thalion (llm-no-speech): يحط ويدي ويدخل
+[02:09:59.640] Arnok (llm-no-speech): وإيه ده كده
+[02:10:04.320] Kael (llm-no-speech): لا هو بيجي تري على الملفات بتاعتها انا فاهم
+[02:11:49.843] Kael (llm-no-speech): هو انا سامعه ولا انا مغمى عليا بعد اللي بيعمله ده طيبه عشان مش عارف
+[02:11:53.703] Dungeon Master (llm-no-speech): I mean you're still conscious but you are in agony
+[02:11:57.104] Kael (llm-no-speech): تركونك يعني اه انتي شويه بس
+[02:12:08.205] Dungeon Master (llm-no-speech): تو سودي مانتك
+[02:12:08.284] Kael (llm-no-speech): مش منطقي مش منطقي بصراحة لا
+[02:12:14.943] Dungeon Master (llm-no-speech): انت عندك اي فكره دراكونك ده ممكن يكون ايه مصدره
+[02:12:15.020] Kael (llm-no-speech): اه الدراكونك دوت سحر ولا
+[02:12:23.363] Kael (llm-no-speech): اه عندي فكر لو خدت بالك انا يعني اتعاملت مع تنانين قبل كده وذكرتهم قدامك بس انت شكلك ما بتحبهمش خلينا نتكلم بس بعد ما اتعافى شويه عندي المكان هنا مش مناسب الوضع مش مناسب
+[02:13:18.703] Arnok (llm-no-speech): ليه بقى ناطق بيه
+[02:13:18.745] Kael (llm-no-speech): ايه انت مالك وش تغير كده ليه
+[02:15:49.523] Dungeon Master (llm-no-speech): you will give me a persuasion check
+[02:15:54.104] Dungeon Master (llm-no-speech): with disadvantage
+[02:16:00.799] Dungeon Master (llm-no-speech): is a little bit stressful for you at the moment
+[02:16:08.919] Dungeon Master (llm-no-speech): اسم ايه ده انا هسمحلك انك تبص عليه وهنا لكن ما اقدرش انا اثق فيك كفايه انك تاخد نسخه منهم
+[02:16:49.364] Dungeon Master (llm-no-speech): اه باين من باين من الدم اللي ماشي في عروقك انك عندك مشاكل مع الترنيم
+[02:16:55.824] Arnok (llm-no-speech): انا في تنينك كده
+[02:16:56.164] Kael (llm-no-speech): مش هقول مش هقول كل التنانين
+[02:17:04.459] Kael (llm-no-speech): اه طيب كان عندي ليك سؤال تاني انت كنت بتدرس الprimordial vestiges زي ما قلت لي صح
+[02:17:15.504] Dungeon Master (llm-no-speech): اه فعلا بس ابحاثي ما اثمرتش قوي
+[02:17:19.443] Kael (llm-no-speech): جميل
+[02:18:04.823] Dungeon Master (llm-no-speech): 1 دي 20
+[02:18:35.149] Dungeon Master (llm-no-speech): يفتحها انا من ضمن الحاجات اللي توصلت لها ان كان في primordial deity كان
+[02:18:51.784] Dungeon Master (llm-no-speech): تخصصه اكتر ال domain of the domain of flight
+[02:18:52.983] Thalion (llm-no-speech): كده
+[02:18:56.364] Thalion (llm-no-speech): عايز اقطع بص انا هقطع دلوقتي عايز اقول بس اس حاجه
+[02:19:02.705] Thalion (llm-no-speech): لو لو ينفع
+[02:19:04.284] Kael (llm-no-speech): يا حبيبي
 [02:21:12.963] Thalion (token-loop): انا بقولك انا بقولك انا بقولك انا بقولك انا بقولك انا بقولك انا بقولك انا بقولك انا بقولك انا بقولك انا بقولك انا بقولك انا بقولك انا ب
+[02:27:16.704] Dungeon Master (llm-no-speech): اتديني كده برسويجر تشيك
+[02:27:26.919] Kael (llm-no-speech): انا ما بجيبش غير الترتشارات النهارده
+[02:27:29.363] Dungeon Master (llm-no-speech): اه اوكي ستوري time اجي
+[02:27:40.243] Dungeon Master (llm-no-speech): يا جماعة مش عايز اذكر ان انا مش ناسي اي تفاصيل
+[02:27:47.843] Dungeon Master (llm-no-speech): كنت شايله فين yes story time
+[02:27:53.623] Dungeon Master (llm-no-speech): اه هو ده بياخد يعني he will take a seat على حته خشبيه على الكابينه الخشبيه اللي هو طلع منها الورق بتاعه الكابينه مش كبيره obviously ازاي الموضوع يعني يبدا من من فتره اطول شويه من التنانين
+[02:28:14.673] Dungeon Master (llm-no-speech): باختصار احنا كنا مجرد عشيرة بشر عادي جدا قرية بتاعتنا كانت قرية قديمة اعتقد لو لقيت منها حاجة دلوقتي هتبقى قط
+[02:28:33.045] Dungeon Master (llm-no-speech): ايه
+[02:28:35.483] Dungeon Master (llm-no-speech): أعتقد أنت تعرف عندك معرفة كافية إيه اللي عامل يعني إيه أكتر حاجة common لولاد الtefling
+[02:28:45.904] Kael (llm-no-speech): أصدق شكلا يعني
+[02:28:49.179] Dungeon Master (llm-no-speech): ان الكائن الكائن حقيقي يتحول لـ leetfleing او كائن بيحمل demonic ancestry
+[02:29:00.703] Kael (llm-no-speech): هي دي out of character دي حاجة المفروض أبقى عارفها
+[02:29:04.219] Dungeon Master (llm-no-speech): لا هو بيسألك
+[02:29:06.363] Kael (llm-no-speech): اه اوكي ماشي لا بصراحه ما اتطرقتش للامور ديت يعني انت تقدر تقول ان انت اول طفلينج اتعمل معايا ف
+[02:29:16.779] Dungeon Master (llm-no-speech): الموضوع بيبدأ بأغلب الأوقات يبقى حد بيحاول إن هو يعمل صفقة مع كائن من الunderworld وخلينا نقول إنه بينتهي بالوضع بشكل بيكسر بيه الصفقة دي أو بيكسر بيه الجانب بتاع من الصفقة فحالتنا
+[02:29:42.129] Dungeon Master (llm-no-speech): كان حد مش بس حار ان هو يكسر الجانب بتاعه من الصفقه بل ده حاول يتذاكى على ArkDemon
+[02:29:53.003] Dungeon Master (llm-no-speech): الرجالة listening to this shit
+[02:29:56.439] Arnok (llm-no-speech): انا اه اه بحد بيتزكى على الarkadium
+[02:29:59.064] Dungeon Master (llm-no-speech): طب وفين ساليون
 [02:38:57.403] Dungeon Master (boilerplate-hallucination): ده كان انا عيل صغير عايش في القرية بتاعتنا شايف كذا كذا فصيلة من فصائل التنانين بتحرق بيتنا بتشوه يعني بتشوه اشكالنا بポイزن بيجمدوا مصادر المايه بتاعتنا
 [02:41:38.164] Arnok (boilerplate-hallucination): انا بحبك انت بحبني ا
 [02:42:13.483] Thalion (boilerplate-hallucination): يا جماعة احنا بنعمل project جديد في الـ web design وانا بعمله

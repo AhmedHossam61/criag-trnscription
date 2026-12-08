@@ -114,6 +114,19 @@ def test_the_dm_gives_a_review_and_the_players_answer(site):
     assert [t["id"] for t in seif.get("/api/tasks").json()["mine"]] == [made["task"]]
 
 
+def test_a_test_email_says_at_once_why_it_didnt_go(site):
+    client, outbox = site
+    hazem, seif = client("Hazem"), client("Seif")
+    assert seif.post("/api/tasks/test-email").status_code == 403              # those who give tasks
+    assert hazem.post("/api/tasks/test-email").json() == {"sent_to": "dm.of.vakt@gmail.com"}   # no address: the Gmail
+    hazem.put("/api/me/email", json={"email": "hazem@gmail.com"})
+    assert hazem.post("/api/tasks/test-email").json() == {"sent_to": "hazem@gmail.com"}
+    assert [(to, subject) for to, subject, _ in outbox.sent][-1] == ("hazem@gmail.com", "[The party] A test email")
+    hazem.put("/api/me/email", json={"email": "bounce@gmail.com"})
+    refused = hazem.post("/api/tasks/test-email")
+    assert refused.status_code == 422 and "refused the address" in refused.json()["detail"]
+
+
 def test_a_reminder_the_day_before(tmp_path):
     tasks = Tasks(tmp_path)
     people = {"seif": "Seif", "rica": "Rica"}

@@ -21,9 +21,11 @@ character answers with one of their lines for them ("from:kael", else
 "from:anyone").
 
 A sample can have a mood ("angry", "gentle"). The voice on this PC says each
-line from one sample, and takes its mood from it: a line with a mood in square
+line from a sample, and takes its mood from it: a line with a mood in square
 brackets ("[Quiet anger, firm voice]") is said from the sample whose mood suits
-it best, and one without, from the voice's usual sample.
+it best, and one without, from the voice's usual sample. A line whose mood
+changes ("[Dry] Well... [amused] I trust") is said in parts, each from the sample
+in its own mood, and joined.
 """
 
 from __future__ import annotations
@@ -43,7 +45,7 @@ TYPES = {"picture": (".png", ".jpg", ".jpeg", ".webp", ".gif", ".mp4", ".webm"),
          "phrase": (".mp3",),
          "line": (".mp3", ".m4a", ".ogg", ".opus", ".wav", ".aac")}
 WHAT = {"picture": "picture", "sample": "voice sample", "phrase": "phrase", "line": "line"}
-# Every page of the site, in the menus' order (app.js lineKey names the page open). Beside these,
+# Every page of the site, in the menus' order (js/voice.js lineKey names the page open). Beside these,
 # "to:<who>" is said on opening another character's page, and "from:<who>" (or "from:anyone") is
 # their answer when <who> comes to theirs: a character, or "dm".
 PAGES = {"home": "Home", "chat": "Questions (the chat)", "mine": "Their own page", "companions": "Companions",
@@ -51,7 +53,8 @@ PAGES = {"home": "Home", "chat": "Questions (the chat)", "mine": "Their own page
          "npcs": "NPCs", "npc": "An NPC's page", "places": "Places", "items": "Items", "maps": "Maps",
          "map": "A map", "connections": "Connections", "rules": "Rules and books", "library": "Library",
          "glossary": "Glossary", "plans": "Plans", "tasks": "Tasks", "suggestions": "Suggestions",
-         "art": "Picture and voice", "people": "People (admins)", "privileges": "Privileges (admins)"}
+         "art": "Picture and voice", "voice": "Voices", "people": "People (admins)",
+         "privileges": "Privileges (admins)"}
 ANYONE = "anyone"
 MAX_SAMPLES = 25        # the newest ones go to the clone
 MAX_MOOD = 60
@@ -276,13 +279,20 @@ class Art:
             self._save(who, data)
             return item
 
+    def lines_for(self, who: str, page: str) -> list[dict]:
+        """Their lines for that page that can be said: switched on, not deleted, with their file."""
+        return [i for i in self._data(who)["items"] if i["kind"] == "line" and i.get("page") == page
+                and not i.get("deleted") and not i.get("off") and self.path(who, i).is_file()]
+
     def pick_line(self, who: str, page: str, last: str = "") -> dict | None:
         """One of their lines for that page, switched on, at random; not `last` when there's another."""
-        lines = [i for i in self._data(who)["items"] if i["kind"] == "line" and i.get("page") == page
-                 and not i.get("deleted") and not i.get("off") and self.path(who, i).is_file()]
+        lines = self.lines_for(who, page)
         if len(lines) > 1:
             lines = [i for i in lines if i["id"] != last]
         return random.choice(lines) if lines else None
+
+    def has_line(self, who: str, page: str) -> bool:
+        return self.pick_line(who, page) is not None
 
     def pick_answer(self, who: str, visitor: str, last: str = "") -> dict | None:
         """What `who` says back when `visitor` comes to their page: a line for them, else one for anyone."""
@@ -396,10 +406,11 @@ class Art:
         """
         Their clone says it, in the first account with credits left; kept as a phrase.
         `spoken` is the text as the voice reads it (names written as they sound). On
-        this PC it's said from the `sample` chosen, or the one whose mood suits it.
+        this PC it's said from the `sample` chosen, else each part from the one whose mood suits it.
         """
-        audio, account, skipped, like = self.speak(who, accounts, text, name, sample, spoken)
-        mood = (like.get("mood") or like["name"]) if like and getattr(account, "per_line", False) else ""
+        audio, account, skipped, likes = self.speak(who, accounts, text, name, sample, spoken)
+        mood = " then ".join(dict.fromkeys(i.get("mood") or i["name"] for i in likes)) \
+            if getattr(account, "per_line", False) else ""
         return self.add(who, "phrase", "phrase.mp3", audio, by, text=text, key=account.label, like=mood), skipped
 
     def clone_made(self, who: str) -> str:
@@ -409,7 +420,8 @@ class Art:
     def speak(self, who: str, accounts, text: str, name: str, sample: str = "", spoken: str = ""):
         """
         Their clone says it, as say() does, without keeping it: the audio, the account
-        that said it, the ones that couldn't first, and the sample it was said from.
+        that said it, the ones that couldn't first, and the samples it was said from.
+        On this PC each [mood] in it is said from its own sample, unless one was chosen.
         """
         data = self._data(who)
         clone = data["clone"]
@@ -417,8 +429,16 @@ class Art:
             raise ValueError("make the voice first")
         voices = self._voices(clone, accounts)
         like = self._speaking(data, text, sample)
-        heard = like and {"path": str(self.path(who, like)), "text": like.get("text", ""), "name": like["name"],
-                          "clean": bool(clone.get("clean"))}
+        heard = lambda item: item and {"path": str(self.path(who, item)), "text": item.get("text", ""),  # noqa: E731
+                                       "name": item["name"], "clean": bool(clone.get("clean"))}
+        used: list[dict] = []
+
+        def suiting(mood: str) -> dict | None:
+            """The sample a part of the line in this mood is said from (None: the usual one)."""
+            item = self._speaking(data, f"[{mood}]")
+            if item and item not in used:
+                used.append(item)
+            return heard(item)
 
         def speak(account):
             if account.fingerprint not in voices:     # this account doesn't know the voice yet: it learns it
@@ -429,10 +449,14 @@ class Art:
                 voices[account.fingerprint] = account.clone(name, paths, clean=clone.get("clean", False),
                                                              notes=notes)["voice_id"]
                 self._keep_voices(who, voices)
-            return account.say(voices[account.fingerprint], spoken or text, sample=heard)
+            if getattr(account, "per_line", False) and not sample:
+                used.clear()
+                return account.say(voices[account.fingerprint], spoken or text, moods=suiting)
+            return account.say(voices[account.fingerprint], spoken or text, sample=heard(like))
 
         audio, account, skipped = self._first(accounts, speak)
-        return audio, account, skipped, like
+        per_part = getattr(account, "per_line", False) and not sample
+        return audio, account, skipped, used if per_part else [like] if like else []
 
     def _keep_voices(self, who: str, voices: dict) -> None:
         with self._lock:

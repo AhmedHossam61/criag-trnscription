@@ -75,18 +75,24 @@ def usual(mood: str) -> bool:
 SOUNDS = ("laughter", "sigh", "confirmation-en", "question-en", "question-ah", "question-oh", "question-ei",
           "question-yi", "surprise-ah", "surprise-oh", "surprise-wa", "surprise-yo", "dissatisfaction-hnn")
 TAG = re.compile(r"\[([^\[\]\n]{1,80})\]")
+# A direction that only says how long to wait: "[Brief pause, slightly amused]" has a mood too, "[long pause]" doesn't
+_TIMING = {"pause", "paused", "pausing", "brief", "briefly", "short", "small", "slight", "slightly", "quick", "long",
+           "longer", "beat", "silence", "silent", "moment", "a", "an", "the", "and", "then", "with", "of"}
 
 
-def script(text: str) -> list[list]:
+def script(text: str, moods: bool = False) -> list[list]:
     """
     What the model is given, as [[words, seconds of silence after], ...]. A [pause]
     ("[Brief pause, dry and condescending]" too) ends a part; [laughs] and [sighs] are
     its [laughter] and [sigh]; other directions ([Calm, composed]) are left out.
+    With `moods`, each part also says the mood it's in, [words, pause, mood]: a new
+    mood ends a part too, and lasts until the next one.
     """
-    parts, at = [["", 0.0]], 0
+    parts, at = [["", 0.0, ""]], 0
     for m in TAG.finditer(text):
         parts[-1][0] += text[at:m.start()]
         at, tag = m.end(), m.group(1).strip().lower()
+        mood = tag if moods and set(re.findall(r"[a-z]+", tag)) - _TIMING else ""
         if tag in SOUNDS:
             parts[-1][0] += f" [{tag}]"
         elif re.search(r"laugh|chuckl|giggl", tag):
@@ -96,13 +102,18 @@ def script(text: str) -> list[list]:
         elif re.search(r"\bpause|\bsilen|\bbeat\b", tag):
             parts[-1][1] = (0.4 if re.search(r"brief|short|small|slight|quick", tag)
                             else 1.2 if re.search(r"long", tag) else 0.7)
-            parts.append(["", 0.0])
+            parts.append(["", 0.0, mood or parts[-1][2]])
+        elif mood and mood != parts[-1][2]:
+            if parts[-1][0].strip():
+                parts.append(["", 0.0, mood])
+            else:
+                parts[-1][2] = mood
     parts[-1][0] += text[at:]
     said = []
-    for words, pause in parts:
+    for words, pause, mood in parts:
         words = " ".join(words.split())
         if words:
-            said.append([words, pause])
+            said.append([words, pause, mood] if moods else [words, pause])
         elif said:              # a pause right after another one
             said[-1][1] = round(said[-1][1] + pause, 2)
     if said:
@@ -208,22 +219,37 @@ class LocalVoice:
                                   f"{LONGEST:.0f} seconds", account=True)
         return wav, words
 
-    def say(self, voice_id: str, text: str, sample: dict | None = None) -> bytes:
-        """The voice says it, as an MP3: from the sample it was made from, or from `sample`, the one in the line's mood."""
+    def say(self, voice_id: str, text: str, sample: dict | None = None, moods=None) -> bytes:
+        """
+        The voice says it, as an MP3: from the sample it was made from, or from `sample`,
+        the one in the line's mood. With `moods` instead (rag/art.py: a mood -> the sample
+        that suits it, or None), each part is said from the sample in its own mood, and
+        the parts are joined: "[Dry] Well... [amused] I trust" changes sample halfway.
+        """
         wav, about = self._files(voice_id)
         if not (wav.is_file() and about.is_file()):
             raise VoiceCloneError("it doesn't have that voice any more: make it again", account=True)
-        parts = script(text)
+        parts = script(text, moods=True)
         if not parts:
             raise VoiceCloneError("there's nothing to say once the [directions] are out", account=True)
         if sample:
             wav, words = self._reference(sample)
         else:
             words = json.loads(about.read_text(encoding="utf-8"))["text"]
+        usual = (str(wav), words)
+        asked = []
+        for said, pause, mood in parts:
+            found = moods(mood) if moods and mood and not sample else None
+            ref = tuple(map(str, self._reference(found))) if found else usual
+            if asked and asked[-1][2:] == list(ref) and not asked[-1][1]:   # the same sample on: one part
+                asked[-1][0] += f" {said}"
+                asked[-1][1] = pause
+            else:
+                asked.append([said, pause, *ref])
         out = self.folder / f"{voice_id}-{secrets.token_hex(4)}.wav"
         mp3 = out.with_suffix(".mp3")
         try:
-            self._ask({"parts": parts, "ref_audio": str(wav), "ref_text": words, "out": str(out)})
+            self._ask({"parts": asked, "ref_audio": usual[0], "ref_text": usual[1], "out": str(out)})
             if not out.is_file():
                 raise VoiceCloneError("it said nothing", account=True)
             _ffmpeg("-i", str(out), "-codec:a", "libmp3lame", "-b:a", "128k", str(mp3))

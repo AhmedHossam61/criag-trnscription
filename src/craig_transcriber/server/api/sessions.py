@@ -1,0 +1,441 @@
+"""
+Sessions: their recaps, settling their notes, numbering and naming them, and their lines.
+"""
+from __future__ import annotations
+
+import math
+import re
+import threading
+import time
+import traceback
+
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import FileResponse
+
+from ...llm.base import LLMUnavailable
+from ...rag.documents import fmt_clock
+from ...rag.party import image_version
+from ...rag.recaps import plan_recaps, previous, split_lines, story_sessions, voiced_text, write_recap
+from ...rag.rules import transcript_lines
+from ...rag.settle import Settled, find_points, hear, text_hash
+from ...sessions import (parse_date, parse_name, parse_number, parse_time, session_date, session_name, session_number,
+                         session_time, session_title, set_session_number, update_session)
+from ...transcription.filters import normalize_arabic
+from ...transcription.speakers import default_speaker_map, is_skipped, load_speaker_map, map_speaker
+from ..shared import RecapEdit, SessionNumberRequest, SessionRequest, SettleAnswer, SettleRequest, sentence
+from ..voice_clone import ElevenLabs, VoiceCloneError
+from . import Site
+
+
+def install(app: FastAPI, site: Site) -> None:
+    art, can, config, engine, lore = site.art, site.can, site.config, site.engine, site.lore
+    make_voice, party, require = site.make_voice, site.party, site.require
+
+    # -- "Previously on...": each session's recap, read in the DM's voice (rag/recaps.py) ----
+    recaps = lore.recaps
+    recap_job: dict = {"running": False, "done": 0, "total": 0, "errors": []}
+    voicing: dict[str, dict] = {}          # a recap being read by the DM's voice: {running, error}
+
+    def recap_view(r: dict) -> dict:
+        key = r["session"]
+        heard = recaps.voiced(key, party)
+        job = voicing.get(key, {})
+        return {k: r.get(k) for k in ("session", "parts", "title", "happened", "stopped", "open", "written",
+                                      "edited", "edited_by", "model")} | {
+            "audio": f"/api/recaps/{key}/audio?v={image_version(recaps.audio(key))}" if heard else None,
+            "voicing": bool(job.get("running")), "voice_error": job.get("error")}
+
+    def recaps_view(request: Request) -> dict:
+        sessions = engine.party.sessions()
+        order = {s["key"]: n for n, s in enumerate(story_sessions(sessions))}
+        found = sorted((r for r in recaps.all() if r.get("session") in order), key=lambda r: order[r["session"]])
+        return {"recaps": [recap_view(r) for r in found], "missing": len(plan_recaps(recaps, sessions)),
+                "can_edit": can(request, "recaps"), "writing": dict(recap_job)}
+
+    def _write_recaps(todo: list[dict]) -> None:
+        roster = "\n".join(x for x in (engine.party.describe(lore.titles()), lore.levels.describe(engine.party.characters)) if x)
+        sessions = engine.party.sessions()
+        for s in todo:
+            try:
+                recaps.save(write_recap(engine.story_llm, s, party=party, roster=roster,
+                                        glossary=engine.glossary.current.text, before=previous(recaps, sessions, s["key"])))
+            except Exception as exc:  # noqa: BLE001 -- shown on the page
+                traceback.print_exc()
+                recap_job["errors"].append(f"{s['title']}: {sentence(str(exc)) if isinstance(exc, (LLMUnavailable, ValueError)) else type(exc).__name__}")
+                if isinstance(exc, LLMUnavailable):
+                    break
+            finally:
+                recap_job["done"] += 1
+        recap_job["running"] = False
+
+    def dm_reader() -> list:
+        """The DM's voice on this PC, which is free; an ElevenLabs key is never spent on a recap."""
+        if not art.clone_made("dm"):
+            raise HTTPException(422, "The DM's voice isn't made yet: the DM makes it on their Voices page.")
+        accounts = [a for a in make_voice(["dm"]) if not isinstance(a, ElevenLabs)]
+        if not accounts:
+            raise HTTPException(422, "The DM's voice reads the recaps on this PC, and it isn't set up here: whoever "
+                                     "runs the site runs scripts\\setup_voice.cmd (free).")
+        return accounts
+
+    def _voice_recap(key: str, accounts) -> None:
+        job = voicing[key]
+        try:
+            recap = recaps.get(key)
+            text = voiced_text(recap, party)
+            # names said the way the glossary's "sounds like" says; the voice on this PC reads it a sentence at a time
+            audio = art.speak("dm", accounts, text, f"{party} · Dungeon Master",
+                              spoken=engine.glossary.current.spoken(text))[0]
+            recaps.keep_audio(key, audio, text)
+        except Exception as exc:  # noqa: BLE001 -- shown on the page
+            traceback.print_exc()
+            job["error"] = sentence(str(exc)) if isinstance(exc, (ValueError, VoiceCloneError)) else f"{type(exc).__name__}: {exc}"
+        finally:
+            job["running"] = False
+
+    # -- settling a session's notes (rag/settle.py) ----------------------------------------
+    settled = Settled(lore.dir / "settled")
+    settle_turn = threading.Lock()           # one comparison at a time: each spends AI calls
+    reindexing = {"again": False, "running": False}
+
+    def index_soon() -> None:
+        """Settled facts into the archive, in the background, so the chats know them in a moment."""
+        if reindexing["running"]:
+            reindexing["again"] = True
+            return
+        reindexing["running"] = True
+
+        def run():
+            try:
+                while True:
+                    reindexing["again"] = False
+                    try:
+                        engine.reindex(progress=lambda _msg: None)
+                    except RuntimeError:            # an index being made already: try again after it
+                        time.sleep(5)
+                        reindexing["again"] = True
+                    if not reindexing["again"]:
+                        break
+            finally:
+                reindexing["running"] = False
+        threading.Thread(target=run, daemon=True).start()
+
+    def note_session(note: dict) -> dict | None:
+        """What a session note is compared with: the session's key and title, its recordings' lines, its
+        recap and its other notes. None when the site has nothing about that session yet."""
+        number, date = note["number"], note["date"]
+        groups = story_sessions(engine.party.sessions())
+        by_id = {s["id"]: s for s in engine.party.sessions()}
+        group = next((g for g in groups if number is not None and g["number"] == number), None) or (
+            next((g for g in groups if number is None and date and any(by_id[p]["date"] == date for p in g["parts"])), None))
+        same = lambda n: (n["number"] == number if number is not None else n["date"] == date)  # noqa: E731
+        others = [n for n in engine.party.session_notes() if n["path"] != note["path"] and same(n)]
+        if group is None and not others:
+            return None
+        key = group["key"] if group else f"notes-{number if number is not None else date}"
+        title = group["title"] if group else (f"Session {number}" if number is not None else f"The session of {date}")
+        return {"key": key, "title": title, "number": number,
+                "parts": [(p, by_id[p]["segments"]) for p in group["parts"]] if group else [],
+                "recap": recaps.get(group["key"]) if group else None,
+                "others": [n["text"][:20000] for n in others]}
+
+    def _settle(key: str, cid: str, job: dict, note: dict) -> None:
+        with settle_turn:
+            try:
+                ctx = {"party": party, "glossary": engine.glossary.current.text,
+                       "roster": "\n".join(x for x in (engine.party.describe(lore.titles()),
+                                                       lore.levels.describe(engine.party.characters)) if x)}
+                points = find_points(engine.story_llm, job["title"], note["text"][:60000], job["recap"], job["others"], **ctx)
+                calls = 1
+                if points and job["parts"]:
+                    calls += hear(engine.story_llm, points, job["parts"],
+                                  lambda n, of: settled.progress(key, cid, n, of), **ctx)
+                model = re.sub(r"\s*\(.*\)$", "", getattr(engine.story_llm, "last_used", None) or engine.story_llm.describe())
+                settled.finish(key, cid, points, model, calls)
+            except Exception as exc:  # noqa: BLE001 -- shown on the page
+                traceback.print_exc()
+                settled.fail(key, cid, sentence(str(exc)) if isinstance(exc, (LLMUnavailable, ValueError))
+                             else f"{type(exc).__name__}: {exc}")
+
+    def compare_note(path: str, again: bool = False) -> dict:
+        """Start comparing one session note, unless it's compared already as it reads now (again: anyway)."""
+        note = next((n for n in engine.party.session_notes() if n["path"] == path), None)
+        if note is None:
+            raise HTTPException(404, "That isn't a session's note: a file in data/documents/sessions named for its session.")
+        job = note_session(note)
+        if job is None:
+            return {"started": False, "why": f"The site has nothing else about {note['title']} yet: it's the first word on it."}
+        if not note["text"].strip():
+            return {"started": False, "why": f"{note['title']} has no text the site can read."}
+        digest = text_hash(note["text"])
+        if not again and settled.compared(job["key"], path, digest):
+            return {"started": False, "why": f"{note['title']} is compared already.", "session": job["key"]}
+        try:
+            cid = settled.start(job["key"], job["title"], job["number"], path, path.rsplit("/", 1)[-1], digest)
+        except ValueError as exc:
+            raise HTTPException(409, sentence(str(exc))) from exc
+        threading.Thread(target=_settle, args=(job["key"], cid, job, note), daemon=True).start()
+        return {"started": True, "session": job["key"], "compare": cid,
+                "calls": 1 + sum(len(split_lines(transcript_lines(seg))) for _, seg in job["parts"])}
+
+    def settled_view(request: Request) -> dict:
+        groups = {g["key"]: g["parts"] for g in story_sessions(engine.party.sessions())}
+        return {"sessions": [d | {"parts": groups.get(d["session"], [])} for d in settled.all()],
+                "waiting": settled.waiting(), "can_settle": can(request, "settle")}
+
+    def settle_call(fn):
+        try:
+            out = fn()
+        except KeyError as exc:
+            raise HTTPException(404, "That point is gone: the page will show what's there now.") from exc
+        except ValueError as exc:
+            raise HTTPException(422, sentence(str(exc))) from exc
+        index_soon()
+        return out
+
+    @app.get("/api/settled")
+    def settled_list(request: Request):
+        return settled_view(request)
+
+    @app.post("/api/settled/compare")
+    def settled_compare(request: Request, req: SettleRequest):
+        require(request, "settle", "compare the session notes")
+        return compare_note(req.note, again=True)
+
+    @app.post("/api/settled/{key}/{cid}/{pid}")
+    def settled_answer(request: Request, key: str, cid: str, pid: str, req: SettleAnswer):
+        by = require(request, "settle", "settle the session notes")
+        settle_call(lambda: settled.answer(key, cid, pid, req.choice, req.text, by))
+        return settled_view(request)
+
+    @app.delete("/api/settled/{key}/{cid}/{pid}")
+    def settled_undo(request: Request, key: str, cid: str, pid: str):
+        require(request, "settle", "settle the session notes")
+        settle_call(lambda: settled.undo(key, cid, pid))
+        return settled_view(request)
+
+    @app.delete("/api/settled/{key}/facts/{fid}")
+    def settled_fact_remove(request: Request, key: str, fid: str):
+        require(request, "settle", "settle the session notes")
+        settle_call(lambda: settled.remove_fact(key, fid))
+        return settled_view(request)
+
+    @app.get("/api/recaps")
+    def recaps_list(request: Request):
+        return recaps_view(request)
+
+    @app.post("/api/recaps/write")
+    def recaps_write(request: Request):
+        """The AI writes the recaps still missing, oldest first, one session after another."""
+        require(request, "recaps", "write the recaps")
+        if recap_job["running"]:
+            raise HTTPException(409, "already writing the recaps")
+        todo = plan_recaps(recaps, engine.party.sessions())
+        if not todo:
+            raise HTTPException(422, "every session has its recap")
+        recap_job.update(running=True, done=0, total=len(todo), errors=[])
+        threading.Thread(target=_write_recaps, args=(todo,), daemon=True).start()
+        return recaps_view(request)
+
+    @app.put("/api/recaps/{key}")
+    def recaps_edit(request: Request, key: str, req: RecapEdit):
+        by = require(request, "recaps", "edit the recaps")
+        try:
+            recap = recaps.edit(key, req.model_dump(exclude_unset=True), by)
+        except KeyError as exc:
+            raise HTTPException(404, "no recap for that session") from exc
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+        return recap_view(recap)
+
+    @app.post("/api/recaps/{key}/voice")
+    def recaps_voice(request: Request, key: str):
+        """The DM's voice reads it, once: the first press of play makes it, and it's kept."""
+        recap = recaps.get(key)
+        if recap is None:
+            raise HTTPException(404, "no recap for that session")
+        if not recaps.voiced(key, party) and not voicing.get(key, {}).get("running"):
+            accounts = dm_reader()
+            voicing[key] = {"running": True, "error": None}
+            threading.Thread(target=_voice_recap, args=(key, accounts), daemon=True).start()
+        return recap_view(recap)
+
+    @app.get("/api/recaps/{key}", include_in_schema=False)
+    def recaps_one(key: str):
+        recap = recaps.get(key)
+        if recap is None:
+            raise HTTPException(404, "no recap for that session")
+        return recap_view(recap)
+
+    @app.get("/api/recaps/{key}/audio", include_in_schema=False)
+    def recaps_audio(key: str):
+        try:
+            path = recaps.audio(key)
+        except KeyError as exc:
+            raise HTTPException(404, "no such recap") from exc
+        if not path.is_file():
+            raise HTTPException(404, "not read aloud yet")
+        return FileResponse(path, media_type="audio/mpeg", headers={"Cache-Control": "private, max-age=86400"})
+
+    @app.put("/api/sessions/{session_id}/number")
+    def number_session(request: Request, session_id: str, req: SessionNumberRequest):
+        """Admins and the DM number the sessions; the archive renames it without re-embedding."""
+        require(request, "sessions", "number the sessions")
+        root = config.path(config.sources.transcripts)
+        folder = (root / session_id).resolve() if root else None
+        if folder is None or folder.parent != root.resolve() or not (folder / "transcript.json").is_file():
+            raise HTTPException(404, "no such session")
+        try:
+            info = set_session_number(folder, parse_number(req.number))
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+        return site._after_change({"session": session_id, "number": session_number(info),
+                              "title": session_title(folder, info)})
+
+    def _speaker_names():
+        """
+        Who a transcript's speaker is, as config/speaker_map.txt calls them now: an old
+        transcript can still say "venom6469" or "Vaylor". None for a track the map skips.
+        """
+        path = default_speaker_map()
+        names = load_speaker_map(path) if path else {}
+
+        def shown(label: str) -> str | None:
+            to = map_speaker(label, names) if label else None
+            return None if is_skipped(to) else to or label or None
+        return shown
+
+    def _norm(text: str) -> str:
+        return normalize_arabic(text).lower()
+
+    def _names_to_count() -> tuple[dict[str, list[str]], dict[str, dict]]:
+        """
+        The names the sessions are searched for: the NPCs and the glossary's other names
+        (places, factions, gods), not the party's own, who come up in every session. A
+        glossary name that is another spelling of an NPC, or part of their name ("Riven"
+        of "Lord Riven"), counts for the NPC.
+        """
+        mine = {_norm(t) for c in engine.party.characters for t in c.terms}
+        names: dict[str, list[str]] = {}
+        shown: dict[str, dict] = {}
+        for npc in engine.lore.npcs():
+            terms = [npc["name"], *npc.get("aliases", [])]
+            if not any(_norm(t) in mine for t in terms):
+                names[f"npc:{npc['id']}"] = terms
+                shown[f"npc:{npc['id']}"] = {"name": npc["name"], "npc": npc["id"]}
+        words = {k: [f" {_norm(t)} " for t in terms] for k, terms in names.items()}
+        glossary = engine.glossary.current
+        for name in glossary.names:
+            group = next((g for g in glossary.spellings if name in g), [name])
+            if any(_norm(t) in mine for t in group):
+                continue
+            spelled = [f" {_norm(t)} " for t in group]
+            ours = next((k for k, ws in words.items() if any(a in b or b in a for a in spelled for b in ws)), None)
+            if ours:
+                names[ours] = [*names[ours], *group]
+            elif f"name:{name}" not in names:
+                names[f"name:{name}"] = group
+                shown[f"name:{name}"] = {"name": name, "npc": ""}
+        return names, shown
+
+    def _talked_about() -> dict[str, list[dict]]:
+        """Per session, the names it comes back to often and the other sessions less: what it was about."""
+        names, shown = _names_to_count()
+        counts = engine.party.talked_about(names)
+        seen_in: dict[str, int] = {}
+        for found in counts.values():
+            for key in found:
+                seen_in[key] = seen_in.get(key, 0) + 1
+        out = {}
+        for sid, found in counts.items():
+            weight = {k: n * math.log((len(counts) + 1) / seen_in[k]) for k, n in found.items() if n >= 2}
+            out[sid] = [shown[k] | {"lines": found[k]} for k in sorted(weight, key=lambda k: -weight[k])[:8]]
+        return out
+
+    @app.get("/api/sessions")
+    def sessions_list():
+        """
+        Every session, oldest first: its number, when it was played, its name, who was
+        at the table and for how long, the names it comes back to, the rulings found in
+        it, and the notes written about it. Notes for a session with no recording are a
+        session of their own.
+        """
+        root = config.path(config.sources.transcripts)
+        indexed = {d.get("path", k) for k, d in engine.index.docs.items() if d.get("passages")}
+        rulings = {s["id"]: s["rules"] for s in site.rules.sessions()}
+        notes = engine.party.session_notes()
+        speaker = _speaker_names()
+        try:
+            talked = _talked_about()
+        except Exception:  # noqa: BLE001 -- a broken glossary or NPC file must not hide the sessions
+            traceback.print_exc()
+            talked = {}
+        used: set[str] = set()
+        out = []
+        for s in engine.party.sessions():
+            path = (root / s["id"] / "transcript.json").resolve().relative_to(config.root.resolve()).as_posix()
+            talk: dict[str, float] = {}
+            for seg in s["segments"]:
+                who = speaker(seg.get("speaker", ""))
+                if who:
+                    talk[who] = talk.get(who, 0.0) + max(0.0, float(seg["end_s"]) - float(seg["start_s"]))
+            mine = [n for n in notes if (s["number"] is not None and n["number"] == s["number"])
+                    or (n["number"] is None and n["date"] and n["date"] == s["date"])]
+            used.update(n["path"] for n in mine)
+            out.append({"kind": "recording", "session": s["id"], "path": path, "indexed": path in indexed,
+                        "number": s["number"], "date": s["date"], "time": s["time"], "start": s["start"],
+                        "name": s["name"], "title": s["title"],
+                        "length_s": round(max((float(seg["end_s"]) for seg in s["segments"]), default=0.0)),
+                        "speakers": [name for name, _ in sorted(talk.items(), key=lambda kv: -kv[1])],
+                        "talked_about": talked.get(s["id"], []),
+                        "rulings": rulings.get(s["id"], 0),
+                        "notes": [{"path": n["path"], "title": n["title"], "text": n["text"]} for n in mine]})
+        for n in notes:
+            if n["path"] in used or n["number"] is None:
+                continue
+            title = f"Session {n['number']} ({n['date']})" if n["date"] else f"Session {n['number']}"
+            out.append({"kind": "notes", "session": "", "path": n["path"], "indexed": n["path"] in indexed,
+                        "number": n["number"], "date": n["date"], "time": "", "start": "", "name": "",
+                        "title": title, "length_s": 0, "speakers": [], "talked_about": [], "rulings": 0,
+                        "notes": [{"path": n["path"], "title": n["title"], "text": n["text"]}]})
+        return {"sessions": out}
+
+    @app.get("/api/sessions/{session_id}/lines")
+    def session_lines(session_id: str, at: float = 0.0, span: float = 600.0):
+        """A stretch of a session's transcript, to read on the Sessions page: `span` seconds from `at`."""
+        session = next((s for s in engine.party.sessions() if s["id"] == session_id), None)
+        if session is None:
+            raise HTTPException(404, "no such session")
+        at, span = max(0.0, at), min(max(span, 60.0), 1800.0)
+        speaker = _speaker_names()
+        lines = []
+        for seg in session["segments"]:
+            start = float(seg["start_s"])
+            who = speaker(seg.get("speaker", "")) if at <= start < at + span else None
+            if who:
+                lines.append({"start_s": start, "clock": fmt_clock(start), "speaker": who, "text": seg.get("text", "")})
+        length = max((float(seg["end_s"]) for seg in session["segments"]), default=0.0)
+        return {"session": session_id, "title": session["title"], "at": at, "until": min(at + span, length),
+                "length_s": round(length), "lines": lines}
+
+    @app.put("/api/sessions/{session_id}")
+    def change_session(request: Request, session_id: str, req: SessionRequest):
+        """Admins and the DM set a session's number, date, time and name; only what is sent changes."""
+        require(request, "sessions", "change the sessions")
+        root = config.path(config.sources.transcripts)
+        folder = (root / session_id).resolve() if root else None
+        if folder is None or folder.parent != root.resolve() or not (folder / "transcript.json").is_file():
+            raise HTTPException(404, "no such session")
+        sent = req.model_fields_set
+        parsers = {"number": parse_number, "date": parse_date, "time": parse_time, "name": parse_name}
+        try:
+            changes = {k: parse(getattr(req, k)) for k, parse in parsers.items() if k in sent}
+            info = update_session(folder, **changes)
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+        result = {"session": session_id, "number": session_number(info), "date": session_date(info),
+                  "time": session_time(info), "name": session_name(info), "title": session_title(folder, info)}
+        # the number, date and name are in its title, which the chats read; the time is only for the page
+        return site._after_change(result) if {"number", "date", "name"} & sent else result | {"indexed": True}
+
+    site.keep(_talked_about=_talked_about, compare_note=compare_note, settled=settled)

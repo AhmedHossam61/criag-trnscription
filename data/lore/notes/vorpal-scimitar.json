@@ -2,7 +2,7 @@
  "note": "vorpal-scimitar",
  "topic": "Item",
  "title": "Vorpal Scimitar",
- "text": "A magical scimitar that Hareedy gives to Thalion, which Hareedy got from a contact in the northern trading routes who claimed it could kill dragons.",
+ "text": "A powerful magical scimitar given to Thalion by Hareedy, originally obtained from a Northern contact named Kai.",
  "aliases": [],
  "kind": "weapon",
  "got": "found",
@@ -10,10 +10,10 @@
   {
    "session": "QSNx84W0HKep",
    "session_title": "Session 19 (2026-12-05)",
-   "at": 5479.663,
-   "clock": "01:31:19",
-   "what": "Thalion receives the Vorpal Scimitar from Hareedy after talking with him and later shows it to the party in their room as a valuable treasure he acquired.",
-   "quote": "He takes out a Vorpal Scimitar",
+   "at": 5474.743,
+   "clock": "01:31:14",
+   "what": "Thalion receives it from Hareedy during their meeting at the back of the shop.",
+   "quote": "it takes out a Vorpal Scimitar",
    "looks": "A shiny scimitar.",
    "detail": 2,
    "holder": "Thalion",
@@ -22,5 +22,5 @@
  ],
  "found": true,
  "by": "",
- "added": "2026-12-06"
+ "added": "2026-12-07"
 }

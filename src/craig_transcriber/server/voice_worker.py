@@ -7,9 +7,11 @@ when a phrase needs it. It runs with .venv-voice's Python
 project.
 
 One request per line on stdin, one answer per line on stdout, both JSON:
-    {"parts": [[words, pause], ...], "ref_audio", "ref_text", "out"}  ->  {"ok": true, "seconds": 4.2} | {"error": "..."}
+    {"parts": [[words, pause, ref_audio, ref_text], ...], "ref_audio", "ref_text", "out"}
+        ->  {"ok": true, "seconds": 4.2} | {"error": "..."}
 ref_audio is a WAV (the site turns the sample into one with ffmpeg) and the
-answer is written to "out", a WAV too. A model loads on the first request; the
+answer is written to "out", a WAV too. A part may bring its own sample (a line
+whose mood changes halfway); one without says it from the request's. A model loads on the first request; the
 worker leaves when the site closes stdin (idle for a few minutes, or closing), so
 the GPU is free again. Whatever the libraries print goes to stderr, the site's log.
 
@@ -49,10 +51,16 @@ def joined(out: str, pieces: list, rate: int) -> None:
     soundfile.write(out, np.concatenate(audio), rate)
 
 
+def each(parts: list, ref_audio, ref_text):
+    """Each part as (words, pause, its sample's WAV, its words): its own sample, else the request's."""
+    for words, pause, *ref in parts:
+        yield (words, pause, *(ref if len(ref) == 2 else (ref_audio, ref_text)))
+
+
 def load(model: str, steps: int):
     """
     The model, as speak(parts, ref_audio, ref_text, out), and where it runs. parts are
-    [[words, seconds of silence after], ...]: the site's reading of its [pause] tags.
+    [[words, seconds of silence after, its sample, its words], ...]: the site's reading of its [tags].
     """
     import torch
 
@@ -65,9 +73,9 @@ def load(model: str, steps: int):
         tts = VoiceTutTTS.from_pretrained(model, device=device, dtype="float16" if half else "float32")
 
         def speak(parts, ref_audio, ref_text, out):
-            said = language(" ".join(words for words, _ in parts))
-            joined(out, [(tts.synthesize(words, ref_audio=ref_audio, ref_text=ref_text, num_step=steps, language=said),
-                          pause) for words, pause in parts], tts.sampling_rate)
+            said = language(" ".join(words for words, *_ in parts))
+            joined(out, [(tts.synthesize(words, ref_audio=audio, ref_text=heard, num_step=steps, language=said), pause)
+                         for words, pause, audio, heard in each(parts, ref_audio, ref_text)], tts.sampling_rate)
         return speak, device
 
     from omnivoice import OmniVoice
@@ -75,9 +83,9 @@ def load(model: str, steps: int):
     voice = OmniVoice.from_pretrained(model, device_map=device, dtype=torch.float16 if half else torch.float32)
 
     def speak(parts, ref_audio, ref_text, out):
-        said = language(" ".join(words for words, _ in parts))
-        joined(out, [(voice.generate(text=words, language=said, ref_audio=ref_audio, ref_text=ref_text,
-                                     num_step=steps)[0], pause) for words, pause in parts], voice.sampling_rate)
+        said = language(" ".join(words for words, *_ in parts))
+        joined(out, [(voice.generate(text=words, language=said, ref_audio=audio, ref_text=heard, num_step=steps)[0], pause)
+                     for words, pause, audio, heard in each(parts, ref_audio, ref_text)], voice.sampling_rate)
     return speak, device
 
 
@@ -122,7 +130,7 @@ def serve(args) -> int:
         try:
             asked = json.loads(line)
             parts = asked.get("parts") or [[asked["text"], 0.0]]     # "text": a site started before tags were read
-            wanted = models[language(" ".join(words for words, _ in parts))]
+            wanted = models[language(" ".join(words for words, *_ in parts))]
             if wanted != loaded:
                 if speak is not None:
                     print(f"{loaded} makes way for {wanted}", flush=True)

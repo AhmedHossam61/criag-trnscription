@@ -247,10 +247,10 @@ def test_changing_a_session_on_the_site(engine, two_sessions):
 
 
 def test_what_a_session_was_about_and_its_transcript(engine, two_sessions, monkeypatch):
-    from craig_transcriber.server import app as app_module
+    from craig_transcriber.server.api import sessions as app_module
     speakers = two_sessions.root / "speaker_map.txt"
     speakers.write_text("venom* = Lord Riven\nbot* = SKIP\n", encoding="utf-8")
-    monkeypatch.setattr(app_module, "default_speaker_map", lambda: speakers)
+    monkeypatch.setattr(app_module, "default_speaker_map", lambda: speakers)       # where the sessions read it
     folder = two_sessions.root / "data" / "transcripts" / "XYZ789"
     data = json.loads((folder / "transcript.json").read_text(encoding="utf-8"))
     data["segments"] += [{"speaker": "venom6469", "start_s": 700.0, "end_s": 703.0, "text": "The dragon is back, Ember!"},

@@ -751,6 +751,14 @@
      "clock": "01:04:50",
      "what": "Alfonse von Asteria lives alone in his house in the outskirts of Sweet Gallows.",
      "quote": "حابس نفسي في البيت ده"
+    },
+    {
+     "session": "QSNx84W0HKep",
+     "session_title": "Session 19 (2026-12-05)",
+     "at": 6850.203,
+     "clock": "01:54:10",
+     "what": "Alfonse von Asteria is an elderly wizard living alone in Sweet Gallows.",
+     "quote": "Alfonse von Asteria, the old man living alone in house in the outskirts of sweet gallows"
     }
    ],
    "found": true,
@@ -1032,10 +1040,10 @@
     {
      "session": "QSNx84W0HKep",
      "session_title": "Session 19 (2026-12-05)",
-     "at": 3633.624,
-     "clock": "01:00:33",
-     "what": "Hareedy is in Danafor where the party meets him.",
-     "quote": "Dungeon Master: الرجالة بتوصل Danafor"
+     "at": 4894.043,
+     "clock": "01:21:34",
+     "what": "Hareedy operates and stays in Danafor.",
+     "quote": "Hareedy comes to the back"
     }
    ],
    "found": true,
@@ -1291,7 +1299,67 @@
    "added": "2026-12-05"
   },
   {
-   "id": "k-523be650",
+   "id": "k-0af77727",
+   "from": "pc:thalion",
+   "to": "item:vorpal-scimitar",
+   "says": "owns",
+   "seen": [
+    {
+     "session": "QSNx84W0HKep",
+     "session_title": "Session 19 (2026-12-05)",
+     "at": 5766.331,
+     "clock": "01:36:06",
+     "what": "Thalion takes and owns the Vorpal Scimitar from Hareedy.",
+     "quote": "أنا اخد الVorpal Scimitar"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-07"
+  },
+  {
+   "id": "k-b889f8b9",
+   "from": "npc:hareedy",
+   "to": "item:vorpal-scimitar",
+   "says": "owns",
+   "seen": [
+    {
+     "session": "QSNx84W0HKep",
+     "session_title": "Session 19 (2026-12-05)",
+     "at": 5474.743,
+     "clock": "01:31:14",
+     "what": "Hareedy gives the Vorpal Scimitar to Thalion.",
+     "quote": "هي تكس out a Vorpal Scimitar"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-07"
+  },
+  {
+   "id": "k-f99e8570",
+   "from": "npc:placcido",
+   "to": "place:the-veiled-horizon",
+   "says": "rules",
+   "seen": [
+    {
+     "session": "QSNx84W0HKep",
+     "session_title": "Session 19 (2026-12-05)",
+     "at": 6850.203,
+     "clock": "01:54:10",
+     "what": "Placcido is the Archmage of the Veiled Horizon.",
+     "quote": "Placcido (the Archmage of the veiled horizon)"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-07"
+  },
+  {
+   "id": "k-2d05c607",
    "from": "pc:kael",
    "to": "place:danafor",
    "says": "is in",
@@ -1299,96 +1367,16 @@
     {
      "session": "QSNx84W0HKep",
      "session_title": "Session 19 (2026-12-05)",
-     "at": 564.763,
-     "clock": "00:09:24",
-     "what": "Kael mentions Danafor when talking about going there or traveling from it.",
-     "quote": "ايوه من ده فور للتمبل كان نص يوم"
+     "at": 11499.483,
+     "clock": "03:11:39",
+     "what": "Kael teleports and opens a portal inside the house of Avarol Holdings in Danafor.",
+     "quote": "ويفتح portal جوه بيت Avrol Holdings"
     }
    ],
    "found": true,
    "kept": "",
    "by": "",
-   "added": "2026-12-06"
-  },
-  {
-   "id": "k-569e9702",
-   "from": "pc:thalion",
-   "to": "pc:ronald-raddish",
-   "says": "is a friend of",
-   "seen": [
-    {
-     "session": "QSNx84W0HKep",
-     "session_title": "Session 19 (2026-12-05)",
-     "at": 1655.0,
-     "clock": "00:27:35",
-     "what": "Thalion talks to Ronald Raddish about his future and asks him to join in on a plan.",
-     "quote": "رادش بيبص لك كده with eager eyes وكأنه مستنيك تقول له عن مستقبله"
-    }
-   ],
-   "found": true,
-   "kept": "",
-   "by": "",
-   "added": "2026-12-06"
-  },
-  {
-   "id": "k-b69fe897",
-   "from": "pc:thalion",
-   "to": "item:vorpal-scimitar",
-   "says": "carries",
-   "seen": [
-    {
-     "session": "QSNx84W0HKep",
-     "session_title": "Session 19 (2026-12-05)",
-     "at": 5829.139,
-     "clock": "01:37:09",
-     "what": "Thalion takes the Vorpal Scimitar from Hareedy.",
-     "quote": "Thalion: انا اخد الVorpal Scimitar"
-    }
-   ],
-   "found": true,
-   "kept": "",
-   "by": "",
-   "added": "2026-12-06"
-  },
-  {
-   "id": "k-aa842823",
-   "from": "npc:placcido",
-   "to": "place:the-veiled-horizon",
-   "says": "lives in",
-   "seen": [
-    {
-     "session": "QSNx84W0HKep",
-     "session_title": "Session 19 (2026-12-05)",
-     "at": 7105.519,
-     "clock": "01:58:25",
-     "what": "Placcido lives in the Veiled Horizon.",
-     "quote": "انا دخلت في الfield horizon المكان اللي كنت فيه قبل كده"
-    }
-   ],
-   "found": true,
-   "kept": "",
-   "by": "",
-   "added": "2026-12-06"
-  },
-  {
-   "id": "k-3d6fba2b",
-   "from": "pc:kael",
-   "to": "item:book-on-dragons",
-   "says": "owns",
-   "seen": [
-    {
-     "session": "QSNx84W0HKep",
-     "session_title": "Session 19 (2026-12-05)",
-     "at": 10721.764,
-     "clock": "02:58:41",
-     "what": "Kael receives and adds a book on dragons to his inventory.",
-     "quote": "اخد منك كتاب... inventory add one fucking book"
-    }
-   ],
-   "found": true,
-   "kept": "",
-   "by": "",
-   "added": "2026-12-06"
+   "added": "2026-12-07"
   }
  ],
  "not_links": []

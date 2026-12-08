@@ -5,7 +5,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from craig_transcriber.rag.engine import RagEngine
-from craig_transcriber.server.app import create_app, safe_name
+from craig_transcriber.server.app import STATIC, create_app, safe_name
 
 from conftest import FakeEmbedder, FakeLLM, FakeReranker
 
@@ -25,11 +25,13 @@ def sse(response) -> list[dict]:
 def test_ui_and_status(client):
     page = client.get("/").text
     assert "{{party}}" not in page and "{{assets}}" not in page
-    script = page.split('<script src="/static/app.js')[1].split('"')[0]
-    script = "/static/app.js" + script
-    assert script.startswith("/static/app.js?v=")
-    assert "immutable" in client.get(script).headers["cache-control"]          # the linked version is kept
-    assert client.get("/static/app.js").headers["cache-control"] == "no-cache"
+    scripts = [s.split('"')[0] for s in page.split('<script src="')[1:]]
+    assert scripts[0].startswith("/static/greeting.js?v=") and scripts[1].startswith("/static/js/core.js?v=")
+    assert scripts[-1].startswith("/static/js/main.js?v=")                    # it starts everything: last
+    names = {s.split("?")[0].rsplit("/", 1)[1] for s in scripts}
+    assert names == {"greeting.js"} | {f.name for f in (STATIC / "js").glob("*.js")}    # every file, once
+    assert "immutable" in client.get(scripts[1]).headers["cache-control"]      # the linked version is kept
+    assert client.get("/static/js/core.js").headers["cache-control"] == "no-cache"
     status = client.get("/api/status").json()
     assert status["documents"] == 3 and status["passages"] > 0 and status["llm"] == "fake-llm"
 

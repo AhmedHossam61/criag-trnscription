@@ -80,8 +80,8 @@ It is built by one of the players, who is also the site's admin and runs the PC,
 ```
 
 - **Storage:** plain files. JSON for the lore, suggestions, plans and rules; `.npz` and JSON for the index. There's no database, and one server process with file locks handles everything.
-- **Frontend:** one hand-written single-page app. `app.js` is about 4,900 lines, `app.css` about 1,700, plus `index.html` and `login.html`. There is no build step, framework or TypeScript.
-- **Backend:** about 13,000 lines of Python in about 65 modules. The FastAPI app is created in one `create_app` function in `server/app.py` (about 1,700 lines).
+- **Frontend:** one hand-written single-page app. Its script is split by page into `static/js/` (18 files, about 9,500 lines, loaded in order by `index.html`, sharing one scope), `app.css` about 1,700, plus `index.html` and `login.html`. There is no build step, framework or TypeScript.
+- **Backend:** about 13,000 lines of Python in about 65 modules. The FastAPI app is made by `create_app` in `server/app.py` (sign-in and what every part shares), and its routes are in `server/api/`, a file per part of the site (party, voices, sessions, maps, ...), each an `install(app, site)`.
 - **Tests:** 123 pytest tests (about 3,500 lines), with fake models, a fake LLM and stand-ins for the voice model. Frontend JavaScript is only syntax-checked (`node --check`). There's no continuous integration.
 - **History:** 36 git commits since 2026-09-04.
 
@@ -243,9 +243,13 @@ It is built by one of the players, who is also the site's admin and runs the PC,
 - A party banner on Home highlights each character when you point at them.
 
 **The Picture and voice page** (the character's player, the DM or an admin; the DM's own page is for the DM and admins)
-- Upload pictures, GIFs or videos and voice samples, and choose which greets.
+- Upload pictures, GIFs or videos and a greeting, and choose which greets.
 - Delete is a soft delete with **Restore**.
 - Uploads are kept in `data/art/`, outside git.
+
+**The Voices page** (`#voice/<who>`, in the Party menu; the same privileges)
+- The voice samples (each with its words and mood), the voice clone and what it said, and the lines for each page.
+- **Conversations:** a grid of character against character: what one says on the other's page and what the host answers, played in turn, with the empty squares marked and a link to fill each. A player sees only their own character's row and column, and hears only their own lines and the answers to them (`GET /api/conversations`).
 
 **Voice clones**
 - **Make the voice** learns a voice from the samples. **Say it** speaks typed text (up to 500 characters) in that voice and keeps each phrase as an MP3 to replay, download or use as the greeting.
@@ -253,7 +257,7 @@ It is built by one of the players, who is also the site's admin and runs the PC,
   - **OmniVoice** (k2-fsa) says English, and **VoiceTut-TTS** (its Egyptian Arabic fine-tune) says phrases with Arabic letters. Only one is on the GPU at a time; swapping takes about 20 s.
   - It runs in its own venv as a worker subprocess (JSON lines over stdin/stdout) that the site starts on demand and stops after 5 idle minutes.
   - It learns from **one** sample (2 to 20 s, best 5 to 10 s) whose exact words must be typed in.
-  - ElevenLabs-style tags in phrases: `[pause]` and `[brief/long pause]` become real silences, and `[laughs]` and `[sighs]` become sounds. Mood tags such as `[Calm, amused]` are left out, because the model can't follow them; the mood comes from the sample.
+  - ElevenLabs-style tags in phrases: `[pause]` and `[brief/long pause]` become real silences, and `[laughs]` and `[sighs]` become sounds. Mood tags such as `[Calm, amused]` are left out, because the model can't follow them; the mood comes from the sample. A line whose mood changes is cut at each mood, each part said from the sample marked with a mood that suits it, and the parts joined.
 - **ElevenLabs (paid only, unused):** code supports per-character keys with rotation, but the free plan can't clone.
 
 **Comics:** a reader for comics the group made, with pages from `assets/comics/<title>/`.
@@ -304,7 +308,7 @@ It is built by one of the players, who is also the site's admin and runs the PC,
 | Upload or delete documents, re-index | | | ✗ | ✔ | |
 | People page: list, remove, link a login to a character | | | | ✔ | |
 | Create logins, set passwords and roles | | | | PC | `scribe users …` |
-| Picture and voice page, voice clone | | Own character | ✔ (any, and the DM's own) | ✔ | |
+| Picture and voice page, Voices page (clone, lines, conversations) | | Own character | ✔ (any, and the DM's own) | ✔ | |
 | See guild plans, post one | | ✔ | ✗ never | ✔ | Admins are also players |
 | Edit a guild plan directly | | → admin | ✗ | ✔ | |
 | Private plans | | Own, plus the people chosen | Only if chosen | Own, plus if chosen | Admins don't see others' private plans |

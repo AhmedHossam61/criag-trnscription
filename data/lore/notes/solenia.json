@@ -114,6 +114,28 @@
    "looks": "",
    "detail": 0,
    "been": false
+  },
+  {
+   "session": "QSNx84W0HKep",
+   "session_title": "Session 19 (2026-12-05)",
+   "at": 567.659,
+   "clock": "00:09:27",
+   "what": "Kael plans to travel here using a magic ring to meet Placcido.",
+   "quote": "من سولينيا لدانافور",
+   "looks": "",
+   "detail": 1,
+   "been": false
+  },
+  {
+   "session": "QSNx84W0HKep",
+   "session_title": "Session 19 (2026-12-05)",
+   "at": 6999.483,
+   "clock": "01:56:39",
+   "what": "Kael arrives at its gates, enters, and visits Placcido's laboratory.",
+   "quote": "while you are at the gates of Selenea",
+   "looks": "",
+   "detail": 1,
+   "been": true
   }
  ],
  "found": false,

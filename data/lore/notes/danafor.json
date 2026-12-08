@@ -8,7 +8,8 @@
   "الضنافور",
   "دنافور",
   "نافور",
-  "تنافور"
+  "تنافور",
+  "دانافور"
  ],
  "kind": "kingdom",
  "seen": [
@@ -180,6 +181,39 @@
    "quote": "تنافور يا أسطى",
    "looks": "",
    "detail": 1,
+   "been": true
+  },
+  {
+   "session": "QSNx84W0HKep",
+   "session_title": "Session 19 (2026-12-05)",
+   "at": 564.763,
+   "clock": "00:09:24",
+   "what": "The party discusses traveling here, with Vaelor and others planning to wait there while Kael uses a magical ring to travel elsewhere.",
+   "quote": "من سولينيا لدانافور أنا أنا بس نص يوم",
+   "looks": "",
+   "detail": 1,
+   "been": true
+  },
+  {
+   "session": "QSNx84W0HKep",
+   "session_title": "Session 19 (2026-12-05)",
+   "at": 3493.224,
+   "clock": "00:58:13",
+   "what": "The party returns here after their journey, interacts with Hareedy and Abo el Wafa, and rests at the inn.",
+   "quote": "الرجالة بتوصل Danafor ايوه انتم واصلين بالcarriage بتاعتكم",
+   "looks": "",
+   "detail": 1,
+   "been": true
+  },
+  {
+   "session": "QSNx84W0HKep",
+   "session_title": "Session 19 (2026-12-05)",
+   "at": 11499.483,
+   "clock": "03:11:39",
+   "what": "Kael teleports back inside Avarol Holdings' house in Danafor, where guards are standing outside and smoking weed by the door.",
+   "quote": "تيليبور ويفتح portal جوه بيت Avrol Holdings",
+   "looks": "A house with all windows covered with wood and isolated for safety, with guards standing outside on either side.",
+   "detail": 2,
    "been": true
   }
  ],

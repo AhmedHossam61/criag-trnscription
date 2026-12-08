@@ -76,12 +76,24 @@
    "looks": "",
    "detail": 1,
    "been": true
+  },
+  {
+   "session": "QSNx84W0HKep",
+   "session_title": "Session 19 (2026-12-05)",
+   "at": 842.284,
+   "clock": "00:14:02",
+   "what": "The party finishes a long rest here, talks about their future visions, and prepares to leave.",
+   "quote": "كل الرونز والكتابات اللي كانت على جدران التيمبل هتبدأ تفيد قوي وكأنها لم تكن",
+   "looks": "Every rune and writing on the temple walls fades away and disappears as the sun begins to rise at dawn.",
+   "detail": 2,
+   "been": true
   }
  ],
  "aliases": [
   "don",
   "Temple of Tone",
   "الـ temple",
-  "الtemple"
+  "الtemple",
+  "التيمبل"
  ]
 }

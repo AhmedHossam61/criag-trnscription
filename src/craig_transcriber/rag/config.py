@@ -54,7 +54,7 @@ class StoriesConfig:
 
 @dataclass
 class VoicesConfig:
-    # Voice clones (ElevenLabs), made from the samples on each Picture and voice page.
+    # Voice clones (ElevenLabs), made from the samples on each Voices page.
     # The keys go in .env: ELEVEN_API_KEY_<character>, or ELEVEN_API_KEY for everyone;
     # one out of credits hands over to the next (server/voice_clone.py).
     model: str = "eleven_multilingual_v2"   # eleven_v3 speaks with more feeling

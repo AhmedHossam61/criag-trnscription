@@ -38,10 +38,11 @@ sys.path[:0] = [str(ROOT / "src"), str(ROOT / "tests")]
 COPY = ("config", "assets", "data/lore", "data/Maps", "data/plans", "data/rules", "data/art", "data/transcripts",
         "data/index", "data/sound.json", "data/visits.json")
 WIDTHS = {"computer": (1280, 800), "phone": (390, 844)}
-# the pages, as the address bar holds them (app.js applyView); "{x}" is the first one there is
+# the pages, as the address bar holds them (js/main.js applyView); "{x}" is the first one there is
 PAGES = ["", "chat", "companions", "comics", "comics/{comic}", "rules", "rules/sessions", "rules/book/{book}",
          "npcs", "npcs/{npc}", "places", "items", "maps", "maps/{map}", "connections", "lore", "sessions", "library", "glossary", "plans",
-         "tasks", "suggestions", "people", "privileges", "{character}"]
+         "tasks", "suggestions", "people", "privileges", "{character}", "art/{character}", "art/dm",
+         "voice", "voice/{character}", "voice/dm"]
 SETTLE_S, MOST_S = 0.7, 15.0
 
 

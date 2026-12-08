@@ -50,10 +50,10 @@
    "session_title": "Session 19 (2026-12-05)",
    "at": 8092.284,
    "clock": "02:14:52",
-   "what": "Placcido opens a wooden cabinet and hands a roll of parchment paper containing prototype research to Kael, but asks him to return it later.",
+   "what": "Placcido opens a small wooden cabinet, takes out a parchment roll, and hands it to Kael.",
    "quote": "بيفتح بيفتح زي كابينة خشب كده عنده وبيطلع منها لفافة ورق وبيديها لك",
-   "looks": "rolled papers",
-   "detail": 2,
+   "looks": "",
+   "detail": 1,
    "holder": "Kael",
    "got": "found"
   }

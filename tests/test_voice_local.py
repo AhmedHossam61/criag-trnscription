@@ -196,6 +196,15 @@ def test_directions_become_what_the_model_can_do():
     assert script("[pause] يلا بينا [beat] [whispering]") == [["يلا بينا", 0.0]]
     assert script("[Calm]") == [] and script("No tags at all") == [["No tags at all", 0.0]]
 
+    # Each part with the mood it's in: a new mood ends a part, and lasts until the next
+    line = "[Dry, condescending] Well, well... Thalion. [Brief pause, slightly amused] I trust you slept. [long pause] Good."
+    assert script(line, moods=True) == [["Well, well... Thalion.", 0.4, "dry, condescending"],
+                                        ["I trust you slept.", 1.2, "brief pause, slightly amused"],
+                                        ["Good.", 0.0, "brief pause, slightly amused"]]
+    assert script("[angry] Out! [whispering] Now. [laughs]", moods=True) == [
+        ["Out!", 0.0, "angry"], ["Now. [laughter]", 0.0, "whispering"]]
+    assert script("[angry] Out! [whispering] Now.") == [["Out! Now.", 0.0]]          # without, one part as before
+
 
 def test_this_pc_is_listed_once_setup_finished(tmp_path):
     venv = tmp_path / ".venv-voice"
@@ -299,6 +308,16 @@ def test_a_line_in_a_mood_is_said_from_its_sample(engine, tmp_path, fake):  # no
         assert last()["ref_text"] == "Rest now"                                     # chosen by hand
         say({"text": "[whispering] Hush."})
         assert last()["ref_text"] == "Hail, friends"                                # no sample in that mood
+
+        # A mood that changes halfway: each part from its own sample, joined; the same one on is one part
+        before = len(calls.read_text(encoding="utf-8").splitlines())
+        said = say({"text": "[angry] Get away. [furious] Now! [Brief pause, gentle] Rest, friend. [whispering] Hush."}).json()
+        parts = [json.loads(c) for c in calls.read_text(encoding="utf-8").splitlines()[before:]]
+        assert [(p["text"], p["ref_text"]) for p in parts] == [
+            ("Get away. Now!", "Get out"), ("Rest, friend.", "Rest now"), ("Hush.", "Hail, friends")]
+        assert said["phrases"][0]["like"] == "angry then gentle"
+        say({"text": "[angry] Go. [gentle] Rest.", "sample": ids["usual.wav"]})        # one chosen by hand: all of it
+        assert last()["ref_text"] == "Hail, friends" and last()["text"] == "Go. Rest."
 
         r = say({"text": "[sadly] Gone."})
         assert r.status_code == 422 and "long.wav is 25 s" in r.json()["detail"]

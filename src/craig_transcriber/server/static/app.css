@@ -1784,7 +1784,7 @@ a.tome:hover { border-color: var(--brass); }
   font: 600 0.72rem/1 var(--font-ui); white-space: nowrap;
 }
 .imp-badge { background: var(--brass-soft); color: var(--brass); }
-/* the Connections page: the graph, its card, its filters (app.js forceGraph) */
+/* the Connections page: the graph, its card, its filters (js/connections.js forceGraph) */
 .graph-tools { align-items: center; }
 .graph-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin: 4px 0 12px; }
 .graph-kinds { display: flex; flex-wrap: wrap; gap: 6px; border: 0; margin: 0; padding: 0; }
@@ -2394,6 +2394,8 @@ a.tome:hover { border-color: var(--brass); }
 /* Picture and voice: a character's (or the DM's), and their voice clone */
 .art-link { align-self: flex-start; margin-top: 6px; font-size: var(--step--1); color: var(--accent); }
 .plate .art-link { align-self: center; }
+.art-links { display: flex; flex-wrap: wrap; gap: 0 16px; align-self: flex-start; }
+.plate .art-links { align-self: center; justify-content: center; }
 .art-page { display: flex; flex-direction: column; gap: 20px; }
 .art-note {
   position: sticky; top: 0; z-index: 2; margin: 0; padding: 8px 12px;
@@ -2433,11 +2435,64 @@ a.tome:hover { border-color: var(--brass); }
 .art-row .voice-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .art-row.is-off { opacity: .6; }
 .line-page h4 { margin: 14px 0 6px; }
+.line-todos { display: flex; flex-direction: column; gap: 8px; }
+.line-todos > p { margin: 0; }
+.line-wait {
+  padding: 8px 10px; border-left: 3px solid var(--brass); border-radius: var(--radius);
+  background: var(--brass-soft); color: var(--ink); font: 400 var(--step--1)/1.5 var(--font-ui);
+}
+.line-todo-group { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.line-todo-list { display: flex; flex-wrap: wrap; gap: 6px; }
+button.chip.line-todo { cursor: pointer; }
+button.chip.line-todo:hover { border-color: var(--brass); color: var(--ink); }
+.line-wait .chip { margin-left: 4px; vertical-align: middle; }
 .line-add { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; align-items: flex-start; }
 .line-add > .form-hint { margin: 0; max-width: 36rem; }
 .line-add > .form-hint:empty { display: none; }
 .line-from { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; width: 100%; max-width: 36rem; }
 .line-from input, .line-from select { flex: 1 1 14rem; min-width: 0; }
+/* a line to say: it grows with what's pasted in, its line breaks kept */
+.line-say { flex-direction: column; align-items: stretch; max-width: 44rem; }
+.line-text {
+  width: 100%; min-height: 3.4em; max-height: 50vh; resize: vertical; padding: 8px 10px;
+  border: 1px solid var(--rule); border-radius: var(--radius); background: var(--sunken); color: var(--ink);
+  font: 400 var(--step-0)/1.45 var(--font-read); field-sizing: content;
+}
+.line-text:focus { outline: none; border-color: var(--accent); background: var(--surface); }
+.line-say .art-buttons { align-items: center; }
+
+/* Voices: whose, and the conversations between the characters */
+.voice-picks { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.voice-picks .chip { font-size: var(--step--1); padding: 5px 11px; text-decoration: none; }
+.voice-picks .chip:hover { border-color: var(--brass); color: var(--ink); }
+.voice-picks .chip.on { border-color: var(--brass); color: var(--brass); background: var(--brass-soft); }
+.talk-scroll { overflow-x: auto; max-width: 100%; border: 1px solid var(--rule); border-radius: var(--radius); }
+.talk-grid { border-collapse: collapse; width: 100%; font: 400 var(--step--1)/1.35 var(--font-ui); }
+.talk-grid th, .talk-grid td { border: 1px solid var(--rule); padding: 6px 8px; vertical-align: middle; }
+.talk-grid tr > :first-child { border-left: 0; }
+.talk-grid tr > :last-child { border-right: 0; }
+.talk-grid thead th { border-top: 0; }
+.talk-grid tbody tr:last-child > * { border-bottom: 0; }
+.talk-grid th { font-weight: 600; color: var(--ink-2); text-align: left; background: var(--surface); }
+.talk-grid thead th { text-align: center; min-width: 6.5rem; }
+.talk-grid th.here { color: var(--brass); }
+.talk-grid tbody th, .talk-corner { position: sticky; left: 0; z-index: 1; }    /* the names stay while it scrolls */
+.talk-corner { font-weight: 400 !important; font-size: 0.7rem; color: var(--ink-3) !important; }
+.talk-corner span { display: block; white-space: nowrap; }
+.talk-cell { white-space: nowrap; }
+.talk-cell.here, .talk-self.here, .talk-hidden.here { background: color-mix(in srgb, var(--brass-soft) 55%, transparent); }
+.talk-cell .talk-play { padding: 4px; float: left; margin: 2px 8px 2px 0; }
+.talk-lines { display: flex; flex-direction: column; align-items: flex-start; }
+.talk-none { color: var(--danger); font-size: inherit; }
+button.talk-none { padding: 0; text-align: left; text-decoration: underline dotted; }
+.talk-any { color: var(--ink-3); }
+.talk-empty { background: color-mix(in srgb, var(--danger-soft) 45%, transparent); }
+.talk-empty.here { background: color-mix(in srgb, var(--danger-soft) 45%, var(--brass-soft)); }
+.talk-empty .talk-none { color: var(--ink-3); }
+.talk-half .talk-none { color: var(--ember); }
+.talk-self, .talk-hidden {
+  background: repeating-linear-gradient(135deg, transparent 0 6px, color-mix(in srgb, var(--rule) 45%, transparent) 6px 7px);
+}
 .art-words {
   min-width: 0; padding: 6px 9px; border: 1px solid var(--rule); border-radius: var(--radius);
   background: var(--sunken); color: var(--ink); font: 400 var(--step--1)/1.4 var(--font-ui);
@@ -2447,7 +2502,7 @@ a.tome:hover { border-color: var(--brass); }
 .art-fields > .art-words:first-child { flex: 1 1 auto; }
 .art-mood { flex: 0 0 8.5rem; width: 8.5rem; }
 .art-like { max-width: 100%; }
-.art-said { margin: 0; font: 400 var(--step-0)/1.45 var(--font-read); }
+.art-said { margin: 0; font: 400 var(--step-0)/1.45 var(--font-read); white-space: pre-line; }
 .art-say { display: flex; flex-direction: column; gap: 8px; }
 .art-check { display: inline-flex; align-items: center; gap: 6px; font-size: var(--step--1); color: var(--ink-2); }
 .art-mini img { display: block; width: 40px; height: 52px; object-fit: cover; border-radius: 4px; }

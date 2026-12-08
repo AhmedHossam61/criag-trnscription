@@ -3,9 +3,11 @@
  "mode": "lines",
  "model": "gemini-2.5-flash",
  "done": [
+  0,
   1,
   2,
   3,
+  4,
   5,
   6
  ]
