@@ -122,6 +122,8 @@ class MultistepConfig:
 class GeminiConfig:
     model: str = "gemini-2.5-flash"
     fallback_models: list[str] = field(default_factory=list)  # tried in order when `model` is down
+    # "Stronger model" in the chat: these answer first, then the usual ones when they're out of quota
+    strong_models: list[str] = field(default_factory=lambda: ["gemini-pro-latest", "gemini-2.5-pro"])
     daily_limit: int = 20
     thinking_budget: int | None = None
 

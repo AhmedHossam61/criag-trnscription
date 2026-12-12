@@ -100,15 +100,34 @@ class GeminiProvider(LLMProvider):
         if images:
             from google.genai import types
             contents = [*(types.Part.from_bytes(data=data, mime_type=mime) for data, mime in images), prompt]
+        config = self._config(system, schema, temperature, PICTURE_TIMEOUT_MS if images else None)
+        return self._whole(contents, config).text
+
+    def search(self, system: str, prompt: str, *, temperature: float = 0.2) -> tuple[str, list[dict]]:
+        """Google Search grounding: the model searches as it needs, then answers from the pages."""
+        from google.genai import types
+        config = self._config(system, None, temperature)
+        config.tools = [types.Tool(google_search=types.GoogleSearch())]
+        response = self._whole(prompt, config)
+        meta = response.candidates[0].grounding_metadata if response.candidates else None
+        chunks = (meta.grounding_chunks or []) if meta else []
+        pages = []
+        for support in (meta.grounding_supports or []) if meta else []:
+            for i in support.grounding_chunk_indices or []:
+                web = chunks[i].web if i < len(chunks) else None
+                if web and web.uri:
+                    pages.append({"title": web.title or "", "url": web.uri,
+                                  "start": support.segment.start_index or 0, "end": support.segment.end_index or 0})
+        return response.text, pages
+
+    def _whole(self, contents, config):
+        """One answer, all at once, with a key that may be used; a busy Google is asked again."""
         waits = list(RETRY_DELAYS)
         while True:
             label, client = self._client(wait=True)      # the finding and writing runs: worth a minute's wait
             self.pool.count_call(label)
             try:
-                response = client.models.generate_content(
-                    model=self.model, contents=contents,
-                    config=self._config(system, schema, temperature, PICTURE_TIMEOUT_MS if images else None),
-                )
+                response = client.models.generate_content(model=self.model, contents=contents, config=config)
             except Exception as exc:  # noqa: BLE001 -- SDK raises many types
                 if is_quota_error(exc):
                     self.pool.mark_exhausted(label, exc)
@@ -120,7 +139,7 @@ class GeminiProvider(LLMProvider):
             if not response.text:
                 reason = response.candidates[0].finish_reason if response.candidates else "no candidates"
                 raise LLMUnavailable(f"empty response ({reason})")
-            return response.text
+            return response
 
     def stream(self, system: str, prompt: str, *, temperature: float = 0.2) -> Iterator[str]:
         waits = list(RETRY_DELAYS)

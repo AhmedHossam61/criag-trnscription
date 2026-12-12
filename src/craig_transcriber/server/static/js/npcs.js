@@ -10,12 +10,13 @@ const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.4l2.6 5
 const NPC_FILTERS = [["all", "Everyone"], ["starred", "Your stars"], ["important", "Important"], ["rank", "Bosses"]];
 const NPC_RANKS = [["", "NPC"], ["mini boss", "Mini boss"], ["boss", "Boss"]];
 const rankName = (rank) => (NPC_RANKS.find(([v]) => v === rank) || NPC_RANKS[0])[1];
-const rankBadge = (n) => (n.rank ? el("span", { class: "rank-badge" + (n.rank === "boss" ? " boss" : ""), text: rankName(n.rank) }) : null);
+const rankClass = (rank) => (rank === "boss" ? " boss" : rank ? " mini" : "");
+const rankBadge = (n) => (n.rank ? el("span", { class: "rank-badge" + rankClass(n.rank), text: rankName(n.rank) }) : null);
 
 // A boss, a mini boss or a plain NPC: a choice for those who mark the bosses, a badge for the rest.
 function rankPick(n, redraw) {
   if (!n.can_rank) return rankBadge(n);
-  const pick = el("select", { class: "rank-pick", "aria-label": `What ${n.name} is` },
+  const pick = el("select", { class: "rank-pick" + rankClass(n.rank), "aria-label": `What ${n.name} is` },
     NPC_RANKS.map(([value, label]) => el("option", { value, selected: (n.rank || "") === value }, label)));
   pick.addEventListener("change", async () => {
     pick.disabled = true;
@@ -153,13 +154,17 @@ function importantButton(n, redraw) {
 function npcCard(n, redraw, dated = false) {
   const seen = !n.sessions ? "Added by hand" : n.sessions === 1 ? `In ${n.first}` : `In ${plural(n.sessions, "session")}, last ${n.last}`;
   const where = dated && n.updated ? `${seen} · updated ${ago(n.updated)}${n.updated_by ? ` by ${n.updated_by}` : ""}` : seen;
+  // the star in the corner; a boss and a full description in a row of their own, clear of the summary
+  // (an important one carries the seal along the top instead)
+  const tags = [rankBadge(n), detailBadge(n)].filter(Boolean);
   return el("article", { class: "npc-card" + (n.important ? " important" : "") },
     el("a", { class: "npc-link", href: `#npcs/${n.id}` },
       el("h4", { class: "npc-name", dir: "auto", text: n.name }),
       n.aliases.length ? el("div", { class: "npc-aliases" }, ...n.aliases.flatMap((a, i) => [i ? ", " : "", el("bdi", { text: a })])) : null,
       el("p", { class: "npc-summary" + (n.summary ? "" : " muted"), dir: "auto", text: n.summary || "Nobody has said who they are yet." }),
+      tags.length ? el("div", { class: "npc-tags" }, tags) : null,
       el("span", { class: "npc-meta", text: where })),
-    el("div", { class: "npc-marks" }, starButton(n, redraw), rankBadge(n), n.important ? el("span", { class: "imp-badge", text: "Important" }) : null, detailBadge(n)));
+    el("div", { class: "npc-marks" }, starButton(n, redraw)));
 }
 
 async function renderNpcs() {
@@ -313,7 +318,7 @@ async function renderNpc(id) {
   if (!box.querySelector(".npc-page")) box.replaceChildren(el("div", { class: "profile-inner" }, el("p", { class: "muted", text: "Opening the page…" })));
   $("#appearances").replaceChildren(el("p", { class: "cards-empty", text: "“Show the moment” under any of their moments opens the transcript around it here." }));
   let n;
-  try { [n] = await Promise.all([api(`/api/npcs/${encodeURIComponent(id)}`), loadNpcs(), loadParty().catch(() => null)]); }
+  try { [n] = await Promise.all([api(`/api/npcs/${encodeURIComponent(id)}`), loadNpcs(), loadParty().catch(() => null), loadOrigins().catch(() => null)]); }
   catch (e) { box.replaceChildren(el("div", { class: "profile-inner" }, el("div", { class: "error-box", role: "alert", text: e.message }))); return; }
   if (state.view.kind !== "npc" || state.view.id !== id) return;
   pageTitle(n.name);
@@ -425,6 +430,7 @@ async function renderNpc(id) {
         pencil(`${edit} the summary`, ["summary"]))
       : el("p", { class: "muted note" }, "No summary yet. ",
         el("button", { class: "inline-btn", type: "button", onclick: () => suggest(["summary"]) }, "Say who they are in a sentence or two"), "."),
+    originNote(n.name),
     el("div", { class: "ask-row" }, el("span", { class: "meet-label", text: "Ask" }),
       npcQuestions(n).map((q) => el("button", { class: "ask-chip", type: "button", onclick: () => askFresh(q) }, q))),
     known, moments, linksSection(`npc:${n.id}`, n.name), tools));

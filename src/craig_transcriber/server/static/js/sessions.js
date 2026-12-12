@@ -59,7 +59,7 @@ function sessionCard(d, top) {
   const named = [...d.talked_about, ...met.filter((n) => !d.talked_about.some((t) => t.npc === n.id)).map((n) => ({ name: n.name, npc: n.id }))];
   // an unnumbered one already has its date as its heading
   const facts = [d.number || d.name ? when.text : "Not numbered yet", d.length_s ? hoursOf(d.length_s) : "",
-    parts.length > 1 ? plural(parts.length, "recording") : "",
+    d.kind === "recording" && parts.length > 1 ? plural(parts.length, "recording") : "",
     d.kind === "notes" ? "From the notes: no recording" : ""].filter(Boolean).join(" · ");
   const ask = el("button", { class: "btn", type: "button", disabled: !d.indexed, onclick: () => askAboutSession(d),
     title: d.indexed ? "Ask the story chat, searching only this session" : "The chats can't search it yet" }, "Ask about this session");
@@ -74,9 +74,16 @@ function sessionCard(d, top) {
     !d.indexed ? el("span", { class: "muted small", text: state.canEdit ? "Not in the archive yet: re-index it in the Library." : "The chats can't search it yet." }) : null,
     state.canNumber && d.kind === "recording"
       ? el("button", { class: "btn", type: "button", onclick: () => card.replaceChildren(sessionForm(d, top, () => card.replaceWith(sessionCard(d, top)))) },
-        d.number ? "Edit details" : "Number it") : null);
+        d.number ? "Edit details" : "Number it")
+      : state.canNumber && d.notes.length === 1 && d.notes[0].path.includes("/sessions/")
+        ? el("button", { class: "btn", type: "button", onclick: () => card.replaceChildren(notesForm(d.notes[0], top, () => card.replaceWith(sessionCard(d, top)))) },
+          "Edit details") : null);
+  // notes with no recording, more than one file saying it's this session: one of them may be another
+  const clash = d.kind === "notes" && d.notes.length > 1;
   const rows = [
-    ...d.notes.map((n) => sessionNotes(n)),
+    clash ? el("p", { class: "session-clash", role: "note", text: `${d.notes.length} files say they're Session ${d.number}. `
+      + (state.canNumber ? "If one of them is another session, give it its number with “Change its number” under it." : "The DM can give each its own number.") }) : null,
+    ...d.notes.map((n) => sessionNotes(n, state.canNumber && (d.kind === "recording" || clash) ? top : null)),
     settleBox(d),
     !d.notes.length && state.canEdit && d.number
       ? el("p", { class: "muted small", text: `No notes for it yet. A file in data/documents/sessions named “Session ${d.number}” shows here.` }) : null,
@@ -310,8 +317,9 @@ function openReaderAt(d, h, from) {
   reader.scrollIntoView({ block: "nearest" });
 }
 
-// Notes about a session: the start of them, and the rest on a click.
-function sessionNotes(n) {
+// Notes about a session: the start of them, and the rest on a click. With `top` (the highest number
+// so far), whoever numbers the sessions can give the file another number or day.
+function sessionNotes(n, top = null) {
   const SHORT = 360;
   const long = n.text.length > SHORT;
   const text = el("div", { class: "session-recap-text", dir: "auto", text: long ? `${n.text.slice(0, SHORT).replace(/\s+\S*$/, "")}…` : n.text });
@@ -319,7 +327,67 @@ function sessionNotes(n) {
   const compare = state.settled && state.settled.can_settle && n.path.includes("/sessions/")
     ? el("button", { class: "link-btn", type: "button", title: "Compare these notes with the session's recap, other notes and transcript",
       onclick: () => compareNote(n.path) }, "Compare with the session") : null;
-  return el("section", { class: "session-recap" }, el("span", { class: "meet-label", text: "Notes" }), text, more, compare);
+  const section = el("section", { class: "session-recap" },
+    el("span", { class: "meet-label", dir: "auto", text: top === null ? "Notes" : `Notes · ${n.title}` }), text, more);
+  const renumber = top !== null && n.path.includes("/sessions/")
+    ? el("button", { class: "link-btn", type: "button", title: "Give this file another session's number, or the day it was played",
+      onclick: () => { const form = notesForm(n, top, () => form.replaceWith(sessionNotes(n, top))); section.replaceWith(form); } }, "Change its number") : null;
+  if (compare || renumber) section.append(el("div", { class: "recap-links" }, compare, renumber));
+  return section;
+}
+
+// A session's notes file given another number or day: it's renamed for it ("Session 5 - 2026-06-20.pdf"),
+// which is all that says which session it is. A file there by that name already, with other contents,
+// is replaced (put aside in data\documents\.deleted) or both are kept, as whoever numbers them says.
+function notesForm(n, top, cancel) {
+  const stem = n.path.split("/").pop().replace(/\.[^.]+$/, "");
+  const number = el("input", { type: "number", min: 1, max: 9999, step: 1, inputmode: "numeric", required: true,
+    value: (stem.match(SESSION_IN_NAME) || [])[1] || "", placeholder: String(top ? top + 1 : 19) });
+  const date = el("input", { type: "date", value: (stem.match(DATE_IN_NAME) || [])[1] || "" });
+  const note = el("span", { class: "form-note", role: "status" });
+  const save = el("button", { class: "btn btn-primary", type: "submit" }, "Save");
+  const fileName = (path) => path.split("/").pop();
+  const choices = el("div", { class: "form-actions", hidden: true },
+    el("button", { class: "btn btn-primary", type: "button", onclick: () => send("replace") }, "Replace it"),
+    el("button", { class: "btn", type: "button", onclick: () => send("keep") }, "Keep both"),
+    el("button", { class: "link-btn", type: "button", onclick: () => { choices.hidden = true; note.textContent = ""; } }, "Choose another number"));
+  const send = async (sameName) => {
+    save.disabled = true;
+    choices.hidden = true;
+    note.classList.remove("error");
+    note.textContent = "Saving…";
+    try {
+      const n2 = Number(number.value);
+      const r = await api("/api/documents/kind", jsonBody("POST", { path: n.path, kind: "session", session: n2,
+        ...(date.value ? { date: date.value } : {}), same_name: sameName }));
+      if (r.same) {
+        note.textContent = `There's ${fileName(r.same)} already, with other notes. Replace it with this one (the old one is kept in data\\documents\\.deleted), or keep both?`;
+        choices.hidden = false;
+        save.disabled = false;
+        return;
+      }
+      if (r.moved === n.path) { cancel(); return; }
+      const rec = recordings().find((x) => x.number === n2);
+      litSession = rec ? rec.session : `notes-${n2}`;
+      setNote([r.duplicate ? `${fileName(r.moved)} has the same notes already: this copy is kept in data\\documents\\.deleted.`
+        : `Renamed to ${fileName(r.moved)}: it's Session ${n2} now.`,
+        r.replaced ? `The old ${fileName(r.replaced)} is kept in data\\documents\\.deleted.` : "",
+        ...(r.compared || []).map((c) => (c.started ? "Comparing it with its session: it shows under it when it's done." : c.why))].filter(Boolean).join(" "));
+      filesChanged();
+    } catch (err) { note.textContent = err.message; note.classList.add("error"); save.disabled = false; }
+  };
+  const form = el("form", { class: "rule-form session-form", onsubmit: (e) => { e.preventDefault(); send("ask"); } },
+    el("h3", { dir: "auto", text: n.title }),
+    el("div", { class: "form-row" },
+      el("label", { class: "field field-num" }, el("span", { text: "Session" }), number),
+      el("label", { class: "field" }, el("span", { text: "Played on" }), date)),
+    el("p", { class: "muted small", text: "The file is renamed for its session, which is how the site knows which one it's about. "
+      + "A file for a session with a recording shows under it; one for a session with none is a session of its own." }),
+    el("div", { class: "form-actions" }, save, el("button", { class: "btn", type: "button", onclick: cancel }, "Cancel"), note),
+    choices);
+  form.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); cancel(); } });
+  requestAnimationFrame(() => number.focus());
+  return form;
 }
 
 // Its number, the day and time it was played, and a name. Only what changed is sent. A session

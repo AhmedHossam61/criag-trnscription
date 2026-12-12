@@ -99,6 +99,10 @@ temperature = 0.2
 history_turns = 3          # earlier questions and answers shown to the model
 
 [llm.gemini]
+# "Stronger model" under Advanced in the chat: these write the answer, tried in order, and the
+# usual models answer when they're out of quota (a free key has little or no Pro).
+strong_models = ["gemini-pro-latest", "gemini-2.5-pro"]
+
 # Flash-Lite: the free tier allows far more calls a day than Flash (reported
 # ~500 vs ~20, per Google Cloud project, not per key), which a whole party
 # asking questions needs. "-latest" follows Google's current Flash-Lite.

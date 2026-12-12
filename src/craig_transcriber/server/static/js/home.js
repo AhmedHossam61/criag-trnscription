@@ -10,11 +10,12 @@ const loadSessions = once(async () => (state.sessions = (await api("/api/session
 const recordings = () => (state.sessions || []).filter((d) => d.kind === "recording");
 
 // One entry per session. Recordings with the same number (or, with none, the same day and name)
-// are its parts, in the order the server calls them "part 1", "part 2".
+// are its parts, in the order the server calls them "part 1", "part 2". Notes files with no
+// recording and the same number are one session too, with each file's notes.
 function chronicle(all = state.sessions || []) {
   const groups = new Map();
   for (const d of all) {
-    const key = d.kind !== "recording" ? `notes ${d.path}` : d.number ? `n ${d.number}` : `d ${d.date || d.session} ${d.name}`;
+    const key = d.kind !== "recording" ? `notes ${d.number}` : d.number ? `n ${d.number}` : `d ${d.date || d.session} ${d.name}`;
     groups.set(key, [...(groups.get(key) || []), d]);
   }
   const unique = (list, key) => list.filter((x, i) => list.findIndex((y) => key(y) === key(x)) === i);

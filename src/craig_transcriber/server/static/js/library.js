@@ -25,17 +25,33 @@ function docRow(doc, deletable) {
       if (open && open.classList.contains("doc-kind")) { open.remove(); return; }
       const fields = kindFields(doc.path.split("/").pop(), guessFolder(doc.path));
       const move = el("button", { class: "btn btn-primary", type: "button", text: "Move it" });
+      // a file there by that name already, with other contents: replace it, keep both, or say it's another
+      const same = el("div", { class: "what-actions", hidden: true });
       const box = el("li", { class: "doc-kind" }, fields.node,
-        el("div", { class: "what-actions" }, move, el("button", { class: "link-btn", type: "button", onclick: () => box.remove() }, "Cancel")));
-      move.addEventListener("click", async () => {
+        el("div", { class: "what-actions" }, move, el("button", { class: "link-btn", type: "button", onclick: () => box.remove() }, "Cancel")), same);
+      const send = async (sameName) => {
         move.disabled = true;
+        same.hidden = true;
         try {
-          const r = await api("/api/documents/kind", jsonBody("POST", { path: doc.path, ...fields.value() }));
-          setNote([r.moved === doc.path ? "It's there already." : `Moved to ${r.moved.replace(/\//g, "\\")}.` + (r.summary ? ` Index: ${r.summary}` : ""),
-            ...(r.compared || []).map((c) => (c.started ? "Comparing it with its session: see it on the Sessions page." : c.why))].join(" "));
+          const r = await api("/api/documents/kind", jsonBody("POST", { path: doc.path, ...fields.value(), same_name: sameName }));
+          if (r.same) {
+            const there = r.same.replace(/\//g, "\\");
+            same.replaceChildren(el("p", { class: "small", text: `There's ${there} already, with other contents. Replace it with this one (the old one is kept in data\\documents\\.deleted), keep both, or change what this one is above.` }),
+              el("button", { class: "btn btn-primary", type: "button", onclick: () => send("replace") }, "Replace it"),
+              el("button", { class: "btn", type: "button", onclick: () => send("keep") }, "Keep both"));
+            same.hidden = false;
+            move.disabled = false;
+            return;
+          }
+          setNote([r.moved === doc.path ? "It's there already."
+            : r.duplicate ? `${r.moved.replace(/\//g, "\\")} has the same contents already: this copy is kept in data\\documents\\.deleted.`
+            : `Moved to ${r.moved.replace(/\//g, "\\")}.` + (r.summary ? ` Index: ${r.summary}` : ""),
+            r.replaced ? `The old ${r.replaced.split("/").pop()} is kept in data\\documents\\.deleted.` : "",
+            ...(r.compared || []).map((c) => (c.started ? "Comparing it with its session: see it on the Sessions page." : c.why))].filter(Boolean).join(" "));
           filesChanged();
         } catch (e) { setNote(`Not moved: ${e.message}`, true); move.disabled = false; }
-      });
+      };
+      move.addEventListener("click", () => send("ask"));
       row.after(box);
     });
     row.append(what);
@@ -133,7 +149,7 @@ function drawGlossary(page, g, note = null, lit = "") {
   const was = page.querySelector(".glossary-missing");
   const kept = was && { open: was.open, section: was.querySelector("select").value };
   const tools = g.can_edit ? [glossarySync(g, redraw, fail, kept), glossaryAdd(g, redraw, fail)] : [];
-  page.replaceChildren(...[page.firstChild, say, ...tools,
+  page.replaceChildren(...[page.firstChild, say, ...tools, glossaryOrigins(),
     ...glossaryList(g, g.can_edit ? () => glossaryEditor(page, g, redraw) : null)].filter(Boolean));
   const line = lit && [...page.querySelectorAll(".glossary-lines li")].find((li) => li.dataset.text === lit);
   if (line) {
@@ -232,6 +248,76 @@ function glossaryMissing(g, missing, post, kept) {
         x.sessions ? el("span", { class: "muted small", text: `in ${plural(x.sessions, "session")}` }) : null,
         x.summary ? el("span", { class: "missing-summary", dir: "auto", text: x.summary }) : null),
       el("button", { class: "inline-btn", type: "button", onclick: add([x.npc]) }, "Add")))));
+}
+
+// Names found elsewhere: the search agent looks the campaign's names up online, for an anime, a game, a film
+// or a book that has one like it. Everyone sees what it found; whoever may check runs it, and says when it's wrong.
+const ORIGIN_KIND = { character: "One of the party", npc: "NPC", place: "Place", item: "Item", glossary: "Glossary" };
+const ORIGIN_HREF = { character: (n) => `#${n.id}`, npc: (n) => `#npcs/${n.id}`, place: () => "#places", item: () => "#items" };
+
+function glossaryOrigins() {
+  const box = el("section", { class: "glossary-origins" }, el("p", { class: "muted small", text: "Opening the names found elsewhere…" }));
+  const load = () => { loadOrigins.reset(); return loadOrigins().then(draw); };
+  const fail = (e) => box.isConnected && box.append(el("p", { class: "note error", role: "alert", text: e.message }));
+  const turn = (n, on) => async (e) => {
+    e.currentTarget.disabled = true;
+    try { draw(state.origins = await api("/api/origins/dismiss", jsonBody("PUT", { name: n.name, on }))); } catch (err) { fail(err); }
+  };
+  const row = (o, n) => el("li", { class: "origin-row" },
+    el("div", { class: "origin-who" },
+      ORIGIN_HREF[n.kind] ? el("a", { href: ORIGIN_HREF[n.kind](n), dir: "auto", text: n.name }) : el("strong", { dir: "auto", text: n.name }),
+      el("span", { class: "muted small", text: `${ORIGIN_KIND[n.kind]} · checked ${n.checked}` }),
+      n.dismissed ? el("span", { class: "muted small", text: `· ${n.dismissed.by || "someone"} said it's not the same` }) : null,
+      o.can_check ? el("button", { class: "inline-btn", type: "button", onclick: turn(n, !n.dismissed) }, n.dismissed ? "Show it again" : "Not the same") : null),
+    originNote(n, true));
+  // It spends the day's AI calls, so say how many first
+  const confirm = async (button, redo) => {
+    button.disabled = true;
+    let plan;
+    try { plan = await api("/api/origins/check", jsonBody("POST", { redo, dry_run: true })); }
+    catch (e) { button.disabled = false; fail(e); return; }
+    const go = el("button", { class: "btn btn-primary", type: "button" }, `Start: ${plural(plan.calls, "call")}`);
+    button.parentNode.replaceWith(el("div", { class: "form-actions" }, go,
+      el("button", { class: "btn", type: "button", onclick: () => draw(state.origins) }, "Cancel"),
+      el("span", { class: "form-note", text: `${plural(plan.names, "name")}, a few to each search. Answers come from Gemini with Google Search.` })));
+    go.addEventListener("click", async () => {
+      go.disabled = true;
+      try { await api("/api/origins/check", jsonBody("POST", { redo })); await load(); } catch (e) { fail(e); }
+    });
+  };
+  const draw = (o) => {
+    if (!o) return;
+    const x = o.status || {}, shown = o.names.filter((n) => !n.dismissed), wrong = o.names.filter((n) => n.dismissed);
+    const left = o.total - o.checked, parts = [
+      el("h3", { class: "section-label" }, "Names found elsewhere",
+        el("span", { class: "label-meta", text: o.checked ? shown.length : "not checked yet" })),
+      el("p", { class: "muted small", text: `The AI looks up the names of the party, the NPCs, places and items, and the glossary's on the web, and notes the ones an anime, a game, a film or a book already has, or one close to it. ${o.checked} of ${plural(o.total, "name")} checked.` })];
+    if (x.running) {
+      const pct = x.total ? Math.round((100 * (x.done || 0)) / x.total) : 0;
+      parts.push(el("div", { class: "extract-box" },
+        el("div", { class: "extract-line" }, el("span", { class: "dot busy" }), `Searching for ${x.name || "the names"}…`),
+        el("div", { class: "progress", role: "progressbar", "aria-valuenow": pct, "aria-valuemin": 0, "aria-valuemax": 100 }, el("i", { style: `width:${pct}%` })),
+        el("div", { class: "muted small", text: `${x.done || 0} of ${plural(x.total || 0, "name")} checked · ${x.found || 0} found elsewhere so far` })));
+      setTimeout(() => box.isConnected && load().catch(() => {}), 4000);
+    } else {
+      if (x.error) parts.push(el("p", { class: "note error", text: x.error }));
+      else if (x.finished) parts.push(el("p", { class: "note", text: `The last check finished at ${x.finished}: ${plural(x.done || 0, "name")} checked, ${x.found || 0} found elsewhere.${x.stopped ? " It stopped at the day's AI calls; the next check goes on from there." : ""}` }));
+      if (o.can_check && o.total) {
+        const start = el("button", { class: "btn" + (left ? " btn-primary" : ""), type: "button" }, left ? `Check ${plural(left, "new name")}` : "Check every name again");
+        start.addEventListener("click", () => confirm(start, !left));
+        parts.push(el("div", { class: "form-actions" }, start, left && o.checked
+          ? el("button", { class: "inline-btn", type: "button", onclick: (e) => confirm(e.currentTarget, true) }, "Check every name again") : null));
+      }
+    }
+    if (shown.length) parts.push(el("ul", { class: "origin-list" }, shown.map((n) => row(o, n))));
+    else if (o.checked && !x.running) parts.push(el("p", { class: "muted note", text: "None of the names checked so far is used elsewhere." }));
+    if (wrong.length) parts.push(el("details", { class: "origin-wrong" },
+      el("summary", {}, "Said not to be the same", el("span", { class: "label-meta", text: wrong.length })),
+      el("ul", { class: "origin-list" }, wrong.map((n) => row(o, n)))));
+    box.replaceChildren(...parts);
+  };
+  loadOrigins().then(draw).catch((e) => box.isConnected && box.replaceChildren(el("p", { class: "note error", text: `Could not open the names found elsewhere: ${e.message}` })));
+  return box;
 }
 
 function glossaryAdd(g, redraw, fail) {

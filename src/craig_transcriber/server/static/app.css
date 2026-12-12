@@ -347,6 +347,23 @@ img.sigil { width: 46px; height: 46px; object-fit: cover; border-radius: 9px; bo
 .glossary-missing { border-top: 1px solid var(--rule); padding-top: 10px; margin-top: 4px; }
 .glossary-missing > summary { cursor: pointer; display: flex; align-items: baseline; gap: 8px; font: 600 var(--step--1)/1.4 var(--font-ui); color: var(--ink-2); }
 .glossary-missing > p { margin: 6px 0 0; }
+/* a name the search agent found in an anime, a game, a film or a book */
+.origin-note { margin: 10px 0; padding: 8px 12px; border-left: 3px solid var(--mist); border-radius: 0 var(--radius) var(--radius) 0;
+  background: var(--surface); font-size: var(--step--1); color: var(--ink-2); }
+.origin-note ul { margin: 2px 0; padding-left: 18px; }
+.origin-note li { margin: 2px 0; overflow-wrap: anywhere; }
+.origin-note strong { color: var(--ink); }
+.origin-note p { margin: 4px 0 0; }
+.origin-note.dismissed { opacity: .65; }
+.origin-label { display: block; font: 600 var(--step--1)/1.4 var(--font-ui); color: var(--mist); }
+.origin-pages a { overflow-wrap: anywhere; }
+.glossary-origins { display: grid; gap: 6px; }
+.glossary-origins > .section-label, .glossary-origins > p { margin: 0; }
+.origin-list { margin: 0; padding: 0; list-style: none; }
+.origin-row { padding: 8px 0; border-top: 1px solid var(--rule); }
+.origin-row .origin-note { margin: 6px 0 0; }
+.origin-who { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
+.origin-wrong > summary { cursor: pointer; display: flex; align-items: baseline; gap: 8px; font: 600 var(--step--1)/1.4 var(--font-ui); color: var(--ink-2); }
 .missing-tools { align-items: flex-end; margin: 10px 0 4px; }
 .missing-tools .field { flex: 0 1 260px; }
 .missing-list { margin: 0; padding: 0; list-style: none; }
@@ -374,6 +391,8 @@ img.sigil { width: 46px; height: 46px; object-fit: cover; border-radius: 9px; bo
 .session-recap { display: flex; flex-direction: column; gap: 4px; padding-inline-start: 12px; border-inline-start: 3px solid var(--brass-soft); }
 .session-recap-text { font: 400 var(--step-0)/1.6 var(--font-read); white-space: pre-line; overflow-wrap: anywhere; }
 .session-recap .link-btn { align-self: flex-start; }
+.recap-links { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.session-clash { margin: 0; padding: 8px 12px; border-inline-start: 3px solid var(--brass); background: var(--sunken); border-radius: var(--radius); font-size: var(--step--1, 0.875rem); }
 .session-row { display: flex; align-items: center; gap: 6px 12px; flex-wrap: wrap; }
 .session-row .meet-label { min-width: 6.5rem; }
 .seats { display: flex; flex-wrap: wrap; gap: 6px 14px; }
@@ -560,6 +579,16 @@ a.seat:hover { color: var(--ink); }
 }
 .advanced-btn:hover { color: var(--ink); text-decoration: underline; }
 .advanced-btn.on { color: var(--accent); }
+/* "Stronger model", beside the search modes: a switch like the Everything button */
+.strong-pick {
+  display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; cursor: pointer;
+  border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface);
+  font: 500 var(--step--1)/1.2 var(--font-ui); color: var(--ink-2);
+}
+.strong-pick:hover { border-color: var(--ink-3); }
+.strong-pick input { margin: 0; accent-color: var(--accent); }
+.strong-pick:has(input:checked) { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.strong-pick:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 1px; }
 /* what the next question searches, each taken off with its × */
 .focus-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .focus-chips-label { font: 600 0.68rem/1 var(--font-ui); color: var(--ink-3); text-transform: uppercase; letter-spacing: .08em; }
@@ -1498,7 +1527,10 @@ a.book-card:hover { border-color: var(--brass); }
 .room-link:hover { text-decoration: underline; }
 .room-note { margin: 0 0 8px; font-size: var(--step--1); }
 /* how someone or somewhere looks, and how fully the DM described it (lore.py) */
-.detail-badge { font-size: .72rem; letter-spacing: .04em; padding: 1px 7px; border-radius: 999px; background: var(--sunken); color: var(--brass); white-space: nowrap; }
+.detail-badge {
+  display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border-radius: 999px; white-space: nowrap;
+  font: 600 0.7rem/1 var(--font-ui); border: 1px solid var(--rule); background: var(--sunken); color: var(--ink-2);
+}
 .looks-list { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 6px; }
 .looks-list li { overflow-wrap: anywhere; padding-left: 10px; border-left: 2px solid var(--rule); }
 .place-looks { margin: 6px 0; }
@@ -1768,8 +1800,8 @@ a.tome:hover { border-color: var(--brass); }
 }
 .npc-summary.muted { color: var(--ink-3); font-style: italic; }
 .npc-meta { margin-top: auto; padding-top: 6px; font-size: 0.72rem; color: var(--ink-3); }
-.npc-marks { position: absolute; top: 8px; inset-inline-end: 8px; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
-.npc-marks .imp-badge { display: none; }
+.npc-marks { position: absolute; top: 8px; inset-inline-end: 8px; }
+.npc-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .star-btn {
   display: grid; place-items: center; width: 32px; height: 32px; padding: 0; cursor: pointer;
   border: 0; border-radius: 50%; background: none; color: var(--ink-3);
@@ -1837,12 +1869,26 @@ a.tome:hover { border-color: var(--brass); }
   .graph-card { max-height: none; }
 }
 /* a boss or a mini boss the party faced */
-.rank-badge {
+/* a boss or a mini boss the party faced: ember, a boss filled with it, a mini boss only ringed */
+.rank-badge, .rank-pick {
   display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 999px;
   font: 600 0.72rem/1 var(--font-ui); white-space: nowrap; border: 1px solid var(--ember); color: var(--ember);
+  background: none;
 }
-.rank-badge.boss { background: var(--ember); color: #fff; }
-.rank-pick { height: 30px; font: 600 0.78rem/1 var(--font-ui); }
+.npc-tags .rank-badge { height: 22px; padding: 0 9px; font-size: 0.7rem; }
+.rank-badge.boss, .rank-pick.boss { background-color: color-mix(in srgb, var(--ember) 16%, var(--surface)); }
+.rank-badge.boss::before { content: ""; width: 6px; height: 6px; margin-inline-end: 6px; border-radius: 50%; background: currentColor; }
+/* the choice looks like the badge it sets; a plain NPC's is dashed, like "Mark important" */
+.rank-pick {
+  appearance: none; -webkit-appearance: none; cursor: pointer; padding-inline-end: 24px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238b867d' stroke-width='1.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 9px center; background-size: 9px 6px;
+}
+.rank-pick:not(.boss):not(.mini) { border: 1px dashed var(--ink-3); color: var(--ink-2); }
+.rank-pick:hover { border-color: var(--ember); color: var(--ember); }
+.rank-pick:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.rank-pick:disabled { opacity: .6; cursor: progress; }
+.rank-pick option { color: var(--ink); background: var(--surface); }
 .imp-btn { cursor: pointer; border: 1px dashed var(--ink-3); background: none; color: var(--ink-2); }
 .imp-btn:hover { border-color: var(--brass); color: var(--brass); }
 .imp-btn.on { border: 1px solid var(--brass); background: var(--brass-soft); color: var(--brass); }

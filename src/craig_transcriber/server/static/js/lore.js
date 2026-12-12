@@ -16,6 +16,11 @@ const can = (key) => Boolean(state.status && state.status.can && state.status.ca
 const jsonBody = (method, body) => ({ method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
 const KIND_NAME = { character: "Character", npc: "NPC", note: "Lore note" };
 const DETAIL_KEYS = ["appearance", "personality", "backstory", "goals", "bonds", "notes"];
+// Names the search agent found in an anime, a game, a film or a book (the Glossary page checks them)
+const loadOrigins = once(async () => (state.origins = await api("/api/origins")));
+const MEDIUM = { anime: "anime", manga: "manga", game: "video game", film: "film", tv: "TV series", book: "book",
+  comic: "comic", tabletop: "tabletop game", myth: "myth", other: "" };
+const nameKey = (name) => name.toLowerCase().split(/\s+/).filter(Boolean).join(" ");
 const LONG_FIELDS = new Set(["summary", "appearance", "personality", "backstory", "goals", "bonds", "notes", "details", "text"]);
 const ROWS = { summary: 3, backstory: 7, details: 6, text: 6 };
 
@@ -42,6 +47,24 @@ function takeLoreNote() {
   const n = state.loreNote;
   state.loreNote = null;
   return n ? el("p", { class: "note" + (n.error ? " error" : " ok"), role: "status", text: n.text }) : null;
+}
+
+// What a name is elsewhere: "Valthorak, a dragon lord in Some Game (video game)", and the pages that say so.
+// `full`: the Glossary page's list, with who checked it; on a page, only a name nobody said is wrong.
+function originNote(name, full = false) {
+  const o = typeof name === "string"
+    ? state.origins && state.origins.names.find((x) => x.key === nameKey(name) && !x.dismissed) : name;
+  if (!o) return null;
+  const same = o.similar.some((s) => s.how === "same");
+  return el("aside", { class: "origin-note" + (o.dismissed ? " dismissed" : "") },
+    full ? null : el("span", { class: "origin-label", text: same ? "This name is used elsewhere" : "A name like this is used elsewhere" }),
+    el("ul", {}, o.similar.map((s) => el("li", { dir: "auto" },
+      el("strong", { text: s.name }), s.how === "same" ? "" : el("span", { class: "muted small", text: " (close)" }),
+      ` in ${s.work}`, MEDIUM[s.medium] ? el("span", { class: "muted small", text: ` · ${MEDIUM[s.medium]}` }) : null,
+      s.note ? el("span", { class: "origin-what", text: ` — ${s.note}` }) : null))),
+    o.pages.length ? el("p", { class: "origin-pages muted small" }, "Found on ",
+      ...o.pages.flatMap((p, i) => [i ? ", " : "", el("a", { href: p.url, target: "_blank", rel: "noopener noreferrer", text: p.title || "a page" })])) : null,
+    full ? null : el("p", { class: "muted small" }, "Searched online by the AI. ", el("a", { href: "#glossary", text: "Every name found elsewhere" })));
 }
 
 function detailTips(kind) {

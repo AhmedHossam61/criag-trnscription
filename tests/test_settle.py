@@ -99,6 +99,20 @@ def test_settling_the_points(tmp_path):
     assert c["status"] == "failed" and "restarted" in c["error"]
 
 
+def test_a_note_renumbered_leaves_its_compares_with_nothing_settled(tmp_path):
+    settled = Settled(tmp_path / "settled")
+    old, new = "data/documents/sessions/Session 4.pdf", "data/documents/sessions/Session 5.pdf"
+    open_one = settled.start("notes-4", "Session 4", 4, old, "Session 4.pdf", "h1")
+    settled.finish("notes-4", open_one, find_points(Scripted(), "Session 4", "note", None, []), "scripted", 1)
+    kept = settled.start("ABC123", "Session 3", 3, old, "Session 4.pdf", "h1")
+    settled.finish("ABC123", kept, find_points(Scripted(), "Session 3", "note", None, []), "scripted", 1)
+    settled.answer("ABC123", kept, "p2", "note", "", "Hazem")
+    settled.moved(old, new)
+    assert settled.get("notes-4")["compares"] == []
+    [c] = settled.get("ABC123")["compares"]
+    assert (c["note"], c["title"]) == (new, "Session 5.pdf") and len(settled.get("ABC123")["facts"]) == 1
+
+
 def test_settled_facts_are_marked_for_the_chats():
     text = format_sources([{"n": 1, "title": "Session 3: settled from the notes", "heading": "Settled: who", "location": "",
                             "text": "Kael checked the altar.", "kind": "settled"}])

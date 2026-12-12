@@ -254,6 +254,9 @@ async function refreshStatus() {
     if (window.sound && s.sound) sound.keep(s.sound);     // theirs, as the server keeps them (another phone may have changed them)
     if (!firstLoad && listened !== s.listen && state.view.kind === "chat") renderThread();
     const canEdit = (s.can || []).includes("library");
+    state.canStrong = (s.can || []).includes("strong_model");
+    if (!state.canStrong && $("#strong").checked) { $("#strong").checked = false; syncMode(); }
+    $("#strong-pick").hidden = $("#mode").hidden || !state.canStrong;
     const canNumber = (s.can || []).includes("sessions");
     if (canNumber !== state.canNumber) {
       state.canNumber = canNumber;
@@ -383,9 +386,10 @@ function wire() {
   $("#advanced-btn").addEventListener("click", () => {
     const open = $("#mode").hidden;
     $("#mode").hidden = !open;
+    $("#strong-pick").hidden = !open || !state.canStrong;
     $("#advanced-btn").setAttribute("aria-expanded", String(open));
   });
-  for (const input of document.querySelectorAll("#mode input")) input.addEventListener("change", syncMode);
+  for (const input of document.querySelectorAll("#mode input, #strong")) input.addEventListener("change", syncMode);
   // Story or rules: a new conversation takes the choice; one already going keeps its own chat.
   for (const input of document.querySelectorAll("#scope input")) {
     input.addEventListener("change", () => {

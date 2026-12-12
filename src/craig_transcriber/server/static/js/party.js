@@ -473,7 +473,8 @@ async function renderProfile(id) {
   renderAppearances(null);
   let c;
   const levelsReady = loadLevels().catch(() => null);     // the level's history, and the DM's Correct
-  try { c = await api(`/api/party/${encodeURIComponent(id)}`); await levelsReady; }
+  const originsReady = loadOrigins().catch(() => null);
+  try { c = await api(`/api/party/${encodeURIComponent(id)}`); await levelsReady; await originsReady; }
   catch (e) {
     box.replaceChildren(el("div", { class: "profile-inner" }, el("div", { class: "error-box", role: "alert", text: e.message })));
     return;
@@ -491,6 +492,7 @@ async function renderProfile(id) {
         profileHero(c, face || flyTo(avatar(c, "xl"))),
         levelBlock(c),
         c.summary ? el("p", { class: "summary", dir: "auto", text: c.summary }) : null,
+        originNote(c.name),
         el("div", { class: "ask-row" }, el("span", { class: "meet-label", text: "Ask" }),
           characterQuestions(c).map((q) => el("button", { class: "ask-chip", type: "button", onclick: () => askFresh(q) }, q)))),
       c.picture ? characterFigure(c) : null),

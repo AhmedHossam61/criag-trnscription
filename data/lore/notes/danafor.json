@@ -42,12 +42,12 @@
    "session_title": "Session 4",
    "at": null,
    "clock": "",
-   "notes": "Notes for session 4",
-   "what": "Sweet Gallows is located in the south west of Danafor, and Avarol Holdens used to live here.",
-   "quote": "Danafor",
+   "notes": "Session 4",
+   "what": "The party finishes talking to Hareedy here, gets a carriage and provisions from Chris, and Arnok steals a horse from the stable.",
+   "quote": "",
    "looks": "",
    "detail": 1,
-   "been": false
+   "been": true
   },
   {
    "session": "undated-session",

@@ -79,23 +79,40 @@ PRIVILEGES = {
                         "settle each point: add what's new, and say which is right where they disagree (or write "
                         "what really happened). The chats trust what's settled over the transcripts.", ("dm", "editor")),
     "sessions": Privilege("Chronicle", "Number and name the sessions",
-                          "Set a session's number, date, time and name.", ("dm", "editor")),
+                          "Set a session's number, date, time and name, and change the text of its notes.",
+                          ("dm", "editor")),
+    "delete_sessions": Privilege("Chronicle", "Delete sessions",
+                                 "Take a session off the site with what belongs to it: its recordings, notes, recap, "
+                                 "settled facts and rulings, kept in data\\.deleted\\sessions to bring back by hand.",
+                                 ("dm", "editor")),
     "rules": Privilege("Reference", "Change the rules",
                        "Add, change and delete house rules, and find the rulings in the sessions.", ("dm", "editor")),
     "glossary": Privilege("Reference", "Change the glossary",
                           "Add names, edit it as text, and keep it in step with the NPC pages.", ("dm", "editor")),
+    "origins": Privilege("Reference", "Check the names online",
+                         "Have the AI search the web for the campaign's names (the party, NPCs, places, items and the "
+                         "glossary's) and note any that match a character or place from an anime, game, film or book; "
+                         "and say a note is wrong. Everyone sees the notes.", ("dm", "editor")),
     "library": Privilege("Reference", "Manage the Library",
                          "Upload and delete documents, and re-index the archive.", ()),
     "art": Privilege("Pictures and voices", "Change anyone's picture and voice",
                      "Every character's, and the DM's: the picture and greeting, and on the Voices page the samples, "
                      "the clone, the lines and every square of the conversations. Players always change their own "
                      "character's.", ("dm",)),
+    "conversations": Privilege("Pictures and voices", "Hear every conversation",
+                               "On the Voices page, every square of the conversations between the characters, to read "
+                               "and hear, not only their own character's. Changing a line stays with its player (or "
+                               "Change anyone's picture and voice).", ("dm", "editor", "member")),
     "listen": Privilege("Pictures and voices", "Hear answers read aloud",
                         "A Listen button under the chat's answers, read by ElevenLabs. Only for someone with a key "
                         "of their own in .env, which pays for it.", ("dm", "editor", "member")),
     "ask_more": Privilege("Questions", "Ask beyond the daily share",
                           "Ask the chats as many questions as they like, past the share of the day's AI calls "
                           "each player has (set by the admins on People).", ("dm",)),
+    "strong_model": Privilege("Questions", "Ask the stronger model",
+                              "A Stronger model switch under Advanced in the chat: the answer is written by Gemini Pro "
+                              "(rag.toml [llm.gemini] strong_models), which thinks harder and is slower, and has less free "
+                              "quota; when it's used up, the usual model answers.", ("dm", "editor", "member")),
     "see_plans": Privilege("Plans", "See the guild's plans",
                            "Read the guild's plans and take part in them. The chats never read them.",
                            ("editor", "member")),

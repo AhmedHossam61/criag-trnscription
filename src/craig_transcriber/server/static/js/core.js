@@ -77,6 +77,7 @@ const state = {
   partyError: null,
   canEdit: false,     // may upload, delete and re-index (an admin, or no logins at all)
   canNumber: false,   // may number the sessions (an admin or the DM, or no logins at all)
+  canStrong: false,   // may have the stronger model answer (Advanced → Stronger model)
   scope: "story",     // the chat a new conversation goes to
   focus: { story: [], rules: [] },   // what a new conversation searches: [{key, title, ids}], [] is everything
   focusOptions: null, // /api/focus
@@ -924,7 +925,8 @@ async function ask(question) {
 
   try {
     const focus = (conv.focus || []).flatMap((f) => f.ids);
-    await streamChat({ question, history, mode, scope: scopeOf(conv), focus }, (ev) => {
+    const strong = Boolean(state.canStrong && $("#strong").checked);
+    await streamChat({ question, history, mode, scope: scopeOf(conv), focus, strong }, (ev) => {
       if (ev.type === "route") msg.route = ev;
       else if (ev.type === "plan") { msg.plans.push(ev); renderCatalog(); }
       else if (ev.type === "sources") { msg.sources = ev.sources; renderCatalog(); }
@@ -986,12 +988,15 @@ function syncFocus() {
   if (!$("#focus-pop").hidden) renderFocusPop();
 }
 
-// Auto / One-step / Multi-step wait behind "Advanced"; the button says when one is forced.
+// Auto / One-step / Multi-step and the stronger model wait behind "Advanced"; the button says
+// when one is forced or the stronger model is on.
 function syncMode() {
   const mode = new FormData($("#composer")).get("mode") || "auto";
   const btn = $("#advanced-btn");
-  btn.textContent = mode === "auto" ? "Advanced" : mode === "single" ? "One-step search" : "Multi-step search";
-  btn.classList.toggle("on", mode !== "auto");
+  const said = [mode === "single" ? "One-step search" : mode === "multi" ? "Multi-step search" : "",
+    $("#strong").checked ? "Stronger model" : ""].filter(Boolean);
+  btn.textContent = said.join(" · ") || "Advanced";
+  btn.classList.toggle("on", said.length > 0);
 }
 
 async function renderFocusPop() {

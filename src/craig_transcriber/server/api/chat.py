@@ -28,6 +28,8 @@ def install(app: FastAPI, site: Site) -> None:
             raise HTTPException(400, "mode must be auto, single or multi")
         if req.scope not in SCOPES:
             raise HTTPException(400, f"scope must be {' or '.join(SCOPES)}")
+        if req.strong and not can(request, "strong_model"):
+            raise HTTPException(403, "your role can't ask the stronger model; an admin can allow it on the Privileges page")
         if request.state.user:                  # their share of the day's AI calls (usage.py)
             try:
                 usage.take(request.state.user.name, can(request, "ask_more"))
@@ -37,7 +39,7 @@ def install(app: FastAPI, site: Site) -> None:
 
         def events():
             try:
-                for event in engine.ask(req.question, history, req.mode, req.scope, req.focus):
+                for event in engine.ask(req.question, history, req.mode, req.scope, req.focus, strong=req.strong):
                     yield f"data: {json.dumps(event, ensure_ascii=False)}\n\n"
             except Exception as exc:  # noqa: BLE001 -- report instead of cutting the stream
                 traceback.print_exc()

@@ -170,6 +170,21 @@ class Settled:
             self._save(data)
             return cid
 
+    def moved(self, note: str, to: str) -> None:
+        """A note renamed or renumbered: what it was compared with may not be its session now, so a compare
+        of it with nothing settled goes (it is compared again where it is now); one with points settled
+        stays with its facts, under the note's new name."""
+        with self._lock:
+            for data in self.all():
+                if not any(c["note"] == note for c in data["compares"]):
+                    continue
+                data["compares"] = [c for c in data["compares"]
+                                    if c["note"] != note or any(p["answer"] for p in c["points"])]
+                for c in data["compares"]:
+                    if c["note"] == note:
+                        c["note"], c["title"] = to, to.rsplit("/", 1)[-1]
+                self._save(data)
+
     def _compare(self, key: str, cid: str, change) -> dict:
         with self._lock:
             data = self.get(key)

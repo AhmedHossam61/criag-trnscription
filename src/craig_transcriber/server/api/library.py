@@ -100,6 +100,14 @@ def install(app: FastAPI, site: Site) -> None:
         shutil.move(str(target), aside)
         return aside
 
+    def beside(target: Path, data: bytes) -> Path:
+        """Where a file kept beside one by its name goes: "name (2)", or the copy with these contents there already."""
+        n, first = 1, target
+        while target.exists() and target.read_bytes() != data:
+            n += 1
+            target = first.with_name(f"{first.stem} ({n}){first.suffix}")
+        return target
+
     @app.post("/api/documents")
     def upload(request: Request, files: list[UploadFile] = File(...), same_name: str = Form("ask"),
                kind: str = Form("book"), session: int | None = Form(None), date: str = Form(""),
@@ -135,10 +143,7 @@ def install(app: FastAPI, site: Site) -> None:
                     put_aside(clash)
                     replaced.append(clash.name)
                 else:                               # both: this one is "name (2)"
-                    n, first = 1, target
-                    while target.exists() and target.read_bytes() != data:
-                        n += 1
-                        target = first.with_name(f"{first.stem} ({n}){first.suffix}")
+                    target = beside(target, data)
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(data)
             saved.append(target.name)
@@ -148,23 +153,45 @@ def install(app: FastAPI, site: Site) -> None:
 
     @app.post("/api/documents/kind")
     def document_kind(request: Request, req: FileKind):
-        """A Library file moved to where its kind goes, renamed to say its session or whose sheet it is."""
-        require(request, "library", "change the library")
+        """A Library file moved to where its kind goes, renamed to say its session or whose sheet it is. A
+        session's notes renumbered or redated this way is numbering the sessions, which the DM may do from the
+        Sessions page. A file there already by the new name, with other contents: with same_name "ask" nothing
+        moves, and `same` names it for the page to ask; "replace" puts it aside (.deleted); "keep" keeps both,
+        this one as "name (2)". One with the same contents is this file already: this copy is put aside."""
+        sessions_dir = (docs_dir / "sessions").resolve() if docs_dir else None
+        source = (config.root / req.path).resolve()
+        if not (req.kind == "session" and sessions_dir and source.parent == sessions_dir and can(request, "sessions")):
+            require(request, "library", "change the library")
         if docs_dir is None:
             raise HTTPException(400, "no documents folder configured")
-        source = (config.root / req.path).resolve()
+        if req.same_name not in ("ask", "replace", "keep"):
+            raise HTTPException(422, "same_name is ask, replace or keep")
         if not source.is_relative_to(docs_dir.resolve()) or not source.is_file():
             raise HTTPException(404, f"{req.path} isn't a file in the Library")
         target, clash = file_place(req.kind, source.name, req.session, req.date.strip(), req.character)
         rel = lambda p: p.resolve().relative_to(config.root.resolve()).as_posix()  # noqa: E731
         if target.resolve() == source:
             return {"moved": rel(source)}
-        if clash is not None or target.exists():
-            other = clash if clash is not None else target
-            raise HTTPException(409, f"There's {rel(other)} there already: delete one of the two first.")
+        other = clash if clash is not None else target if target.exists() else None
+        replaced = ""
+        if other is not None:
+            data = source.read_bytes()
+            if other.read_bytes() == data:                  # a copy of it there already
+                put_aside(source)
+                site.settled.moved(req.path, rel(other))
+                return {"moved": rel(other), "duplicate": True, **_reindex()}
+            if req.same_name == "ask":
+                return {"same": rel(other)}
+            if req.same_name == "replace":
+                replaced = rel(other)
+                put_aside(other)
+            else:
+                target = beside(target, data)
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.move(str(source), target)
-        return {"moved": rel(target), **_reindex(), **compare_added(request, [target] if req.kind == "session" else [])}
+        site.settled.moved(req.path, rel(target))
+        return {"moved": rel(target), "replaced": replaced, **_reindex(),
+                **compare_added(request, [target] if req.kind == "session" else [])}
 
     @app.delete("/api/documents")
     def delete_document(request: Request, path: str):

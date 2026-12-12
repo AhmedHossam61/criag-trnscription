@@ -454,9 +454,25 @@ def test_on_another_characters_page_they_speak_and_that_character_answers(engine
     add(seif, "kael", "mine", b"mine")
     assert seif.get("/api/lines/mine").json()["line"] and seif.get("/api/lines/mine").json()["answer"] is None
 
-    # The Voices page's conversations: the DM sees every square, a player only their own character's
+    # The Voices page's conversations: everyone reads and hears every square ("Hear every conversation")
     square = lambda c, by, on: next((x for x in c.get("/api/conversations").json()["cells"]   # noqa: E731
                                      if (x["by"], x["on"]) == (by, on)), None)
+    every = {("arnok", "kael"), ("kael", "arnok"), ("dm", "arnok"), ("dm", "kael")}
+    assert {(c["by"], c["on"]) for c in seif.get("/api/conversations").json()["cells"]} == every
+    theirs = square(seif, "arnok", "kael")       # Arnok's line on Kael's page, heard by Kael's player too
+    assert theirs["says"][0]["url"].startswith("/api/conversations/arnok/") and seif.get(theirs["says"][0]["url"]).content == MP3 + b"hey"
+    dm_line = square(abdo, "dm", "kael")["says"][0]   # neither side Abdo's: heard all the same
+    assert abdo.get(dm_line["url"]).content == MP3 + b"dm"
+    assert abdo.get(f"/api/conversations/kael/{back}").status_code == 404     # switched off: not in the conversations
+    hello = add(abdo, "arnok", "home", b"home")["added"][0]                  # said as he opens Home
+    assert seif.get(f"/api/conversations/arnok/{hello}").status_code == 404   # nor anything that isn't
+    assert seif.get("/api/conversations/nobody/x").status_code == 404
+
+    # with it off, a player only their own character's
+    ahmed = client(engine, "Ahmed")
+    assert ahmed.put("/api/privileges", json={"role": "member", "privilege": "conversations", "on": False}).status_code == 200
+    abdo, seif = client(engine, "Abdo"), client(engine, "Seif")
+    assert seif.get(theirs["says"][0]["url"]).status_code == 403
     grid = rica.get("/api/conversations").json()
     assert {(c["by"], c["on"]) for c in grid["cells"]} == {("arnok", "kael"), ("kael", "arnok"), ("dm", "arnok"), ("dm", "kael")}
     assert grid["people"][-1] == {"id": "dm", "name": "the DM"} and set(grid["may"]) == {"arnok", "kael", "dm"}

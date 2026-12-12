@@ -438,4 +438,88 @@ def install(app: FastAPI, site: Site) -> None:
         # the number, date and name are in its title, which the chats read; the time is only for the page
         return site._after_change(result) if {"number", "date", "name"} & sent else result | {"indexed": True}
 
+    # -- a session's notes changed by hand, and a session taken off --------------------------
+
+    def notes_file(path: str) -> Path:
+        """A session's notes file, from its path as the site shows it."""
+        folder = (site.docs_dir / "sessions").resolve() if site.docs_dir else None
+        target = (config.root / path).resolve()
+        if folder is None or target.parent != folder or not target.is_file():
+            raise HTTPException(404, f"{path} isn't a session's notes file")
+        return target
+
+    def rel(p: Path) -> str:
+        return p.resolve().relative_to(config.root.resolve()).as_posix()
+
+    @app.get("/api/session-notes")
+    def notes_text(request: Request, path: str):
+        """The words of a session's notes, to change: a text file as it is, another as the site reads it."""
+        require(request, "sessions", "change the session notes")
+        target = notes_file(path)
+        if target.suffix.lower() in EDITABLE:
+            return {"path": path, "text": target.read_text(encoding="utf-8-sig", errors="replace"), "as_is": True}
+        note = next((n for n in engine.party.session_notes() if n["path"] == path), None)
+        return {"path": path, "text": note["text"] if note else "", "as_is": False,
+                "becomes": rel(target.with_suffix(".txt"))}
+
+    @app.put("/api/session-notes")
+    def notes_change(request: Request, req: NotesText):
+        """A session's notes changed. A text file is saved over; a PDF, Word or HTML file can't be, so the words
+        become a text file by its name, and the original is kept in data/documents/.deleted."""
+        require(request, "sessions", "change the session notes")
+        target = notes_file(req.path)
+        text = req.text.replace("\r\n", "\n").strip()
+        if not text:
+            raise HTTPException(422, "The notes are empty: to take them off, delete the session or the file.")
+        if target.suffix.lower() in EDITABLE:
+            target.write_text(text + "\n", encoding="utf-8")
+            saved = target
+        else:
+            saved = target.with_suffix(".txt")
+            if saved.exists():
+                raise HTTPException(409, f"There's {saved.name} already: change that one, or delete one of the two first.")
+            saved.write_text(text + "\n", encoding="utf-8")
+            site.put_aside(target)
+            settled.moved(req.path, rel(saved))
+        return {"saved": rel(saved), "replaced": "" if saved == target else req.path, **site._reindex()}
+
+    @app.post("/api/sessions/delete")
+    def delete_session(request: Request, req: SessionDelete):
+        """A session taken off with what belongs to it: its recordings, its notes, its recap (and the DM's reading
+        of it), what was settled from its notes and the rulings found in it. Nothing is erased: it all goes to
+        data/.deleted/sessions/<when> <title>, each where it was under there, to bring back by hand."""
+        by = require(request, "delete_sessions", "delete sessions")
+        root = config.path(config.sources.transcripts)
+        recordings = []
+        for rid in dict.fromkeys(req.recordings):
+            folder = (root / rid).resolve() if root else None
+            if folder is None or folder.parent != root.resolve() or not (folder / "transcript.json").is_file():
+                raise HTTPException(404, f"no recording {rid}")
+            recordings.append(folder)
+        notes = [notes_file(p) for p in dict.fromkeys(req.notes)]
+        if not recordings and not notes:
+            raise HTTPException(422, "Say which session: its recordings or its notes.")
+        by_id = {s["id"]: s for s in engine.party.sessions()}
+        ids = [f.name for f in recordings]
+        number = next((by_id[i]["number"] for i in ids if by_id.get(i, {}).get("number")), None)
+        if number is None and notes:
+            number = next((n["number"] for n in engine.party.session_notes() if n["path"] in req.notes and n["number"]), None)
+        title = (f"Session {number}" if number else by_id[ids[0]]["title"] if ids else notes[0].stem)
+        keys = [*ids, *([f"notes-{number}"] if number and not ids else [])]       # its recap's and settled facts'
+        found = [*recordings, *notes,
+                 *(p for k in keys for p in (recaps.dir / f"{k}.json", recaps.dir / f"{k}.mp3", settled.dir / f"{k}.json")),
+                 *((site.rules.dir / "sessions" / f"{i}.json") for i in ids if site.rules.dir)]
+        found = [p for p in found if p.exists()]
+        aside = config.root / "data" / ".deleted" / "sessions" / safe_name(f"{time.strftime('%Y-%m-%d %H%M%S')} {title}")
+        moved = []
+        for p in found:
+            where = rel(p)
+            to = aside / where
+            to.parent.mkdir(parents=True, exist_ok=True)
+            shutil.move(str(p), to)
+            moved.append(where)
+        (aside / "deleted.json").write_text(json.dumps({"title": title, "by": by, "when": time.strftime("%Y-%m-%d %H:%M"),
+                                                        "moved": moved}, ensure_ascii=False, indent=1), encoding="utf-8")
+        return {"deleted": title, "kept": rel(aside), "moved": moved, **site._reindex()}
+
     site.keep(_talked_about=_talked_about, compare_note=compare_note, settled=settled)

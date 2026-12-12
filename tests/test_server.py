@@ -81,6 +81,18 @@ def test_chat_streams_events(client):
     assert passage["id"] == passage_id and "text" in passage
 
 
+def test_the_stronger_model_writes_the_answer_when_asked(archive):
+    class Strong(FakeLLM):
+        def describe(self):
+            return "strong-llm"
+    engine = RagEngine(archive, embedder=FakeEmbedder(), reranker=FakeReranker(), llm=FakeLLM(), strong_llm=Strong())
+    engine.reindex(progress=lambda _: None)
+    with TestClient(create_app(engine, warm_up=False)) as c:
+        ask = lambda **more: sse(c.post("/api/chat", json={"question": "What does Ritual Adept do?", "mode": "single", **more}))  # noqa: E731
+        assert ask()[-1]["model"] == "fake-llm"
+        assert ask(strong=True)[-1]["model"] == "strong-llm"
+
+
 def test_upload_index_and_delete(client, archive):
     r = client.post("/api/documents", files=[
         ("files", ("../../evil name!.md", b"# Shards\n\nThe fifth shard is in the crypt.", "text/markdown")),
@@ -176,7 +188,18 @@ def test_the_library_asks_what_a_file_is_and_puts_it_where_that_goes(client, arc
     send("Session one.txt", b"The first night.")
     moved = client.post("/api/documents/kind", json={"path": "data/documents/Session one.txt", "kind": "session", "session": 1})
     assert moved.json()["moved"] == "data/documents/sessions/Session 1.txt" and not (docs / "Session one.txt").exists()
+    # another file numbered 1: asked, then kept beside it, or put in its place
+    move = lambda path, n, **more: client.post("/api/documents/kind", json={"path": path, "kind": "session", "session": n, **more}).json()
     send("first night.txt", b"Another.")
-    clash = client.post("/api/documents/kind", json={"path": "data/documents/first night.txt", "kind": "session", "session": 1})
-    assert clash.status_code == 409
+    assert move("data/documents/first night.txt", 1) == {"same": "data/documents/sessions/Session 1.txt"}
+    assert (docs / "first night.txt").is_file()
+    assert move("data/documents/first night.txt", 1, same_name="keep")["moved"] == "data/documents/sessions/Session 1 (2).txt"
+    send("third.txt", b"The third.")
+    r = move("data/documents/third.txt", 1, same_name="replace")
+    assert r["replaced"] == "data/documents/sessions/Session 1.txt" and (docs / "sessions" / "Session 1.txt").read_bytes() == b"The third."
+    # renumbered from the Sessions page; one with the same contents as the file there is that file
+    assert move("data/documents/sessions/Session 1 (2).txt", 5)["moved"] == "data/documents/sessions/Session 5.txt"
+    send("copy.txt", b"Another.")
+    r = move("data/documents/copy.txt", 5)
+    assert r["moved"] == "data/documents/sessions/Session 5.txt" and r["duplicate"] and not (docs / "copy.txt").exists()
     assert client.post("/api/documents/kind", json={"path": "config/party.toml", "kind": "lore"}).status_code == 404

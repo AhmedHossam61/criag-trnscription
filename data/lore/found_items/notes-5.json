@@ -1,0 +1,9 @@
+{
+ "session": "notes-5",
+ "transcript_sha256": "5d1df3776c4196a9d920a496763aa40172155c41f3fa5b603f497948885726a2",
+ "batch_words": 6000,
+ "batches_done": 1,
+ "batches_total": 1,
+ "model": "gemini-flash-lite-latest (1257 calls left today)",
+ "extracted": "2026-12-12 01:57"
+}

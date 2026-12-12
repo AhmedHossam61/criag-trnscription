@@ -26,12 +26,24 @@
    "session_title": "Session 4",
    "at": null,
    "clock": "",
-   "notes": "Notes for session 4",
-   "what": "Alfonse von Asteria is hiding here, and Jonathan is the delivery guy in the village.",
-   "quote": "Sweet gallows, a village in the south west of Danafor",
+   "notes": "Session 4",
+   "what": "The party arrives here after a two-day trip, finding an executed man on a big gallows at the gates.",
+   "quote": "After arriving to Sweet Gallows, The scene was horrific, at the gates a man executed on a big gallows, streets are narrow, buildings are tightly spaced.",
+   "looks": "At the gates a man executed on a big gallows, streets are narrow, buildings are tightly spaced.",
+   "detail": 2,
+   "been": true
+  },
+  {
+   "session": "notes-5",
+   "session_title": "Session 5",
+   "at": null,
+   "clock": "",
+   "notes": "Session 5",
+   "what": "Alfonse von Asteria is hiding there to avoid the cursed bloodline's fate.",
+   "quote": "مستخبي ف سويت جالوز",
    "looks": "",
    "detail": 1,
-   "been": false
+   "been": true
   },
   {
    "session": "undated-session",

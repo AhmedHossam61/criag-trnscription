@@ -491,8 +491,9 @@ function drawArt(a, note = null) {
 
 /* ---------------------------------------------------------- conversations */
 // On the Voices page: character against character, what one says on the other's page beside
-// what the other answers. The server leaves out the squares that aren't the viewer's, and the
-// sound of the lines they may not hear (api/voices.py conversations).
+// what the other answers. Everyone hears every square ("Hear every conversation"); without that,
+// the server leaves out the squares that aren't the viewer's, and the sound of the lines they may
+// not hear (api/voices.py conversations).
 
 let talking = null;     // the conversation playing: {button, audio, stopped}
 

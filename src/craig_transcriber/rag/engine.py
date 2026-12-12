@@ -61,6 +61,15 @@ def build_llm(config: RagConfig) -> LLMProvider:
     return ProviderChain(providers)
 
 
+def build_strong_llm(config: RagConfig, usual: LLMProvider) -> LLMProvider:
+    """The chat's "Stronger model": [llm.gemini] strong_models first, then the usual chain when they're out of
+    quota (a free key may have little or none of Pro), so the question is still answered."""
+    from ..llm.gemini import GeminiProvider
+    g = config.llm.gemini
+    strong: list[LLMProvider] = [GeminiProvider(m, g.daily_limit, g.thinking_budget) for m in g.strong_models]
+    return ProviderChain([*strong, *(usual.providers if isinstance(usual, ProviderChain) else [usual])]) if strong else usual
+
+
 def build_story_llm(config: RagConfig) -> LLMProvider:
     """The stronger models [stories] names, for reading each character's story once."""
     from ..llm.gemini import GeminiProvider
@@ -85,9 +94,11 @@ def heuristic_split(question: str, limit: int) -> list[str]:
 class RagEngine:
     def __init__(self, config: RagConfig, *, embedder: Embedder | None = None,
                  reranker: Reranker | None = None, llm: LLMProvider | None = None,
-                 use_reranker: bool | None = None, story_llm: LLMProvider | None = None):
+                 use_reranker: bool | None = None, story_llm: LLMProvider | None = None,
+                 strong_llm: LLMProvider | None = None):
         self.config = config
         self._story_llm = story_llm
+        self._strong_llm = strong_llm
         self.embedder = embedder or TransformerEmbedder(config.embedding)
         enabled = config.reranker.enabled if use_reranker is None else use_reranker
         if reranker is None and enabled:
@@ -108,6 +119,13 @@ class RagEngine:
         self._index: Index | None = None
         self.ingesting = False
         self.last_ingest: IngestReport | None = None
+
+    @property
+    def strong_llm(self) -> LLMProvider:
+        """Made when first asked for: the chat's "Stronger model" (build_strong_llm)."""
+        if self._strong_llm is None:
+            self._strong_llm = build_strong_llm(self.config, self.llm)
+        return self._strong_llm
 
     @property
     def story_llm(self) -> LLMProvider:
@@ -304,8 +322,10 @@ class RagEngine:
         return question
 
     def ask(self, question: str, history: list[dict] | None = None,
-            mode: str = "auto", scope: str = "story", focus: list[str] | None = None) -> Iterator[dict]:
-        """focus: files (doc ids) to search instead of the whole collection; see Retriever."""
+            mode: str = "auto", scope: str = "story", focus: list[str] | None = None,
+            strong: bool = False) -> Iterator[dict]:
+        """focus: files (doc ids) to search instead of the whole collection; see Retriever. strong: the
+        answer is written by the stronger model (build_strong_llm); the search is the same."""
         history = history or []
         t0 = time.time()
         question = question.strip()
@@ -355,8 +375,9 @@ class RagEngine:
         t_answer = time.time()
         answer = []
         pieces = None
+        llm = self.strong_llm if strong else self.llm
         try:
-            pieces = self.llm.stream(system, prompt, temperature=self.config.llm.temperature)
+            pieces = llm.stream(system, prompt, temperature=self.config.llm.temperature)
             for piece in pieces:
                 if piece is RESTART:        # that model broke off; the next one starts over
                     answer.clear()
@@ -370,7 +391,7 @@ class RagEngine:
             return
         yield {
             "type": "done", "answer": "".join(answer),
-            "model": getattr(pieces, "used", None) or self.llm.describe(),     # this answer's, not another's
+            "model": getattr(pieces, "used", None) or llm.describe(),     # this answer's, not another's
             "timing": {"search_s": round(search_s, 2), "answer_s": round(time.time() - t_answer, 2),
                        "total_s": round(time.time() - t0, 2)},
         }

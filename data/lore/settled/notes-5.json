@@ -1,0 +1,284 @@
+{
+ "session": "notes-5",
+ "facts": [
+  {
+   "id": "f77adf8f7",
+   "text": "The Cult of Valthoraak slaughtered Lord Riven's family to acquire an ancient Blackthorne relic after House Von Asteria leaked information about them.",
+   "point": "c7c9e4a/p1",
+   "note": "Session 5.txt",
+   "topic": "Slaughter of Lord Riven's family",
+   "choice": "note",
+   "by": "Ahmed",
+   "date": "2026-12-11"
+  },
+  {
+   "id": "f114506a9",
+   "text": "The celestial entity associated with the shards is revealed to be Valthoraak himself, whom the cult worships.",
+   "point": "c7c9e4a/p2",
+   "note": "Session 5.txt",
+   "topic": "Identity of the celestial being",
+   "choice": "note",
+   "by": "Ahmed",
+   "date": "2026-12-11"
+  },
+  {
+   "id": "ff9680080",
+   "text": "Alfonse von Asteria is the final survivor of his cursed bloodline and went into hiding in Sweet Gallows.",
+   "point": "c7c9e4a/p3",
+   "note": "Session 5.txt",
+   "topic": "Alfonse von Asteria's hiding place",
+   "choice": "note",
+   "by": "Ahmed",
+   "date": "2026-12-11"
+  },
+  {
+   "id": "f39191b5f",
+   "text": "The party found a dying mage who revealed the history of the Von Asteria family and the celestial shards.",
+   "point": "c7c9e4a/p4",
+   "note": "Session 5.txt",
+   "topic": "Dying mage's revelation",
+   "choice": "note",
+   "by": "Ahmed",
+   "date": "2026-12-11"
+  },
+  {
+   "id": "f5c65ee11",
+   "text": "Echo shards were crafted by humans in the Mother Kingdom 300 years ago to channel magic, but they contain only one percent of an original shard's power.",
+   "point": "c7c9e4a/p5",
+   "note": "Session 5.txt",
+   "topic": "Origin and power of echo shards",
+   "choice": "note",
+   "by": "Ahmed",
+   "date": "2026-12-11"
+  },
+  {
+   "id": "f51528051",
+   "text": "The Von Asteria family used echo shards in a ritual on a young woman of their own kin to host a shard beast, which later resulted in her birthing golden-eyed twin girls.",
+   "point": "c7c9e4a/p6",
+   "note": "Session 5.txt",
+   "topic": "Von Asteria shard ritual",
+   "choice": "note",
+   "by": "Ahmed",
+   "date": "2026-12-11"
+  },
+  {
+   "id": "f77269153",
+   "text": "House Von Asteria suffered mysterious deaths and sickly pale skin until the kingdom's populace, fearing a contagious curse, killed or exiled them.",
+   "point": "c7c9e4a/p7",
+   "note": "Session 5.txt",
+   "topic": "The curse and downfall of House Von Asteria",
+   "choice": "note",
+   "by": "Ahmed",
+   "date": "2026-12-11"
+  },
+  {
+   "id": "fa2a307de",
+   "text": "A mysterious man in his thirties named Gil, who has black hair and hazel eyes, seeks the prize in the carriage and claims two people agreed to give it to him.",
+   "point": "c7c9e4a/p8",
+   "note": "Session 5.txt",
+   "topic": "Encounter with Gil",
+   "choice": "note",
+   "by": "Ahmed",
+   "date": "2026-12-11"
+  },
+  {
+   "id": "f06795fa1",
+   "text": "Jonathan is the village mail delivery worker in Sweet Gallows.",
+   "point": "c7c9e4a/p9",
+   "note": "Session 5.txt",
+   "topic": "Jonathan's role in Sweet Gallows",
+   "choice": "note",
+   "by": "Ahmed",
+   "date": "2026-12-11"
+  },
+  {
+   "id": "f8931a9a0",
+   "text": "Big Jimmy has a young son.",
+   "point": "c7c9e4a/p10",
+   "note": "Session 5.txt",
+   "topic": "Big Jimmy's son",
+   "choice": "note",
+   "by": "Ahmed",
+   "date": "2026-12-11"
+  }
+ ],
+ "compares": [
+  {
+   "id": "c7c9e4a",
+   "note": "data/documents/sessions/Session 5.txt",
+   "title": "Session 5.txt",
+   "hash": "a5076234158bd9a3",
+   "status": "ready",
+   "error": "It stopped when the site restarted: compare it again.",
+   "started": "2026-12-11 22:23",
+   "model": "gemini-flash-latest",
+   "calls": 1,
+   "done": 0,
+   "of": 0,
+   "points": [
+    {
+     "id": "p1",
+     "kind": "new",
+     "topic": "Slaughter of Lord Riven's family",
+     "note": "The Cult of Valthoraak slaughtered Lord Riven's family to acquire an ancient Blackthorne relic after House Von Asteria leaked information about them.",
+     "site": "",
+     "heard": [],
+     "table": "",
+     "answer": {
+      "choice": "note",
+      "text": "The Cult of Valthoraak slaughtered Lord Riven's family to acquire an ancient Blackthorne relic after House Von Asteria leaked information about them.",
+      "by": "Ahmed",
+      "date": "2026-12-11",
+      "fact": "f77adf8f7"
+     }
+    },
+    {
+     "id": "p2",
+     "kind": "new",
+     "topic": "Identity of the celestial being",
+     "note": "The celestial entity associated with the shards is revealed to be Valthoraak himself, whom the cult worships.",
+     "site": "",
+     "heard": [],
+     "table": "",
+     "answer": {
+      "choice": "note",
+      "text": "The celestial entity associated with the shards is revealed to be Valthoraak himself, whom the cult worships.",
+      "by": "Ahmed",
+      "date": "2026-12-11",
+      "fact": "f114506a9"
+     }
+    },
+    {
+     "id": "p3",
+     "kind": "new",
+     "topic": "Alfonse von Asteria's hiding place",
+     "note": "Alfonse von Asteria is the final survivor of his cursed bloodline and went into hiding in Sweet Gallows.",
+     "site": "",
+     "heard": [],
+     "table": "",
+     "answer": {
+      "choice": "note",
+      "text": "Alfonse von Asteria is the final survivor of his cursed bloodline and went into hiding in Sweet Gallows.",
+      "by": "Ahmed",
+      "date": "2026-12-11",
+      "fact": "ff9680080"
+     }
+    },
+    {
+     "id": "p4",
+     "kind": "new",
+     "topic": "Dying mage's revelation",
+     "note": "The party found a dying mage who revealed the history of the Von Asteria family and the celestial shards.",
+     "site": "",
+     "heard": [],
+     "table": "",
+     "answer": {
+      "choice": "note",
+      "text": "The party found a dying mage who revealed the history of the Von Asteria family and the celestial shards.",
+      "by": "Ahmed",
+      "date": "2026-12-11",
+      "fact": "f39191b5f"
+     }
+    },
+    {
+     "id": "p5",
+     "kind": "new",
+     "topic": "Origin and power of echo shards",
+     "note": "Echo shards were crafted by humans in the Mother Kingdom 300 years ago to channel magic, but they contain only one percent of an original shard's power.",
+     "site": "",
+     "heard": [],
+     "table": "",
+     "answer": {
+      "choice": "note",
+      "text": "Echo shards were crafted by humans in the Mother Kingdom 300 years ago to channel magic, but they contain only one percent of an original shard's power.",
+      "by": "Ahmed",
+      "date": "2026-12-11",
+      "fact": "f5c65ee11"
+     }
+    },
+    {
+     "id": "p6",
+     "kind": "new",
+     "topic": "Von Asteria shard ritual",
+     "note": "The Von Asteria family used echo shards in a ritual on a young woman of their own kin to host a shard beast, which later resulted in her birthing golden-eyed twin girls.",
+     "site": "",
+     "heard": [],
+     "table": "",
+     "answer": {
+      "choice": "note",
+      "text": "The Von Asteria family used echo shards in a ritual on a young woman of their own kin to host a shard beast, which later resulted in her birthing golden-eyed twin girls.",
+      "by": "Ahmed",
+      "date": "2026-12-11",
+      "fact": "f51528051"
+     }
+    },
+    {
+     "id": "p7",
+     "kind": "new",
+     "topic": "The curse and downfall of House Von Asteria",
+     "note": "House Von Asteria suffered mysterious deaths and sickly pale skin until the kingdom's populace, fearing a contagious curse, killed or exiled them.",
+     "site": "",
+     "heard": [],
+     "table": "",
+     "answer": {
+      "choice": "note",
+      "text": "House Von Asteria suffered mysterious deaths and sickly pale skin until the kingdom's populace, fearing a contagious curse, killed or exiled them.",
+      "by": "Ahmed",
+      "date": "2026-12-11",
+      "fact": "f77269153"
+     }
+    },
+    {
+     "id": "p8",
+     "kind": "new",
+     "topic": "Encounter with Gil",
+     "note": "A mysterious man in his thirties named Gil, who has black hair and hazel eyes, seeks the prize in the carriage and claims two people agreed to give it to him.",
+     "site": "",
+     "heard": [],
+     "table": "",
+     "answer": {
+      "choice": "note",
+      "text": "A mysterious man in his thirties named Gil, who has black hair and hazel eyes, seeks the prize in the carriage and claims two people agreed to give it to him.",
+      "by": "Ahmed",
+      "date": "2026-12-11",
+      "fact": "fa2a307de"
+     }
+    },
+    {
+     "id": "p9",
+     "kind": "new",
+     "topic": "Jonathan's role in Sweet Gallows",
+     "note": "Jonathan is the village mail delivery worker in Sweet Gallows.",
+     "site": "",
+     "heard": [],
+     "table": "",
+     "answer": {
+      "choice": "note",
+      "text": "Jonathan is the village mail delivery worker in Sweet Gallows.",
+      "by": "Ahmed",
+      "date": "2026-12-11",
+      "fact": "f06795fa1"
+     }
+    },
+    {
+     "id": "p10",
+     "kind": "new",
+     "topic": "Big Jimmy's son",
+     "note": "Big Jimmy has a young son.",
+     "site": "",
+     "heard": [],
+     "table": "",
+     "answer": {
+      "choice": "note",
+      "text": "Big Jimmy has a young son.",
+      "by": "Ahmed",
+      "date": "2026-12-11",
+      "fact": "f8931a9a0"
+     }
+    }
+   ]
+  }
+ ],
+ "title": "Session 5",
+ "number": 5
+}

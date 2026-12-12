@@ -277,9 +277,10 @@ def install(app: FastAPI, site: Site) -> None:
     def conversations(request: Request):
         """
         The Voices page's grid: on each character's page, what each other one (and the DM) says
-        there, and what the host answers. A line is heard (its words and sound) by those who may
-        change its speaker's voice, and an answer by them or whoever it answers; of the rest, only
-        how many there are. Squares with neither side theirs are left out: a player sees their own.
+        there, and what the host answers. With "Hear every conversation", every square and line is
+        heard (its words and sound). Without it, a line is heard by those who may change its speaker's
+        voice, and an answer by them or whoever it answers; of the rest, only how many there are, and
+        squares with neither side theirs are left out: a player sees their own.
         """
         try:
             people = [(c.id, c.name) for c in engine.party.characters]
@@ -288,6 +289,7 @@ def install(app: FastAPI, site: Site) -> None:
         hosts = [i for i, _ in people]
         may = {i: may_change_art(request, i) for i in hosts} | {"dm": can(request, "art")}
         mine = (played(request.state.user) or {}).get("key")
+        everyone = can(request, "conversations")
 
         def shown(owner: str, line: dict, heard: bool, url: str) -> dict:
             if not heard:
@@ -298,18 +300,28 @@ def install(app: FastAPI, site: Site) -> None:
         cells = []
         for by in [*hosts, "dm"]:
             for on in hosts:
-                if by == on or not (may[by] or may[on]):
+                if by == on or not (everyone or may[by] or may[on]):
                     continue
                 answers = art.lines_for(on, f"from:{by}")
                 anyone = not answers
                 answers = answers or art.lines_for(on, f"from:{ANYONE}")
                 own = may[on] or mine == by          # an answer is heard by whoever it answers
-                back = f"/api/art/{on}/items" if may[on] else f"/api/lines/answer/{on}"
+                back = (f"/api/art/{on}/items" if may[on] else f"/api/lines/answer/{on}" if mine == by
+                        else f"/api/conversations/{on}")
+                says = f"/api/art/{by}/items" if may[by] else f"/api/conversations/{by}"
                 cells.append({"by": by, "on": on, "anyone": anyone and bool(answers),
-                              "says": [shown(by, i, may[by], f"/api/art/{by}/items") for i in art.lines_for(by, f"to:{on}")],
-                              "answers": [shown(on, i, own, back) for i in answers]})
+                              "says": [shown(by, i, may[by] or everyone, says) for i in art.lines_for(by, f"to:{on}")],
+                              "answers": [shown(on, i, own or everyone, back) for i in answers]})
         return {"people": [{"id": i, "name": n} for i, n in people] + [{"id": "dm", "name": "the DM"}],
                 "cells": cells, "may": [k for k, v in may.items() if v], "me": mine}
+
+    @app.get("/api/conversations/{owner}/{item_id}", include_in_schema=False)
+    def conversation_audio(request: Request, owner: str, item_id: str, v: str = ""):
+        """A line in the conversations, for whoever may hear every conversation."""
+        require(request, "conversations", "hear the other characters' conversations")
+        if owner != "dm":
+            _character(owner)
+        return send_image(request, art_call(lambda: art.talk_file(owner, item_id)), None, v)
 
     @app.get("/api/lines/{page}")
     def page_line(request: Request, page: str, last: str = "", answer_last: str = ""):

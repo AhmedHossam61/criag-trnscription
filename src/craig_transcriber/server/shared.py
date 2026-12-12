@@ -44,6 +44,17 @@ class ChatRequest(BaseModel):
     mode: str = "auto"
     scope: str = "story"       # story | rules: which chat
     focus: list[str] = Field(default_factory=list, max_length=500)   # files to search instead of all
+    strong: bool = False       # the answer by the stronger model ([llm.gemini] strong_models)
+
+
+class NotesText(BaseModel):
+    path: str                                  # a session's notes file, in data/documents/sessions
+    text: str = Field(max_length=200_000)
+
+
+class SessionDelete(BaseModel):
+    recordings: list[str] = Field(default_factory=list, max_length=50)   # its recordings' folder names
+    notes: list[str] = Field(default_factory=list, max_length=50)        # its notes files
 
 
 class SessionNumberRequest(BaseModel):
@@ -139,6 +150,7 @@ class FileKind(BaseModel):
     session: int | None = None                 # a session's number
     date: str = ""                             # and the day it was played, if said
     character: str = ""                        # whose sheet
+    same_name: str = "ask"                     # a file there by the new name: ask, replace or keep (both)
 
 
 class BringBack(BaseModel):
@@ -368,6 +380,17 @@ class GlossaryRename(BaseModel):
 class GlossaryNpcs(BaseModel):
     npcs: list[str]
     section: str
+
+
+class OriginsCheck(BaseModel):
+    redo: bool = False                        # search the names checked before too
+    names: list[str] = Field(default_factory=list)     # only these; none: every name
+    dry_run: bool = False                     # only say how many names and calls it would take
+
+
+class OriginDismiss(BaseModel):
+    name: str
+    on: bool = True                           # False: the note shows again
 
 
 class ArtChoice(BaseModel):

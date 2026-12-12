@@ -37,6 +37,11 @@ class LLMProvider:
         """The answer as it is generated, piece by piece."""
         raise NotImplementedError
 
+    def search(self, system: str, prompt: str, *, temperature: float = 0.2) -> tuple[str, list[dict]]:
+        """A whole answer from a model that searches the web first, and the pages it read:
+        each {"title", "url", "start", "end"}, where start/end are the answer's UTF-8 bytes it backs."""
+        raise LLMUnavailable(f"{self.name} can't search the web")
+
 
 class Stream:
     """An answer as ProviderChain streams it; `used` names the model that is giving it, once one starts.
@@ -89,6 +94,17 @@ class ProviderChain(LLMProvider):
                 text = provider.complete(system, prompt, schema=schema, temperature=temperature, **extra)
                 self.last_used = provider.describe()
                 return text
+            except LLMUnavailable as exc:
+                errors.append(f"{getattr(provider, 'model', provider.name)}: {exc}")
+        raise LLMUnavailable("; ".join(errors))
+
+    def search(self, system: str, prompt: str, *, temperature: float = 0.2) -> tuple[str, list[dict]]:
+        errors = []
+        for provider in self.providers:
+            try:
+                found = provider.search(system, prompt, temperature=temperature)
+                self.last_used = provider.describe()
+                return found
             except LLMUnavailable as exc:
                 errors.append(f"{getattr(provider, 'model', provider.name)}: {exc}")
         raise LLMUnavailable("; ".join(errors))

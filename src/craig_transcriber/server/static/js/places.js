@@ -35,7 +35,7 @@ async function renderLoreNotes() {
   pageTitle(shelf.title);
   const box = $("#profile");
   let lore;
-  try { loadLore.reset(); lore = await loadLore(); }
+  try { loadLore.reset(); [lore] = await Promise.all([loadLore(), loadOrigins().catch(() => null)]); }
   catch (e) { box.replaceChildren(el("div", { class: "profile-inner" }, el("div", { class: "error-box", role: "alert", text: e.message }))); return; }
   if (state.view.kind !== kind) return;
   renderPartyList();
@@ -161,6 +161,7 @@ function noteCard(note) {
       ? el("p", { class: "place-about muted small", dir: "auto" }, about, note.aliases && note.aliases.length ? `${about ? " · " : ""}also written ${note.aliases.join(", ")}` : "")
       : null,
     note.text ? el("p", { class: "rule-text", dir: "auto", text: note.text }) : null,
+    place || item ? originNote(note.title) : null,
     (place || item) && seen.some((m) => m.looks) ? el("div", { class: "place-looks" }, el("h4", { text: "How it looks" }), looksList(seen, false)) : null,
     place ? placeMaps(note) : null,
     place ? placeRoutes(note) : null,

@@ -305,6 +305,15 @@ class Art:
             raise KeyError(item_id)
         return self.path(who, item)
 
+    def talk_file(self, who: str, item_id: str) -> Path:
+        """The file of one of `who`'s lines in the conversations: said on another character's page, or an
+        answer, switched on; nothing else of theirs."""
+        item = self._find(self._data(who), item_id)
+        if (item["kind"] != "line" or not str(item.get("page", "")).startswith(("to:", "from:"))
+                or item.get("deleted") or item.get("off")):
+            raise KeyError(item_id)
+        return self.path(who, item)
+
     def delete(self, who: str, item_id: str, by: str) -> dict:
         with self._lock:
             data = self._data(who)
