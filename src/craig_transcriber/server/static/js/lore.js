@@ -64,7 +64,9 @@ function originNote(name, full = false) {
       s.note ? el("span", { class: "origin-what", text: ` — ${s.note}` }) : null))),
     o.pages.length ? el("p", { class: "origin-pages muted small" }, "Found on ",
       ...o.pages.flatMap((p, i) => [i ? ", " : "", el("a", { href: p.url, target: "_blank", rel: "noopener noreferrer", text: p.title || "a page" })])) : null,
-    full ? null : el("p", { class: "muted small" }, "Searched online by the AI. ", el("a", { href: "#glossary", text: "Every name found elsewhere" })));
+    full ? null : el("p", { class: "muted small" }, o.web === false ? "From what the AI knows, not checked on the web. " : "Searched online by the AI. ",
+      el("a", { href: "#glossary", text: "Every name found elsewhere" })),
+    full && o.web === false ? el("p", { class: "muted small", text: "From what the AI knows, not checked on the web." }) : null);
 }
 
 function detailTips(kind) {

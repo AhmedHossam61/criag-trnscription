@@ -161,6 +161,18 @@ class KeyPool:
             return f"key {i + 1}", self.clients[key]
         return None
 
+    def usable(self) -> list[tuple[str, object]]:
+        """Every key that may be tried now, in order, each with its client."""
+        usage = self._usage()
+        out = []
+        for i, key in enumerate(self.keys):
+            if self._rest(key) or usage.get(self._slot(key), 0) >= self.daily_limit:
+                continue
+            if key not in self.clients:
+                self.clients[key] = self.make_client(key)
+            out.append((f"key {i + 1}", self.clients[key]))
+        return out
+
     def count_call(self, label: str) -> None:
         slot = self._slot(self.keys[int(label.split()[1]) - 1])
         with _COUNTING:

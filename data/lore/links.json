@@ -1367,70 +1367,7 @@
    "added": "2026-12-12"
   },
   {
-   "id": "k-386c8937",
-   "from": "npc:jonathan",
-   "to": "place:sweet-gallows",
-   "says": "lives in",
-   "seen": [
-    {
-     "session": "notes-5",
-     "session_title": "Session 5",
-     "at": null,
-     "clock": "",
-     "notes": "Session 5",
-     "what": "Jonathan is the delivery guy in Sweet Gallows.",
-     "quote": "جوناثون دا ساعي البريد ف القرية"
-    }
-   ],
-   "found": true,
-   "kept": "",
-   "by": "",
-   "added": "2026-12-12"
-  },
-  {
-   "id": "k-ad856fc1",
-   "from": "npc:big-jimmy",
-   "to": "place:sweet-gallows",
-   "says": "lives in",
-   "seen": [
-    {
-     "session": "notes-5",
-     "session_title": "Session 5",
-     "at": null,
-     "clock": "",
-     "notes": "Session 5",
-     "what": "Big Jimmy lives and has a tavern in Sweet Gallows.",
-     "quote": "جاك الكبير عنده ابن صغير"
-    }
-   ],
-   "found": true,
-   "kept": "",
-   "by": "",
-   "added": "2026-12-12"
-  },
-  {
-   "id": "k-a58eeb94",
-   "from": "npc:gil",
-   "to": "place:sweet-gallows",
-   "says": "lives in",
-   "seen": [
-    {
-     "session": "notes-5",
-     "session_title": "Session 5",
-     "at": null,
-     "clock": "",
-     "notes": "Session 5",
-     "what": "Gil is encountered as a mysterious young man in Sweet Gallows.",
-     "quote": "اسم الراجل الغامض غيل"
-    }
-   ],
-   "found": true,
-   "kept": "",
-   "by": "",
-   "added": "2026-12-12"
-  },
-  {
-   "id": "k-d83157e6",
+   "id": "k-8dfe9b22",
    "from": "npc:alfonse-von-asteria",
    "to": "place:sweet-gallows",
    "says": "hides in",
@@ -1441,8 +1378,8 @@
      "at": null,
      "clock": "",
      "notes": "Session 5",
-     "what": "Alfonse von Asteria is hiding in a place in Sweet Gallows.",
-     "quote": "هو هرب من المملكة و قرر يدور علي مكان محدش يعرف مكانه عشان كدا مستخبي ف سويت جالوز"
+     "what": "Alfonse von Asteria is hiding in Sweet Gallows.",
+     "quote": "عشان كدا مستخبي ف سويت جالوز"
     }
    ],
    "found": true,

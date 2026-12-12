@@ -255,6 +255,9 @@ function glossaryMissing(g, missing, post, kept) {
 const ORIGIN_KIND = { character: "One of the party", npc: "NPC", place: "Place", item: "Item", glossary: "Glossary" };
 const ORIGIN_HREF = { character: (n) => `#${n.id}`, npc: (n) => `#npcs/${n.id}`, place: () => "#places", item: () => "#items" };
 
+// the check fell back on what the AI knows (rag/origins.py KNOWN)
+const NO_WEB = "Google's web search isn't open to your Gemini keys (a free plan may have none of it), so the AI answered from what it knows: those notes have no pages to check them against.";
+
 function glossaryOrigins() {
   const box = el("section", { class: "glossary-origins" }, el("p", { class: "muted small", text: "Opening the names found elsewhere…" }));
   const load = () => { loadOrigins.reset(); return loadOrigins().then(draw); };
@@ -297,11 +300,20 @@ function glossaryOrigins() {
       parts.push(el("div", { class: "extract-box" },
         el("div", { class: "extract-line" }, el("span", { class: "dot busy" }), `Searching for ${x.name || "the names"}…`),
         el("div", { class: "progress", role: "progressbar", "aria-valuenow": pct, "aria-valuemin": 0, "aria-valuemax": 100 }, el("i", { style: `width:${pct}%` })),
-        el("div", { class: "muted small", text: `${x.done || 0} of ${plural(x.total || 0, "name")} checked · ${x.found || 0} found elsewhere so far` })));
+        el("div", { class: "muted small", text: `${x.done || 0} of ${plural(x.total || 0, "name")} checked · ${x.found || 0} found elsewhere so far` }),
+        x.web === false ? el("p", { class: "muted small", text: NO_WEB }) : null,
+        o.can_check ? el("div", { class: "form-actions" }, x.cancel
+          ? el("span", { class: "muted small", text: "Stopping after the names it's asking about now…" })
+          : el("button", { class: "btn", type: "button", onclick: async (e) => {
+            const btn = e.currentTarget;      // the page asks again every 4 s, and shows it stopping
+            btn.disabled = true;
+            try { await api("/api/origins/cancel", { method: "POST" }); btn.replaceWith(el("span", { class: "muted small", text: "Stopping after the names it's asking about now…" })); }
+            catch (err) { btn.disabled = false; fail(err); }
+          } }, "Stop")) : null));
       setTimeout(() => box.isConnected && load().catch(() => {}), 4000);
     } else {
       if (x.error) parts.push(el("p", { class: "note error", text: x.error }));
-      else if (x.finished) parts.push(el("p", { class: "note", text: `The last check finished at ${x.finished}: ${plural(x.done || 0, "name")} checked, ${x.found || 0} found elsewhere.${x.stopped ? " It stopped at the day's AI calls; the next check goes on from there." : ""}` }));
+      else if (x.finished) parts.push(el("p", { class: "note", text: `The last check ${x.cancelled ? `was stopped at ${x.finished}${x.cancelled_by ? ` by ${x.cancelled_by}` : ""}, the next check going on from there` : `finished at ${x.finished}`}: ${plural(x.done || 0, "name")} checked, ${x.found || 0} found elsewhere.${x.stopped ? " It stopped at the day's AI calls; the next check goes on from there." : ""}${x.web === false ? ` ${NO_WEB}` : ""}` }));
       if (o.can_check && o.total) {
         const start = el("button", { class: "btn" + (left ? " btn-primary" : ""), type: "button" }, left ? `Check ${plural(left, "new name")}` : "Check every name again");
         start.addEventListener("click", () => confirm(start, !left));

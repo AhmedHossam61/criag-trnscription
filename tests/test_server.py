@@ -81,6 +81,40 @@ def test_chat_streams_events(client):
     assert passage["id"] == passage_id and "text" in passage
 
 
+def test_a_sessions_notes_are_changed_and_a_session_deleted(client, archive):
+    root, docs = archive.root, archive.root / "data" / "documents"
+    send = lambda name, data: client.post("/api/documents", files=[("files", (name, data, "text/plain"))], data={"kind": "session"})  # noqa: E731
+    send("Session 6.txt", b"First draft.")
+    path = "data/documents/sessions/Session 6.txt"
+    r = client.get("/api/session-notes", params={"path": path}).json()
+    assert r["text"].startswith("First draft.") and r["as_is"]
+    assert client.put("/api/session-notes", json={"path": path, "text": "Second draft."}).json()["saved"] == path
+    assert (docs / "sessions" / "Session 6.txt").read_text(encoding="utf-8") == "Second draft.\n"
+    assert client.put("/api/session-notes", json={"path": path, "text": "  "}).status_code == 422
+    assert client.get("/api/session-notes", params={"path": "data/documents/rules.txt"}).status_code == 404
+
+    # a file the site can't write into: its words become a .txt by its name, the original put aside
+    send("Session 7.html", b"<p>The notes of the seventh.</p>")
+    html = "data/documents/sessions/Session 7.html"
+    r = client.get("/api/session-notes", params={"path": html}).json()
+    assert not r["as_is"] and r["becomes"] == "data/documents/sessions/Session 7.txt" and "seventh" in r["text"]
+    r = client.put("/api/session-notes", json={"path": html, "text": "The seventh, changed."}).json()
+    assert r["saved"] == "data/documents/sessions/Session 7.txt" and r["replaced"] == html
+    assert not (root / html).exists() and (docs / ".deleted" / "sessions" / "Session 7.html").is_file()
+
+    # session 6: its recording and notes go, kept aside together
+    assert client.put("/api/sessions/ABC123/number", json={"number": 6}).status_code == 200
+    r = client.post("/api/sessions/delete", json={"recordings": ["ABC123"], "notes": [path]}).json()
+    assert r["deleted"] == "Session 6" and "data/transcripts/ABC123" in r["moved"] and path in r["moved"]
+    assert not (root / "data" / "transcripts" / "ABC123").exists() and not (root / path).exists()
+    kept = root / r["kept"]
+    assert (kept / "data" / "transcripts" / "ABC123" / "transcript.json").is_file() and (kept / "deleted.json").is_file()
+    left = client.get("/api/sessions").json()["sessions"]
+    assert [s["number"] for s in left] == [7] and not any(d["kind"] == "transcript" for d in client.get("/api/documents").json()["documents"])
+    assert client.post("/api/sessions/delete", json={"recordings": ["ABC123"]}).status_code == 404
+    assert client.post("/api/sessions/delete", json={}).status_code == 422
+
+
 def test_the_stronger_model_writes_the_answer_when_asked(archive):
     class Strong(FakeLLM):
         def describe(self):

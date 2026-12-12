@@ -6,7 +6,7 @@ import math
 import time
 from typing import Iterator
 
-from .base import LLMProvider, LLMUnavailable
+from .base import LLMProvider, LLMUnavailable, SearchRefused
 from .keys import KeyPool, api_keys
 
 DEFAULT_MODEL = "gemini-2.5-flash"
@@ -104,11 +104,43 @@ class GeminiProvider(LLMProvider):
         return self._whole(contents, config).text
 
     def search(self, system: str, prompt: str, *, temperature: float = 0.2) -> tuple[str, list[dict]]:
-        """Google Search grounding: the model searches as it needs, then answers from the pages."""
+        """Google Search grounding: the model searches as it needs, then answers from the pages. Google may
+        turn the search away on a key (a free plan has little or none of it) while the same key answers
+        plainly, so a key turned away here isn't set resting for the chat: each is tried once, and with
+        every one turned away, SearchRefused, at once instead of waiting for keys that won't come back."""
         from google.genai import types
         config = self._config(system, None, temperature)
         config.tools = [types.Tool(google_search=types.GoogleSearch())]
-        response = self._whole(prompt, config)
+        if not self.pool.keys:
+            raise LLMUnavailable("no Gemini API key (set GEMINI_API in .env)")
+        waits, refused = list(RETRY_DELAYS), 0
+        for label, client in self.pool.usable():
+            while True:
+                try:
+                    response = client.models.generate_content(model=self.model, contents=prompt, config=config)
+                except Exception as exc:  # noqa: BLE001 -- SDK raises many types
+                    if is_quota_error(exc):
+                        refused += 1
+                        break
+                    self.pool.count_call(label)
+                    if is_transient(exc) and waits:
+                        time.sleep(waits.pop(0))
+                        continue
+                    raise LLMUnavailable(f"{type(exc).__name__}: {str(exc)[:300]}") from exc
+                self.pool.count_call(label)
+                if not response.text:
+                    reason = response.candidates[0].finish_reason if response.candidates else "no candidates"
+                    raise LLMUnavailable(f"empty response ({reason})")
+                return response.text, self._pages(response)
+        if refused:
+            raise SearchRefused(f"Google turned web search away on every Gemini key for {self.model} (a free plan "
+                                "may have little or none of it)")
+        self._client()                     # says why no key may be used: resting, or out for the day
+        raise LLMUnavailable("no Gemini key may be used now")
+
+    @staticmethod
+    def _pages(response) -> list[dict]:
+        """The pages a grounded answer read, each with the stretch of the answer it backs."""
         meta = response.candidates[0].grounding_metadata if response.candidates else None
         chunks = (meta.grounding_chunks or []) if meta else []
         pages = []
@@ -118,19 +150,22 @@ class GeminiProvider(LLMProvider):
                 if web and web.uri:
                     pages.append({"title": web.title or "", "url": web.uri,
                                   "start": support.segment.start_index or 0, "end": support.segment.end_index or 0})
-        return response.text, pages
+        return pages
 
     def _whole(self, contents, config):
         """One answer, all at once, with a key that may be used; a busy Google is asked again."""
-        waits = list(RETRY_DELAYS)
+        waits, turned_away = list(RETRY_DELAYS), 0
         while True:
-            label, client = self._client(wait=True)      # the finding and writing runs: worth a minute's wait
+            # the finding and writing runs: worth a minute's wait, twice; keys turned away after that are
+            # turned away for longer than anyone should watch
+            label, client = self._client(wait=turned_away <= 2 * len(self.pool.keys))
             self.pool.count_call(label)
             try:
                 response = client.models.generate_content(model=self.model, contents=contents, config=config)
             except Exception as exc:  # noqa: BLE001 -- SDK raises many types
                 if is_quota_error(exc):
                     self.pool.mark_exhausted(label, exc)
+                    turned_away += 1
                     continue
                 if is_transient(exc) and waits:
                     time.sleep(waits.pop(0))

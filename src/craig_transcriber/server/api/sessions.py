@@ -3,11 +3,14 @@ Sessions: their recaps, settling their notes, numbering and naming them, and the
 """
 from __future__ import annotations
 
+import json
 import math
 import re
+import shutil
 import threading
 import time
 import traceback
+from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse
@@ -22,9 +25,12 @@ from ...sessions import (parse_date, parse_name, parse_number, parse_time, sessi
                          session_time, session_title, set_session_number, update_session)
 from ...transcription.filters import normalize_arabic
 from ...transcription.speakers import default_speaker_map, is_skipped, load_speaker_map, map_speaker
-from ..shared import RecapEdit, SessionNumberRequest, SessionRequest, SettleAnswer, SettleRequest, sentence
+from ..shared import (NotesText, RecapEdit, SessionDelete, SessionNumberRequest, SessionRequest, SettleAnswer,
+                      SettleRequest, safe_name, sentence)
 from ..voice_clone import ElevenLabs, VoiceCloneError
 from . import Site
+
+EDITABLE = (".txt", ".md", ".markdown")     # notes saved over as they are; the rest become a .txt
 
 
 def install(app: FastAPI, site: Site) -> None:

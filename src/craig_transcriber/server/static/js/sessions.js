@@ -77,13 +77,16 @@ function sessionCard(d, top) {
         d.number ? "Edit details" : "Number it")
       : state.canNumber && d.notes.length === 1 && d.notes[0].path.includes("/sessions/")
         ? el("button", { class: "btn", type: "button", onclick: () => card.replaceChildren(notesForm(d.notes[0], top, () => card.replaceWith(sessionCard(d, top)))) },
-          "Edit details") : null);
+          "Edit details") : null,
+    state.canDelete ? confirmButton(el("button", { class: "btn session-delete", type: "button", text: "Delete session",
+      title: "Take it off the site, with its recordings, notes, recap, settled facts and rulings (kept in data\\.deleted\\sessions)" }),
+      "Delete it and all it holds?", () => deleteSession(d)) : null);
   // notes with no recording, more than one file saying it's this session: one of them may be another
   const clash = d.kind === "notes" && d.notes.length > 1;
   const rows = [
     clash ? el("p", { class: "session-clash", role: "note", text: `${d.notes.length} files say they're Session ${d.number}. `
       + (state.canNumber ? "If one of them is another session, give it its number with “Change its number” under it." : "The DM can give each its own number.") }) : null,
-    ...d.notes.map((n) => sessionNotes(n, state.canNumber && (d.kind === "recording" || clash) ? top : null)),
+    ...d.notes.map((n) => sessionNotes(n, state.canNumber && (d.kind === "recording" || clash) ? top : null, key)),
     settleBox(d),
     !d.notes.length && state.canEdit && d.number
       ? el("p", { class: "muted small", text: `No notes for it yet. A file in data/documents/sessions named “Session ${d.number}” shows here.` }) : null,
@@ -317,9 +320,10 @@ function openReaderAt(d, h, from) {
   reader.scrollIntoView({ block: "nearest" });
 }
 
-// Notes about a session: the start of them, and the rest on a click. With `top` (the highest number
-// so far), whoever numbers the sessions can give the file another number or day.
-function sessionNotes(n, top = null) {
+// Notes about a session: the start of them, and the rest on a click. Whoever numbers the sessions
+// can change their words; with `top` (the highest number so far), give the file another number or day.
+// `key`: the session's card, to come back to after a change.
+function sessionNotes(n, top = null, key = "") {
   const SHORT = 360;
   const long = n.text.length > SHORT;
   const text = el("div", { class: "session-recap-text", dir: "auto", text: long ? `${n.text.slice(0, SHORT).replace(/\s+\S*$/, "")}…` : n.text });
@@ -332,8 +336,63 @@ function sessionNotes(n, top = null) {
   const renumber = top !== null && n.path.includes("/sessions/")
     ? el("button", { class: "link-btn", type: "button", title: "Give this file another session's number, or the day it was played",
       onclick: () => { const form = notesForm(n, top, () => form.replaceWith(sessionNotes(n, top))); section.replaceWith(form); } }, "Change its number") : null;
-  if (compare || renumber) section.append(el("div", { class: "recap-links" }, compare, renumber));
+  const edit = state.canNumber && n.path.includes("/sessions/")
+    ? el("button", { class: "link-btn", type: "button", onclick: () => {
+      const form = notesEditor(n, key, () => form.replaceWith(sessionNotes(n, top, key))); section.replaceWith(form); } }, "Edit the text") : null;
+  if (compare || edit || renumber) section.append(el("div", { class: "recap-links" }, edit, compare, renumber));
   return section;
+}
+
+// The words of a session's notes, changed here. A text file is saved over; the site can't write into a
+// PDF or Word file, so its words become a text file by its name, and the original is kept in
+// data\documents\.deleted.
+function notesEditor(n, key, cancel) {
+  const fileName = (path) => path.split("/").pop();
+  const text = el("textarea", { class: "notes-edit", rows: 14, dir: "auto", maxlength: 200000, "aria-label": `The notes in ${n.title}` });
+  const hint = el("p", { class: "muted small", hidden: true });
+  const note = el("span", { class: "form-note", role: "status", text: "Opening the notes…" });
+  const save = el("button", { class: "btn btn-primary", type: "submit", disabled: true }, "Save");
+  const form = el("form", { class: "rule-form session-form", onsubmit: async (e) => {
+    e.preventDefault();
+    save.disabled = true;
+    note.classList.remove("error");
+    note.textContent = "Saving…";
+    try {
+      const r = await api("/api/session-notes", jsonBody("PUT", { path: n.path, text: text.value }));
+      litSession = key || null;
+      setNote(r.replaced ? `Saved as ${fileName(r.saved)}; the old ${fileName(r.replaced)} is kept in data\\documents\\.deleted.`
+        : `Saved the changes to ${fileName(r.saved)}.`);
+      filesChanged();
+    } catch (err) { note.textContent = err.message; note.classList.add("error"); save.disabled = false; }
+  } },
+  el("h3", { dir: "auto", text: `The notes in ${n.title}` }), text, hint,
+  el("div", { class: "form-actions" }, save, el("button", { class: "btn", type: "button", onclick: cancel }, "Cancel"), note));
+  form.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); cancel(); } });
+  api(`/api/session-notes?path=${encodeURIComponent(n.path)}`).then((r) => {
+    if (!form.isConnected) return;
+    text.value = r.text;
+    if (!r.as_is) {
+      hint.textContent = `This is a ${fileName(n.path).split(".").pop().toUpperCase()} file, which the site can't write into: saving keeps its words as ${fileName(r.becomes)}, and the original goes to data\\documents\\.deleted.`;
+      hint.hidden = false;
+    }
+    note.textContent = "";
+    save.disabled = false;
+    text.focus();
+  }, (err) => { note.textContent = err.message; note.classList.add("error"); });
+  return form;
+}
+
+// A session taken off with all it holds; the server keeps it in data\.deleted\sessions.
+async function deleteSession(d) {
+  const parts = d.parts || [d];
+  try {
+    const r = await api("/api/sessions/delete", jsonBody("POST", {
+      recordings: parts.filter((x) => x.kind === "recording").map((x) => x.session),
+      notes: d.notes.filter((n) => n.path.includes("/sessions/")).map((n) => n.path) }));
+    setNote(`Deleted ${r.deleted}: ${plural(r.moved.length, "file")} kept in ${r.kept.replace(/\//g, "\\")}, to bring back by hand.`);
+    loadRecaps.reset(); loadRules.reset(); loadRuleSessions.reset(); loadFocusOptions.reset();
+    filesChanged();
+  } catch (e) { setNote(`Not deleted: ${e.message}`, true); }
 }
 
 // A session's notes file given another number or day: it's renamed for it ("Session 5 - 2026-06-20.pdf"),

@@ -13,6 +13,11 @@ class LLMUnavailable(RuntimeError):
     """The provider can't answer right now (no key, quota used up, server down)."""
 
 
+class SearchRefused(LLMUnavailable):
+    """Web search was turned away (a free Gemini plan may have little or none of it) though the model
+    may still answer plainly, from what it knows."""
+
+
 class Restart(str):
     """Yielded by ProviderChain.stream when an answer broke off and the next provider starts over."""
 
@@ -99,15 +104,16 @@ class ProviderChain(LLMProvider):
         raise LLMUnavailable("; ".join(errors))
 
     def search(self, system: str, prompt: str, *, temperature: float = 0.2) -> tuple[str, list[dict]]:
-        errors = []
+        errors, refused = [], False
         for provider in self.providers:
             try:
                 found = provider.search(system, prompt, temperature=temperature)
                 self.last_used = provider.describe()
                 return found
             except LLMUnavailable as exc:
+                refused = refused or isinstance(exc, SearchRefused)
                 errors.append(f"{getattr(provider, 'model', provider.name)}: {exc}")
-        raise LLMUnavailable("; ".join(errors))
+        raise (SearchRefused if refused else LLMUnavailable)("; ".join(errors))
 
     def stream(self, system: str, prompt: str, *, temperature: float = 0.2) -> Stream:
         def pieces(stream: Stream) -> Iterator[str]:

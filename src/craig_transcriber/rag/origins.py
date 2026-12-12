@@ -25,7 +25,7 @@ import threading
 import time
 from pathlib import Path
 
-from ..llm.base import LLMUnavailable
+from ..llm.base import LLMUnavailable, SearchRefused
 from .rules import _read_json, _write_json
 
 BATCH = 5             # names to a search: Gemini searches for each, and one call costs one of the day's
@@ -50,6 +50,11 @@ Answer with JSON only, no other text:
   "how": "same|close", "note": "<one short sentence: who or what it is there>"}]}]}
 Give every name asked, with "similar": [] when nothing matches; at most three matches a name,
 the best known first."""
+
+# With the web search turned away (a free Gemini plan may have none of it): the model says what it knows
+KNOWN = (SYSTEM.replace("For each name, search the web, then say", "You can't search the web now: for each name, say,\n"
+                        "from what you know,")
+         .replace("Say nothing the search results don't back.", "Say only what you're sure of: when you're not, \"similar\": []."))
 
 KIND = {"character": "one of the party", "npc": "an NPC", "place": "a place", "item": "an item",
         "glossary": "a name in the campaign"}
@@ -190,19 +195,32 @@ class Origins:
         wanted = {name_key(n) for n in only} if only else None
         return [n for n in names if (wanted is None or n["key"] in wanted) and (redo or n["key"] not in kept)]
 
-    def check(self, llm, names: list[dict], progress=lambda status: None) -> dict:
+    def check(self, llm, names: list[dict], progress=lambda status: None, stop=lambda: False) -> dict:
         """Search the names, BATCH to a call, keeping each batch as it comes. Out of calls for the
-        day, it stops: what it checked is kept, and the next run starts where it stopped."""
+        day, it stops: what it checked is kept, and the next run starts where it stopped. With the web
+        search turned away on every key, the model answers from what it knows (KNOWN), for the rest of
+        the run: those names have no pages, and say so (web: False). `stop` says it was cancelled: it
+        ends before the next batch, keeping what it checked."""
         done = found = 0
+        web = True
         for i in range(0, len(names), BATCH):
+            if stop():
+                return {"done": done, "found": found, "stopped": False, "cancelled": True, "web": web}
             batch = names[i:i + BATCH]
             progress({"name": batch[0]["name"], "done": done})
             try:
-                text, pages = llm.search(SYSTEM, _prompt(batch), temperature=0.1)
+                if web:
+                    try:
+                        text, pages = llm.search(SYSTEM, _prompt(batch), temperature=0.1)
+                    except SearchRefused:
+                        web = False
+                        progress({"web": False})
+                if not web:
+                    text, pages = llm.complete(KNOWN, _prompt(batch), temperature=0.1), []
                 answers = _answer(text)
             except LLMUnavailable:
                 if done:
-                    return {"done": done, "found": found, "stopped": True}
+                    return {"done": done, "found": found, "stopped": True, "web": web}
                 raise
             except (ValueError, json.JSONDecodeError):          # one garbled answer: try the next names
                 progress({"done": done, "skipped": batch[0]["name"]})
@@ -221,9 +239,9 @@ class Origins:
                     own = pages
                 entries[n["key"]] = {"name": n["name"], "kind": n["kind"], "checked": time.strftime("%Y-%m-%d"),
                                      "by": getattr(llm, "last_used", "") or "", "similar": similar,
-                                     "pages": _unique(own) if similar else []}
+                                     "pages": _unique(own) if similar else [], "web": web}
                 found += bool(similar)
             self._save(entries)
             done += len(entries)
             progress({"done": done, "found": found})
-        return {"done": done, "found": found, "stopped": False}
+        return {"done": done, "found": found, "stopped": False, "web": web}

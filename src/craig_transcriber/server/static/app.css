@@ -392,6 +392,8 @@ img.sigil { width: 46px; height: 46px; object-fit: cover; border-radius: 9px; bo
 .session-recap-text { font: 400 var(--step-0)/1.6 var(--font-read); white-space: pre-line; overflow-wrap: anywhere; }
 .session-recap .link-btn { align-self: flex-start; }
 .recap-links { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.notes-edit { width: 100%; min-height: 12rem; resize: vertical; font: 400 var(--step-0)/1.6 var(--font-read); }
+.session-delete { margin-inline-start: auto; color: var(--danger); }
 .session-clash { margin: 0; padding: 8px 12px; border-inline-start: 3px solid var(--brass); background: var(--sunken); border-radius: var(--radius); font-size: var(--step--1, 0.875rem); }
 .session-row { display: flex; align-items: center; gap: 6px 12px; flex-wrap: wrap; }
 .session-row .meet-label { min-width: 6.5rem; }

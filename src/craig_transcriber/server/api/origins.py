@@ -38,7 +38,8 @@ def install(app: FastAPI, site: Site) -> None:
     def run(todo: list[dict]) -> None:
         status = origins.status
         try:
-            result = origins.check(engine.llm, todo, lambda s: status.update(s, running=True))
+            result = origins.check(engine.llm, todo, lambda s: status.update(s, running=True),
+                                   stop=lambda: bool(status.get("cancel")))
             status.update(result)
         except Exception as exc:  # noqa: BLE001 -- shown on the page
             traceback.print_exc()
@@ -66,6 +67,14 @@ def install(app: FastAPI, site: Site) -> None:
                               started=time.strftime("%H:%M"))
         threading.Thread(target=run, args=(todo,), daemon=True).start()
         return {"started": True, "names": len(todo), "calls": calls}
+
+    @app.post("/api/origins/cancel")
+    def origins_cancel(request: Request):
+        """The check stops before its next batch of names (one AI call at most goes on); what it checked stays."""
+        by = require(request, "origins", "check the names online")
+        if origins.status.get("running"):
+            origins.status.update(cancel=True, cancelled_by=by)
+        return view(request)
 
     @app.put("/api/origins/dismiss")
     def origins_dismiss(request: Request, req: OriginDismiss):
