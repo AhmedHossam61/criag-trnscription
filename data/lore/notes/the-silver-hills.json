@@ -1,0 +1,50 @@
+{
+ "note": "the-silver-hills",
+ "topic": "Place",
+ "title": "The Silver Hills",
+ "text": "The large village of the Silver Dagger faction, newly named from the old Silver Dagger.",
+ "aliases": [
+  "السيلفر هيلز",
+  "The Silver Dagger"
+ ],
+ "kind": "village",
+ "seen": [
+  {
+   "session": "EeZwrf8bdsTA",
+   "session_title": "Session 2026-12-12",
+   "at": 8675.283,
+   "clock": "02:24:35",
+   "what": "Lars offers the party fast travel to the village and invites them to see it themselves.",
+   "quote": "silver hills القرية الكبيرة بتاعتنة",
+   "looks": "قرية كبيرة شوية",
+   "detail": 1,
+   "been": false
+  },
+  {
+   "session": "EeZwrf8bdsTA",
+   "session_title": "Session 2026-12-12",
+   "at": 10247.343,
+   "clock": "02:50:47",
+   "what": "The party is teleported here by Lars and discovers it is a lively village with people playing, joking, and enjoying performances around a fountain.",
+   "quote": "أهلاً بيكم في Silver Hills.",
+   "looks": "Large village with houses, residential buildings, agricultural fields, a small fountain where children play and people perform, and commercial shops.",
+   "detail": 2,
+   "been": true
+  },
+  {
+   "session": "notes-20",
+   "session_title": "Session 20",
+   "at": null,
+   "clock": "",
+   "notes": "Session 20",
+   "what": "Lars tricked the party and delivered them there.",
+   "quote": "Lars is the trader the party met, who tricked them and delivered them to the Silver Dagger, which is the Silver Hills now.",
+   "looks": "",
+   "detail": 1,
+   "been": false
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-13"
+}

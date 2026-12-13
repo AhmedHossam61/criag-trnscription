@@ -3,9 +3,12 @@
  "topic": "Item",
  "title": "dagger",
  "text": "A small bladed weapon used by Thalion in combat.",
- "aliases": [],
+ "aliases": [
+  "خنجر",
+  "دجر"
+ ],
  "kind": "weapon",
- "got": "",
+ "got": "found",
  "seen": [
   {
    "session": "v3owGZBtlLQA",
@@ -18,6 +21,30 @@
    "detail": 0,
    "holder": "Thalion",
    "got": ""
+  },
+  {
+   "session": "EeZwrf8bdsTA",
+   "session_title": "Session 20 (2026-12-12)",
+   "at": 2894.804,
+   "clock": "00:48:14",
+   "what": "Found inside the merchant's bag when they check it on the road.",
+   "quote": "there is a dagger a normal dagger probably for self defense",
+   "looks": "",
+   "detail": 1,
+   "holder": "Thalion",
+   "got": "found"
+  },
+  {
+   "session": "EeZwrf8bdsTA",
+   "session_title": "Session 20 (2026-12-12)",
+   "at": 9771.704,
+   "clock": "02:42:51",
+   "what": "Arnok gives it to Chris.",
+   "quote": "وبأدي له دجر",
+   "looks": "",
+   "detail": 1,
+   "holder": "Chris",
+   "got": "found"
   }
  ],
  "found": true,

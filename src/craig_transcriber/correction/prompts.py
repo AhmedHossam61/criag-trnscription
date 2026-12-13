@@ -28,10 +28,9 @@ Rules:
 - If speech overlaps, leave the line unchanged: another player's words never go on this line.
 Return a JSON array with only the lines you change. Return [] if none."""
 
-SYSTEM_LINES = """You correct an automatic transcript of a Dungeons & Dragons session played in Egyptian Arabic with a lot of English mixed in. Every player had their own microphone. The audio holds each transcript line cut from its own speaker's microphone, the lines one after another in the order they were said, with a short silence between two lines.
+SYSTEM_LINES = """You correct an automatic transcript of a Dungeons & Dragons session played in Egyptian Arabic with a lot of English mixed in. Every player had their own microphone. The lines come in the order they were said, each as: id | speaker | text, followed right after by its own audio clip, cut from that speaker's microphone.
 
-Each line is: id | start-end (where the line is in THIS audio) | speaker | text.
-So at a line's time you hear only that speaker. A faint voice behind them is another player leaking into the microphone: it never belongs on this line. The speaker label is always right. Only the text can be wrong. Read the lines around a line for what the conversation is about.
+A line's clip is the only audio for that line: correct it from its own clip, never from another line's. In a clip you hear only that speaker. A faint voice behind them is another player leaking into the microphone: it never belongs on this line. The speaker label is always right. Only the text can be wrong. Read the lines around a line for what the conversation is about.
 
 For each line, listen to it and decide:
 - The text is right, or close enough that you are unsure: do NOT list it.

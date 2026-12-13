@@ -1,0 +1,48 @@
+{
+ "npc": "lars",
+ "id": "lars",
+ "name": "Lars",
+ "aliases": [
+  "لارس"
+ ],
+ "summary": "A trader working with the Silver Daggers who does business with Hareedy.",
+ "details": "",
+ "seen": [
+  {
+   "session": "EeZwrf8bdsTA",
+   "session_title": "Session 2026-12-12",
+   "at": 4685.523,
+   "clock": "01:18:05",
+   "what": "Described by Hareedy as one of the smartest and safest traders to do business with, whom the party is going to meet.",
+   "quote": "التاجر اللي انتو رايحين تتعاملوا معاه لارس ده من آمن الناس اللي انا قابلتهم",
+   "looks": "",
+   "detail": 1,
+   "who": "A trader working with the Silver Daggers who does business with Hareedy."
+  },
+  {
+   "session": "EeZwrf8bdsTA",
+   "session_title": "Session 2026-12-12",
+   "at": 6397.833,
+   "clock": "01:46:37",
+   "what": "He greets Chris and the party, gives them bottles to drink from while sitting around a campfire, and discusses potential business, the Silver Hills, and their leader Kai.",
+   "quote": "لارس مش من النوع اللي بيحب يستنى كتير",
+   "looks": "One of the men with him has a sword/saber. Lars himself stands out within the crowd, wearing more expensive clothes and having an aura that is not that of an average trader.",
+   "detail": 2,
+   "who": "A trader and representative of the Silver Hills (formerly Silver Dagger) who meets the party with carriages at a campsite near a river."
+  },
+  {
+   "session": "EeZwrf8bdsTA",
+   "session_title": "Session 2026-12-12",
+   "at": 9326.279,
+   "clock": "02:35:26",
+   "what": "He welcomes the party to Silver Hills, gives them instructions, and later uses a parchment with inscribed runes to teleport them to the village outside the headquarters.",
+   "quote": "لارس كان كويس إن أنا أشوفك تاني",
+   "looks": "He wears a vest and pulls a parchment out of it.",
+   "detail": 2,
+   "who": "A member or representative of the Silver Daggers who brought the party to Silver Hills via a teleportation circle."
+  }
+ ],
+ "found": true,
+ "added": "2026-12-13",
+ "title": "NPC: Lars"
+}

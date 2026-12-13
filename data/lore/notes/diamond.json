@@ -3,9 +3,11 @@
  "topic": "Item",
  "title": "diamond",
  "text": "A valuable diamond that Arnok tried to sell.",
- "aliases": [],
+ "aliases": [
+  "دايموند"
+ ],
  "kind": "treasure",
- "got": "",
+ "got": "bought",
  "seen": [
   {
    "session": "v3owGZBtlLQA",
@@ -18,6 +20,18 @@
    "detail": 0,
    "holder": "Arnok",
    "got": ""
+  },
+  {
+   "session": "EeZwrf8bdsTA",
+   "session_title": "Session 20 (2026-12-12)",
+   "at": 4004.163,
+   "clock": "01:06:44",
+   "what": "Kael buys it for 900 gold and plans to split it with smithing tools.",
+   "quote": "أتمنى إنكم جاهزين لنفسكم، إحنا مش هنستنى كتير",
+   "looks": "",
+   "detail": 1,
+   "holder": "Kael",
+   "got": "bought"
   }
  ],
  "found": true,

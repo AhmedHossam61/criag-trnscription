@@ -1,0 +1,26 @@
+{
+ "note": "big-ruby",
+ "topic": "Item",
+ "title": "big ruby",
+ "text": "A large ruby that Vaelor offers to trade for the staff.",
+ "aliases": [],
+ "kind": "treasure",
+ "got": "",
+ "seen": [
+  {
+   "session": "EeZwrf8bdsTA",
+   "session_title": "Session 20 (2026-12-12)",
+   "at": 16963.104,
+   "clock": "04:42:43",
+   "what": "Vaelor pulls it and another ruby out to trade with the merchant.",
+   "quote": "أه هطلع له الـBig Ruby اللي كانت معايا، وأطلع له Ruby tانية كانت معايا برضه",
+   "looks": "",
+   "detail": 1,
+   "holder": "Vaelor",
+   "got": ""
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-13"
+}

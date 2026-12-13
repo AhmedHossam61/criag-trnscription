@@ -3,20 +3,29 @@ The Gemini correction pass: cut the audio of one window, send it with the
 transcript lines in it, and read back only the lines that change.
 
 A Craig recording has a microphone for each player, so each line is cut from
-its own speaker's track and the lines are played one after another
-(AudioSource.cut_lines): two players talking at once can't end up on each
-other's lines, as they can in a mix of everyone. A phone recording has one
-microphone, so its window is sent as it is (AudioSource.cut).
+its own speaker's track and sent as a clip of its own, right after the line
+(AudioSource.cut_each): two players talking at once can't end up on each
+other's lines, as they can in a mix of everyone, and Gemini never has to find
+a line by its time in a long stretch of audio (it lost its place after a long
+line, Session 20, and put lines' words on the lines after them). A phone
+recording has one microphone, so its window is sent as it is (AudioSource.cut).
+
+Whatever the audio, a "correction" that is another line of the window rather
+than this one is turned away (borrowed).
 """
 
 from __future__ import annotations
 
+import io
 import json
+import re
 import subprocess
 import sys
+from difflib import SequenceMatcher
 from pathlib import Path
 
 import numpy as np
+import soundfile as sf
 
 from ..transcription.audio import close_pcm, open_pcm, write_wav
 from ..transcription.craig import discover_tracks, extract_archive, read_recording_info
@@ -29,7 +38,6 @@ from ..transcription.speakers import is_skipped, map_speaker
 PROGRESS_FILE = "llm_progress.json"
 INLINE_LIMIT = 14 * 1024 * 1024  # larger audio goes through the Files API
 LINE_PAD_S = 0.15    # each line's audio a little wider than the line, so its first and last words are whole
-LINE_GAP_S = 0.4     # the silence between two lines played one after another
 
 
 def load_json(path: Path, default):
@@ -53,7 +61,7 @@ class AudioSource:
                  outdir_info: dict[str, str]):
         self.scratch = scratch
         self.inputs: list[tuple[Path, float]] = []  # (file, offset on the session timeline)
-        self.tracks: dict[int, tuple[Path, float]] = {}  # Craig: each track by its index, for cut_lines
+        self.tracks: dict[int, tuple[Path, float]] = {}  # Craig: each track by its index, for cut_each
         if src.suffix.lower() == ".zip" or src.is_dir():
             root = extract_archive(src, scratch)
             rec = read_recording_info(root).get("Recording")
@@ -94,11 +102,9 @@ class AudioSource:
         subprocess.run(cmd, check=True)
         return dest
 
-    def cut_lines(self, lines: list[Segment], index: int) -> tuple[Path, list[tuple[float, float]]]:
-        """
-        Each line from its own speaker's microphone, in the order of the lines, with a short silence
-        between them. Returns the MP3 and where each line starts and ends in it.
-        """
+    def line_pieces(self, lines: list[Segment], index: int) -> list[np.ndarray]:
+        """Each line's audio from its own speaker's microphone, a little wider than the line (silence
+        for a line whose track was left out)."""
         spans_of: dict[int, tuple[float, float]] = {}       # what each track has to cover
         for seg in lines:
             lo, hi = spans_of.get(seg.track_index, (seg.start_s, seg.end_s))
@@ -116,28 +122,31 @@ class AudioSource:
                     pcms[t] = (open_pcm(wav), offset + seek)
                 except ValueError:                            # nothing there (past the track's end)
                     pcms[t] = (np.zeros(0, dtype="<i2"), offset + seek)
-            pieces, spans, at = [], [], 0.0
-            gap = np.zeros(int(LINE_GAP_S * SR), dtype=np.float32)
+            pieces = []
             for seg in lines:
                 if seg.track_index in pcms:
                     pcm, base = pcms[seg.track_index]
                     a = max(0, int((seg.start_s - LINE_PAD_S - base) * SR))
                     b = min(len(pcm), int((seg.end_s + LINE_PAD_S - base) * SR))
-                    piece = np.asarray(pcm[a:max(a, b)], dtype=np.float32) / 32768.0
+                    pieces.append(np.asarray(pcm[a:max(a, b)], dtype=np.float32) / 32768.0)
                 else:
-                    piece = np.zeros(int((seg.end_s - seg.start_s + 2 * LINE_PAD_S) * SR), dtype=np.float32)
-                spans.append((at, at + len(piece) / SR))
-                pieces += [piece, gap]
-                at += (len(piece) + len(gap)) / SR
+                    pieces.append(np.zeros(int((seg.end_s - seg.start_s + 2 * LINE_PAD_S) * SR), dtype=np.float32))
         finally:
             for pcm, _ in pcms.values():
                 close_pcm(pcm)
-        wav = write_wav(np.concatenate(pieces) if pieces else np.zeros(SR, dtype=np.float32),
-                        self.scratch / f"window{index:03d}-lines.wav")
-        dest = self.scratch / f"window{index:03d}.mp3"
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(wav), "-ac", "1", "-ar", "16000",
-                        "-c:a", "libmp3lame", "-b:a", "32k", str(dest)], check=True)
-        return dest, spans
+        return pieces
+
+    def cut_each(self, lines: list[Segment], index: int) -> list[bytes]:
+        """Each line as an MP3 clip of its own, in the order of the lines."""
+        return [mp3(piece) for piece in self.line_pieces(lines, index)]
+
+
+def mp3(piece: np.ndarray) -> bytes:
+    """A small mono MP3 of 16 kHz audio (a tenth of a second of silence for an empty line)."""
+    out = io.BytesIO()
+    sf.write(out, piece if len(piece) else np.zeros(SR // 10, dtype=np.float32), SR,
+             format="MP3", subtype="MPEG_LAYER_III", bitrate_mode="CONSTANT", compression_level=0.9)
+    return out.getvalue()
 
 
 def decode_span(path: Path, seek_s: float, length_s: float, dest: Path) -> Path:
@@ -147,7 +156,9 @@ def decode_span(path: Path, seek_s: float, length_s: float, dest: Path) -> Path:
     return dest
 
 
-def ask_gemini(client, model: str, system: str, prompt: str, audio: Path | None) -> list[dict]:
+def ask_gemini(client, model: str, system: str, prompt: str, audio: Path | None,
+               clips: list[tuple[str, bytes]] | None = None) -> list[dict]:
+    """`clips`: each line's text, then its own audio, after the prompt (a Craig window)."""
     from google.genai import types
 
     contents: list = []
@@ -157,6 +168,8 @@ def ask_gemini(client, model: str, system: str, prompt: str, audio: Path | None)
         else:
             contents.append(client.files.upload(file=str(audio)))
     contents.append(prompt)
+    for line, clip in clips or []:
+        contents += [line, types.Part.from_bytes(data=clip, mime_type="audio/mp3")]
 
     # Players swear; the default filters would block whole windows over it.
     safety = [
@@ -207,14 +220,44 @@ def speaker_names(outdir: Path) -> dict[str, str]:
     return display_names(json.loads(path.read_text(encoding="utf-8")), None)
 
 
-def build_prompt(glossary: str, speakers: list[str], lines: list[str], audio: bool) -> str:
+def build_prompt(glossary: str, speakers: list[str], lines: list[str], audio: bool, each: bool = False) -> str:
+    """`each`: the lines come after the prompt, each with its own clip, so it only says so."""
     parts = []
     if glossary:
         parts.append("Glossary (names and terms used in this campaign):\n" + glossary)
     parts.append("Speakers: " + ", ".join(speakers))
-    what = "the attached audio" if audio else "this part of the session"
-    parts.append(f"Transcript lines for {what}:\n" + "\n".join(lines))
+    if each:
+        parts.append("Transcript lines, each followed by its own audio clip:")
+    else:
+        what = "the attached audio" if audio else "this part of the session"
+        parts.append(f"Transcript lines for {what}:\n" + "\n".join(lines))
     return "\n\n".join(parts)
+
+
+def _plain(text: str) -> str:
+    """For comparing: no spaces, marks or punctuation, and the alifs, ta marbuta and ya made one."""
+    return re.sub(r"[\u064b-\u0652\u0640\s.,\u060c\u061f?!:;\"'()-]", "", text.casefold()).translate(
+        str.maketrans("\u0623\u0625\u0622\u0629\u0649", "\u0627\u0627\u0627\u0647\u064a"))
+
+
+def _inside(text: str, line: str) -> float:
+    """How much of `text` is in `line`, in order (1: all of it)."""
+    a, b = _plain(text), _plain(line)
+    if not a or not b:
+        return 0.0
+    return sum(m.size for m in SequenceMatcher(None, a, b, autojunk=False).get_matching_blocks()) / len(a)
+
+
+def borrowed(text: str, own: str, others: list[str]) -> bool:
+    """A "correction" that is another line's words rather than this line's: little like the line it
+    replaces, much more like one of the others. A real correction changes some words of its own line
+    (a check of Session 20: every one kept was 0.69 or more like its line; those put a few lines late
+    were 0.43 or less, and found nearly word for word in another line)."""
+    a, b = _plain(text), _plain(own)
+    like_own = SequenceMatcher(None, a, b, autojunk=False).ratio() if a and b else 0.0
+    if like_own >= 0.5:
+        return False
+    return max((_inside(text, o) for o in others), default=0.0) >= max(like_own + 0.2, 0.55)   # not a stray letter or two
 
 
 def rewrite(outdir: Path, segments: list[Segment], info: dict[str, str]) -> None:

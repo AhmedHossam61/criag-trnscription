@@ -60,3 +60,27 @@ def test_speaker_map_globs_and_skip(tmp_path):
 def test_timestamps():
     assert fmt_timestamp(3725.5) == "01:02:05,500"
     assert fmt_timestamp(0.25, comma=False) == "00:00:00.250"
+
+
+def test_hazem_moving_to_his_other_account_mid_session_is_one_thalion_on_one_timeline(tmp_path):
+    # Session 20: hazemonsif (track 3) talks until 3:06, then hazemmic (track 10). Craig starts every
+    # track at the recording's start, so the times are already the session's; each track counts its
+    # chunks from 0, so a correction is found by track and chunk, never by who is speaking.
+    import json
+
+    from craig_transcriber.transcription.outputs import write_outputs
+    from craig_transcriber.transcription.speakers import default_speaker_map
+
+    mapping = load_speaker_map(default_speaker_map())
+    assert map_speaker("hazemonsif", mapping) == map_speaker("hazemmic", mapping) == "Thalion"
+    segments = [Segment("Thalion", 11188.4, 11191.0, "انا رجعت", track_index=10, chunk_id=0),
+                Segment("Dungeon Master", 11165.0, 11170.0, "Thalion فين؟", track_index=2, chunk_id=40),
+                Segment("Thalion", 11150.0, 11160.9, "النت فصل عندي", track_index=3, chunk_id=0),
+                Segment("Thalion", 11195.0, 11197.0, "roll initiative", track_index=10, chunk_id=1)]
+    (tmp_path / "corrections.json").write_text(json.dumps({"10:0": {"text": "أنا رجعت"}}), encoding="utf-8")
+    write_outputs(segments, tmp_path, {})
+    kept = json.loads((tmp_path / "transcript.json").read_text(encoding="utf-8"))["segments"]
+    assert [(s["track_index"], s["chunk_id"]) for s in kept] == [(3, 0), (2, 40), (10, 0), (10, 1)]
+    assert [s["text"] for s in kept if s["speaker"] == "Thalion"] == ["النت فصل عندي", "أنا رجعت", "roll initiative"]
+    text = (tmp_path / "transcript.txt").read_text(encoding="utf-8")
+    assert text.count("Thalion:") == 2 and "[03:06:28.400] Thalion:" in text   # the two accounts' lines join up

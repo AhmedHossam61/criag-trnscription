@@ -1,0 +1,34 @@
+[00:07:18.839] Dungeon Master (boilerplate-hallucination): بصوا احنا بنعمل project في الـ web development
+[00:07:42.863] Thalion (boilerplate-hallucination): بصراحة أنا مش متأكد إن أنا بحبك أو مش بحبك
+[00:09:07.239] Vaelor (boilerplate-hallucination): انا بحبك انت بحبني انت بحبني انت بحبني انت بحبني انت بحبني انت بحب
+[00:17:35.059] Thalion (ngram-loop): انا بشيله انا بشيله امريكا انا بشيله
+[00:23:45.783] Arnok (token-loop): مش شايفه ايه ده، مش عارف ايه ده، مش عارف ايه ده، مش عارف ايه ده، مش عارف ايه ده، مش عارف ايه ده، مش عارف ايه ده، مش عارف ايه ده، مش عارف ايه ده، مش عارف ايه ده، مش عارف ايه ده، مش عارف ايه ده، مش عارف ايه ده، مش عارف ايه
+[00:29:32.863] Kael (ngram-loop): مش هقتله مش هقتله مش هقتله هفكر مش هفكر في حاجه مش هقتله مش هقتله مش هقتله
+[01:17:13.264] Dungeon Master (boilerplate-hallucination): انا بحبك انت بحبني انت
+[01:26:53.819] Dungeon Master (ngram-loop): it's dark it's dark i'm saying it's dark
+[01:49:03.804] Kael (ngram-loop): That's very nice, that's very nice, that's very nice
+[01:52:47.203] Dungeon Master (token-loop): انا بس بقولك انت بس بقولك انت بس بقولك انت بس بقولك انت بس بقولك انت بس بقولك انت بس بقولك انت بس بقولك انت بس بقولك انت بس بقولك انت بس بقولك انت بس بقولك انت بس بقولك انت بس بقولك انت بس بقولك انت بس بقولك انت بس بقولك انت بس بقولك انت بس بقول
+[02:00:50.784] Thalion (boilerplate-hallucination): يا جماعة، احنا بنعمل project جديد، احنا بنعمل project جديد، احنا بنعمل project جديد، احنا بنعمل project جديد، احنا بنعمل project جديد، احنا بنعمل project جديد، احنا بنعمل project جديد، احنا بنعمل project جديد، احنا بنعمل project جديد، احنا بنعمل project جديد، احنا بنعمل project جديد، احنا بنعمل project جديد، احنا بنعمل project جديد، احنا بنعمل project جديد، احنا بنعمل project جديد، احنا بنعمل project جديد، احنا بنعمل project جديد، احنا بنعمل project جديد، احنا بنعمل project جديد، احنا بنعمل project جديد، ا
+[02:03:23.163] Thalion (boilerplate-hallucination): 你是不是经常加班？我感觉你最近状态不太好，是不是有什么问题？
+[02:09:15.844] Kael (ngram-loop): يا ابني يا ابني ده قرآن يا ابني
+[02:11:01.060] Dungeon Master (ngram-loop): انا فاهم انا فاهم انا فاهم
+[02:20:27.784] Dungeon Master (boilerplate-hallucination): انا بحبك انت بحبني انت ب
+[02:40:13.884] Thalion (boilerplate-hallucination): انا بحبك انت بحبني انت ب
+[02:53:33.564] Thalion (boilerplate-hallucination): انا بحبك انت بحبني انت
+[02:54:16.239] Thalion (boilerplate-hallucination): يا جدعان انا بحبك انت بحبني
+[02:56:34.564] Arnok (boilerplate-hallucination): انا بحبك انت بحبني انت بحب
+[02:58:58.964] Thalion (boilerplate-hallucination): يا جماعة احنا بنعمل project جديد في الـ web design وانا بقى
+[02:59:14.244] Thalion (boilerplate-hallucination): بصراحة أنا مش عارف إيه اللي بيحصل ده
+[02:59:18.199] Thalion (boilerplate-hallucination): بصراحة أنا مش متأكد إن أنا بحبك
+[03:03:24.683] Thalion (token-loop): بصراحة أنا مش بعرفش أقولك إيه بس أنا بحبك أوي بس أنا مش بحبك أوي بس أنا مش بحبك أوي بس أنا مش بحبك أوي بس أنا مش بحبك أوي بس أنا مش بحبك أوي بس أنا مش بحبك أوي بس أنا مش بحبك أوي بس أنا مش بحبك أوي بس أنا مش بحبك أوي بس أنا مش بحبك أوي بس أنا مش بحبك أوي بس أنا مش بحبك أوي بس أنا مش بحبك أوي بس أنا مش بحبك أوي بس أنا مش بحبك أوي بس أنا مش بحبك أوي بس أنا مش بحبك أوي بس أنا مش بحبك أوي بس أنا مش بحبك أ
+[03:05:55.104] Thalion (boilerplate-hallucination): يا جماعة احنا بنعمل project جديد في الـ web design وانا بعمله
+[03:10:56.683] Arnok (ngram-loop): I'm down, I'm down, I'm down
+[03:31:33.124] Kael (boilerplate-hallucination): بصراحة أنا مش متأكد إن أنا بحبك
+[03:44:03.303] Thalion (boilerplate-hallucination): انا بحبك انت بحبني انت ب
+[03:51:45.703] Kael (boilerplate-hallucination): انا بحبك انت بحبني انت بحبني انت بحبني انت بحبني انت بحبني انت بحبني انت بحبني انت بحبني انت
+[03:58:22.323] Dungeon Master (boilerplate-hallucination): طب انا بحب اعمل ايه في الـ social media
+[04:02:53.404] Thalion (boilerplate-hallucination): يا جدعان انا بحبك انت بحبني انت ب
+[04:18:12.063] Thalion (boilerplate-hallucination): يا جماعة احنا جايين نعمل project جديد في الـ web development
+[04:23:16.359] Dungeon Master (ngram-loop): the best for the best the best for the best
+[04:24:54.305] Thalion (token-loop): انا مش عارف ايه اللي بيحصل في الـ game دي، مش عارف ايه اللي بيحصل في الـ game دي، مش عارف ايه اللي بيحصل في الـ game دي، مش عارف ايه اللي بيحصل في الـ game دي، مش عارف ايه اللي بيحصل في الـ game دي، مش عارف ايه اللي بيحصل في الـ game دي، مش عارف ايه اللي بيحصل في الـ game دي، مش عارف ايه اللي بيحصل في الـ game دي، مش عارف ايه اللي بيحصل في الـ game دي، مش عارف ايه اللي بيحصل في الـ game دي، مش عارف ايه اللي بيحصل في الـ game دي، مش عارف ايه اللي بيحصل في الـ game دي، مش عارف ايه اللي بيحصل في الـ game دي، مش عارف ايه اللي بيحصل في الـ game دي، مش عارف ايه اللي بيحصل في الـ game دي، مش عارف ايه اللي بيحصل في ال
+[04:25:41.205] Thalion (boilerplate-hallucination): اه انا بحبك انت بحبني انت ب

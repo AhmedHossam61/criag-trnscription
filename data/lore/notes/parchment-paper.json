@@ -7,7 +7,8 @@
   "الورقة",
   "parchment",
   "parchments",
-  "لفافة ورق"
+  "لفافة ورق",
+  "parchment of paper"
  ],
  "kind": "document",
  "seen": [
@@ -56,6 +57,42 @@
    "detail": 1,
    "holder": "Kael",
    "got": "found"
+  },
+  {
+   "session": "EeZwrf8bdsTA",
+   "session_title": "Session 20 (2026-12-12)",
+   "at": 831.004,
+   "clock": "00:13:51",
+   "what": "Thalion and Arnok take sheets of parchment from the merchant's shop.",
+   "quote": "there is two or three scrolls, there are some parchments",
+   "looks": "",
+   "detail": 0,
+   "holder": "Arnok",
+   "got": "found"
+  },
+  {
+   "session": "EeZwrf8bdsTA",
+   "session_title": "Session 20 (2026-12-12)",
+   "at": 9644.584,
+   "clock": "02:40:44",
+   "what": "Thalion hands it to Lars.",
+   "quote": "بادي له parchment كده، بادي له الماب اللي أنا برسمها",
+   "looks": "",
+   "detail": 1,
+   "holder": "Lars",
+   "got": "found"
+  },
+  {
+   "session": "EeZwrf8bdsTA",
+   "session_title": "Session 20 (2026-12-12)",
+   "at": 10036.199,
+   "clock": "02:47:16",
+   "what": "Lars pulls it out and activates it to teleport the party to Silver Hills.",
+   "quote": "pulls a parchment of paper",
+   "looks": "A parchment with a circle of seals and runes inscribed on it that shines with faint light.",
+   "detail": 2,
+   "holder": "Lars",
+   "got": ""
   }
  ],
  "found": true,

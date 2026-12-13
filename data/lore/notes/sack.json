@@ -3,7 +3,9 @@
  "topic": "Item",
  "title": "sack",
  "text": "A sack used to hold gold inside the bag of holding.",
- "aliases": [],
+ "aliases": [
+  "الساك"
+ ],
  "kind": "container",
  "got": "found",
  "seen": [

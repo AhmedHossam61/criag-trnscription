@@ -1,0 +1,94 @@
+"""
+The days the story covers. Reading a session (lore._find_in_sessions, as for the NPCs) the
+language model lists each moment the story moves on to a new day: the party sleeps the night
+or takes a long rest overnight, "the next morning", or a time skip ("three days later", a
+journey of a week). Kept in data/lore/days.json, each with the moment it happens:
+
+    {"moments": [{"session": "QSNx84W0HKep", "at": 5400.2, "clock": "01:30:00", "days": 1,
+                  "what": "The party sleeps at the inn.", "quote": "..."}],
+     "set": {"QSNx84W0HKep": {"days": 3, "by": "Ahmed", "when": "2026-12-13"}}}
+
+A session's days are the days it is played on: 1, and one more for each day it moves on
+(a skip of three days moves it three). The DM can say how many by hand ("set"); that count
+stays when the session is read again. The campaign's day comes from adding them up in the
+order the sessions were played, a session taking up where the one before stopped.
+"""
+
+from __future__ import annotations
+
+import time
+
+from .rules import _read_json, _write_json
+
+MOST = 365        # a skip longer than a year is a misreading
+
+
+def _int(value) -> int:
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return 0
+
+
+class Days:
+    def __init__(self, path, lore):
+        self.path = path
+        self.lore = lore
+
+    def _read(self) -> dict:
+        data = _read_json(self.path)
+        return {"moments": data.get("moments", []), "set": data.get("set", {})}
+
+    def add(self, raw: dict, session: dict, batch) -> str | None:
+        """One moment a batch says the story moves on to a new day. Returns "new"."""
+        from .lore import _moment
+        days = min(_int(raw.get("days")), MOST)
+        if days < 1:
+            return None
+        moment = {k: v for k, v in _moment(raw, session, batch).items() if k not in ("looks", "detail")}
+        with self.lore._lock:
+            data = self._read()
+            data["moments"].append(moment | {"days": days})
+            _write_json(self.path, data)
+        return "new"
+
+    def moments(self, session_id: str) -> list[dict]:
+        """A session's moments so far, in the order they happen."""
+        return sorted((m for m in self._read()["moments"] if m.get("session") == session_id),
+                      key=lambda m: (m.get("at") is None, m.get("at") or 0))
+
+    def forget_session(self, session_id: str) -> None:
+        """Before a session is read again: its moments go (a count someone set stays)."""
+        with self.lore._lock:
+            data = self._read()
+            data["moments"] = [m for m in data["moments"] if m.get("session") != session_id]
+            _write_json(self.path, data)
+
+    def set(self, session_id: str, days: int | None, by: str) -> None:
+        """The days a session is played on, as the DM says (None: as the reading found)."""
+        with self.lore._lock:
+            data = self._read()
+            if days is None:
+                data["set"].pop(session_id, None)
+            else:
+                data["set"][session_id] = {"days": max(1, min(int(days), MOST)), "by": by,
+                                           "when": time.strftime("%Y-%m-%d")}
+            _write_json(self.path, data)
+
+    def view(self, sessions: list[dict], read: set[str]) -> dict:
+        """Each session in the order played: its moments, its days, and the campaign's days it covers
+        (first, last). `read`: the sessions read for days; one neither read nor set has no count, and
+        those after it say so ("about")."""
+        data = self._read()
+        day, unsure, out = 1, False, []
+        for s in sessions:
+            moments = self.moments(s["id"])
+            hand = data["set"].get(s["id"])
+            moves = hand["days"] - 1 if hand else sum(m["days"] for m in moments)
+            counted = bool(hand) or s["id"] in read
+            out.append({"id": s["id"], "title": s["title"], "counted": counted, "moments": moments,
+                        "days": moves + 1 if counted else None, "first": day, "last": day + moves,
+                        "about": unsure, "set": bool(hand), "set_by": hand["by"] if hand else ""})
+            day += moves
+            unsure = unsure or not counted
+        return {"sessions": out, "day": day, "about": unsure}

@@ -4,7 +4,9 @@
  "title": "alcoholic beverage bottle",
  "text": "An alcoholic beverage given to Arnok by Ronald Raddish as a gesture of goodwill.",
  "aliases": [
-  "إزازة"
+  "إزازة",
+  "bottle of drink",
+  "إزازة مقفولة"
  ],
  "kind": "potion",
  "got": "found",
@@ -19,6 +21,18 @@
    "looks": "An ordinary bottle with a very interesting and new drink smell inside.",
    "detail": 2,
    "holder": "Arnok",
+   "got": "found"
+  },
+  {
+   "session": "EeZwrf8bdsTA",
+   "session_title": "Session 20 (2026-12-12)",
+   "at": 12655.804,
+   "clock": "03:30:55",
+   "what": "A waitress brings a sealed bottle and glasses to Thalion's table.",
+   "quote": "معاه إزازة مقفولة وكوباية ومع وكوبايتين إزازة مقفولة وكوبايتين",
+   "looks": "sealed bottle",
+   "detail": 1,
+   "holder": "Thalion",
    "got": "found"
   }
  ],

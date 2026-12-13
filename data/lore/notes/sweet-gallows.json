@@ -34,18 +34,6 @@
    "been": true
   },
   {
-   "session": "notes-5",
-   "session_title": "Session 5",
-   "at": null,
-   "clock": "",
-   "notes": "Session 5",
-   "what": "Alfonse von Asteria is hiding there to avoid the cursed bloodline's fate.",
-   "quote": "مستخبي ف سويت جالوز",
-   "looks": "",
-   "detail": 1,
-   "been": true
-  },
-  {
    "session": "undated-session",
    "session_title": "Session undated-session",
    "at": 20141.503,
@@ -89,6 +77,17 @@
    "been": true,
    "what": "The party talks about entering the village at night to avoid suspicion and visiting places like Gil's location.",
    "quote": "انا هخش القرية اجيب وقل يا باشا وانا مش عارف حاجة في القرية ده هي"
+  },
+  {
+   "session": "EeZwrf8bdsTA",
+   "session_title": "Session 2026-12-12",
+   "at": 9232.464,
+   "clock": "02:33:52",
+   "what": "Mentioned as being in an area close to a dungeon near Sweet Gallows.",
+   "quote": "منطقة قريبة من سويت جالوس",
+   "looks": "",
+   "detail": 1,
+   "been": false
   }
  ],
  "found": true,

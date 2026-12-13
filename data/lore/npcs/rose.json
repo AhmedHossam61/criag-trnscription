@@ -1,0 +1,26 @@
+{
+ "npc": "rose",
+ "id": "rose",
+ "name": "Rose",
+ "aliases": [
+  "روز"
+ ],
+ "summary": "A waitress working at the Silver Drop cabaret who is assigned to Thalion's table.",
+ "details": "",
+ "seen": [
+  {
+   "session": "EeZwrf8bdsTA",
+   "session_title": "Session 2026-12-12",
+   "at": 12855.139,
+   "clock": "03:34:15",
+   "what": "She takes Thalion's drink and food orders, tries to keep her service professional despite his relentless and inappropriate flirting, and later returns to her duties when he dismisses her.",
+   "quote": "rose",
+   "looks": "She is described as a seven out of ten.",
+   "detail": 2,
+   "who": "A waitress working at the Silver Drop cabaret who is assigned to Thalion's table."
+  }
+ ],
+ "found": true,
+ "added": "2026-12-13",
+ "title": "NPC: Rose"
+}

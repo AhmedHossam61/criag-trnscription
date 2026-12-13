@@ -410,6 +410,53 @@ SESSION_LINKS_SCHEMA = {
 }
 
 
+SESSION_DAYS_SYSTEM = """\
+You read part of a Dungeons & Dragons session, played in Egyptian Arabic \
+mixed with English game terms: either a part of its transcript, or a part of the \
+notes the players wrote about it. The transcript is automatic; each line is \
+"[hh:mm:ss] Speaker: text". The Dungeon Master describes the world.
+
+List each moment a day of the game ends and the next begins. A day ends where \
+the Dungeon Master ends it: the party makes camp or goes to bed for the night, the \
+DM says the day is over or that they can take their long rest now, or the story \
+skips ahead ("three days later", "after a week on the road", a journey the DM \
+says takes some days).
+
+One night is one day, however many lines tell of it: making camp, the watches, \
+the long rest, waking up at dawn, breakfast and setting off (or arriving "in the \
+morning") are all the same night. List it once, at the line where the day ends \
+(the camp, the bed, the long rest), never again for the waking up, the morning, \
+the breakfast or the setting off after it. A morning counts on its own only when \
+no night before it is told, in this part or in what was counted already (the \
+session opens on a new morning, say).
+
+Count only the game's days: leave out the players' own real days ("see you \
+tomorrow", "I have work tomorrow"), a short rest, a rest that doesn't take them \
+to another day, days only talked about (a backstory, a plan, "in two days we'll \
+leave", a recap of an earlier session), and a night counted already. If no day \
+ends, return an empty list.
+
+For each one:
+- days: how many days pass, a whole number: 1 for a night's sleep or "the next \
+morning", 3 for "three days later";
+- what: what happens, in one English sentence ("The party sleeps at the Silver \
+Drop and sets out in the morning.");
+- at: the timestamp of the line where it happens, exactly as written; "" in the \
+notes;
+- quote: the key words, copied from the transcript (or the notes) in its own \
+language, at most 200 characters."""
+
+SESSION_DAYS_SCHEMA = {
+    "type": "OBJECT",
+    "properties": {"days": {"type": "ARRAY", "items": {
+        "type": "OBJECT",
+        "properties": {"days": {"type": "INTEGER"}, **{name: {"type": "STRING"} for name in ("what", "at", "quote")}},
+        "required": ["days", "what", "at", "quote"],
+    }}},
+    "required": ["days"],
+}
+
+
 MAP_SYSTEM = """\
 You read a fantasy map from a Dungeons & Dragons campaign: a picture of a \
 world, a region, a town or a building, with the names of its places written on \
@@ -741,6 +788,16 @@ def link_prompt(known: dict[str, list[str]], lines: str | dict) -> str:
     labels = {"party": "The party", "npcs": "NPCs", "places": "Places", "items": "Items"}
     head = "\n".join(f"{labels[k]}: {'; '.join(v[:400])}." for k, v in known.items() if v)
     return f"{head or 'Nothing is known yet.'}\n\n{_part(lines)}"
+
+
+def day_prompt(lines: str | dict, counted: list[str] | None = None) -> str:
+    """The part, after the nights counted already in the session's earlier parts: a night told across
+    two parts (the camp in one, the morning in the next) is counted once."""
+    if not counted:
+        return _part(lines)
+    return ("Counted already in this session's earlier parts (each a day that ended; the morning, waking up, "
+            "breakfast and setting off after it are part of it, not a new day):\n"
+            + "\n".join(f"- {c}" for c in counted) + "\n\n" + _part(lines))
 
 
 def for_party(system: str, party: str, roster: str = "", glossary: str = "") -> str:

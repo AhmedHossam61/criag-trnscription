@@ -15,7 +15,7 @@ noob          = Arnok
 arnok         = Arnok
 abdoo_        = Arnok  
 hazemonsif    = Thalion
-# Hazem's other Discord account (Session 19, 2026-12-05)
+# Hazem's other Discord account (Session 19, 2026-12-05; in Session 20 he moved to it at 3:06)
 hazemmic*     = Thalion
 # Old name in transcripts made before the spelling was fixed (scribe import)
 vaylor        = Vaelor

@@ -23,6 +23,8 @@ Kept beside them, not indexed:
     found_places/<session>.json   the same for the places (`scribe places find`)
     found_items/<session>.json    and for the items (`scribe items find`)
     found_links/<session>.json    and for the links between them (`scribe links find`, links.py)
+    found_days/<session>.json     and for the days the story moves on (days.py; read from the transcript,
+                           or the notes when there is none, so a night isn't counted twice)
     not_npcs.json, not_places.json, not_items.json   names taken off (not one, or one of the party), so reading
                            any session again doesn't bring them back
     links.json             the links between the party, NPCs, places and items, and those taken off (links.py)
@@ -50,6 +52,7 @@ from . import prompts
 from .config import RagConfig
 from .documents import fmt_clock
 from .index import file_hash
+from .days import Days
 from .levels import Levels
 from .links import Links
 from .maps import Maps
@@ -71,7 +74,7 @@ SHORT = {"title": 140, "name": 80, "topic": 40, "aliases": 300}   # one line eac
 LONG = 8000
 IMPORTANT = "*"          # marks.json: the NPCs marked important for everyone
 FOUND = {"npcs": "found", "places": "found_places", "items": "found_items",   # how far reading the sessions for each has got
-         "links": "found_links"}
+         "links": "found_links", "days": "found_days"}
 FOUND_TOPIC = {"places": "Place", "items": "Item"}        # places and items are lore notes under these topics
 NOT_FILE = {"Place": "not_places", "Item": "not_items"}
 RANKS = ("boss", "mini boss")  # what an NPC can be marked besides a plain NPC: a foe the party fought as a boss
@@ -307,6 +310,8 @@ class Lore:
         self.routes = Routes(self.maps.dir, self)       # how far apart the places are, beside the maps
         self.links = Links(self.dir, self)              # who carries, guards, serves what (links.py)
         self.link_extraction: dict = {"running": False}
+        self.days = Days(self.dir / "days.json", self)  # the days the story covers (days.py)
+        self.day_extraction: dict = {"running": False}
         self.levels = Levels(self.dir / "levels.json")
         self.recaps = Recaps(self.dir / "recaps")
 
@@ -1435,7 +1440,9 @@ def plan_search(lore: Lore, what: str, session_ids: list[str] | None = None, red
         same = s["sha"] == sha and s["batch_words"] == words
         if same and s["done"] >= s["total"] > 0 and not redo:
             continue
-        parts = note_pieces(full[s["id"]]["notes"], words) + batches(full[s["id"]]["segments"], words)
+        notes, lines = note_pieces(full[s["id"]]["notes"], words), batches(full[s["id"]]["segments"], words)
+        # the days: the transcript or the notes, not both, which tell of the same nights
+        parts = (lines or notes) if what == "days" else notes + lines
         if parts:
             start = s["done"] if same and not redo else 0
             plan.append({"session": full[s["id"]], "sha": sha, "batches": parts, "start": min(start, len(parts))})
@@ -1586,6 +1593,20 @@ def find_links(engine, session_ids: list[str] | None = None, redo: bool = False,
     return _find_in_sessions(engine, "links", session_ids, redo, progress)
 
 
+def plan_day_search(lore: Lore, session_ids: list[str] | None = None, redo: bool = False) -> list[dict]:
+    """Which sessions need reading for the days, and how many LLM calls each will take."""
+    return plan_search(lore, "days", session_ids, redo)
+
+
+def find_days(engine, session_ids: list[str] | None = None, redo: bool = False,
+              progress: Callable[[dict], None] = lambda _: None) -> dict:
+    """
+    The same for the days the story moves on (days.py): each night slept, next morning or skip
+    ahead, with its moment. A count the DM set by hand stays when a session is read again.
+    """
+    return _find_in_sessions(engine, "days", session_ids, redo, progress)
+
+
 def find_items(engine, session_ids: list[str] | None = None, redo: bool = False,
                progress: Callable[[dict], None] = lambda _: None) -> dict:
     """
@@ -1600,8 +1621,10 @@ def _find_in_sessions(engine, what: str, session_ids, redo, progress) -> dict:
     lore: Lore = engine.lore
     npcs = what == "npcs"
     system = engine._system({"npcs": prompts.SESSION_NPCS_SYSTEM, "places": prompts.SESSION_PLACES_SYSTEM,
-                             "items": prompts.SESSION_ITEMS_SYSTEM, "links": prompts.SESSION_LINKS_SYSTEM}[what])
-    add = {"npcs": lore.add_sighting, "places": lore.add_place, "items": lore.add_item, "links": lore.add_link}[what]
+                             "items": prompts.SESSION_ITEMS_SYSTEM, "links": prompts.SESSION_LINKS_SYSTEM,
+                             "days": prompts.SESSION_DAYS_SYSTEM}[what])
+    add = {"npcs": lore.add_sighting, "places": lore.add_place, "items": lore.add_item, "links": lore.add_link,
+           "days": lore.days.add}[what]
     try:   # a name the glossary lists as another spelling becomes the one to use
         listed = {_norm(v): g[0] for g in engine.glossary.current.spellings for v in g[1:]}
     except (OSError, ValueError):
@@ -1617,6 +1640,8 @@ def _find_in_sessions(engine, what: str, session_ids, redo, progress) -> dict:
                 lore.forget_session(session["id"])
             elif what == "links":
                 lore.links.forget_session(session["id"])
+            elif what == "days":
+                lore.days.forget_session(session["id"])
             else:
                 lore.forget_places(session["id"], FOUND_TOPIC[what])
         for b in range(p["start"], len(p["batches"])):
@@ -1630,6 +1655,10 @@ def _find_in_sessions(engine, what: str, session_ids, redo, progress) -> dict:
             elif what == "places":
                 known = [n["title"] + (f" ({', '.join(n['aliases'])})" if n.get("aliases") else "") for n in lore.places()]
                 prompt, schema = prompts.place_prompt(known, text), prompts.SESSION_PLACES_SCHEMA
+            elif what == "days":
+                counted = [f"[{m['clock']}] {m['what']}" if m.get("clock") else m["what"]
+                           for m in lore.days.moments(session["id"])]
+                prompt, schema = prompts.day_prompt(text, counted), prompts.SESSION_DAYS_SCHEMA
             elif what == "links":
                 spelled = lambda name, also: name + (f" ({', '.join(also)})" if also else "")   # noqa: E731
                 known = {"party": [spelled(c.name, [t for t in c.terms if t != c.name]) for c in lore.party.characters],

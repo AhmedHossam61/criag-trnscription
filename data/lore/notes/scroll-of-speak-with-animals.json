@@ -16,9 +16,22 @@
    "looks": "",
    "detail": 0,
    "holder": "Kael"
+  },
+  {
+   "session": "EeZwrf8bdsTA",
+   "session_title": "Session 20 (2026-12-12)",
+   "at": 973.844,
+   "clock": "00:16:13",
+   "what": "Looted from the merchant's shop by Thalion and Arnok.",
+   "quote": "scroll of speak with animals",
+   "looks": "",
+   "detail": 1,
+   "holder": "Arnok",
+   "got": "found"
   }
  ],
  "found": true,
  "by": "",
- "added": "2026-12-04"
+ "added": "2026-12-04",
+ "got": "found"
 }

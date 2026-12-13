@@ -79,6 +79,7 @@ const state = {
   canNumber: false,   // may number the sessions (an admin or the DM, or no logins at all)
   canStrong: false,   // may have the stronger model answer (Advanced → Stronger model)
   canDelete: false,   // may delete sessions, with what belongs to them
+  canReset: false,    // may reset a session: what was found in it taken off, then read again
   scope: "story",     // the chat a new conversation goes to
   focus: { story: [], rules: [] },   // what a new conversation searches: [{key, title, ids}], [] is everything
   focusOptions: null, // /api/focus

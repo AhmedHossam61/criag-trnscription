@@ -127,6 +127,10 @@ class OnRequest(BaseModel):
     on: bool = True
 
 
+class DaysSet(BaseModel):
+    days: int | None = Field(None, ge=1, le=365)   # None: as the reading found
+
+
 class LinkRequest(BaseModel):
     character: str = ""        # "" unlinks
 

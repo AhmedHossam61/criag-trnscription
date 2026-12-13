@@ -9,9 +9,9 @@ import traceback
 
 from fastapi import FastAPI, HTTPException, Request
 
-from ...rag.lore import (described, find_items, find_links, find_npcs, find_places, plan_item_search, plan_link_search,
-                         plan_npc_search, plan_place_search)
-from ..shared import ExtractRequest, LinkRequest, MergeRequest, OnRequest, RankRequest, sentence
+from ...rag.lore import (described, find_days, find_items, find_links, find_npcs, find_places, plan_day_search,
+                         plan_item_search, plan_link_search, plan_npc_search, plan_place_search)
+from ..shared import DaysSet, ExtractRequest, LinkRequest, MergeRequest, OnRequest, RankRequest, sentence
 from . import Site
 
 
@@ -139,7 +139,8 @@ def install(app: FastAPI, site: Site) -> None:
 
     def _find(redo: bool, sessions: list[str], what: str = "npcs") -> None:
         status, run = {"npcs": (lore.extraction, find_npcs), "places": (lore.place_extraction, find_places),
-                       "items": (lore.item_extraction, find_items), "links": (lore.link_extraction, find_links)}[what]
+                       "items": (lore.item_extraction, find_items), "links": (lore.link_extraction, find_links),
+                       "days": (lore.day_extraction, find_days)}[what]
         try:
             result = run(engine, sessions or None, redo, lambda s: status.update(s, running=True))
             status.update(result)
@@ -158,7 +159,8 @@ def install(app: FastAPI, site: Site) -> None:
         req = req or ExtractRequest()
         status, planner = {"npcs": (lore.extraction, plan_npc_search), "places": (lore.place_extraction, plan_place_search),
                            "items": (lore.item_extraction, plan_item_search),
-                           "links": (lore.link_extraction, plan_link_search)}[what]
+                           "links": (lore.link_extraction, plan_link_search),
+                           "days": (lore.day_extraction, plan_day_search)}[what]
         if status.get("running"):
             raise HTTPException(409, f"already finding the {'NPCs' if what == 'npcs' else what} in the sessions")
         plan = planner(lore, req.sessions or None, req.redo)
@@ -193,5 +195,32 @@ def install(app: FastAPI, site: Site) -> None:
     def items_find(request: Request, req: ExtractRequest | None = None):
         require(request, "items", "find the items in the sessions")
         return _start_finding("items", req)
+
+    # -- the days the story covers (rag/days.py) ----------------------------------
+
+    def days_view(request: Request) -> dict:
+        read = lore.sessions_read("days")
+        done = {s["id"] for s in read if s["total"] and s["done"] >= s["total"]}
+        return lore.days.view(lore.reading_sessions(), done) | {
+            "left": sum(s["id"] not in done for s in read), "status": lore.day_extraction,
+            "can_count": can(request, "count_days")}
+
+    @app.get("/api/days")
+    def days_get(request: Request):
+        return days_view(request)
+
+    @app.post("/api/days/find")
+    def days_find(request: Request, req: ExtractRequest | None = None):
+        require(request, "count_days", "count the days in the sessions")
+        return _start_finding("days", req)
+
+    @app.put("/api/days/{session_id}")
+    def days_set(request: Request, session_id: str, req: DaysSet):
+        """How many days a session is played on, as the DM says; no number: as the reading found."""
+        by = require(request, "count_days", "set a session's days")
+        if session_id not in {s["id"] for s in lore.reading_sessions()}:
+            raise HTTPException(404, f"no session {session_id}")
+        lore.days.set(session_id, req.days, by)
+        return days_view(request)
 
     site.keep(_npc=_npc, _start_finding=_start_finding, session_order=session_order, updated=updated)

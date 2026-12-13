@@ -81,10 +81,18 @@ PRIVILEGES = {
     "sessions": Privilege("Chronicle", "Number and name the sessions",
                           "Set a session's number, date, time and name, and change the text of its notes.",
                           ("dm", "editor")),
-    "delete_sessions": Privilege("Chronicle", "Delete sessions",
-                                 "Take a session off the site with what belongs to it: its recordings, notes, recap, "
-                                 "settled facts and rulings, kept in data\\.deleted\\sessions to bring back by hand.",
+    "delete_sessions": Privilege("Chronicle", "Delete what was found in sessions",
+                                 "Take off what was found in a session (its NPCs, places, items and links, recap, "
+                                 "settled facts and rulings); its recordings and notes stay. Kept in "
+                                 "data\\.deleted\\sessions to bring back by hand.",
                                  ("dm", "editor")),
+    "reset_sessions": Privilege("Chronicle", "Reset sessions",
+                                "Delete what was found in a session and have the AI read it again from the start "
+                                "(its NPCs, places, items, links, days, rulings and recap). What was there is kept "
+                                "in data\\.deleted\\sessions.", ("dm", "editor")),
+    "count_days": Privilege("Chronicle", "Count the days",
+                            "Have the AI count the days the story covers in each session (each night slept, next "
+                            "morning or skip ahead), and set a session's days by hand.", ("dm", "editor")),
     "rules": Privilege("Reference", "Change the rules",
                        "Add, change and delete house rules, and find the rulings in the sessions.", ("dm", "editor")),
     "glossary": Privilege("Reference", "Change the glossary",

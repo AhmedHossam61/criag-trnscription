@@ -37,7 +37,7 @@ import time
 from pathlib import Path
 
 from ..correction.corrector import (
-    PROGRESS_FILE, AudioSource, ask_gemini, build_prompt, load_json, rewrite, save_json,
+    PROGRESS_FILE, AudioSource, ask_gemini, borrowed, build_prompt, load_json, rewrite, save_json,
     speaker_names,
 )
 from ..correction.prompts import SYSTEM_AUDIO, SYSTEM_LINES, SYSTEM_TEXT
@@ -199,22 +199,20 @@ def main(argv: list[str] | None = None) -> None:
                 break
             start = w * window_s
             end = start + window_s
-            spans = None                                   # where each line is in the audio, when not at its time
-            if own_mics:
-                audio, spans = audio_src.cut_lines(lines, w)
+            ids = {i: seg for i, seg in enumerate(lines, start=1)}
+            speakers = sorted({names.get(s.speaker, s.speaker) for s in lines})
+            clips = None
+            if own_mics:                                   # each line, then its own clip: no times to go by
+                audio = None
+                clips = [(f"{i} | {names.get(seg.speaker, seg.speaker)} | {seg.text}", clip)
+                         for (i, seg), clip in zip(ids.items(), audio_src.cut_each(lines, w))]
+                prompt = build_prompt(glossary, speakers, [], use_audio, each=True)
             else:
                 audio = audio_src.cut(start, end, w) if audio_src else None
-            ids = {}
-            text_lines = []
-            for i, seg in enumerate(lines, start=1):
-                ids[i] = seg
-                rel_a, rel_b = spans[i - 1] if spans else (seg.start_s - start, seg.end_s - start)
-                speaker = names.get(seg.speaker, seg.speaker)
-                cut = -2 if spans else -4                  # lines played one after another: to a tenth of a second
-                text_lines.append(f"{i} | {fmt_timestamp(rel_a, comma=False)[:cut]}-"
-                                  f"{fmt_timestamp(rel_b, comma=False)[:cut]} | {speaker} | {seg.text}")
-            speakers = sorted({names.get(s.speaker, s.speaker) for s in lines})
-            prompt = build_prompt(glossary, speakers, text_lines, use_audio)
+                text_lines = [f"{i} | {fmt_timestamp(seg.start_s - start, comma=False)[:-4]}-"
+                              f"{fmt_timestamp(seg.end_s - start, comma=False)[:-4]} | "
+                              f"{names.get(seg.speaker, seg.speaker)} | {seg.text}" for i, seg in ids.items()]
+                prompt = build_prompt(glossary, speakers, text_lines, use_audio)
 
             label = f"{fmt_timestamp(start, comma=False)[:-4]}-{fmt_timestamp(end, comma=False)[:-4]}"
             fixes = None
@@ -236,7 +234,7 @@ def main(argv: list[str] | None = None) -> None:
                 try:
                     fixes = ask_gemini(client, args.model,
                                        SYSTEM_LINES if own_mics else SYSTEM_AUDIO if use_audio else SYSTEM_TEXT,
-                                       prompt, audio)
+                                       prompt, audio, clips)
                 except Exception as exc:  # noqa: BLE001 -- keep what's done, report, move on
                     if is_quota_error(exc):
                         print(f"{key_label} was turned away (quota); trying the next key.")
@@ -263,19 +261,24 @@ def main(argv: list[str] | None = None) -> None:
                     break
                 continue
 
-            changed = dropped = 0
+            changed = dropped = turned_away = 0
             for fix in fixes:
                 seg = ids.get(fix.get("id"))
                 if seg is None:
                     continue  # an id Gemini made up
                 key = f"{seg.track_index}:{seg.chunk_id}"
+                text = (fix.get("text") or "").strip()
                 if fix.get("drop") and use_audio:
                     corrections[key] = {"drop": True, "was": seg.text}
                     dropped += 1
-                elif (fix.get("text") or "").strip() and fix["text"].strip() != seg.text.strip():
-                    corrections[key] = {"text": fix["text"].strip(), "was": seg.text}
+                elif text and text != seg.text.strip():
+                    if borrowed(text, seg.text, [s.text for s in lines if s is not seg]):
+                        turned_away += 1               # another line's words: the line keeps its own
+                        continue
+                    corrections[key] = {"text": text, "was": seg.text}
                     changed += 1
-            print(f"{changed} corrected, {dropped} marked as no speech")
+            away = f", {turned_away} turned away (another line's words)" if turned_away else ""
+            print(f"{changed} corrected, {dropped} marked as no speech{away}")
             done.add(w)
             progress["done"] = sorted(done)
             save_json(corrections_path, corrections)

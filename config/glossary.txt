@@ -10,8 +10,8 @@
 
 ## Players and their characters
 Kael (player ahmedhoss61)
-Vaelor (player seifeldien) -- older transcripts write "Vaylor"; sometimes transcribed "velor"
-Thalion (player hazemonsif)
+Vaelor (player seifeldien) -- older transcripts write "Vaylor"; sometimes transcribed "velor"; said فيلور ("أقطعك يا فيلور" was misheard as "اقطع الكيفيدور" / "اقطع ال video")
+Thalion (player hazemonsif, also hazemmic)
 Arnok (player abdoo_) -- written أرنوك in Arabic; often misheard as ارضك / الارض / قرنق / ارنق
 Dungeon Master / DM (geniusgamerm) -- narrates and voices NPCs; sometimes speaks in a Sa'idi accent for a character
 
@@ -20,7 +20,8 @@ Hasaneen (حسنين)
 Ronald Raddish the Third -- called Ronald Raddish or Raddish, said "Ronald Radish the Third", written رونالد / راديش / رادش; nicknamed "مخلل" (pickle), keep it as مخلل
 
 ## Nicknames (keep them as said)
-Arnok's player is called "Noob" (نوب, e.g. "يا نوب")
+Arnok's player is called "Noob" (نوب, e.g. "يا نوب") -- "نوب بيلفت الكول" was misheard as "دبي لفت الكل"
+Thalion's player is Hazem (حازم) -- "عامل لحازم ميوت" (muted Hazem) gets misheard as "حزم ميتة" / "عزم ميتة" / "حزن من ده"
 Vaelor's player (seifeldien) is called "Modmen" (مدمن, e.g. "يا مدمن", "عايز ايه يا مدمن") -- misheard as "أدمون"
 
 ## Campaign names (NPCs, places, factions, items)
@@ -80,6 +81,14 @@ Tyr, a deity who supposedly gave Vaelor a blessing at birth but 'abandoned' him
 Mimic, a monster disguised as a chest that attacks the party and can generate pseudopods and mirror images
 Tiamat, a known entity or deity in Dungeons & Dragons lore
 Zhema, a companion or person present with Kael in the ship's library and who notices Elena leaving the ship very fast
+Kai (كاي), a mysterious figure who works by proxy; gave Hareedy a Vorpal Scimitar and is said to lead bandits in the north
+Zerx, the one under Kai in the command order
+Lars (لارس), the trader who tricked the party and delivered them to the Silver Dagger -- misheard as "الدرس" / "ام درس" / "الارس" / "colors"
+The Silver Dagger / the Silver Daggers -- Lars delivered the party to it; it is the Silver Hills now
+Silver Drop, the bar (cabaret, كباريه) the party went to
+Tulip, the bartender at the Silver Drop
+Dorasy, the woman who knows everything in the village, a model for all the other waitresses
+Silver Chuck (Chuck), called crazy; stays in his lab making things, and a shop sells the interesting items he made
 
 
 
@@ -114,6 +123,9 @@ Tyr / تير
 Mimic / الميميك
 Tiamat / تيامات
 The TrueLight Bearers / The True Light Bearers
+Kai / كاي
+Lars / لارس
+Silver Chuck / Chuck / تشاك
 
 ## Game terms the players say in English
 religion check (and other checks: perception check, insight check, ...)
@@ -137,6 +149,9 @@ persuasion check -- misheard as "برسويشر تشيك"
 tavern -- misheard as "التفرن"
 gold -- "5 gold"; misheard as "جولد" / "goals"
 IRL -- "in real life"; misheard as "يا ايرل"
+mute -- "ميوت", on Discord; misheard as "ميتة" / "اموت"
+I nod -- a roleplay action; misheard as "هي نودز"
+speak with animals -- a spell Kael casts
 
 ## Egyptian expressions that get misheard
 يا اسطى -- often misheard as "master", "قسطه", "قسط"

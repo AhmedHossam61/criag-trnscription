@@ -3,7 +3,9 @@
  "topic": "Item",
  "title": "Vorpal Scimitar",
  "text": "A powerful magical scimitar given to Thalion by Hareedy, originally obtained from a Northern contact named Kai.",
- "aliases": [],
+ "aliases": [
+  "verbal seminar"
+ ],
  "kind": "weapon",
  "got": "found",
  "seen": [

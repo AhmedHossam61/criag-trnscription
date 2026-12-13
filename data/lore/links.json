@@ -246,6 +246,14 @@
      "notes": "Session 4",
      "what": "Chris is very loyal to Hareedy and worked with him since a young age.",
      "quote": "Chris is very loyal to Hareedy"
+    },
+    {
+     "session": "EeZwrf8bdsTA",
+     "session_title": "Session 20 (2026-12-12)",
+     "at": 4176.383,
+     "clock": "01:09:36",
+     "what": "Chris works for Hareedy and prepares carriages for travel.",
+     "quote": "كريس وادجار دلوقتي بيجهزوا الكاريج اللي هيتحركوا بيها"
     }
    ],
    "found": true,
@@ -698,6 +706,14 @@
      "clock": "00:39:35",
      "what": "Edgar is an employee of Hareedy.",
      "quote": "ناخد اوتو واتجار ونرجع ونشوف هاريدي"
+    },
+    {
+     "session": "EeZwrf8bdsTA",
+     "session_title": "Session 20 (2026-12-12)",
+     "at": 4176.383,
+     "clock": "01:09:36",
+     "what": "Edgar works as an employee for Hareedy alongside Chris.",
+     "quote": "كريس وادجار دلوقتي بيجهزوا الكاريج اللي هيتحركوا بيها"
     }
    ],
    "found": true,
@@ -934,6 +950,14 @@
      "clock": "02:26:50",
      "what": "Kael is a Bladesinger of House Veyron from Klifra.",
      "quote": "Bladesinger of House Veyron"
+    },
+    {
+     "session": "EeZwrf8bdsTA",
+     "session_title": "Session 20 (2026-12-12)",
+     "at": 6016.764,
+     "clock": "01:40:16",
+     "what": "Kael comes from Klifra.",
+     "quote": "دي زماناتي قبل لما"
     }
    ],
    "found": true,
@@ -1011,6 +1035,14 @@
      "clock": "01:21:34",
      "what": "Hareedy operates and stays in Danafor.",
      "quote": "Hareedy comes to the back"
+    },
+    {
+     "session": "EeZwrf8bdsTA",
+     "session_title": "Session 20 (2026-12-12)",
+     "at": 3952.104,
+     "clock": "01:05:52",
+     "what": "Hareedy lives and operates his business in Danafor.",
+     "quote": "المحل المعلم هريدي"
     }
    ],
    "found": true,
@@ -1040,6 +1072,14 @@
      "notes": "Session 3",
      "what": "Abo El-Wafaa works as a small skinny boy at Hareedy's shop.",
      "quote": "Zhema and Riven met a small skinny boy named Abo El-Wafaa, they asked him to meet Hareedy"
+    },
+    {
+     "session": "EeZwrf8bdsTA",
+     "session_title": "Session 20 (2026-12-12)",
+     "at": 4886.243,
+     "clock": "01:21:26",
+     "what": "Abo-el Wafa works as Hareedy's front desk assistant.",
+     "quote": "ابو الوفا بيرجع بالdiamond"
     }
    ],
    "found": true,
@@ -1386,6 +1426,316 @@
    "kept": "",
    "by": "",
    "added": "2026-12-12"
+  },
+  {
+   "id": "k-e79a392c",
+   "from": "npc:zerx",
+   "to": "npc:kai",
+   "says": "serves",
+   "seen": [
+    {
+     "session": "EeZwrf8bdsTA",
+     "session_title": "Session 20 (2026-12-12)",
+     "at": null,
+     "clock": "",
+     "notes": "Session 20",
+     "what": "Zerx is under Kai in the command order.",
+     "quote": "Zerx is the one under Kai in the command order."
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-13"
+  },
+  {
+   "id": "k-e897b29e",
+   "from": "npc:tulip",
+   "to": "place:silver-drop",
+   "says": "lives in",
+   "seen": [
+    {
+     "session": "EeZwrf8bdsTA",
+     "session_title": "Session 20 (2026-12-12)",
+     "at": null,
+     "clock": "",
+     "notes": "Session 20",
+     "what": "Tulip is the bartender at the Silver Drop.",
+     "quote": "The party went to a bar (a cabaret) called the Silver Drop. Its bartender is Tulip."
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-13"
+  },
+  {
+   "id": "k-9a19ffa0",
+   "from": "npc:lars",
+   "to": "npc:kai",
+   "says": "serves",
+   "seen": [
+    {
+     "session": "EeZwrf8bdsTA",
+     "session_title": "Session 20 (2026-12-12)",
+     "at": 4778.404,
+     "clock": "01:19:38",
+     "what": "Lars is under Kai in the command order.",
+     "quote": "العكس"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-13"
+  },
+  {
+   "id": "k-56d0140c",
+   "from": "pc:thalion",
+   "to": "place:klifra",
+   "says": "comes from",
+   "seen": [
+    {
+     "session": "EeZwrf8bdsTA",
+     "session_title": "Session 20 (2026-12-12)",
+     "at": 8969.464,
+     "clock": "02:29:29",
+     "what": "Thalion comes from Klifra.",
+     "quote": "انا فاكر ان حتى حد من قريب كان ذكر اسمهم قدامي"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-13"
+  },
+  {
+   "id": "k-ce997ceb",
+   "from": "npc:lars",
+   "to": "place:the-silver-hills",
+   "says": "rules",
+   "seen": [
+    {
+     "session": "EeZwrf8bdsTA",
+     "session_title": "Session 20 (2026-12-12)",
+     "at": 8839.784,
+     "clock": "02:27:19",
+     "what": "Lars is associated with the Silver Hills.",
+     "quote": "silver hills القرية الكبيرة بتاعتنة اللي انا كلمتك عنها"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-13"
+  },
+  {
+   "id": "k-72daa555",
+   "from": "npc:kai",
+   "to": "place:the-silver-hills",
+   "says": "rules",
+   "seen": [
+    {
+     "session": "EeZwrf8bdsTA",
+     "session_title": "Session 20 (2026-12-12)",
+     "at": 8963.724,
+     "clock": "02:29:23",
+     "what": "Kai founded the Silver Dagger which is now Silver Hills.",
+     "quote": "كاي هو المؤسس بتاع Silver Dagger أعذني Silver Hills"
+    },
+    {
+     "session": "EeZwrf8bdsTA",
+     "session_title": "Session 20 (2026-12-12)",
+     "at": 10719.724,
+     "clock": "02:58:39",
+     "what": "Kai rules the Silver Hills and is the leader of the bandits there.",
+     "quote": "كاي من الناس اللي بتحب الاستقرار"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-13"
+  },
+  {
+   "id": "k-5df84fb7",
+   "from": "npc:zerx",
+   "to": "place:the-silver-hills",
+   "says": "is a member of",
+   "seen": [
+    {
+     "session": "EeZwrf8bdsTA",
+     "session_title": "Session 20 (2026-12-12)",
+     "at": 8686.283,
+     "clock": "02:24:46",
+     "what": "Zerx is number two under Kai in Silver Hills.",
+     "quote": "مع حد زي زيركس"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-13"
+  },
+  {
+   "id": "k-1c94fbef",
+   "from": "npc:hareedy",
+   "to": "npc:chris",
+   "says": "leads",
+   "seen": [
+    {
+     "session": "EeZwrf8bdsTA",
+     "session_title": "Session 20 (2026-12-12)",
+     "at": 7490.504,
+     "clock": "02:04:50",
+     "what": "Hareedy employs Chris.",
+     "quote": "المعلم هريدي بيعين ناس"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-13"
+  },
+  {
+   "id": "k-bb7f379f",
+   "from": "npc:hareedy",
+   "to": "npc:edgar",
+   "says": "leads",
+   "seen": [
+    {
+     "session": "EeZwrf8bdsTA",
+     "session_title": "Session 20 (2026-12-12)",
+     "at": 6376.783,
+     "clock": "01:46:16",
+     "what": "Hareedy employs Edgar.",
+     "quote": "أنا هروح أصصحى إدجار الواد ده نومه ثقيل قوي بس أعتقد بما إنه تحت إشرافي"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-13"
+  },
+  {
+   "id": "k-0bef3ddc",
+   "from": "place:klifra",
+   "to": "place:danafor",
+   "says": "comes from",
+   "seen": [
+    {
+     "session": "EeZwrf8bdsTA",
+     "session_title": "Session 20 (2026-12-12)",
+     "at": 9244.224,
+     "clock": "02:34:04",
+     "what": "The travel time between Klifra and Danafor is half a day by cart.",
+     "quote": "Klifra to Danafor"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-13"
+  },
+  {
+   "id": "k-93269d77",
+   "from": "place:danafor",
+   "to": "place:the-temple-of-dawn",
+   "says": "comes from",
+   "seen": [
+    {
+     "session": "EeZwrf8bdsTA",
+     "session_title": "Session 20 (2026-12-12)",
+     "at": 9244.224,
+     "clock": "02:34:04",
+     "what": "The travel time between Danafor and The Temple of Dawn is half a day by cart.",
+     "quote": "Danafor to The Temple of Dawn"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-13"
+  },
+  {
+   "id": "k-a9b38b0e",
+   "from": "pc:thalion",
+   "to": "npc:gaffar",
+   "says": "leads",
+   "seen": [
+    {
+     "session": "EeZwrf8bdsTA",
+     "session_title": "Session 20 (2026-12-12)",
+     "at": 10825.984,
+     "clock": "03:00:25",
+     "what": "Thalion summons and commands his owl familiar Gaffar to scout ahead.",
+     "quote": "انا بطلع انا بطلع الغراب ماشي بطلع الغراب بتاعي ويصير فوق يسكوت المكان من فوق"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-13"
+  },
+  {
+   "id": "k-c47992f8",
+   "from": "pc:hasaneen",
+   "to": "pc:thalion",
+   "says": "serves",
+   "seen": [
+    {
+     "session": "EeZwrf8bdsTA",
+     "session_title": "Session 20 (2026-12-12)",
+     "at": 12066.903,
+     "clock": "03:21:06",
+     "what": "Hasaneen joins Thalion's table at the Silver Drop.",
+     "quote": "حسانيل for personal reasons هيقعد على هيقعد مع مع ساليون"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-13"
+  },
+  {
+   "id": "k-aaf5079f",
+   "from": "place:silver-chuck-s-shop",
+   "to": "npc:silver-chuck",
+   "says": "is made by",
+   "seen": [
+    {
+     "session": "EeZwrf8bdsTA",
+     "session_title": "Session 20 (2026-12-12)",
+     "at": 16233.403,
+     "clock": "04:30:33",
+     "what": "Silver Chuck's shop sells items made by Silver Chuck.",
+     "quote": "آخر آخر منتجات أو مقتنيات Silver Chuck."
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-13"
+  },
+  {
+   "id": "k-7ac4c362",
+   "from": "place:silver-chuck-s-shop",
+   "to": "item:cloak-of-invisibility",
+   "says": "owns",
+   "seen": [
+    {
+     "session": "EeZwrf8bdsTA",
+     "session_title": "Session 20 (2026-12-12)",
+     "at": 16266.22,
+     "clock": "04:31:06",
+     "what": "Silver Chuck's shop has a cloak of invisibility in stock.",
+     "quote": "أهدي الحاجات اللي موجودة دلوقتي عندنا في الـstock. ... cloak of invisibility"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-13"
   }
  ],
  "not_links": []

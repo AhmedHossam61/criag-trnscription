@@ -17,6 +17,7 @@ from fastapi.responses import FileResponse
 
 from ...llm.base import LLMUnavailable
 from ...rag.documents import fmt_clock
+from ...rag.lore import FOUND
 from ...rag.party import image_version
 from ...rag.recaps import plan_recaps, previous, split_lines, story_sessions, voiced_text, write_recap
 from ...rag.rules import transcript_lines
@@ -25,7 +26,7 @@ from ...sessions import (parse_date, parse_name, parse_number, parse_time, sessi
                          session_time, session_title, set_session_number, update_session)
 from ...transcription.filters import normalize_arabic
 from ...transcription.speakers import default_speaker_map, is_skipped, load_speaker_map, map_speaker
-from ..shared import (NotesText, RecapEdit, SessionDelete, SessionNumberRequest, SessionRequest, SettleAnswer,
+from ..shared import (ExtractRequest, NotesText, RecapEdit, SessionDelete, SessionNumberRequest, SessionRequest, SettleAnswer,
                       SettleRequest, safe_name, sentence)
 from ..voice_clone import ElevenLabs, VoiceCloneError
 from . import Site
@@ -491,41 +492,134 @@ def install(app: FastAPI, site: Site) -> None:
 
     @app.post("/api/sessions/delete")
     def delete_session(request: Request, req: SessionDelete):
-        """A session taken off with what belongs to it: its recordings, its notes, its recap (and the DM's reading
-        of it), what was settled from its notes and the rulings found in it. Nothing is erased: it all goes to
-        data/.deleted/sessions/<when> <title>, each where it was under there, to bring back by hand."""
-        by = require(request, "delete_sessions", "delete sessions")
+        """What was found in a session taken off; the session itself stays, its recordings and notes as they
+        are. Its moments go from the NPC, place and item pages and from the links, and a page or link only it
+        had, that nobody edited, ranked or starred, with them (as when it's read again); its recap (and the
+        DM's reading of it), what was settled from its notes, the rulings found in it and how far each reading
+        of it got go too, so reading it again starts over. Nothing is erased: the files go to
+        data/.deleted/sessions/<when> <title>, each where it was under there, with the pages and links as they
+        were before (pages-before/), to bring back by hand."""
+        by = require(request, "delete_sessions", "delete what was found in sessions")
+        out = _take_off(req, by)
+        return {k: v for k, v in out.items() if k not in ("keys", "ids")} | site._reindex()
+
+    # -- a session reset: what was found taken off (as above), then read again from the start ---------
+    reset_job: dict = {"running": False, "title": "", "step": "", "done": [], "error": None}
+    READ_AGAIN = (("npcs", "the NPCs"), ("places", "the places"), ("items", "the items"), ("links", "the links"),
+                  ("days", "the days"), ("rules", "the rulings"), ("recap", "the recap"))
+
+    def _wait(status: dict) -> None:
+        while status.get("running"):
+            time.sleep(0.5)
+
+    def _read_again(keys: list[str], ids: list[str]) -> None:
+        """One reading after another (one AI at a time), each for this session alone; a reading someone
+        else started is waited for, then this one goes."""
+        try:
+            try:              # the chats stop finding what was taken off, even if nothing is read again
+                engine.reindex(progress=lambda _msg: None)
+            except RuntimeError:   # someone else's re-index: go in after it
+                site._reindex_soon()
+            for what, label in READ_AGAIN:
+                reset_job["step"] = label
+                if what == "rules":
+                    if not ids or not site.rules.dir:
+                        continue
+                    _wait(site.rules.extraction)
+                    if site._start_rules(ExtractRequest(sessions=ids))["started"]:
+                        _wait(site.rules.extraction)
+                        if site.rules.extraction.get("error"):
+                            raise RuntimeError(f"{label}: {site.rules.extraction['error']}")
+                elif what == "recap":
+                    todo = plan_recaps(recaps, engine.party.sessions(), only=ids) if ids else []
+                    if not todo:
+                        continue
+                    _wait(recap_job)
+                    recap_job.update(running=True, done=0, total=len(todo), errors=[])
+                    _write_recaps(todo)
+                else:
+                    status = {"npcs": lore.extraction, "places": lore.place_extraction, "items": lore.item_extraction,
+                              "links": lore.link_extraction, "days": lore.day_extraction}[what]
+                    _wait(status)
+                    if site._start_finding(what, ExtractRequest(sessions=keys))["started"]:
+                        _wait(status)
+                        if status.get("error"):
+                            raise RuntimeError(f"{label}: {status['error']}")
+                reset_job["done"].append(label)
+        except Exception as exc:  # noqa: BLE001 -- shown on the page
+            traceback.print_exc()
+            reset_job["error"] = str(exc.detail) if isinstance(exc, HTTPException) else sentence(str(exc))
+        finally:
+            reset_job.update(running=False, step="", finished=time.strftime("%H:%M"))
+
+    @app.post("/api/sessions/reset")
+    def reset_session(request: Request, req: SessionDelete):
+        """A session read again from the start: what was found in it taken off (kept, as a delete keeps it),
+        then its NPCs, places, items, links, days, rulings and recap found anew in the background."""
+        by = require(request, "reset_sessions", "reset sessions")
+        if reset_job["running"]:
+            raise HTTPException(409, f"already resetting {reset_job['title']}")
+        out = _take_off(req, by)
+        reset_job.clear()
+        reset_job.update(running=True, title=out["deleted"], step="", done=[], error=None,
+                         started=time.strftime("%H:%M"))
+        threading.Thread(target=_read_again, args=(out["keys"], out["ids"]), daemon=True).start()
+        return {k: v for k, v in out.items() if k not in ("keys", "ids")} | {"reset": dict(reset_job)}
+
+    @app.get("/api/sessions/reset")
+    def reset_status():
+        return reset_job
+
+    def _take_off(req: SessionDelete, by: str) -> dict:
         root = config.path(config.sources.transcripts)
-        recordings = []
+        ids = []
         for rid in dict.fromkeys(req.recordings):
             folder = (root / rid).resolve() if root else None
             if folder is None or folder.parent != root.resolve() or not (folder / "transcript.json").is_file():
                 raise HTTPException(404, f"no recording {rid}")
-            recordings.append(folder)
-        notes = [notes_file(p) for p in dict.fromkeys(req.notes)]
-        if not recordings and not notes:
+            ids.append(folder.name)
+        notes = [notes_file(p) for p in dict.fromkeys(req.notes)]       # each one there, or a 404
+        if not ids and not notes:
             raise HTTPException(422, "Say which session: its recordings or its notes.")
         by_id = {s["id"]: s for s in engine.party.sessions()}
-        ids = [f.name for f in recordings]
         number = next((by_id[i]["number"] for i in ids if by_id.get(i, {}).get("number")), None)
-        if number is None and notes:
-            number = next((n["number"] for n in engine.party.session_notes() if n["path"] in req.notes and n["number"]), None)
+        of_notes = [n for n in engine.party.session_notes() if n["path"] in req.notes]
+        if number is None:
+            number = next((n["number"] for n in of_notes if n["number"]), None)
         title = (f"Session {number}" if number else by_id[ids[0]]["title"] if ids else notes[0].stem)
-        keys = [*ids, *([f"notes-{number}"] if number and not ids else [])]       # its recap's and settled facts'
-        found = [*recordings, *notes,
-                 *(p for k in keys for p in (recaps.dir / f"{k}.json", recaps.dir / f"{k}.mp3", settled.dir / f"{k}.json")),
-                 *((site.rules.dir / "sessions" / f"{i}.json") for i in ids if site.rules.dir)]
-        found = [p for p in found if p.exists()]
+        # what it was read as: its recordings, or with notes alone notes-<number> (notes-<date>)
+        day = next((n["date"] for n in of_notes if n["date"]), "")
+        keys = ids or ([f"notes-{number if number is not None else day}"] if number is not None or day else [])
         aside = config.root / "data" / ".deleted" / "sessions" / safe_name(f"{time.strftime('%Y-%m-%d %H%M%S')} {title}")
+        before = aside / "pages-before"
+        for folder in ("npcs", "notes"):
+            if (lore.dir / folder).is_dir():
+                shutil.copytree(lore.dir / folder, before / folder)
+        for name in ("links.json", "days.json"):
+            if (lore.dir / name).is_file():
+                before.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(lore.dir / name, before / name)
+        pages = {"npcs": len(lore.npcs()), "places": len(lore.places()), "items": len(lore.items())}
+        for k in keys:
+            lore.forget_session(k)
+            lore.forget_places(k, "Place")
+            lore.forget_places(k, "Item")
+            lore.links.forget_session(k)
+            lore.days.forget_session(k)
+        gone = {what: n - len(getattr(lore, what)()) for what, n in pages.items()}
+        found = [*(p for k in keys for p in (recaps.dir / f"{k}.json", recaps.dir / f"{k}.mp3", settled.dir / f"{k}.json",
+                                            *(lore.dir / folder / f"{k}.json" for folder in FOUND.values()))),
+                 *((site.rules.dir / "sessions" / f"{i}.json") for i in ids if site.rules.dir)]
         moved = []
-        for p in found:
+        for p in (p for p in found if p.exists()):
             where = rel(p)
             to = aside / where
             to.parent.mkdir(parents=True, exist_ok=True)
             shutil.move(str(p), to)
             moved.append(where)
         (aside / "deleted.json").write_text(json.dumps({"title": title, "by": by, "when": time.strftime("%Y-%m-%d %H:%M"),
-                                                        "moved": moved}, ensure_ascii=False, indent=1), encoding="utf-8")
-        return {"deleted": title, "kept": rel(aside), "moved": moved, **site._reindex()}
+                                                        "sessions": keys, "moved": moved, "pages_gone": gone},
+                                                       ensure_ascii=False, indent=1), encoding="utf-8")
+        return {"deleted": title, "kept": rel(aside), "moved": moved, "pages_gone": gone, "keys": keys, "ids": ids}
 
     site.keep(_talked_about=_talked_about, compare_note=compare_note, settled=settled)

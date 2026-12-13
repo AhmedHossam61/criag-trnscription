@@ -98,6 +98,30 @@ scribe correct --list-models
 
 ---
 
+## Session 20 (2026-12-12): sample first
+
+The recording: `data\recordings\craig-EeZwrf8bdsTA-Ck2ynLIEwf_YGINKCCrKTTp7qHO7qj.sesx.zip`. Stop `scribe serve` first (GPU).
+
+The sample is 02:08:00–02:13:00, where all five players talk (seconds 7680–7980). Run it twice, greedy and beam search, then correct the greedy one:
+
+```powershell
+$z = "data\recordings\craig-EeZwrf8bdsTA-Ck2ynLIEwf_YGINKCCrKTTp7qHO7qj.sesx.zip"
+scribe craig $z -o data\experiments\s20-greedy --start 7680 --limit 7980
+scribe craig $z -o data\experiments\s20-beams4 --start 7680 --limit 7980 --beams 4
+scribe correct -o data\experiments\s20-greedy --audio $z
+.\.venv-qwencleo\Scripts\python scripts\sample_check.py data\experiments\s20-greedy --beams data\experiments\s20-beams4 --session 20 --start 7680 --audio $z
+```
+
+The last one prints two files in `data\experiments\gemini-check\` (the clip is already made): give both to Gemini, and bring its answer back. Then, after the fixes, the whole session:
+
+```powershell
+scribe craig $z --session 20
+scribe correct -o data\transcripts\EeZwrf8bdsTA --audio $z
+scribe serve        # then Library > Re-index, signed in as admin
+```
+
+---
+
 ## Later
 
 ### Answers when Gemini's daily calls run out (local model, no limit)

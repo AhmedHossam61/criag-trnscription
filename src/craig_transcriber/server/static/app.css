@@ -9,19 +9,19 @@
   --sunken: #e2e4e8;       /* rail, inputs */
   --ink: #1b1d22;
   --ink-2: #4a4f59;
-  --ink-3: #6b707a;
+  --ink-3: #62666f;        /* the faintest text: still 4.5:1 on the rail */
   --rule: #d3d6dc;
   --accent: #2b55c4;       /* arcane blue, the sword's glow: actions, focus, links */
   --accent-ink: #ffffff;
   --accent-soft: #e1e8f8;
   --brass: #7c5a24;        /* tarnished bronze, the crest's frame: names, call numbers, citations */
   --brass-soft: #f1e8d6;
-  --ember: #b4561c;        /* something in progress */
+  --ember: #9a4915;        /* something in progress */
   --mist: #6a4fc8;         /* the violet behind the crest */
   --glow: .32;
   --danger: #a3342b;
   --danger-soft: #f6e0dd;
-  --ok: #2f7a4b;
+  --ok: #28693f;
 
   --font-display: "Marcellus SC", "Alegreya", "Noto Naskh Arabic", Georgia, serif;   /* names, cut like the crest's lettering */
   --font-read: "Alegreya", "Noto Naskh Arabic", Georgia, "Times New Roman", serif;
@@ -403,6 +403,12 @@ a.seat:hover { color: var(--ink); }
 .session-npcs { margin: 0; font: 400 var(--step-0)/1.5 var(--font-read); }
 .session-npcs a, .session-row > a { color: var(--accent); }
 .session-actions { padding-top: 10px; border-top: 1px solid var(--rule); }
+.days-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 0 0 12px; padding: 8px 12px; border-inline-start: 3px solid var(--brass); background: var(--sunken); border-radius: var(--radius); }
+.day-moments { flex-basis: 100%; margin-inline-start: 7.25rem; font-size: var(--step--1); }
+.day-moments ul { margin: 4px 0 0; padding-inline-start: 1.1rem; }
+.days-set { display: inline-flex; align-items: center; gap: 6px; }
+.days-input { width: 4.5rem; }
+@media (max-width: 560px) { .day-moments { margin-inline-start: 0; } }
 .session-form .field-num { flex: 0 1 7rem; }
 /* its transcript, read in place: a slider to jump, ten minutes at a time */
 .session-reader { display: flex; flex-direction: column; gap: 10px; }
@@ -503,6 +509,7 @@ a.seat:hover { color: var(--ink); }
   .cite { min-width: 26px; min-height: 24px; padding: 4px 6px; margin: 0 2px; font-size: 0.78rem; vertical-align: 0.1em; }
   .answer-foot { gap: 14px; font-size: 0.8rem; }
   .answer-foot button { padding: 6px 0; font-size: 0.8rem; }
+  .link-btn, .inline-btn, .part-link { min-height: 24px; }
 }
 .how-searched > summary { cursor: pointer; color: var(--ink-3); }
 .how-searched > summary:hover { color: var(--ink); }
@@ -555,6 +562,8 @@ a.seat:hover { color: var(--ink); }
   font: 400 var(--step-1)/1.45 var(--font-read);
 }
 .composer textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+/* the box grows with what is typed, not with the hint: on a phone the hint stays one line and ends "…" */
+.composer textarea:placeholder-shown { white-space: nowrap; overflow-x: hidden; text-overflow: ellipsis; }
 .composer-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .composer-row .hint { flex: 1; }
 .send { min-width: 84px; padding-block: 8px; margin-left: auto; }
@@ -2536,7 +2545,7 @@ button.talk-none { padding: 0; text-align: left; text-decoration: underline dott
 .talk-any { color: var(--ink-3); }
 .talk-empty { background: color-mix(in srgb, var(--danger-soft) 45%, transparent); }
 .talk-empty.here { background: color-mix(in srgb, var(--danger-soft) 45%, var(--brass-soft)); }
-.talk-empty .talk-none { color: var(--ink-3); }
+.talk-empty .talk-none { color: var(--ink-2); }
 .talk-half .talk-none { color: var(--ember); }
 .talk-self, .talk-hidden {
   background: repeating-linear-gradient(135deg, transparent 0 6px, color-mix(in srgb, var(--rule) 45%, transparent) 6px 7px);

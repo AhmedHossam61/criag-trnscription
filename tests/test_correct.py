@@ -8,7 +8,8 @@ import pytest
 
 from craig_transcriber.cli import correct
 from craig_transcriber.correction import corrector
-from craig_transcriber.correction.corrector import AudioSource, ask_gemini, build_prompt, load_json, save_json
+from craig_transcriber.correction.corrector import (AudioSource, ask_gemini, borrowed, build_prompt, load_json,
+                                                    save_json)
 from craig_transcriber.transcription.models import Segment
 
 
@@ -142,7 +143,7 @@ def test_progress_is_written_whole(tmp_path):
 
 
 def test_each_line_is_cut_from_its_own_microphone(tmp_path, monkeypatch):
-    """A Craig window: each line from its speaker's track, one after another; where each one is in the audio."""
+    """A Craig window: each line from its speaker's track, a clip of its own."""
     import numpy as np
     from craig_transcriber.transcription.audio import write_wav
     from craig_transcriber.transcription.settings import SR
@@ -154,22 +155,18 @@ def test_each_line_is_cut_from_its_own_microphone(tmp_path, monkeypatch):
         return write_wav(np.full(int(length * SR), 0.1 * int(path.stem[0]), dtype=np.float32), dest)
 
     monkeypatch.setattr(corrector, "decode_span", decode)
-    monkeypatch.setattr(corrector.subprocess, "run", lambda cmd, check: None)
     src = AudioSource.__new__(AudioSource)
     src.scratch, src.tracks = tmp_path, {1: (tmp_path / "1-Kael.flac", 0.0), 2: (tmp_path / "2-Arnok.flac", 5.0)}
     talk = [Segment("Kael", 10.0, 13.0, "a", "ar", 1, 1), Segment("Arnok", 11.0, 12.0, "b", "ar", 2, 1),   # at once
             Segment("Kael", 20.0, 21.0, "c", "ar", 1, 2), Segment("Ghost", 30.0, 31.0, "d", "ar", 9, 1)]
-    dest, spans = src.cut_lines(talk, 4)
-    assert dest.name == "window004.mp3"
+    pieces = src.line_pieces(talk, 4)
     # each track decoded once, from just before its first line to just after its last (Arnok's starts at 5 s)
     assert sorted(decoded) == [("1-Kael.flac", 9.85, 11.3), ("2-Arnok.flac", 5.85, 1.3)]
-    assert [round(b - a, 2) for a, b in spans] == [3.3, 1.3, 1.3, 1.3]          # each line, a little wider
-    assert [round(a, 2) for a, _ in spans] == [0.0, 3.7, 5.4, 7.1]             # with 0.4 s between
-    import wave
-    with wave.open(str(tmp_path / "window004-lines.wav")) as wf:
-        audio = np.frombuffer(wf.readframes(wf.getnframes()), dtype="<i2") / 32768.0
-    level = lambda a, b: round(float(np.abs(audio[int(a * SR):int(b * SR)]).mean()), 1)   # noqa: E731
-    assert [level(a + 0.05, b - 0.05) for a, b in spans] == [0.1, 0.2, 0.1, 0.0]   # Arnok's line is Arnok's alone
+    assert [round(len(p) / SR, 2) for p in pieces] == [3.3, 1.3, 1.3, 1.3]       # each line, a little wider
+    level = lambda p: round(float(np.abs(p).mean()), 1)   # noqa: E731
+    assert [level(p) for p in pieces] == [0.1, 0.2, 0.1, 0.0]                   # Arnok's line is Arnok's alone
+    clips = src.cut_each(talk, 4)                                               # and each an MP3 of its own
+    assert len(clips) == 4 and all(c[:3] == b"ID3" or c[:1] == b"\xff" for c in clips)
 
 
 class OwnMics:
@@ -178,9 +175,9 @@ class OwnMics:
     def __init__(self, *args):
         self.asked = []
 
-    def cut_lines(self, lines, index):
+    def cut_each(self, lines, index):
         self.asked.append(("lines", index))
-        return None, [(i * 2.5, i * 2.5 + 1.25) for i in range(len(lines))]
+        return [b"clip%d" % i for i in range(len(lines))]
 
     def cut(self, start, end, index):
         self.asked.append(("mix", index))
@@ -195,7 +192,10 @@ def test_a_craig_zip_is_corrected_line_by_line(tmp_path, monkeypatch):
     run(tmp_path, monkeypatch, gemini, "--audio", str(tmp_path / "craig-x.zip"), "--max-calls", "1")
     model, contents, system = gemini.sent[0]
     assert system == correct.SYSTEM_LINES and "Arabic prefixes" in system
-    assert "1 | 00:00:00.0-00:00:01.2 | Kael |" in contents[-1] and "2 | 00:00:02.5-00:00:03.7 | Arnok |" in contents[-1]
+    # each line, then its own clip: Gemini never finds a line by its time
+    assert contents[0].endswith("each followed by its own audio clip:") and "| Kael |" not in contents[0]
+    assert contents[1].startswith("1 | Kael | ") and contents[2].inline_data.data == b"clip0"
+    assert contents[3].startswith("2 | Arnok | ") and contents[4].inline_data.data == b"clip1"
     assert made[0].asked == [("lines", 0)] and load_json(out / "llm_progress.json", {})["mode"] == "lines"
 
     # one begun with everyone mixed is finished that way, so the two don't mix
@@ -218,3 +218,17 @@ def test_google_busy_once_is_tried_again(tmp_path, monkeypatch, capsys):
     out.joinpath("llm_progress.json").unlink()
     run(tmp_path, monkeypatch, Gemini([RuntimeError("bad answer"), []]), "--redo")
     assert waited == [30] and correct.windows_left(out) == 1
+
+
+def test_a_correction_that_is_another_lines_words_is_turned_away():
+    """Session 20's sample: Gemini lost its place after a long line and put lines' words a few lines late."""
+    window = ["ام درس يبصلك كده واضح ان البارتي بتاعتك كلها لحته كدة حوالين the camp fire اللي هما عاملينها وبيقعد",
+              "اه بص لهم كده هلمس نفسي واروح اقعد", "مشكلة حاضر حد اسمها", "انا هروح اتجيب تيزلارس ده فاهم",
+              "الارس بيطلع من شنطه جنبه كده يعني ازايص وبيديها لكم يعني"]
+    others = lambda own: [w for w in window if w != own]   # noqa: E731
+    assert borrowed("لحته كدة حوالين", "مشكلة حاضر حد اسمها", others("مشكلة حاضر حد اسمها"))
+    assert borrowed("ألمس نفسي", window[4], others(window[4]))
+    # real corrections: some words of the line itself, even when another line is a little alike
+    assert not borrowed("لو حد دخل مشغل قرآن هتعمله ايه", "لو حد دخل مشغل كورونا هتعمله بيه", window)
+    assert not borrowed("ايه بقى كده ترسيني", "ايه بقى كده نسمته", window + ["ترسيتني على طقطقة بقى افكار"])
+    assert not borrowed("I nod", "هي نضض", window)                     # rewritten whole, but no one else's

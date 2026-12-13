@@ -1,0 +1,28 @@
+{
+ "note": "scroll-of-witch-bolt",
+ "topic": "Item",
+ "title": "scroll of Witch Bolt",
+ "text": "A spell scroll containing the Witch Bolt spell, kept separate from the other items.",
+ "aliases": [
+  "which bolt"
+ ],
+ "kind": "scroll",
+ "got": "found",
+ "seen": [
+  {
+   "session": "EeZwrf8bdsTA",
+   "session_title": "Session 20 (2026-12-12)",
+   "at": 999.295,
+   "clock": "00:16:39",
+   "what": "Looted from the merchant's shop and placed in the inventory.",
+   "quote": "this should have a scroll of which bolt",
+   "looks": "This one was placed in a spot far away from the rest of the things, on the side by itself.",
+   "detail": 1,
+   "holder": "Arnok",
+   "got": "found"
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-13"
+}

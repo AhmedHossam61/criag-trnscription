@@ -1,0 +1,28 @@
+{
+ "note": "potion-of-flying",
+ "topic": "Item",
+ "title": "potion of flying",
+ "text": "A potion that grants the ability to fly, bought by Kael.",
+ "aliases": [
+  "potion the flying"
+ ],
+ "kind": "potion",
+ "got": "bought",
+ "seen": [
+  {
+   "session": "EeZwrf8bdsTA",
+   "session_title": "Session 20 (2026-12-12)",
+   "at": 16515.764,
+   "clock": "04:35:15",
+   "what": "Kael buys it for 300 gold after a persuasion check, making it out of stock.",
+   "quote": "أنا أكتر ممكن أخد الـpotion الـflying دوت.",
+   "looks": "",
+   "detail": 1,
+   "holder": "Kael",
+   "got": "bought"
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-13"
+}

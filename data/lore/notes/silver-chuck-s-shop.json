@@ -1,0 +1,36 @@
+{
+ "note": "silver-chuck-s-shop",
+ "topic": "Place",
+ "title": "Silver Chuck's shop",
+ "text": "A peculiar shop in the north of the village selling items made by Silver Chuck, including a cloak of invisibility.",
+ "aliases": [],
+ "kind": "shop",
+ "seen": [
+  {
+   "session": "EeZwrf8bdsTA",
+   "session_title": "Session 2026-12-12",
+   "at": 16193.909,
+   "clock": "04:29:53",
+   "what": "Kael visits this shop and is greeted by two identical-looking shopkeepers who offer him a cloak of invisibility made by Silver Chuck with a special discount.",
+   "quote": "محل تاني انت مش قادر تحدد هو WTF did you sell?",
+   "looks": "A shop filled with strange and mysterious inventory items where two identical-looking individuals greet customers.",
+   "detail": 2,
+   "been": true
+  },
+  {
+   "session": "notes-20",
+   "session_title": "Session 20",
+   "at": null,
+   "clock": "",
+   "notes": "Session 20",
+   "what": "The party saw a place that sells some really interesting items that Chuck made.",
+   "quote": "The party saw a place that sells some really interesting items that Chuck made.",
+   "looks": "",
+   "detail": 1,
+   "been": true
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-13"
+}

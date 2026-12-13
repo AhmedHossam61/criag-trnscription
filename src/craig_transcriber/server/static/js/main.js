@@ -258,9 +258,11 @@ async function refreshStatus() {
     if (!state.canStrong && $("#strong").checked) { $("#strong").checked = false; syncMode(); }
     $("#strong-pick").hidden = $("#mode").hidden || !state.canStrong;
     const canNumber = (s.can || []).includes("sessions"), canDelete = (s.can || []).includes("delete_sessions");
-    if (canNumber !== state.canNumber || canDelete !== state.canDelete) {
+    const canReset = (s.can || []).includes("reset_sessions");
+    if (canNumber !== state.canNumber || canDelete !== state.canDelete || canReset !== state.canReset) {
       state.canNumber = canNumber;
       state.canDelete = canDelete;
+      state.canReset = canReset;
       if (state.view.kind === "sessions") renderSessions();
     }
     if (canEdit !== state.canEdit) {

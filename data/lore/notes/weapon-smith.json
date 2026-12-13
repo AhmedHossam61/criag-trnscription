@@ -1,0 +1,24 @@
+{
+ "note": "weapon-smith",
+ "topic": "Place",
+ "title": "Weapon smith",
+ "text": "A weapons shop located in the northern part of the village.",
+ "aliases": [],
+ "kind": "shop",
+ "seen": [
+  {
+   "session": "EeZwrf8bdsTA",
+   "session_title": "Session 2026-12-12",
+   "at": 16193.909,
+   "clock": "04:29:53",
+   "what": "Mentioned as one of the standout shops in the northern area that the party could visit.",
+   "quote": "هما ما يبدو أن هو weapon smith",
+   "looks": "",
+   "detail": 1,
+   "been": false
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-13"
+}

@@ -175,6 +175,10 @@ def install(app: FastAPI, site: Site) -> None:
     @app.post("/api/rules/extract")
     def rules_extract(request: Request, req: ExtractRequest | None = None):
         require(request, "rules", "change the rules")
+        return _start_rules(req)
+
+    def _start_rules(req: ExtractRequest | None) -> dict:
+        """Read the sessions for rulings in the background: how many sessions and LLM calls first."""
         req = req or ExtractRequest()
         if rules.extraction.get("running"):
             raise HTTPException(409, "already finding rules in the sessions")
@@ -192,4 +196,4 @@ def install(app: FastAPI, site: Site) -> None:
     def rules_extract_status():
         return rules.extraction
 
-    site.keep(_after_change=_after_change, _reindex_soon=_reindex_soon, rules=rules)
+    site.keep(_after_change=_after_change, _reindex_soon=_reindex_soon, rules=rules, _start_rules=_start_rules)

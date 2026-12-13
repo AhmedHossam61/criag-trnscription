@@ -1,5 +1,6 @@
 import io
 import json
+import time
 
 import pytest
 from fastapi.testclient import TestClient
@@ -102,17 +103,49 @@ def test_a_sessions_notes_are_changed_and_a_session_deleted(client, archive):
     assert r["saved"] == "data/documents/sessions/Session 7.txt" and r["replaced"] == html
     assert not (root / html).exists() and (docs / ".deleted" / "sessions" / "Session 7.html").is_file()
 
-    # session 6: its recording and notes go, kept aside together
+    # session 6: what was found in it goes; its recording and notes stay
     assert client.put("/api/sessions/ABC123/number", json={"number": 6}).status_code == 200
+    lore = root / "data" / "lore"
+    moment = lambda s: {"session": s, "session_title": s, "at": 10.0, "clock": "00:00:10", "what": "x", "quote": "x"}  # noqa: E731
+    for folder in ("npcs", "found", "recaps"):
+        (lore / folder).mkdir(parents=True, exist_ok=True)
+    (lore / "npcs" / "lars.json").write_text(json.dumps(
+        {"npc": "lars", "id": "lars", "name": "Lars", "summary": "", "seen": [moment("ABC123")], "found": True}), encoding="utf-8")
+    (lore / "npcs" / "kai.json").write_text(json.dumps(
+        {"npc": "kai", "id": "kai", "name": "Kai", "summary": "", "seen": [moment("ABC123"), moment("XYZ")], "found": True}),
+        encoding="utf-8")
+    (lore / "found" / "ABC123.json").write_text("{}", encoding="utf-8")
+    (lore / "recaps" / "ABC123.json").write_text("{}", encoding="utf-8")
     r = client.post("/api/sessions/delete", json={"recordings": ["ABC123"], "notes": [path]}).json()
-    assert r["deleted"] == "Session 6" and "data/transcripts/ABC123" in r["moved"] and path in r["moved"]
-    assert not (root / "data" / "transcripts" / "ABC123").exists() and not (root / path).exists()
+    assert r["deleted"] == "Session 6" and r["pages_gone"] == {"npcs": 1, "places": 0, "items": 0}
+    assert set(r["moved"]) == {"data/lore/found/ABC123.json", "data/lore/recaps/ABC123.json"}
+    assert (root / "data" / "transcripts" / "ABC123" / "transcript.json").is_file() and (root / path).is_file()
+    assert not (lore / "npcs" / "lars.json").exists()                         # only this session had him
+    assert [s["session"] for s in json.loads((lore / "npcs" / "kai.json").read_text(encoding="utf-8"))["seen"]] == ["XYZ"]
     kept = root / r["kept"]
-    assert (kept / "data" / "transcripts" / "ABC123" / "transcript.json").is_file() and (kept / "deleted.json").is_file()
-    left = client.get("/api/sessions").json()["sessions"]
-    assert [s["number"] for s in left] == [7] and not any(d["kind"] == "transcript" for d in client.get("/api/documents").json()["documents"])
-    assert client.post("/api/sessions/delete", json={"recordings": ["ABC123"]}).status_code == 404
+    assert (kept / "pages-before" / "npcs" / "lars.json").is_file() and (kept / "data" / "lore" / "found" / "ABC123.json").is_file()
+    assert json.loads((kept / "deleted.json").read_text(encoding="utf-8"))["sessions"] == ["ABC123"]
+    assert 6 in [s["number"] for s in client.get("/api/sessions").json()["sessions"]]      # the session is still there
+    assert client.post("/api/sessions/delete", json={"recordings": ["NOPE"]}).status_code == 404
     assert client.post("/api/sessions/delete", json={}).status_code == 422
+
+
+def test_a_session_reset_takes_off_what_was_found_and_reads_it_again(client, archive):
+    root = archive.root
+    lore = root / "data" / "lore"
+    (lore / "npcs").mkdir(parents=True, exist_ok=True)
+    (lore / "npcs" / "lars.json").write_text(json.dumps(
+        {"npc": "lars", "id": "lars", "name": "Lars", "summary": "", "found": True,
+         "seen": [{"session": "ABC123", "session_title": "x", "at": 1.0, "clock": "00:00:01", "what": "x", "quote": "x"}]}),
+        encoding="utf-8")
+    r = client.post("/api/sessions/reset", json={"recordings": ["ABC123"]}).json()
+    assert r["pages_gone"]["npcs"] == 1 and r["reset"]["running"] and (root / r["kept"] / "deleted.json").is_file()
+    until = time.time() + 60
+    while (job := client.get("/api/sessions/reset").json())["running"] and time.time() < until:
+        time.sleep(0.2)
+    assert not job["running"] and (job["done"] or job["error"])          # each reading went in turn, for it alone
+    assert job["done"][:1] in (["the NPCs"], []) and "keys" not in r
+    assert client.post("/api/sessions/reset", json={"recordings": ["NOPE"]}).status_code == 404
 
 
 def test_the_stronger_model_writes_the_answer_when_asked(archive):
@@ -237,3 +270,14 @@ def test_the_library_asks_what_a_file_is_and_puts_it_where_that_goes(client, arc
     r = move("data/documents/copy.txt", 5)
     assert r["moved"] == "data/documents/sessions/Session 5.txt" and r["duplicate"] and not (docs / "copy.txt").exists()
     assert client.post("/api/documents/kind", json={"path": "config/party.toml", "kind": "lore"}).status_code == 404
+
+
+def test_a_sessions_days_are_shown_and_set_by_hand(client, archive):
+    v = client.get("/api/days").json()
+    assert "ABC123" in [s["id"] for s in v["sessions"]] and v["can_count"] and v["left"] >= 1
+    v = client.put("/api/days/ABC123", json={"days": 3}).json()
+    abc = next(s for s in v["sessions"] if s["id"] == "ABC123")
+    assert abc["days"] == 3 and abc["counted"] and abc["set"]
+    assert client.put("/api/days/ABC123", json={"days": 0}).status_code == 422
+    assert client.put("/api/days/NOPE", json={"days": 2}).status_code == 404
+    assert client.post("/api/days/find", json={"dry_run": True}).json()["started"] is False

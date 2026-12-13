@@ -1,0 +1,24 @@
+{
+ "npc": "merchant",
+ "id": "merchant",
+ "name": "merchant",
+ "aliases": [],
+ "summary": "A small-scale magic merchant running a tiny booth in a village, selling scrolls, paper, and incense, and holding a psychopathic view on the trolley problem.",
+ "details": "",
+ "seen": [
+  {
+   "session": "EeZwrf8bdsTA",
+   "session_title": "Session 2026-12-12",
+   "at": 141.183,
+   "clock": "00:02:21",
+   "what": "He is propositioned by Thalion and Arnok, reveals a deeply disturbing answer to a moral dilemma, gets robbed, knocked unconscious, dragged around in a bag, and eventually has his hands broken and tongue cut out before being left behind with a warning tattooed on his back.",
+   "quote": "hello adventure what are you buying what are you selling",
+   "looks": "An ordinary merchant standing behind a small kiosk-like desk counter.",
+   "detail": 1,
+   "who": "A small-scale magic merchant running a tiny booth in a village, selling scrolls, paper, and incense, and holding a psychopathic view on the trolley problem."
+  }
+ ],
+ "found": true,
+ "added": "2026-12-13",
+ "title": "NPC: merchant"
+}

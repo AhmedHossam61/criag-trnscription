@@ -13,8 +13,10 @@ async function renderSessions() {
   const box = $("#profile");
   loadSessions.reset();
   loadSettled.reset();
+  loadDays.reset();
+  loadReset.reset();
   let all;
-  try { [all] = await Promise.all([loadSessions(), loadParty().catch(() => null), loadNpcs().catch(() => null), loadLevels().catch(() => null), loadRecaps().catch(() => null), loadSettled().catch(() => null)]); }
+  try { [all] = await Promise.all([loadSessions(), loadParty().catch(() => null), loadNpcs().catch(() => null), loadLevels().catch(() => null), loadRecaps().catch(() => null), loadSettled().catch(() => null), loadDays().catch(() => null), loadReset().catch(() => null)]); }
   catch (e) { box.replaceChildren(el("div", { class: "profile-inner" }, el("div", { class: "error-box", role: "alert", text: e.message }))); return; }
   if (state.view.kind !== "sessions") return;
   renderPartyList();
@@ -32,6 +34,8 @@ async function renderSessions() {
         : "The campaign so far, newest first." })),
     el("p", { class: "library-note" + (was && was.classList.contains("error") ? " error" : ""), id: "library-note", role: "status", text: was ? was.textContent : "" }),
     settleWaiting(),
+    resetBar(),
+    daysBar(),
     entries.length ? el("ol", { class: "chronicle" }, newestFirst(entries).map((d) => el("li", {}, sessionCard(d, top))))
       : el("p", { class: "muted note", text: state.canEdit ? "No sessions yet. Transcribe a recording, then re-index in the Library." : "No sessions yet." })));
   refillSettled();
@@ -78,9 +82,12 @@ function sessionCard(d, top) {
       : state.canNumber && d.notes.length === 1 && d.notes[0].path.includes("/sessions/")
         ? el("button", { class: "btn", type: "button", onclick: () => card.replaceChildren(notesForm(d.notes[0], top, () => card.replaceWith(sessionCard(d, top)))) },
           "Edit details") : null,
-    state.canDelete ? confirmButton(el("button", { class: "btn session-delete", type: "button", text: "Delete session",
-      title: "Take it off the site, with its recordings, notes, recap, settled facts and rulings (kept in data\\.deleted\\sessions)" }),
-      "Delete it and all it holds?", () => deleteSession(d)) : null);
+    state.canReset ? confirmButton(el("button", { class: "btn", type: "button", text: "Reset",
+      title: "Delete what was found in it, then have the AI read it again from the start: its NPCs, places, items, links, days, rulings and recap (what was there is kept in data\\.deleted\\sessions)" }),
+      "Delete what was found and read it again?", () => resetSession(d)) : null,
+    state.canDelete ? confirmButton(el("button", { class: "btn session-delete", type: "button", text: "Delete what was found",
+      title: "Take off the NPCs, places, items and links found in it, its recap, settled facts and rulings; its recordings and notes stay (kept in data\\.deleted\\sessions)" }),
+      "Delete all that was found in it?", () => deleteSession(d)) : null);
   // notes with no recording, more than one file saying it's this session: one of them may be another
   const clash = d.kind === "notes" && d.notes.length > 1;
   const rows = [
@@ -93,6 +100,7 @@ function sessionCard(d, top) {
     table.length ? el("div", { class: "session-row" }, el("span", { class: "meet-label", text: "At the table" }), el("div", { class: "seats" }, table)) : null,
     named.length ? el("div", { class: "session-row" }, el("span", { class: "meet-label", text: "Comes up" }), comesUp(named)) : null,
     sessionRecap(d),
+    sessionDays(d),
     sessionLevels(d),
     d.rulings ? el("div", { class: "session-row" }, el("span", { class: "meet-label", text: "Rulings" }),
       el("a", { href: "#rules/sessions", onclick: () => { state.nextRuleSession = d.session; } }, plural(d.rulings, "ruling"))) : null,
@@ -382,17 +390,64 @@ function notesEditor(n, key, cancel) {
   return form;
 }
 
-// A session taken off with all it holds; the server keeps it in data\.deleted\sessions.
+// What was found in a session taken off, the session staying; the server keeps it in data\.deleted\sessions.
 async function deleteSession(d) {
   const parts = d.parts || [d];
   try {
     const r = await api("/api/sessions/delete", jsonBody("POST", {
       recordings: parts.filter((x) => x.kind === "recording").map((x) => x.session),
       notes: d.notes.filter((n) => n.path.includes("/sessions/")).map((n) => n.path) }));
-    setNote(`Deleted ${r.deleted}: ${plural(r.moved.length, "file")} kept in ${r.kept.replace(/\//g, "\\")}, to bring back by hand.`);
+    const g = r.pages_gone, pages = [plural(g.npcs, "NPC"), plural(g.places, "place"), plural(g.items, "item")].join(", ");
+    setNote(`Deleted what was found in ${r.deleted} (its recordings and notes stay): its moments on the pages, and ${pages} only it had. `
+      + `It's kept in ${r.kept.replace(/\//g, "\\")}, to bring back by hand; reading the session again finds it all anew.`);
+
     loadRecaps.reset(); loadRules.reset(); loadRuleSessions.reset(); loadFocusOptions.reset();
     filesChanged();
   } catch (e) { setNote(`Not deleted: ${e.message}`, true); }
+}
+
+// A session reset: what was found in it taken off (as a delete), then read again in the background,
+// one reading after another; the bar at the top says which, and the page redraws when it's done.
+const loadReset = once(async () => (state.reset = await api("/api/sessions/reset")));
+
+async function resetSession(d) {
+  const parts = d.parts || [d];
+  try {
+    const r = await api("/api/sessions/reset", jsonBody("POST", {
+      recordings: parts.filter((x) => x.kind === "recording").map((x) => x.session),
+      notes: d.notes.filter((n) => n.path.includes("/sessions/")).map((n) => n.path) }));
+    setNote(`Resetting ${r.deleted}: what was found in it is taken off (kept in ${r.kept.replace(/\//g, "\\")}), and the AI reads it again now.`);
+    state.reset = r.reset;
+    loadRecaps.reset(); loadRules.reset(); loadRuleSessions.reset(); loadFocusOptions.reset();
+    filesChanged();
+  } catch (e) { setNote(`Not reset: ${e.message}`, true); }
+}
+
+let resetPoll = null;     // one look at a time, however often the page is drawn
+
+function resetBar() {
+  const R = state.reset;
+  if (!R || !R.running) return null;
+  clearTimeout(resetPoll);
+  resetPoll = setTimeout(() => state.view.kind === "sessions" && refreshReset(), 4000);
+  return el("div", { class: "days-bar", id: "reset-bar", role: "status" },
+    el("span", { text: `Reading ${R.title} again${R.step ? `: ${R.step}…` : "…"}` }),
+    R.done.length ? el("span", { class: "muted small", text: `Done: ${R.done.join(", ")}.` }) : null);
+}
+
+async function refreshReset() {
+  loadReset.reset();
+  try { await loadReset(); } catch { return; }
+  if (state.view.kind !== "sessions") return;
+  const R = state.reset;
+  if (!R.running) {
+    setNote(R.error ? `${R.title} wasn't read again all the way: ${R.error}` : `${R.title} is read again: ${R.done.join(", ")}.`, !!R.error);
+    loadRecaps.reset(); loadRules.reset(); loadRuleSessions.reset(); loadNpcs.reset();
+    filesChanged();
+    return;
+  }
+  const bar = $("#reset-bar"), now = resetBar();
+  if (bar && now) bar.replaceWith(now);
 }
 
 // A session's notes file given another number or day: it's renamed for it ("Session 5 - 2026-06-20.pdf"),
@@ -497,4 +552,101 @@ function sessionForm(d, top, cancel) {
   form.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); cancel(); } });
   requestAnimationFrame(() => (d.number ? name : number).focus());
   return form;
+}
+
+/* -------------------------------------------------------------------- days */
+
+// The days the story covers (rag/days.py): how many each session is played on, and the story's
+// day it reaches, counted from the first session.
+const loadDays = once(async () => (state.days = await api("/api/days")));
+
+function daysOf(d) {
+  const keys = new Set((d.parts || [d]).map(sessionKey));
+  return state.days ? state.days.sessions.filter((s) => keys.has(s.id)) : [];
+}
+
+const dayRange = (first, last) => (first === last ? `day ${first}` : `days ${first}–${last}`);
+
+// Above the list: the day the story is on, and counting the sessions not counted yet.
+function daysBar() {
+  const D = state.days;
+  if (!D || !D.sessions.length) return null;
+  const x = D.status || {};
+  const parts = [el("span", { text: D.sessions.some((s) => s.counted)
+    ? `The story is on ${D.about ? "about " : ""}day ${D.day}.` : "The days the story covers haven't been counted yet." })];
+  if (x.running) {
+    parts.push(el("span", { class: "muted small", text: `Counting the days… ${x.calls_done || 0} of ${plural(x.calls || 0, "AI call")}${x.session ? `, in ${x.session}` : ""}` }));
+    setTimeout(() => state.view.kind === "sessions" && refreshDays(), 4000);
+  } else {
+    if (x.error) parts.push(el("span", { class: "small error", text: x.error }));
+    if (D.can_count && D.left) {
+      const go = el("button", { class: "btn", type: "button" }, `Count the days in ${plural(D.left, "session")}`);
+      go.addEventListener("click", async () => {
+        go.disabled = true;
+        try {
+          const r = await api("/api/days/find", jsonBody("POST", {}));
+          setNote(r.started ? `Counting the days: ${plural(r.calls, "AI call")} for ${plural(r.sessions, "session")}.` : "Nothing left to count.");
+          refreshDays();
+        } catch (e) { go.disabled = false; setNote(`Not counted: ${e.message}`, true); }
+      });
+      parts.push(go);
+    }
+  }
+  return el("div", { class: "days-bar", id: "days-bar" }, ...parts);
+}
+
+async function refreshDays() {
+  const was = state.days && state.days.status && state.days.status.running;
+  loadDays.reset();
+  try { await loadDays(); } catch { return; }
+  if (state.view.kind !== "sessions") return;
+  if (was && !state.days.status.running) { renderSessions(); return; }     // done: every card has its days
+  const bar = $("#days-bar"), now = daysBar();
+  if (bar && now) bar.replaceWith(now);
+}
+
+// A card's days: how many, which of the story's, and each moment the day changes.
+function sessionDays(d) {
+  const mine = daysOf(d);
+  if (!mine.length) return null;
+  const counted = mine.every((s) => s.counted), can = state.days.can_count && mine.length === 1;
+  if (!counted && !state.days.can_count) return null;
+  const first = mine[0].first, last = mine[mine.length - 1].last, about = mine[0].about ? "about " : "";
+  const moments = mine.flatMap((s) => s.moments);
+  const row = el("div", { class: "session-row" }, el("span", { class: "meet-label", text: "Days" }));
+  const text = counted ? `${plural(last - first + 1, "day")}: ${about}${dayRange(first, last)} of the story` : "Not counted yet";
+  row.append(el("p", { class: "session-npcs", text: text + (mine.some((s) => s.set) ? ` (set by hand${mine[0].set_by ? `, ${mine[0].set_by}` : ""})` : "") }));
+  // its days counted again by the AI, this session alone, every part of it (a count set by hand stays)
+  const again = state.days.can_count ? el("button", { class: "inline-btn", type: "button",
+    title: "Have the AI count this session's days again from the start" }, counted ? "Count again" : "Count it") : null;
+  if (again) again.addEventListener("click", async () => {
+    again.disabled = true;
+    try {
+      const r = await api("/api/days/find", jsonBody("POST", { sessions: mine.map((s) => s.id), redo: true }));
+      setNote(r.started ? `Counting the days in ${d.number ? `Session ${d.number}` : mine[0].title} again.` : "Nothing in it to count.");
+      refreshDays();
+    } catch (e) { again.disabled = false; setNote(`Not counted: ${e.message}`, true); }
+  });
+  if (can) {
+    const s = mine[0];
+    const num = el("input", { type: "number", min: 1, max: 365, step: 1, inputmode: "numeric", class: "days-input",
+      value: s.days || "", "aria-label": "Days this session is played on" });
+    const save = async (days) => {
+      try { state.days = await api(`/api/days/${encodeURIComponent(s.id)}`, jsonBody("PUT", { days })); litSession = sessionKey(d); renderSessions(); }
+      catch (e) { setNote(`Not saved: ${e.message}`, true); }
+    };
+    row.append(el("form", { class: "days-set", onsubmit: (e) => { e.preventDefault(); if (num.value) save(Number(num.value)); } },
+      num, el("button", { class: "inline-btn", type: "submit" }, "Set by hand"),
+      s.set ? el("button", { class: "inline-btn", type: "button", onclick: () => save(null) }, "As the AI counted") : null,
+      again));
+  } else if (again) {
+    row.append(el("div", { class: "days-set" }, again));
+  }
+  if (moments.length) {
+    row.append(el("details", { class: "day-moments" }, el("summary", { text: plural(moments.length, "new day") }),
+      el("ul", {}, moments.map((m) => el("li", { dir: "auto" },
+        el("span", { class: "muted small", text: m.clock || "notes" }), ` ${m.what}`,
+        m.days > 1 ? el("strong", { text: ` (${m.days} days)` }) : null)))));
+  }
+  return row;
 }
