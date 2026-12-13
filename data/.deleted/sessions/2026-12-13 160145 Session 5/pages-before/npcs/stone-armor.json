@@ -1,0 +1,39 @@
+{
+ "npc": "stone-armor",
+ "id": "stone-armor",
+ "name": "Stone Armor",
+ "aliases": [
+  "living armor"
+ ],
+ "summary": "A stone statue of a heavily armoured figure that guarded the stone sphere on the platform under the crypt. It woke when the party set the five coloured stones, spoke to them and fought them, and crumbled to dust when beaten. The recap of that session calls it the first Warden.",
+ "details": "",
+ "seen": [
+  {
+   "session": "2026-06-29",
+   "session_title": "Session 2026-06-29",
+   "at": 4405.0,
+   "clock": "01:13:25",
+   "what": "It awakens, speaks to the party, and engages them in combat, eventually taking damage from Arnok and Kael.",
+   "quote": "الليفينج أرمور ... تمثال الصخري بتاع الفارس",
+   "looks": "A stone statue of a heavily armored figure, holding its hand under the sphere.",
+   "detail": 2,
+   "who": ""
+  },
+  {
+   "session": "2026-06-29",
+   "session_title": "Session 2026-06-29",
+   "at": 5963.0,
+   "clock": "01:39:23",
+   "what": "It was attacked and defeated by the party, crumbling to dust.",
+   "quote": "هو مجرد armor صخري بيتحرك بنوع من الأنواع الماجيك",
+   "looks": "Stone armor or a stone statue that crumbles to dust when defeated.",
+   "detail": 2,
+   "who": ""
+  }
+ ],
+ "by": "Ahmed",
+ "added": "2026-12-04",
+ "edited_by": "Ahmed",
+ "edited": "2026-12-04",
+ "title": "NPC: Stone Armor"
+}

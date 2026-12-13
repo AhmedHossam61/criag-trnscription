@@ -13,7 +13,8 @@ from conftest import FakeEmbedder, FakeLLM, FakeReranker
 
 @pytest.fixture
 def client(archive):
-    engine = RagEngine(archive, embedder=FakeEmbedder(), reranker=FakeReranker(), llm=FakeLLM())
+    # a story model of its own too: the recaps and the days read with it, never a real key's
+    engine = RagEngine(archive, embedder=FakeEmbedder(), reranker=FakeReranker(), llm=FakeLLM(), story_llm=FakeLLM())
     engine.reindex(progress=lambda _: None)
     with TestClient(create_app(engine, warm_up=False)) as c:
         yield c

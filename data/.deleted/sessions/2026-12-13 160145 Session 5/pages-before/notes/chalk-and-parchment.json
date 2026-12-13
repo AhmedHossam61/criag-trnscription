@@ -1,0 +1,28 @@
+{
+ "note": "chalk-and-parchment",
+ "topic": "Item",
+ "title": "chalk and parchment",
+ "text": "Writing materials used for drawing and mapping.",
+ "aliases": [
+  "chalk و parchment"
+ ],
+ "kind": "tool",
+ "got": "",
+ "seen": [
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 19, part 1 (2026-11-21)",
+   "at": 1682.239,
+   "clock": "00:28:02",
+   "what": "Vaelor and Thalion mention having them.",
+   "quote": "انا معايا chalk ومعايا parchment بس",
+   "looks": "",
+   "detail": 1,
+   "holder": "Thalion",
+   "got": ""
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-05"
+}

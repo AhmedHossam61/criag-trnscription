@@ -1,0 +1,24 @@
+{
+ "note": "jenkins-s-pendant",
+ "topic": "Item",
+ "title": "Jenkins's pendant",
+ "text": "A necklace pendant that belonged to the old man Jenkins, carried by the party to identify themselves and help find his missing son Malachar.",
+ "aliases": [],
+ "kind": "pendant",
+ "seen": [
+  {
+   "session": "undated-session",
+   "session_title": "Session 12",
+   "at": 4765.183,
+   "clock": "01:19:25",
+   "what": "Vaelor presents the pendant to Captain Aurelias to prove they met his father, and Aurelias quickly snatches it from his hand.",
+   "quote": "هطلع السلسلة للدهلي العجوز جينكنز وأقدمها لي",
+   "looks": "",
+   "detail": 1,
+   "holder": "Aurelias"
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-04"
+}

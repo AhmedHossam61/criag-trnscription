@@ -1,0 +1,26 @@
+{
+ "note": "bag-of-holding",
+ "topic": "Item",
+ "title": "Bag of Holding",
+ "text": "A magical bag with an interior space considerably larger than its outside dimensions, used by Thalion to try and store things.",
+ "aliases": [],
+ "kind": "wondrous item",
+ "got": "",
+ "seen": [
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 19, part 1 (2026-11-21)",
+   "at": 15611.083,
+   "clock": "04:20:11",
+   "what": "Thalion mentions wanting to put the flying shard into the Bag of Holding.",
+   "quote": "انا حرفيا عايز اخد البتاع احطها في الBag of Holding ونشوف قوتها هيحصل فيها ايه",
+   "looks": "",
+   "detail": 0,
+   "holder": "Thalion",
+   "got": ""
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-05"
+}

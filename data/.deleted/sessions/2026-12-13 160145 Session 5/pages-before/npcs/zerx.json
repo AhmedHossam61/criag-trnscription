@@ -1,0 +1,26 @@
+{
+ "npc": "zerx",
+ "id": "zerx",
+ "name": "Zerx",
+ "aliases": [
+  "زيركس"
+ ],
+ "summary": "The second-in-command under Kai in the Silver Hills / Silver Dagger organization.",
+ "details": "",
+ "seen": [
+  {
+   "session": "EeZwrf8bdsTA",
+   "session_title": "Session 2026-12-12",
+   "at": 9232.464,
+   "clock": "02:33:52",
+   "what": "Mentioned by Lars as the second-in-command and someone who holds great authority, alongside the fact that very few people have earned the right to meet Kai directly.",
+   "quote": "مع حد زي زيركس",
+   "looks": "",
+   "detail": 1,
+   "who": "The second-in-command under Kai in the Silver Hills / Silver Dagger organization."
+  }
+ ],
+ "found": true,
+ "added": "2026-12-13",
+ "title": "NPC: Zerx"
+}

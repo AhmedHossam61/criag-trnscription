@@ -1,0 +1,37 @@
+{
+ "note": "rope",
+ "topic": "Item",
+ "title": "rope",
+ "text": "A rope used by the party to test the magical barrier doorways and tie to characters.",
+ "aliases": [
+  "روب"
+ ],
+ "kind": "item",
+ "seen": [
+  {
+   "session": "2026-06-27",
+   "session_title": "Session 2026-06-27",
+   "at": 26394.2,
+   "clock": "07:19:54",
+   "what": "The party discusses using ropes, tying them to characters and items, and throwing them into the doorways to test if they can pull them back out.",
+   "quote": "كلكم معكم روب فعلا؟",
+   "looks": "long rope",
+   "detail": 1,
+   "holder": "the party"
+  },
+  {
+   "session": "2026-06-27",
+   "session_title": "Session 2026-06-27",
+   "at": 29163.0,
+   "clock": "08:06:03",
+   "what": "The party discusses how many ropes they have, ties them to members like Hasaneen and Vaelor, and uses them to try to navigate the connected rooms.",
+   "quote": "هتربط. لا لا يا سايب. سيمبل انسر لا. هتحتاج روب لكل واحد.",
+   "looks": "long rope",
+   "detail": 1,
+   "holder": "the party"
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-04"
+}

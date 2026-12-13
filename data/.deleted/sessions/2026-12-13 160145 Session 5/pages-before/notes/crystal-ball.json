@@ -1,0 +1,26 @@
+{
+ "note": "crystal-ball",
+ "topic": "Item",
+ "title": "crystal ball",
+ "text": "A crystal sphere used for divination or spellcasting.",
+ "aliases": [],
+ "kind": "wondrous item",
+ "got": "found",
+ "seen": [
+  {
+   "session": "EeZwrf8bdsTA",
+   "session_title": "Session 20 (2026-12-12)",
+   "at": 1070.243,
+   "clock": "00:17:50",
+   "what": "Taken from the merchant's shop during the loot.",
+   "quote": "there is a crystal ball",
+   "looks": "A regular glass sphere / crystal ball.",
+   "detail": 1,
+   "holder": "Arnok",
+   "got": "found"
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-13"
+}

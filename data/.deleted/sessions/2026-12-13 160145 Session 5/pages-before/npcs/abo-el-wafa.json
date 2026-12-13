@@ -1,0 +1,60 @@
+{
+ "npc": "abo-el-wafa",
+ "id": "abo-el-wafa",
+ "name": "Abo-el Wafa",
+ "aliases": [
+  "أبو الوفا"
+ ],
+ "summary": "The front desk man and assistant who works for Hareedy at his shop.",
+ "details": "",
+ "seen": [
+  {
+   "session": "notes-3",
+   "session_title": "Session 3",
+   "at": null,
+   "clock": "",
+   "notes": "Session 3",
+   "what": "He meets Zhema and Riven, tells them Hareedy is traveling and will be back tomorrow, closes the shop, and the next day instantly faints when he sees Arnok before being woken up.",
+   "quote": "Zhema and Riven met a small skinny boy named Abo El-Wafaa",
+   "looks": "small skinny boy",
+   "detail": 2,
+   "who": "A small skinny boy who works as a front desk man for Hareedy at his large shop in Danafor."
+  },
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 19, part 1 (2026-11-21)",
+   "at": 7050.449,
+   "clock": "01:57:30",
+   "what": "He helps customers, greets the party, and inspects Arnok's diamond.",
+   "quote": "أهلاً بيكوا عاملين إيه؟",
+   "looks": "Described as a thin assistant sitting at the front.",
+   "detail": 1,
+   "who": "The front desk man and assistant who works for Hareedy at his shop."
+  },
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 19, part 1 (2026-11-21)",
+   "at": 8984.464,
+   "clock": "02:29:44",
+   "what": "Kael asks if he knows anything about the contracts.",
+   "quote": "طيب أبو الوفا هيعرف يقول لي أي حاجة عن الـ contracts ولا بلح؟",
+   "looks": "",
+   "detail": 0,
+   "who": "The front desk man who works for Hareedy."
+  },
+  {
+   "session": "EeZwrf8bdsTA",
+   "session_title": "Session 2026-12-12",
+   "at": 4083.403,
+   "clock": "01:08:03",
+   "what": "He takes the bag of money from Hareedy, goes inside the shop, and brings back the diamonds for Kael.",
+   "quote": "أنتم شايفين المعلم هريدي و أبو الوفا واقفين",
+   "looks": "",
+   "detail": 1,
+   "who": "The front desk man who works for Hareedy."
+  }
+ ],
+ "found": true,
+ "added": "2026-12-05",
+ "title": "NPC: Abo-el Wafa"
+}

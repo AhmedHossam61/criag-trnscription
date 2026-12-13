@@ -2,22 +2,21 @@
  "npc": "silver-chuck",
  "id": "silver-chuck",
  "name": "Silver Chuck",
- "aliases": [
-  "سيلفر تشك"
- ],
- "summary": "The brilliant master architect and mastermind behind the Silver Drop's operations, described as a crazy inventor working in his lab.",
+ "aliases": [],
+ "summary": "A crafter called crazy who stays in his lab making things.",
  "details": "",
  "seen": [
   {
    "session": "EeZwrf8bdsTA",
-   "session_title": "Session 2026-12-12",
-   "at": 14351.979,
-   "clock": "03:59:11",
-   "what": "Mentioned as the mastermind who designs items like the cloak of invisibility for his shop, though he is considered crazy and obsessed with his research.",
-   "quote": "سيلفر تشك",
-   "looks": "Described as crazy, working with his hands, and spinning his fingers in a mad scientist manner.",
-   "detail": 2,
-   "who": "The brilliant master architect and mastermind behind the Silver Drop's operations, described as a crazy inventor working in his lab."
+   "session_title": "Session 20 (2026-12-12)",
+   "at": null,
+   "clock": "",
+   "notes": "Session 20",
+   "what": "Mentioned for the interesting items he makes that are sold in a shop the party saw.",
+   "quote": "Silver Chuck is the one called crazy. He stays in his lab making things.",
+   "looks": "",
+   "detail": 1,
+   "who": "A crafter called crazy who stays in his lab making things."
   }
  ],
  "found": true,

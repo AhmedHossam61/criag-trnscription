@@ -1,0 +1,26 @@
+{
+ "note": "inkwell-quill-and-papers",
+ "topic": "Item",
+ "title": "inkwell, quill, and papers",
+ "text": "An inkwell with dried ink, a feather quill, and a bundle of tied-up papers with writing on them, found in the small bag.",
+ "aliases": [
+  "قنينه حبر"
+ ],
+ "kind": "book and documents",
+ "seen": [
+  {
+   "session": "undated-session",
+   "session_title": "Session 12",
+   "at": 11129.303,
+   "clock": "03:05:29",
+   "what": "The party finds them in the smaller wrapped bag hidden under the floor and decides to take them with them.",
+   "quote": "قنينه حبر الحبر اللي فيها ناشف و قلم اللي هو بتاع الريشه ده و شوية ورق مربوط في بعضه ومكتوب فيه كلام",
+   "looks": "An ink bottle with dried ink, a feather pen, and a bundle of tied-up papers with writing.",
+   "detail": 2,
+   "holder": "the party"
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-04"
+}

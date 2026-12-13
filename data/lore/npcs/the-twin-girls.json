@@ -1,0 +1,36 @@
+{
+ "npc": "the-twin-girls",
+ "id": "the-twin-girls",
+ "name": "The twin girls",
+ "aliases": [],
+ "summary": "The twin daughters of the woman who hosted the shard, born with golden glowing eyes and strange features.",
+ "details": "",
+ "seen": [
+  {
+   "session": "notes-5",
+   "session_title": "Session 5",
+   "at": null,
+   "clock": "",
+   "notes": "Session 5",
+   "what": "Their birth brought a mysterious curse that caused members of the von Asteria family to die suddenly without cause, leading to the family's downfall and exile.",
+   "quote": "البنت دي اتجوزت و بعد مولدت توأم بنتين النور بينور ف عنيهم و العيلة استغربت فشخ البنات ملامحهم غريبة و دهبية",
+   "looks": "البنات ملامحهم غريبة و دهبية و تجذب اي حد فيهم و النور بينور ف عنيهم",
+   "detail": 2,
+   "who": "The twin daughters of the woman who hosted the shard, born with golden glowing eyes and strange features."
+  },
+  {
+   "session": "EeZwrf8bdsTA",
+   "session_title": "Session 20 (2026-12-12)",
+   "at": 16233.403,
+   "clock": "04:30:33",
+   "what": "They greet Kael and try to sell him inventory items, including a cloak of invisibility crafted by Silver Chuck.",
+   "quote": "اتنين شكلهم شبه بعض",
+   "looks": "Two people who look alike.",
+   "detail": 1,
+   "who": "Two identical individuals running a shop in the northern part of the village selling items made by Silver Chuck."
+  }
+ ],
+ "found": true,
+ "added": "2026-12-13",
+ "title": "NPC: The twin girls"
+}

@@ -1,0 +1,28 @@
+{
+ "note": "scroll-of-conjure-elemental",
+ "topic": "Item",
+ "title": "scroll of Conjure Elemental",
+ "text": "A magical scroll carrying the spell conjure element, found by Arnok in a leftover campsite.",
+ "aliases": [
+  "scroll of conjure element"
+ ],
+ "kind": "scroll",
+ "got": "found",
+ "seen": [
+  {
+   "session": "EeZwrf8bdsTA",
+   "session_title": "Session 20 (2026-12-12)",
+   "at": 5536.823,
+   "clock": "01:32:16",
+   "what": "Arnok searches the leftover camp and finds it.",
+   "quote": "scroll of conjure element",
+   "looks": "This scroll carries the written form of the spell conjure elements inscribed in the mystic",
+   "detail": 2,
+   "holder": "Arnok",
+   "got": "found"
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-13"
+}

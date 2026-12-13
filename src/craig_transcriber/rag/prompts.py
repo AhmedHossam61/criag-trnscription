@@ -430,6 +430,12 @@ the breakfast or the setting off after it. A morning counts on its own only when
 no night before it is told, in this part or in what was counted already (the \
 session opens on a new morning, say).
 
+A day ends only in the Dungeon Master's telling of the game, and the quote is \
+the DM's own words from that line. The table's real evening is not the party's \
+day: "let's call it a day", "good night", "we'll stop here", "see you next week" \
+end the session, not the game's day, even when the DM says them; and a time of \
+day the DM gives ("it's around noon now") is the same day going on.
+
 Count only the game's days: leave out the players' own real days ("see you \
 tomorrow", "I have work tomorrow"), a short rest, a rest that doesn't take them \
 to another day, days only talked about (a backstory, a plan, "in two days we'll \

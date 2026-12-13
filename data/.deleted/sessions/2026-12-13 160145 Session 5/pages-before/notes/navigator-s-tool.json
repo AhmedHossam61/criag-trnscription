@@ -1,0 +1,26 @@
+{
+ "note": "navigator-s-tool",
+ "topic": "Item",
+ "title": "navigator's tool",
+ "text": "A tool used for navigating and following maps.",
+ "aliases": [],
+ "kind": "tool",
+ "got": "",
+ "seen": [
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 19, part 1 (2026-11-21)",
+   "at": 100.783,
+   "clock": "00:01:40",
+   "what": "Thalion mentions having it, and they discuss checking for proficiency with it.",
+   "quote": "لا نسيت أقولك إن أنا معايا navigator's tool يعني برضه.",
+   "looks": "",
+   "detail": 0,
+   "holder": "Thalion",
+   "got": ""
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-05"
+}

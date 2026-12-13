@@ -1,0 +1,26 @@
+{
+ "note": "book-on-dragons",
+ "topic": "Item",
+ "title": "book on dragons",
+ "text": "A book about dragons written by humans that speaks about dragons as impartially as possible.",
+ "aliases": [],
+ "kind": "book",
+ "got": "found",
+ "seen": [
+  {
+   "session": "QSNx84W0HKep",
+   "session_title": "Session 19 (2026-12-05)",
+   "at": 10664.184,
+   "clock": "02:57:44",
+   "what": "Placcido goes to a distant shelf, picks up the book, and hands it to Kael.",
+   "quote": "وبيجيب كتاب كده وبيديهولك ده ده اكتر كتاب انا لقيته بيتكلم عن الموضوع ده بشكل قدر الامكان ما فيهوش تحاوز",
+   "looks": "Written by humans with the author's name in a strange language.",
+   "detail": 2,
+   "holder": "Kael",
+   "got": "found"
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-07"
+}

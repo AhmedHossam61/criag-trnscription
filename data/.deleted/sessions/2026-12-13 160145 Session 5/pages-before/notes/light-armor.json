@@ -1,0 +1,24 @@
+{
+ "note": "light-armor",
+ "topic": "Item",
+ "title": "light armor",
+ "text": "An armor piece belonging to the Battle Master, stored in his hidden armory.",
+ "aliases": [],
+ "kind": "armour",
+ "seen": [
+  {
+   "session": "5oTKajQzwGEm",
+   "session_title": "Session 2026-10-24",
+   "at": 7026.443,
+   "clock": "01:57:06",
+   "what": "Thalion takes it and puts it into his bag of holding.",
+   "quote": "تاني حاجة خدها الlight light armor",
+   "looks": "",
+   "detail": 1,
+   "holder": "Thalion"
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-04"
+}

@@ -2,8 +2,8 @@
  "session": "2026-06-27",
  "transcript_sha256": "aaf77d81a4acfd4a9d6aa09ee7b7681ad275eef348935cfb67019b6ff19b4cca",
  "batch_words": 6000,
- "batches_done": 2,
+ "batches_done": 8,
  "batches_total": 8,
- "model": "gemini-flash-lite-latest (1862 calls left today)",
- "extracted": "2026-12-13 15:47"
+ "model": "gemini-flash-latest (1479 calls left today)",
+ "extracted": "2026-12-13 16:11"
 }

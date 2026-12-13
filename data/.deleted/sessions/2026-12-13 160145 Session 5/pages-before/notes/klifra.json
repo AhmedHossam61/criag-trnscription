@@ -1,0 +1,162 @@
+{
+ "note": "klifra",
+ "topic": "Place",
+ "title": "Klifra",
+ "text": "The first village where the party started their adventure.",
+ "aliases": [
+  "كليفرا",
+  "كليفره",
+  "جايدي",
+  "Kalifra"
+ ],
+ "kind": "village",
+ "seen": [
+  {
+   "session": "notes-2",
+   "session_title": "Session 2",
+   "at": null,
+   "clock": "",
+   "notes": "Session 2",
+   "what": "Arnok slept near a well, a man was pushed down and threatened to report them to the mayor, Ge'eady sneaked out to warn the party that guards are searching for them and that an orc lord is deep in the woods, and the party rented horses here to leave for Danafor.",
+   "quote": "The party had a peaceful night in the inn after beating the orc camp, while Arnok slept near a well in the village of Village of Kalifra.",
+   "looks": "A village with an inn, a well, and woods nearby.",
+   "detail": 2,
+   "been": true
+  },
+  {
+   "session": "notes-3",
+   "session_title": "Session 3",
+   "at": null,
+   "clock": "",
+   "notes": "Session 3",
+   "what": "Mentioned as the home of Hareedy's friend who was recently executed, prompting Hareedy's bad mood.",
+   "quote": "one of his friends in Kalifra was excuted",
+   "looks": "",
+   "detail": 1,
+   "been": false
+  },
+  {
+   "session": "undated-session",
+   "session_title": "Session undated-session",
+   "at": 2659.239,
+   "clock": "00:44:19",
+   "been": true,
+   "what": "The Dungeon Master shifts the scene here to 7 AM, where Thalion wakes up and goes down to the tavern.",
+   "quote": "أنا هشيفت السين على كليفرا"
+  },
+  {
+   "session": "undated-session",
+   "session_title": "Session undated-session",
+   "at": 2902.399,
+   "clock": "00:48:22",
+   "been": true,
+   "what": "Thalion and Arnok discuss renting the second floor of a house in the village, and a masked card dealer is hanging out at the tavern.",
+   "quote": "قرية صغيرة زي كليفره"
+  },
+  {
+   "session": "undated-session",
+   "session_title": "Session undated-session",
+   "at": 15657.023,
+   "clock": "04:20:57",
+   "been": true,
+   "what": "Thalion meets Lafayette at the village gate, and they go to the tavern for an evening together.",
+   "quote": "في قرية كليفره"
+  },
+  {
+   "session": "2026-06-27",
+   "session_title": "Session 2026-06-27",
+   "at": 3.0,
+   "clock": "00:00:03",
+   "been": false,
+   "what": "Mentioned in the campaign glossary and backstory.",
+   "quote": "Klifra"
+  },
+  {
+   "session": "AqliOggnsXbo",
+   "session_title": "Session 2026-08-29",
+   "at": 2098.023,
+   "clock": "00:34:58",
+   "been": true,
+   "what": "Thalion wakes up with a hangover in a room here, talks with Lafayette, and orders breakfast.",
+   "quote": "في قرية كليفره"
+  },
+  {
+   "session": "AqliOggnsXbo",
+   "session_title": "Session 2026-08-29",
+   "at": 3829.523,
+   "clock": "01:03:49",
+   "been": true,
+   "what": "Thalion walks into the tavern here and finds an empty room with a mysterious letter left for him.",
+   "quote": "رايتي انت داخل على جايدي تاورن بتاعه... and actually the tavern is actually empty"
+  },
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 19, part 1 (2026-11-21)",
+   "at": 184.199,
+   "clock": "00:03:04",
+   "what": "Mentioned as being close to Solenia.",
+   "quote": "Solenya جنب القرية بتاعتي",
+   "looks": "",
+   "detail": 0,
+   "been": false
+  },
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 19, part 1 (2026-11-21)",
+   "at": 4810.084,
+   "clock": "01:20:10",
+   "what": "Thalion asks how far Klifra is from their current location.",
+   "quote": "أنا بعد بعد كليفرا عن الموضوع ده قد إيه",
+   "looks": "",
+   "detail": 1,
+   "been": false
+  },
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 19, part 1 (2026-11-21)",
+   "at": 7683.084,
+   "clock": "02:08:03",
+   "what": "Thalion tells Hareedy to direct people with jobs and requests to their base here.",
+   "quote": "قرية كليفرا في البيت بتاع جعيدي صاحب البار اللي هناك.",
+   "looks": "",
+   "detail": 1,
+   "been": false
+  },
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 19, part 1 (2026-11-21)",
+   "at": 8871.963,
+   "clock": "02:27:51",
+   "what": "Vaylor mentions the merchant greed existing even here in Klifra.",
+   "quote": "ده جشع التجار حتى هنا موجود في كليفرا",
+   "looks": "",
+   "detail": 0,
+   "been": false
+  },
+  {
+   "session": "EeZwrf8bdsTA",
+   "session_title": "Session 2026-12-12",
+   "at": 117.444,
+   "clock": "00:01:57",
+   "what": "The party is in this village where they visit a merchant's shop.",
+   "quote": "زي ما قلت لك هي قرية صغيرة ففي حد بتاع خضار وفاكهة",
+   "looks": "",
+   "detail": 1,
+   "been": true
+  },
+  {
+   "session": "EeZwrf8bdsTA",
+   "session_title": "Session 2026-12-12",
+   "at": 5853.589,
+   "clock": "01:37:33",
+   "what": "Mentioned as part of the party's journey and origins.",
+   "quote": "",
+   "looks": "",
+   "detail": 0,
+   "been": false
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-01"
+}

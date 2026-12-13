@@ -1,0 +1,41 @@
+{
+ "npc": "falorak",
+ "id": "falorak",
+ "name": "Valthoraak",
+ "aliases": [
+  "Falorak",
+  "فالثوراك"
+ ],
+ "summary": "A powerful being that a cult is trying to revive. He is expected to become the leader of the new world.",
+ "details": "",
+ "seen": [
+  {
+   "session": "notes-5",
+   "session_title": "Session 5",
+   "at": null,
+   "clock": "",
+   "notes": "Session 5",
+   "what": "Identified as the celestial being involved in the von Asteria family's ritual and the cause behind the tragedy.",
+   "quote": "السيليستيال بينج هو فالثوراك ذات نفسه . و الكلت دا بيعبودوه",
+   "looks": "",
+   "detail": 1,
+   "who": "A celestial entity and the BBEG whom the cult worships."
+  },
+  {
+   "session": "F4fL0XAStKft",
+   "session_title": "Session 2026-11-21 (F4fL0XAStKft)",
+   "at": 6.299,
+   "clock": "00:00:06",
+   "who": "A powerful being that a cult is trying to revive. He is expected to become the leader of the new world.",
+   "what": "The cult's goal is to revive him by gathering celestial shards. Vaylor expresses a strong dislike for him.",
+   "quote": "الcult مصدقين إن هما لو جمعوا الcelestial shards هيقدروا إن هما يساعدوا في الrevival بتاع Falorak"
+  }
+ ],
+ "found": true,
+ "added": "2026-11-28",
+ "title": "NPC: Valthoraak",
+ "edited_by": "the glossary",
+ "edited": "2026-11-29",
+ "rank": "boss",
+ "rank_by": "Ahmed"
+}

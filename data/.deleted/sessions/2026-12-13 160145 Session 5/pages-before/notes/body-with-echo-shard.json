@@ -1,0 +1,26 @@
+{
+ "note": "body-with-echo-shard",
+ "topic": "Item",
+ "title": "body with echo shard",
+ "text": "A preserved corpse with no signs of decomposition or magic, hidden under the wooden floorboards, containing an echo shard inside its chest.",
+ "aliases": [
+  "ال body"
+ ],
+ "kind": "treasure",
+ "seen": [
+  {
+   "session": "undated-session",
+   "session_title": "Session 12",
+   "at": 10699.399,
+   "clock": "02:58:19",
+   "what": "Arnok pulls up the floorboards, Vaelor cuts open its chest with Hasaneen's dagger, and they find a pale crystal inside.",
+   "quote": "زي كيس أو شنط كده أو حاجه كبيره أوضح إن هي موجودة تحت الخشب",
+   "looks": "Disfigured features, well-preserved with no decomposition, and no magical aura coming off it.",
+   "detail": 2,
+   "holder": "the party"
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-04"
+}

@@ -1,0 +1,251 @@
+{
+ "moments": [
+  {
+   "session": "notes-3",
+   "session_title": "Session 3",
+   "at": null,
+   "clock": "",
+   "notes": "Session 3",
+   "what": "The party rents rooms at the inn to sleep for the day and gathers the next morning.",
+   "quote": "The party meet at the Inn and share the info they had and rented rooms to sleep for the day \"Long Rest\". On Next day morning the party gathered to go to Hareedy's shop.",
+   "days": 1
+  },
+  {
+   "session": "notes-4",
+   "session_title": "Session 4",
+   "at": null,
+   "clock": "",
+   "notes": "Session 4",
+   "what": "The party travels from Danafor to the Village of Sweet Gallows over two days.",
+   "quote": "The party took off to Village of Sweet Gallows, the road took 2 days and nothing happened while travelling.",
+   "days": 2
+  },
+  {
+   "session": "undated-session",
+   "session_title": "Session 12, part 1",
+   "at": 4678.899,
+   "clock": "01:17:58",
+   "what": "The party speaks with Aurelius in the camp after spending the previous night there.",
+   "quote": "وتدخلوا الكامب اللي كنتم محبوسين فيه لحد امبارح",
+   "days": 1
+  },
+  {
+   "session": "undated-session",
+   "session_title": "Session 12, part 1",
+   "at": 15282.043,
+   "clock": "04:14:42",
+   "what": "The party finishes their evening activities and goes to sleep for the night.",
+   "quote": "مش خلاص الدنيا ليلت",
+   "days": 1
+  },
+  {
+   "session": "undated-session",
+   "session_title": "Session 12, part 1",
+   "at": 18963.279,
+   "clock": "05:16:03",
+   "what": "The party finishes the night and the next morning begins in Danafor.",
+   "quote": "a new day comes",
+   "days": 1
+  },
+  {
+   "session": "2026-06-29",
+   "session_title": "Session 7, part 2 (2026-06-29)",
+   "at": 2537.0,
+   "clock": "00:42:17",
+   "what": "The party takes a long rest in the dungeon and wakes up to a faint light from above signaling the next day.",
+   "quote": "من استيقاضكم من النوم طبعا انتو مش عارفين دي اشراكة يوم جديد",
+   "days": 1
+  },
+  {
+   "session": "nzvn2MK67jmS",
+   "session_title": "Session 8 (2026-07-04)",
+   "at": 1579.16,
+   "clock": "00:26:19",
+   "what": "The DM states that it is morning again after the party rests and navigates the tower.",
+   "quote": "لسه الصبح. انتم لسه الصبح عماتنا.",
+   "days": 1
+  },
+  {
+   "session": "nzvn2MK67jmS",
+   "session_title": "Session 8 (2026-07-04)",
+   "at": 2800.66,
+   "clock": "00:46:40",
+   "what": "The party travels for two days and the veil over the landscape suddenly lifts, revealing a tower in the distance.",
+   "quote": "انتو بشيتو بقالكو يومين ال ستار اللي كان مغطي على المكان اتشل وحده فجأة و وفي الوقت ده شفت البرج اللي ورا ده",
+   "days": 2
+  },
+  {
+   "session": "nzvn2MK67jmS",
+   "session_title": "Session 8 (2026-07-04)",
+   "at": 6382.4,
+   "clock": "01:46:22",
+   "what": "The party reads the letter and learns that the trip back to Danafor takes half a day.",
+   "quote": "موضوع مش هيحتاج نص يوم عشان نبقى تاني في قارة دنافور",
+   "days": 1
+  },
+  {
+   "session": "AqliOggnsXbo",
+   "session_title": "Session 12, part 2 (2026-08-29)",
+   "at": 2792.284,
+   "clock": "00:46:32",
+   "what": "The party goes to sleep in Danafor after two in the morning, and the next day begins.",
+   "quote": "ااه بقى وذ يعني في الوقت ده في حد بيجي من اللي شغالين في التاور وبيجي معاه صنيه فيها الفطار الصوم اسومينجلي",
+   "days": 1
+  },
+  {
+   "session": "5oTKajQzwGEm",
+   "session_title": "Session 16 (2026-10-24)",
+   "at": 3696.844,
+   "clock": "01:01:36",
+   "what": "Vaelor goes to sleep for the night and wakes up the next morning.",
+   "quote": "face flips",
+   "days": 1
+  },
+  {
+   "session": "5oTKajQzwGEm",
+   "session_title": "Session 16 (2026-10-24)",
+   "at": 4370.323,
+   "clock": "01:12:50",
+   "what": "Arnok sleeps overnight in the arena under the open sky while waiting to talk to the Battle Master in the morning.",
+   "quote": "تعود له تاني بكره الصبح",
+   "days": 1
+  },
+  {
+   "session": "5oTKajQzwGEm",
+   "session_title": "Session 16 (2026-10-24)",
+   "at": 13559.219,
+   "clock": "03:45:59",
+   "what": "The party takes a long rest and the day ends as the session concludes.",
+   "quote": "هو انا فعلا انا بس انا عايزك تعمل long rest عشان انا ه end the session على حاجه في ال long rest",
+   "days": 1
+  },
+  {
+   "session": "5oTKajQzwGEm",
+   "session_title": "Session 16 (2026-10-24)",
+   "at": 14135.664,
+   "clock": "03:55:35",
+   "what": "The party finishes their long rest and wakes up in the morning.",
+   "quote": "هو انت صحيت عرفت عرفت تقول ايه كأنه نام وفاهم وصحي لقد الدنيا بقى الصبح فاهم",
+   "days": 1
+  },
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 18, part 1 (2026-11-21)",
+   "at": 121.023,
+   "clock": "00:02:01",
+   "what": "The party sets out from Solenya towards Danafor, travels through the day, and sets up camp for the night.",
+   "quote": "As you know, the journey لـ Danafor من Solenya takes around two days.",
+   "days": 1
+  },
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 18, part 1 (2026-11-21)",
+   "at": 1873.32,
+   "clock": "00:31:13",
+   "what": "The party rests for the night at their camp on the road and continues their journey the next day.",
+   "quote": "it's getting dark for the first day you will probably set camp",
+   "days": 1
+  },
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 18, part 1 (2026-11-21)",
+   "at": 4636.244,
+   "clock": "01:17:16",
+   "what": "The party finishes their downtime and arrives at Danafor in the evening.",
+   "quote": "so you will be arriving at Danafor على حوالي يعني 6 أو 7 بالليل مثلاً",
+   "days": 1
+  },
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 18, part 1 (2026-11-21)",
+   "at": 6614.359,
+   "clock": "01:50:14",
+   "what": "The party wakes up in the morning after resting at the tavern and begins their day.",
+   "quote": "ماشي مع إشراقة يوم جديد يا رب نخلص",
+   "days": 1
+  },
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 18, part 1 (2026-11-21)",
+   "at": 8803.219,
+   "clock": "02:26:43",
+   "what": "The party spends the day talking with Alfonse von Asteria in Sweet Gallows.",
+   "quote": "ما عندكش معلومات كفاية",
+   "days": 1
+  },
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 18, part 1 (2026-11-21)",
+   "at": 11698.784,
+   "clock": "03:14:58",
+   "what": "The party finishes their investigations and travel to the Temple of Dawn, arriving around sunset where they set up camp for the night.",
+   "quote": "It's getting later. You should probably sleep. يعني just take the day, sleep the night",
+   "days": 1
+  },
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 18, part 1 (2026-11-21)",
+   "at": 12284.459,
+   "clock": "03:24:44",
+   "what": "VAKT wakes up at dawn in the temple after sleeping through the night.",
+   "quote": "انتوا دلوقتي دلوقتي الفجرية الفجرية",
+   "days": 1
+  },
+  {
+   "session": "QSNx84W0HKep",
+   "session_title": "Session 19 (2026-12-05)",
+   "at": 763.764,
+   "clock": "00:12:43",
+   "what": "The party wakes up from a long rest in the temple after the strange events of the previous night.",
+   "quote": "الليل عدى وكأنه كان حلم طويل ... حبايبنا الحلوين بيصحوا او ما نقدرش نقول بيصحوا بيفوقوا من التجربة الغريبه اللي مروا بيها",
+   "days": 1
+  },
+  {
+   "session": "QSNx84W0HKep",
+   "session_title": "Session 19 (2026-12-05)",
+   "at": 6801.703,
+   "clock": "01:53:21",
+   "what": "The party finishes their rest and prepares for the next day, with characters planning their actions and looking towards the morning.",
+   "quote": "او technically المفروض يوصل مع اشراقة اليوم يعني مع الصباح اليوم التاني",
+   "days": 1
+  },
+  {
+   "session": "QSNx84W0HKep",
+   "session_title": "Session 19 (2026-12-05)",
+   "at": 7620.439,
+   "clock": "02:07:00",
+   "what": "The party member Kael eats some rations at the beginning of the day and then heads out.",
+   "quote": "خلاص غالبا هاكل حبه راس كافطار عادي يعني في بدايه اليوم كده",
+   "days": 1
+  },
+  {
+   "session": "notes-1",
+   "session_title": "Session 1",
+   "at": null,
+   "clock": "",
+   "notes": "Session 1 - 2026-06-01",
+   "what": "The party finishes the fight with orcs and dire wolves and goes to sleep in the inn.",
+   "quote": "Then the adventurers went to sleep in the Inn.",
+   "days": 1
+  },
+  {
+   "session": "2026-06-27",
+   "session_title": "Session 7, part 1 (2026-06-27)",
+   "at": 784.8,
+   "clock": "00:13:04",
+   "what": "The party rests for the night during their journey and it is morning.",
+   "quote": "كرفرنس الساعة دلوقتي 11 صبح ماشي",
+   "days": 1
+  },
+  {
+   "session": "EeZwrf8bdsTA",
+   "session_title": "Session 20 (2026-12-12)",
+   "at": 5054.296,
+   "clock": "01:24:14",
+   "what": "The party travels north with Chris and Edgar and sets up camp late at night.",
+   "quote": "انتوا ممكن توصلوا على نهايه اليوم بالليل جدا فيو كان sit camp",
+   "days": 1
+  }
+ ],
+ "set": {}
+}

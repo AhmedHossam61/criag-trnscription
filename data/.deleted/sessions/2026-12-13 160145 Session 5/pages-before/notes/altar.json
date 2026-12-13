@@ -1,0 +1,26 @@
+{
+ "note": "altar",
+ "topic": "Item",
+ "title": "altar",
+ "text": "An altar that appeared in the middle of the room with an unlit candle and scribbles or wall carvings around it.",
+ "aliases": [
+  "ألتر"
+ ],
+ "kind": "wondrous item",
+ "seen": [
+  {
+   "session": "2026-06-29",
+   "session_title": "Session 2026-06-29",
+   "at": 712.0,
+   "clock": "00:11:52",
+   "what": "Thalion lit the candle on it with oil, causing the entire altar to catch fire and a large force wave to emanate from the middle door.",
+   "quote": "حاجة تشبه ألتر... موجود عليه شمعة مطفية والحطين اللي في الجنب بدأوا ان هما يتشققوا وبدأ يظهر منهم زي سكريبلز او رسومات",
+   "looks": "Altar with an unlit candle and scribbles or drawings on the cracked walls on both sides",
+   "detail": 2,
+   "holder": "in the crypt"
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-04"
+}

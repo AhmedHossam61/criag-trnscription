@@ -1,0 +1,26 @@
+{
+ "note": "parchments",
+ "topic": "Item",
+ "title": "parchments",
+ "text": "Parchments written by Kael to advertise VAKT's services.",
+ "aliases": [
+  "ورقات"
+ ],
+ "kind": "document",
+ "seen": [
+  {
+   "session": "undated-session",
+   "session_title": "Session 12",
+   "at": 13970.903,
+   "clock": "03:52:50",
+   "what": "Kael gives 10 of them to Chris and Hareedy to distribute.",
+   "quote": "قال الورق بس بتاع الـ أفاكت",
+   "looks": "",
+   "detail": 1,
+   "holder": "Chris"
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-04"
+}

@@ -1,0 +1,26 @@
+{
+ "note": "elemental-gem",
+ "topic": "Item",
+ "title": "elemental gem",
+ "text": "A sapphire elemental gem that Arnok asks about.",
+ "aliases": [],
+ "kind": "wondrous item",
+ "got": "",
+ "seen": [
+  {
+   "session": "EeZwrf8bdsTA",
+   "session_title": "Session 20 (2026-12-12)",
+   "at": 16559.143,
+   "clock": "04:35:59",
+   "what": "Arnok asks the Dungeon Master about its differences and if it can enhance his axe.",
+   "quote": "في elemental gem كدة blue في.. sapphire، إيه الفرق بين الـsilver و الـsapphire؟",
+   "looks": "blue, sapphire",
+   "detail": 1,
+   "holder": "shop",
+   "got": ""
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-13"
+}

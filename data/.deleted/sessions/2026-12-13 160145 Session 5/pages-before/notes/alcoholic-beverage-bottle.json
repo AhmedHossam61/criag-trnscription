@@ -1,0 +1,42 @@
+{
+ "note": "alcoholic-beverage-bottle",
+ "topic": "Item",
+ "title": "alcoholic beverage bottle",
+ "text": "An alcoholic beverage given to Arnok by Ronald Raddish as a gesture of goodwill.",
+ "aliases": [
+  "إزازة",
+  "bottle of drink",
+  "إزازة مقفولة"
+ ],
+ "kind": "potion",
+ "got": "found",
+ "seen": [
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 19, part 1 (2026-11-21)",
+   "at": 1200.243,
+   "clock": "00:20:00",
+   "what": "Ronald Raddish gives it to Arnok in the carriage, and Arnok puts it aside.",
+   "quote": "بيطلع منه إزازة وبيديها وبيديها لـ أرنوك",
+   "looks": "An ordinary bottle with a very interesting and new drink smell inside.",
+   "detail": 2,
+   "holder": "Arnok",
+   "got": "found"
+  },
+  {
+   "session": "EeZwrf8bdsTA",
+   "session_title": "Session 20 (2026-12-12)",
+   "at": 12655.804,
+   "clock": "03:30:55",
+   "what": "A waitress brings a sealed bottle and glasses to Thalion's table.",
+   "quote": "معاه إزازة مقفولة وكوباية ومع وكوبايتين إزازة مقفولة وكوبايتين",
+   "looks": "sealed bottle",
+   "detail": 1,
+   "holder": "Thalion",
+   "got": "found"
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-05"
+}

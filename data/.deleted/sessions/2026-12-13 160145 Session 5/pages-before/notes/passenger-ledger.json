@@ -1,0 +1,36 @@
+{
+ "note": "passenger-ledger",
+ "topic": "Item",
+ "title": "passenger ledger",
+ "text": "A passenger ledger on the ship; two pages were stolen.",
+ "aliases": [],
+ "kind": "book",
+ "seen": [
+  {
+   "session": "notes-1",
+   "session_title": "Session 1",
+   "at": null,
+   "clock": "",
+   "notes": "Session 1 - 2026-06-01",
+   "what": "Thalion stole two pages of it.",
+   "quote": "Thalion also stole two pages of the passenger ledger.",
+   "looks": "",
+   "detail": 1,
+   "holder": "Thalion"
+  },
+  {
+   "session": "undated-session",
+   "session_title": "Session 12",
+   "at": 0.0,
+   "clock": "00:00:00",
+   "what": "Mentioned as part of known items.",
+   "quote": "",
+   "looks": "",
+   "detail": 0,
+   "holder": ""
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-04"
+}

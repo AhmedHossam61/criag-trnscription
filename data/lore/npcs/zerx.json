@@ -5,19 +5,31 @@
  "aliases": [
   "زيركس"
  ],
- "summary": "The second-in-command under Kai in the Silver Hills / Silver Dagger organization.",
+ "summary": "An individual who is under Kai in the command order.",
  "details": "",
  "seen": [
   {
    "session": "EeZwrf8bdsTA",
-   "session_title": "Session 2026-12-12",
-   "at": 9232.464,
-   "clock": "02:33:52",
-   "what": "Mentioned by Lars as the second-in-command and someone who holds great authority, alongside the fact that very few people have earned the right to meet Kai directly.",
+   "session_title": "Session 20 (2026-12-12)",
+   "at": null,
+   "clock": "",
+   "notes": "Session 20",
+   "what": "Mentioned as part of the command hierarchy under Kai.",
+   "quote": "Zerx is the one under Kai in the command order.",
+   "looks": "",
+   "detail": 0,
+   "who": "An individual who is under Kai in the command order."
+  },
+  {
+   "session": "EeZwrf8bdsTA",
+   "session_title": "Session 20 (2026-12-12)",
+   "at": 8686.283,
+   "clock": "02:24:46",
+   "what": "Mentioned as a high-ranking authority in the village who might have knowledge about the fall of Ariandor.",
    "quote": "مع حد زي زيركس",
    "looks": "",
    "detail": 1,
-   "who": "The second-in-command under Kai in the Silver Hills / Silver Dagger organization."
+   "who": "Second in command under Kai in the Silver Dagger / Silver Hills organization."
   }
  ],
  "found": true,

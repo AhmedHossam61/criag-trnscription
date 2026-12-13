@@ -1,0 +1,28 @@
+{
+ "note": "berries",
+ "topic": "Item",
+ "title": "berries",
+ "text": "Delicious berries picked by a village woman and handed to the party members.",
+ "aliases": [
+  "توت"
+ ],
+ "kind": "treasure",
+ "got": "found",
+ "seen": [
+  {
+   "session": "EeZwrf8bdsTA",
+   "session_title": "Session 20 (2026-12-12)",
+   "at": 11323.624,
+   "clock": "03:08:43",
+   "what": "The woman gives them to the party; Arnok eats his, while Vaelor throws his on the ground and steps on them.",
+   "quote": "تدي كل واحد فيكم حباية توت من اللي هي أطفاهم",
+   "looks": "Fresh berries in a basket, very delicious.",
+   "detail": 1,
+   "holder": "Arnok",
+   "got": "found"
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-13"
+}

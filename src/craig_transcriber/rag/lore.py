@@ -1669,8 +1669,15 @@ def _find_in_sessions(engine, what: str, session_ids, redo, progress) -> dict:
             else:
                 known = [n["title"] + (f" ({', '.join(n['aliases'])})" if n.get("aliases") else "") for n in lore.items()]
                 prompt, schema = prompts.item_prompt(known, text), prompts.SESSION_ITEMS_SCHEMA
+            llm = engine.llm
             try:
-                raw = engine.llm.complete(system, prompt, schema=schema, temperature=0.1)
+                if what == "days":      # where a day ends takes judgment: the stronger story models, a few calls a session
+                    try:
+                        raw, llm = engine.story_llm.complete(system, prompt, schema=schema, temperature=0.1), engine.story_llm
+                    except LLMUnavailable:
+                        raw = engine.llm.complete(system, prompt, schema=schema, temperature=0.1)
+                else:
+                    raw = engine.llm.complete(system, prompt, schema=schema, temperature=0.1)
                 items = json.loads(raw).get(what, [])
             except LLMUnavailable as exc:
                 status["error"] = f"stopped: no language model could answer ({exc}). Run it again to carry on."
@@ -1688,7 +1695,7 @@ def _find_in_sessions(engine, what: str, session_ids, redo, progress) -> dict:
                 "session": session["id"], "transcript_sha256": p["sha"],
                 "batch_words": engine.config.lore.session_words, "batches_done": b + 1,
                 "batches_total": len(p["batches"]),
-                "model": getattr(engine.llm, "last_used", None) or engine.llm.describe(),
+                "model": getattr(llm, "last_used", None) or llm.describe(),
                 "extracted": time.strftime("%Y-%m-%d %H:%M")})
     progress(status | {"batch": 0, "batches": 0})
     return status

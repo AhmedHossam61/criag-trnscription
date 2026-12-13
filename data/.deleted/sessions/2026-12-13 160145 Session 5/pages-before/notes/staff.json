@@ -1,0 +1,26 @@
+{
+ "note": "staff",
+ "topic": "Item",
+ "title": "staff",
+ "text": "A powerful staff that gives resistance to all damage while held and has 10 charges to cast spells using spell save DC.",
+ "aliases": [],
+ "kind": "weapon",
+ "got": "",
+ "seen": [
+  {
+   "session": "EeZwrf8bdsTA",
+   "session_title": "Session 20 (2026-12-12)",
+   "at": 16851.439,
+   "clock": "04:40:51",
+   "what": "The merchant shows it to Vaelor, priced at 26,000 gold (or 24,000 gold).",
+   "quote": "I have resistance to all damage while I hold this staff, the staff has 10 charges and only can use an action to expend one or more of its charges to cast one of the following spells from it",
+   "looks": "",
+   "detail": 2,
+   "holder": "shop",
+   "got": ""
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-13"
+}

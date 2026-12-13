@@ -16,11 +16,15 @@ order the sessions were played, a session taking up where the one before stopped
 
 from __future__ import annotations
 
+import re
 import time
 
-from .rules import _read_json, _write_json
+from .rules import _read_json, _write_json, parse_clock
 
 MOST = 365        # a skip longer than a year is a misreading
+SAME_NIGHT_S = 30 * 60      # two day-ends this close in play are one night told twice (the camp, then the dawn)
+NEAR = 3                    # lines either side of the one a reading points to that may hold its words
+DM = {"dungeon master", "dm"}
 
 
 def _int(value) -> int:
@@ -28,6 +32,30 @@ def _int(value) -> int:
         return int(value)
     except (TypeError, ValueError):
         return 0
+
+
+def _words(text: str) -> list[str]:
+    text = re.sub(r"[ً-ْـ]", "", str(text).lower())                 # Arabic marks, tatweel
+    text = text.translate(str.maketrans("أإآةى", "اااهي"))
+    return re.findall(r"\w+", text)
+
+
+def told_by_dm(raw: dict, batch: list[dict]) -> bool:
+    """A day that ends in the transcript ends in the DM's words, the quote among the lines the reading
+    points to: a player's "good night" at the end of the evening is the real night, and a quote from
+    somewhere else a misreading. A session with nobody speaking as the DM isn't held to it."""
+    if not any(str(s.get("speaker", "")).strip().lower() in DM for s in batch):
+        return True
+    at = parse_clock(raw.get("at"))
+    if at is None:
+        return False
+    i = min(range(len(batch)), key=lambda n: abs(float(batch[n]["start_s"]) - at))
+    quote = set(_words(raw.get("quote", "")))
+    for s in batch[max(0, i - NEAR): i + NEAR + 1]:
+        if str(s.get("speaker", "")).strip().lower() in DM and quote:
+            if len(quote & set(_words(s.get("text", "")))) >= max(2, len(quote) // 2):
+                return True
+    return False
 
 
 class Days:
@@ -40,14 +68,21 @@ class Days:
         return {"moments": data.get("moments", []), "set": data.get("set", {})}
 
     def add(self, raw: dict, session: dict, batch) -> str | None:
-        """One moment a batch says the story moves on to a new day. Returns "new"."""
+        """One moment a batch says the story moves on to a new day. Returns "new"; None for one the
+        transcript doesn't bear out (told_by_dm), or a night counted already a little before or after it."""
         from .lore import _moment
         days = min(_int(raw.get("days")), MOST)
         if days < 1:
             return None
+        if not isinstance(batch, dict) and not told_by_dm(raw, batch):
+            return None
         moment = {k: v for k, v in _moment(raw, session, batch).items() if k not in ("looks", "detail")}
         with self.lore._lock:
             data = self._read()
+            if days == 1 and moment["at"] is not None and any(
+                    m.get("session") == session["id"] and m.get("days") == 1 and m.get("at") is not None
+                    and abs(m["at"] - moment["at"]) < SAME_NIGHT_S for m in data["moments"]):
+                return None
             data["moments"].append(moment | {"days": days})
             _write_json(self.path, data)
         return "new"

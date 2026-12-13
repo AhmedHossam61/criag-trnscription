@@ -1,0 +1,28 @@
+{
+ "note": "letter-about-a-lost-goat",
+ "topic": "Item",
+ "title": "letter about a lost goat",
+ "text": "A letter from a shepherd complaining that his white goat with a red tail is lost and asking for someone to find it.",
+ "aliases": [
+  "ورقة"
+ ],
+ "kind": "letter",
+ "got": "found",
+ "seen": [
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 19, part 1 (2026-11-21)",
+   "at": 9329.043,
+   "clock": "02:35:29",
+   "what": "Thalion takes this letter and puts it in his pocket.",
+   "quote": "بتتكلم عن راعي بيشتكي ان المعزة بتاعته ضاعت منه وان المعزة دي كان خروف لونه أبيض وديله أحمر خروف مش معزة وعايز حد يدور له على الخروف",
+   "looks": "",
+   "detail": 1,
+   "holder": "Thalion",
+   "got": "found"
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-05"
+}

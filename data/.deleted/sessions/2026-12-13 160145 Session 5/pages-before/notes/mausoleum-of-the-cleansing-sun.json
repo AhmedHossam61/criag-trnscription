@@ -1,0 +1,35 @@
+{
+ "note": "mausoleum-of-the-cleansing-sun",
+ "topic": "Place",
+ "title": "Mausoleum of the Cleansing Sun",
+ "text": "A mysterious dark-voiced voice testifying to the party's destruction of themselves and to the original path phase_12",
+ "aliases": [],
+ "kind": "dungeon",
+ "seen": [
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 19, part 1 (2026-11-21)",
+   "at": 8803.219,
+   "clock": "02:26:43",
+   "what": "The party speaks with hints with the entity with the voice thatedits_dethropicrightaria.",
+   "quote": "and thenikan with that was what_title for uschesischedlichiccheschedlichichiccherishichiccheisnadicoendichicchepidschedlichichedicchedlichichedichicchedlichicchedlichicchedlichichedichicchedlichichedichicchedlichichedichicchepidschedlichichedichicchedlichicches",
+   "looks": "",
+   "detail": 1,
+   "been": true
+  },
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 19, part 1 (2026-11-21)",
+   "at": 8803.219,
+   "clock": "02:26:43",
+   "what": "The party speaks with the entity with the voice thatedits_dethropicrightaria, learning of a great ritualistic purpose.",
+   "quote": "thehinteredits_dethropichicchedlichicchedlichichedichicchedlichicchedlichicchedlichichedichicchedlichicchedlichichedichicchedlichichedichicchedlichichedichicchedlichichedichicchedlichichedicchedlichichedichicchedlichichedichicchedlichichedichicchedlichichedichicchedlichicches",
+   "looks": "",
+   "detail": 1,
+   "been": true
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-05"
+}

@@ -1,0 +1,25 @@
+{
+ "npc": "elena",
+ "id": "elena",
+ "name": "Elena",
+ "aliases": [],
+ "summary": "A beautiful bartender on the ship with golden eyes and dark hair, who is also seen reading a book in the library and leaves the ship very fast like a shadow.",
+ "details": "",
+ "seen": [
+  {
+   "session": "notes-1",
+   "session_title": "Session 1",
+   "at": null,
+   "clock": "",
+   "notes": "Session 1 - 2026-06-01",
+   "what": "She causes a rush at the bar, flips Arnok over the counter when he tries to take her as a hostage, and gives Vaelor a rumor about Ashen Peaks.",
+   "quote": "she had golden eyes and dark hair and beautiful features.",
+   "looks": "golden eyes and dark hair and beautiful features",
+   "detail": 2,
+   "who": "A beautiful bartender on the ship with golden eyes and dark hair, who is also seen reading a book in the library and leaves the ship very fast like a shadow."
+  }
+ ],
+ "found": true,
+ "added": "2026-12-05",
+ "title": "NPC: Elena"
+}

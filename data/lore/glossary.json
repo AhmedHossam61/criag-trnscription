@@ -2,5 +2,11 @@
  "changed": {
   "by": "Ahmed",
   "when": "2026-12-05 19:09"
- }
+ },
+ "skipped": [
+  [
+   "big-jimmy-s-son",
+   "big jimmy"
+  ]
+ ]
 }

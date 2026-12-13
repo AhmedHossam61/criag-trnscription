@@ -1,0 +1,102 @@
+{
+ "note": "parchment-paper",
+ "topic": "Item",
+ "title": "parchment paper",
+ "text": "Rolls of paper used by the guards and Chris to roll things or write on.",
+ "aliases": [
+  "الورقة",
+  "parchment",
+  "parchments",
+  "لفافة ورق",
+  "parchment of paper"
+ ],
+ "kind": "document",
+ "seen": [
+  {
+   "session": "undated-session",
+   "session_title": "Session 12",
+   "at": 11898.364,
+   "clock": "03:18:18",
+   "what": "The guards and Chris have them, and Arnok asks for 10 of them to spread word about VAKT.",
+   "quote": "واحد منهم يطلع parchment paper ملفوفة",
+   "looks": "Rolled parchment paper.",
+   "detail": 1,
+   "holder": "the party"
+  },
+  {
+   "session": "nzvn2MK67jmS",
+   "session_title": "Session 2026-07-04",
+   "at": 4456.73,
+   "clock": "01:14:16",
+   "what": "A pigeon flies to Chris with a tied message, which Chris reads to get an update from the Master.",
+   "quote": "وبيفك الورقة اللي مربوطة في رجلها ... وبيقراها",
+   "looks": "A small paper note tied to a pigeon's leg.",
+   "detail": 1,
+   "holder": "Chris"
+  },
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 19, part 1 (2026-11-21)",
+   "at": 9453.959,
+   "clock": "02:37:33",
+   "what": "Kael buys 100 parchments for one gold piece.",
+   "quote": "في الطريق دوت أنا هشتري 100 parchment لو موجودين عند أي حد",
+   "looks": "",
+   "detail": 0,
+   "holder": "Kael",
+   "got": "bought"
+  },
+  {
+   "session": "QSNx84W0HKep",
+   "session_title": "Session 19 (2026-12-05)",
+   "at": 8092.284,
+   "clock": "02:14:52",
+   "what": "Placcido opens a small wooden cabinet, takes out a parchment roll, and hands it to Kael.",
+   "quote": "بيفتح بيفتح زي كابينة خشب كده عنده وبيطلع منها لفافة ورق وبيديها لك",
+   "looks": "",
+   "detail": 1,
+   "holder": "Kael",
+   "got": "found"
+  },
+  {
+   "session": "EeZwrf8bdsTA",
+   "session_title": "Session 20 (2026-12-12)",
+   "at": 831.004,
+   "clock": "00:13:51",
+   "what": "Thalion and Arnok take sheets of parchment from the merchant's shop.",
+   "quote": "there is two or three scrolls, there are some parchments",
+   "looks": "",
+   "detail": 0,
+   "holder": "Arnok",
+   "got": "found"
+  },
+  {
+   "session": "EeZwrf8bdsTA",
+   "session_title": "Session 20 (2026-12-12)",
+   "at": 9644.584,
+   "clock": "02:40:44",
+   "what": "Thalion hands it to Lars.",
+   "quote": "بادي له parchment كده، بادي له الماب اللي أنا برسمها",
+   "looks": "",
+   "detail": 1,
+   "holder": "Lars",
+   "got": "found"
+  },
+  {
+   "session": "EeZwrf8bdsTA",
+   "session_title": "Session 20 (2026-12-12)",
+   "at": 10036.199,
+   "clock": "02:47:16",
+   "what": "Lars pulls it out and activates it to teleport the party to Silver Hills.",
+   "quote": "pulls a parchment of paper",
+   "looks": "A parchment with a circle of seals and runes inscribed on it that shines with faint light.",
+   "detail": 2,
+   "holder": "Lars",
+   "got": ""
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-04",
+ "got": "bought"
+}

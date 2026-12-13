@@ -2,9 +2,7 @@
  "npc": "big-jimmy-s-son",
  "id": "big-jimmy-s-son",
  "name": "Big Jimmy's son",
- "aliases": [
-  "جيمي الصغير"
- ],
+ "aliases": [],
  "summary": "The young son of Big Jimmy, the tavern master in Sweet Gallows.",
  "details": "",
  "seen": [
@@ -14,10 +12,10 @@
    "at": null,
    "clock": "",
    "notes": "Session 5",
-   "what": "Mentioned as having a young son.",
+   "what": "Mentioned as the small son of Big Jimmy.",
    "quote": "جيمي الكبير عنده ابن صغير (جيمي الصغير)",
    "looks": "",
-   "detail": 0,
+   "detail": 1,
    "who": "The young son of Big Jimmy, the tavern master in Sweet Gallows."
   }
  ],

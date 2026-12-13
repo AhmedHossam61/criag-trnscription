@@ -1,0 +1,28 @@
+{
+ "note": "vorpal-scimitar",
+ "topic": "Item",
+ "title": "Vorpal Scimitar",
+ "text": "A powerful magical scimitar given to Thalion by Hareedy, originally obtained from a Northern contact named Kai.",
+ "aliases": [
+  "verbal seminar"
+ ],
+ "kind": "weapon",
+ "got": "found",
+ "seen": [
+  {
+   "session": "QSNx84W0HKep",
+   "session_title": "Session 19 (2026-12-05)",
+   "at": 5474.743,
+   "clock": "01:31:14",
+   "what": "Thalion receives it from Hareedy during their meeting at the back of the shop.",
+   "quote": "it takes out a Vorpal Scimitar",
+   "looks": "A shiny scimitar.",
+   "detail": 2,
+   "holder": "Thalion",
+   "got": "found"
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-07"
+}

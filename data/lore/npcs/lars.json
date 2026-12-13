@@ -5,41 +5,42 @@
  "aliases": [
   "لارس"
  ],
- "summary": "A trader working with the Silver Daggers who does business with Hareedy.",
+ "summary": "A trader whom the party met, who tricked them and delivered them to the Silver Dagger.",
  "details": "",
  "seen": [
   {
    "session": "EeZwrf8bdsTA",
-   "session_title": "Session 2026-12-12",
-   "at": 4685.523,
-   "clock": "01:18:05",
-   "what": "Described by Hareedy as one of the smartest and safest traders to do business with, whom the party is going to meet.",
-   "quote": "التاجر اللي انتو رايحين تتعاملوا معاه لارس ده من آمن الناس اللي انا قابلتهم",
+   "session_title": "Session 20 (2026-12-12)",
+   "at": null,
+   "clock": "",
+   "notes": "Session 20",
+   "what": "Mentioned in the notes regarding his past betrayal of the party.",
+   "quote": "Lars is the trader the party met, who tricked them and delivered them to the Silver Dagger, which is the Silver Hills now.",
    "looks": "",
-   "detail": 1,
-   "who": "A trader working with the Silver Daggers who does business with Hareedy."
+   "detail": 0,
+   "who": "A trader whom the party met, who tricked them and delivered them to the Silver Dagger."
   },
   {
    "session": "EeZwrf8bdsTA",
-   "session_title": "Session 2026-12-12",
+   "session_title": "Session 20 (2026-12-12)",
    "at": 6397.833,
    "clock": "01:46:37",
-   "what": "He greets Chris and the party, gives them bottles to drink from while sitting around a campfire, and discusses potential business, the Silver Hills, and their leader Kai.",
+   "what": "He meets with the party at a trading camp, offers them drinks around a campfire, and discusses potential business and access to his village.",
    "quote": "لارس مش من النوع اللي بيحب يستنى كتير",
-   "looks": "One of the men with him has a sword/saber. Lars himself stands out within the crowd, wearing more expensive clothes and having an aura that is not that of an average trader.",
+   "looks": "His clothes are more expensive and his bearing and stance do not give the impression of an average day-to-day merchant.",
    "detail": 2,
-   "who": "A trader and representative of the Silver Hills (formerly Silver Dagger) who meets the party with carriages at a campsite near a river."
+   "who": "A trader and member of the Silver Dagger (now Silver Hills) who meets the party and is guarded by Chris and Edgar."
   },
   {
    "session": "EeZwrf8bdsTA",
-   "session_title": "Session 2026-12-12",
+   "session_title": "Session 20 (2026-12-12)",
    "at": 9326.279,
    "clock": "02:35:26",
-   "what": "He welcomes the party to Silver Hills, gives them instructions, and later uses a parchment with inscribed runes to teleport them to the village outside the headquarters.",
+   "what": "He welcomes the party, takes them through a teleportation circle to Silver Hills, and later leaves them to report his journey's profits.",
    "quote": "لارس كان كويس إن أنا أشوفك تاني",
-   "looks": "He wears a vest and pulls a parchment out of it.",
-   "detail": 2,
-   "who": "A member or representative of the Silver Daggers who brought the party to Silver Hills via a teleportation circle."
+   "looks": "",
+   "detail": 1,
+   "who": "A representative or trader associated with the Silver Daggers who guides the party through a portal to Silver Hills."
   }
  ],
  "found": true,

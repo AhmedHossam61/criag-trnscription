@@ -1,0 +1,26 @@
+{
+ "note": "healing-kit",
+ "topic": "Item",
+ "title": "healing kit",
+ "text": "A kit containing bandages, salves, and splints used to stabilize the dying.",
+ "aliases": [],
+ "kind": "wondrous item",
+ "got": "",
+ "seen": [
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 19, part 1 (2026-11-21)",
+   "at": 18301.963,
+   "clock": "05:05:01",
+   "what": "Kael asks if the healing kit can revive someone.",
+   "quote": "لو استعملت الhealing kit مش ده بيحيهوك",
+   "looks": "",
+   "detail": 0,
+   "holder": "Kael",
+   "got": ""
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-05"
+}

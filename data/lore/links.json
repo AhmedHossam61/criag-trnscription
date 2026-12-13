@@ -742,6 +742,15 @@
      "clock": "01:54:10",
      "what": "Alfonse von Asteria is an elderly wizard living alone in Sweet Gallows.",
      "quote": "Alfonse von Asteria, the old man living alone in house in the outskirts of sweet gallows"
+    },
+    {
+     "session": "notes-5",
+     "session_title": "Session 5",
+     "at": null,
+     "clock": "",
+     "notes": "Session 5",
+     "what": "Alfonse von Asteria is hiding in Sweet Gallows.",
+     "quote": "عشان كدا مستخبي ف سويت جالوز"
     }
    ],
    "found": true,
@@ -1399,27 +1408,6 @@
      "notes": "Session 4",
      "what": "The party traveled from Danafor to Sweet Gallows.",
      "quote": "The party took off to Village of Sweet Gallows, the road took 2 days"
-    }
-   ],
-   "found": true,
-   "kept": "",
-   "by": "",
-   "added": "2026-12-12"
-  },
-  {
-   "id": "k-8dfe9b22",
-   "from": "npc:alfonse-von-asteria",
-   "to": "place:sweet-gallows",
-   "says": "hides in",
-   "seen": [
-    {
-     "session": "notes-5",
-     "session_title": "Session 5",
-     "at": null,
-     "clock": "",
-     "notes": "Session 5",
-     "what": "Alfonse von Asteria is hiding in Sweet Gallows.",
-     "quote": "عشان كدا مستخبي ف سويت جالوز"
     }
    ],
    "found": true,

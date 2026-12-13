@@ -1,0 +1,22 @@
+{
+ "note": "the-hidden-library",
+ "topic": "Place",
+ "title": "The Hidden Library",
+ "text": "The Veiled Horizon's hidden library, where Dharak's disciples are. Regulus, the second disciple of Dharak, took Vaelor there. It holds forbidden books, Avarol Holdens' necromantic research among them.",
+ "by": "Ahmed",
+ "added": "2026-12-04",
+ "accepted_by": "Ahmed",
+ "aliases": [],
+ "kind": "library",
+ "seen": [
+  {
+   "session": "5oTKajQzwGEm",
+   "session_title": "Session 2026-10-24",
+   "at": 80.223,
+   "clock": "00:01:20",
+   "been": true,
+   "what": "VAKT approaches and enters this place where scholars and a mysterious hooded figure reside, and where Regulus leads Vaelor to a hidden library containing forbidden books.",
+   "quote": "اسمهم الveld horizon صح"
+  }
+ ]
+}

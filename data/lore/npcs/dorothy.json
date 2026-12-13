@@ -10,13 +10,13 @@
  "seen": [
   {
    "session": "EeZwrf8bdsTA",
-   "session_title": "Session 2026-12-12",
+   "session_title": "Session 20 (2026-12-12)",
    "at": 12996.004,
    "clock": "03:36:36",
-   "what": "She performs a mesmerizing dance show on stage that captivates the entire tavern, and she briefly talks with the party, pointing them towards the northern shops.",
+   "what": "She takes the stage to perform a mesmerizing dance show that captivates the entire tavern, while Vaelor and Thalion discuss her and the party observes her performance.",
    "quote": "Dorothy",
-   "looks": "She wears clothes way more extravagant than the rest of the waitresses and is objectively a ten out of ten.",
-   "detail": 3,
+   "looks": "She is objectively a ten out of ten, wearing clothes way more extravagant than the other waitresses.",
+   "detail": 2,
    "who": "A high-ranking, extravagant waitress and dancer at the Silver Drop who serves the most important patrons and is a role model for the other staff."
   }
  ],

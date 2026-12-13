@@ -1,0 +1,40 @@
+{
+ "note": "strange-key",
+ "topic": "Item",
+ "title": "strange key",
+ "text": "An unusual key with a mark on it found among the items.",
+ "aliases": [
+  "مفتاح غريب",
+  "المفتاح"
+ ],
+ "kind": "key",
+ "seen": [
+  {
+   "session": "2026-06-27",
+   "session_title": "Session 2026-06-27",
+   "at": 35379.0,
+   "clock": "09:49:39",
+   "what": "It is mentioned as being found in the middle of the items in the room.",
+   "quote": "مفتاح غريب موجود في وسط الحاجة وعليه علامة",
+   "looks": "عليه علامة",
+   "detail": 2,
+   "holder": "the party"
+  },
+  {
+   "session": "2026-06-29",
+   "session_title": "Session 2026-06-29",
+   "at": 1033.0,
+   "clock": "00:17:13",
+   "what": "Thalion held it and considered using it on the locked door before deciding to light the altar candle instead.",
+   "quote": "المفتاح كان مع مين؟... اعتبر المفتاح معي... هي مستر كي",
+   "looks": "A key",
+   "detail": 2,
+   "holder": "Thalion"
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-04",
+ "got": "found",
+ "got_by": "Ahmed"
+}

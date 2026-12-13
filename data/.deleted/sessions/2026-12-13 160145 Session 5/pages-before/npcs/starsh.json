@@ -1,0 +1,31 @@
+{
+ "npc": "starsh",
+ "id": "starsh",
+ "name": "starsh",
+ "aliases": [],
+ "summary": "The receptionist or tavern worker in Klifra who manages the rooms and talks with Thalion.",
+ "details": "",
+ "seen": [
+  {
+   "session": "undated-session",
+   "session_title": "Session undated-session",
+   "at": 582.539,
+   "clock": "00:09:42",
+   "who": "The receptionist or tavern worker in Klifra who manages the rooms and talks with Thalion.",
+   "what": "He talks to Thalion about renting a private room and discusses options for finding a guild headquarters.",
+   "quote": "انا اسمي starsh"
+  },
+  {
+   "session": "undated-session",
+   "session_title": "Session undated-session",
+   "at": 21413.223,
+   "clock": "05:56:53",
+   "who": "One of the night guards or figures in the area responding to the meteor impact.",
+   "what": "Talks to Arnok and the party when they investigate the explosion.",
+   "quote": "ليه النايتز او يعني او للفجرز اللي كابيتاجلي قدامه اللي بكتش فيهم فعلا كنونايتز وزي ما تقول كده بينطوا قدامهم يعني"
+  }
+ ],
+ "found": true,
+ "added": "2026-11-28",
+ "title": "NPC: starsh"
+}

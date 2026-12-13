@@ -1,0 +1,24 @@
+{
+ "npc": "dealer",
+ "id": "dealer",
+ "name": "dealer",
+ "aliases": [
+  "ديالر"
+ ],
+ "summary": "A mysterious card dealer wearing a mask, hailing from the city of Eldmar, who loves playing card games and betting with strangers.",
+ "details": "",
+ "seen": [
+  {
+   "session": "undated-session",
+   "session_title": "Session undated-session",
+   "at": 3063.183,
+   "clock": "00:51:03",
+   "who": "A mysterious card dealer wearing a mask, hailing from the city of Eldmar, who loves playing card games and betting with strangers.",
+   "what": "He plays a series of intelligence-based card games with Thalion at the tavern, wins some gold, and talks about his background before leaving.",
+   "quote": "he is wearing a mask"
+  }
+ ],
+ "found": true,
+ "added": "2026-11-28",
+ "title": "NPC: dealer"
+}

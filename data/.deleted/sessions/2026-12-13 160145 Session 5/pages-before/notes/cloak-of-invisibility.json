@@ -1,0 +1,28 @@
+{
+ "note": "cloak-of-invisibility",
+ "topic": "Item",
+ "title": "cloak of invisibility",
+ "text": "A cloak of invisibility made by Silver Chuck and sold at the shop in the northern part of the village.",
+ "aliases": [
+  "رداء الاختفاء"
+ ],
+ "kind": "wondrous item",
+ "got": "found",
+ "seen": [
+  {
+   "session": "EeZwrf8bdsTA",
+   "session_title": "Session 20 (2026-12-12)",
+   "at": 16273.464,
+   "clock": "04:31:13",
+   "what": "Kael looks at it in the shop where two people are selling Silver Chuck's products.",
+   "quote": "cloak of invisibility, damn",
+   "looks": "",
+   "detail": 1,
+   "holder": "in the shop",
+   "got": "found"
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-13"
+}

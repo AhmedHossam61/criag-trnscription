@@ -1,0 +1,24 @@
+{
+ "npc": "scholars",
+ "id": "scholars",
+ "name": "Scholars",
+ "aliases": [
+  "الscalars"
+ ],
+ "summary": "Members of the Veiled Horizon, likely researchers or mages, who enter their headquarters.",
+ "details": "",
+ "seen": [
+  {
+   "session": "5oTKajQzwGEm",
+   "session_title": "Session 2026-10-24 (5oTKajQzwGEm)",
+   "at": 8873.705,
+   "clock": "02:27:53",
+   "who": "Members of the Veiled Horizon, likely researchers or mages, who enter their headquarters.",
+   "what": "They enter the headquarters of the Veiled Horizon.",
+   "quote": "الscalars بيسيوكوا وبيخشوا ناحية جوه"
+  }
+ ],
+ "found": true,
+ "added": "2026-11-28",
+ "title": "NPC: Scholars"
+}

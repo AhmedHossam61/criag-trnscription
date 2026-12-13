@@ -1,0 +1,27 @@
+{
+ "npc": "jonathan",
+ "id": "jonathan",
+ "name": "Jonathan",
+ "aliases": [
+  "جوناثون"
+ ],
+ "summary": "The mailman in the village of Sweet Gallows.",
+ "details": "",
+ "seen": [
+  {
+   "session": "notes-5",
+   "session_title": "Session 5",
+   "at": null,
+   "clock": "",
+   "notes": "Session 5",
+   "what": "Mentioned as the mailman of the village.",
+   "quote": "جوناثون دا ساعي البريد ف القرية",
+   "looks": "",
+   "detail": 0,
+   "who": "The mailman in the village of Sweet Gallows."
+  }
+ ],
+ "found": true,
+ "added": "2026-12-13",
+ "title": "NPC: Jonathan"
+}

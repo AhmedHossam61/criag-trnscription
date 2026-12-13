@@ -2,9 +2,7 @@
  "npc": "jonathan",
  "id": "jonathan",
  "name": "Jonathan",
- "aliases": [
-  "جوناثون"
- ],
+ "aliases": [],
  "summary": "The mailman in the village of Sweet Gallows.",
  "details": "",
  "seen": [
@@ -14,10 +12,10 @@
    "at": null,
    "clock": "",
    "notes": "Session 5",
-   "what": "Mentioned as the mailman of the village.",
+   "what": "Mentioned as the local delivery guy in the village.",
    "quote": "جوناثون دا ساعي البريد ف القرية",
    "looks": "",
-   "detail": 0,
+   "detail": 1,
    "who": "The mailman in the village of Sweet Gallows."
   }
  ],

@@ -1,0 +1,24 @@
+{
+ "npc": "tyr",
+ "id": "tyr",
+ "name": "Tyr",
+ "aliases": [
+  "تير"
+ ],
+ "summary": "A deity who supposedly gave Vaelor a blessing at birth but 'abandoned' him.",
+ "details": "",
+ "seen": [
+  {
+   "session": "5oTKajQzwGEm",
+   "session_title": "Session 2026-10-24 (5oTKajQzwGEm)",
+   "at": 2638.592,
+   "clock": "00:43:58",
+   "who": "A deity who supposedly gave Vaelor a blessing at birth but 'abandoned' him.",
+   "what": "Regulus questions why Tyr would abandon Vaelor, suggesting that ascension is too much for mortals, implying Tyr's blessing was a limitation.",
+   "quote": "تفتكر ليه ليه حد زي تير اديتي اللي انت بتقول ان هو اداك ال blessing بتاعته لما انت اتولد يسيبك ويخذلك في اكتر وقت انت محتاجه فيه"
+  }
+ ],
+ "found": true,
+ "added": "2026-11-28",
+ "title": "NPC: Tyr"
+}

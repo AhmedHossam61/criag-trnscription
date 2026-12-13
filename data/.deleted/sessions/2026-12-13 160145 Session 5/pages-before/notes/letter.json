@@ -1,0 +1,38 @@
+{
+ "note": "letter",
+ "topic": "Item",
+ "title": "letter",
+ "text": "A letter from the Master to Chris containing updates on the village, trade trips, and a rumor about the stolen horse and the giant dead body with the party.",
+ "aliases": [
+  "الرسالة",
+  "الورقة"
+ ],
+ "kind": "letter",
+ "seen": [
+  {
+   "session": "nzvn2MK67jmS",
+   "session_title": "Session 2026-07-04",
+   "at": 6534.22,
+   "clock": "01:48:54",
+   "what": "Thalion grabs the letter from Chris's hand and reads it aloud to the party, revealing that the stable owner's horse was stolen by someone traveling with the party and that returning to the village might be dangerous.",
+   "quote": "الورقة مكتوب فيها اه كريس انا ببعتلك الرسالة دي علشان اديك اه المستجدات على على اللي حصل في القرية.",
+   "looks": "plain paper with straightforward writing, not written in code",
+   "detail": 2,
+   "holder": "Thalion"
+  },
+  {
+   "session": "AqliOggnsXbo",
+   "session_title": "Session 2026-08-29",
+   "at": 3020.263,
+   "clock": "00:50:20",
+   "what": "Thalion opens and looks at the paper, reading the message left for him.",
+   "quote": "سابلك الورقة دي الجواب ده وقلب قدوه لك لما اشوفك ... It was nice meeting you lord of whispers",
+   "looks": "",
+   "detail": 1,
+   "holder": "Thalion"
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-04"
+}

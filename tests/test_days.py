@@ -83,3 +83,23 @@ def test_a_night_told_across_two_parts_is_counted_once(tmp_path):
     prompt = day_prompt("[01:43:23] DM: مع إشراقة يوم جديد", counted)
     assert prompt.index("[01:24:37] The party sets up camp") < prompt.index("01:43:23") and "not a new day" in prompt
     assert day_prompt("[00:00:01] DM: x", []) == day_prompt("[00:00:01] DM: x")     # the first part: nothing before it
+
+
+def test_a_day_ends_in_the_dms_words_and_one_night_is_counted_once(tmp_path):
+    # Session 20: the camp at 01:23:50; the DM tells the same night's dawn at 01:43:23; Vaelor says
+    # good night at the end of the evening; and a reading quoting a line from somewhere else
+    line = lambda at, who, text: {"start_s": float(at), "end_s": at + 4.0, "speaker": who, "text": text}  # noqa: E731
+    lines = [line(5030, "Dungeon Master", "انتوا ممكن توصلوا على نهايه اليوم بالليل جدا فيو كان sit camp"),
+             line(5040, "Kael", "تمام"),
+             line(6203, "Dungeon Master", "مع إشراقة يوم جديد رجالة تعمل long rest"),
+             line(11577, "Dungeon Master", "Immediately you notice إن في كذا حد واقفين قدام مدخل الكابري bodyguards"),
+             line(17312, "Vaelor", "يا الله good night")]
+    d, s20 = days(tmp_path), session("S20")
+    assert d.add({"days": 1, "what": "Camp.", "at": "01:23:50", "quote": "توصلوا على نهايه اليوم بالليل sit camp"}, s20, lines) == "new"
+    assert d.add({"days": 1, "what": "Dawn.", "at": "01:43:23", "quote": "مع إشراقة يوم جديد رجالة تعمل long rest"}, s20, lines) is None
+    assert d.add({"days": 1, "what": "Carriages.", "at": "03:12:57", "quote": "بتركبوا الكاريج بتاعتكم وبتبربوا"}, s20, lines) is None
+    assert d.add({"days": 1, "what": "Good night.", "at": "04:48:32", "quote": "يا الله good night"}, s20, lines) is None
+    assert d.view([s20], {"S20"})["sessions"][0]["days"] == 2
+    # nobody speaks as the DM (another speaker map): the transcript alone can't say, so it isn't held to it
+    other = [line(100, "geniusgamerm", "you all go to sleep for the night")]
+    assert d.add({"days": 1, "what": "Sleep.", "at": "00:01:40", "quote": "go to sleep"}, session("X"), other) == "new"

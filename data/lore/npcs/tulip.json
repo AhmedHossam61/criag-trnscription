@@ -3,32 +3,45 @@
  "id": "tulip",
  "name": "Tulip",
  "aliases": [
+  "توليب",
   "تيولب"
  ],
- "summary": "The bartender at the Silver Drop cabaret.",
+ "summary": "The bartender at the Silver Drop bar.",
  "details": "",
  "seen": [
   {
    "session": "EeZwrf8bdsTA",
-   "session_title": "Session 2026-12-12",
-   "at": 11882.123,
-   "clock": "03:18:02",
-   "what": "He takes orders, serves drinks and berry juice to the party, and accepts a 5-gold tip from Vaelor.",
-   "quote": "أول مرة تشرفونا في الـ silver drop",
-   "looks": "He wets his finger to take the gold coin and looks at the party.",
-   "detail": 2,
-   "who": "The bartender at the Silver Drop cabaret."
+   "session_title": "Session 20 (2026-12-12)",
+   "at": null,
+   "clock": "",
+   "notes": "Session 20",
+   "what": "Mentioned as the bartender at the cabaret visited by the party.",
+   "quote": "The party went to a bar (a cabaret) called the Silver Drop. Its bartender is Tulip.",
+   "looks": "",
+   "detail": 0,
+   "who": "The bartender at the Silver Drop bar."
   },
   {
    "session": "EeZwrf8bdsTA",
-   "session_title": "Session 2026-12-12",
+   "session_title": "Session 20 (2026-12-12)",
+   "at": 9244.224,
+   "clock": "02:34:04",
+   "what": "",
+   "quote": "",
+   "looks": "",
+   "detail": 0,
+   "who": ""
+  },
+  {
+   "session": "EeZwrf8bdsTA",
+   "session_title": "Session 20 (2026-12-12)",
    "at": 13245.299,
    "clock": "03:40:45",
-   "what": "He takes drink orders, gets hit on the head with a wooden tray by a waitress for talking too much, and handles drinks for the patrons.",
-   "quote": "tulip",
+   "what": "He takes drink orders, gets scolded by another waitress for talking too much with customers, and has a wooden tray hit over his head.",
+   "quote": "tup",
    "looks": "",
    "detail": 1,
-   "who": "A male bartender or waiter at the Silver Drop cabaret who speaks too much with customers and gets reprimanded by colleagues."
+   "who": "A bartender working at the Silver Drop cabaret."
   }
  ],
  "found": true,

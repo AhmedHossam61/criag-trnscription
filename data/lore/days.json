@@ -1,16 +1,6 @@
 {
  "moments": [
   {
-   "session": "notes-3",
-   "session_title": "Session 3",
-   "at": null,
-   "clock": "",
-   "notes": "Session 3",
-   "what": "The party rents rooms at the inn to sleep for the day and gathers the next morning.",
-   "quote": "The party meet at the Inn and share the info they had and rented rooms to sleep for the day \"Long Rest\". On Next day morning the party gathered to go to Hareedy's shop.",
-   "days": 1
-  },
-  {
    "session": "notes-4",
    "session_title": "Session 4",
    "at": null,
@@ -45,42 +35,6 @@
    "clock": "05:16:03",
    "what": "The party finishes the night and the next morning begins in Danafor.",
    "quote": "a new day comes",
-   "days": 1
-  },
-  {
-   "session": "2026-06-29",
-   "session_title": "Session 7, part 2 (2026-06-29)",
-   "at": 2537.0,
-   "clock": "00:42:17",
-   "what": "The party takes a long rest in the dungeon and wakes up to a faint light from above signaling the next day.",
-   "quote": "من استيقاضكم من النوم طبعا انتو مش عارفين دي اشراكة يوم جديد",
-   "days": 1
-  },
-  {
-   "session": "nzvn2MK67jmS",
-   "session_title": "Session 8 (2026-07-04)",
-   "at": 1579.16,
-   "clock": "00:26:19",
-   "what": "The DM states that it is morning again after the party rests and navigates the tower.",
-   "quote": "لسه الصبح. انتم لسه الصبح عماتنا.",
-   "days": 1
-  },
-  {
-   "session": "nzvn2MK67jmS",
-   "session_title": "Session 8 (2026-07-04)",
-   "at": 2800.66,
-   "clock": "00:46:40",
-   "what": "The party travels for two days and the veil over the landscape suddenly lifts, revealing a tower in the distance.",
-   "quote": "انتو بشيتو بقالكو يومين ال ستار اللي كان مغطي على المكان اتشل وحده فجأة و وفي الوقت ده شفت البرج اللي ورا ده",
-   "days": 2
-  },
-  {
-   "session": "nzvn2MK67jmS",
-   "session_title": "Session 8 (2026-07-04)",
-   "at": 6382.4,
-   "clock": "01:46:22",
-   "what": "The party reads the letter and learns that the trip back to Danafor takes half a day.",
-   "quote": "موضوع مش هيحتاج نص يوم عشان نبقى تاني في قارة دنافور",
    "days": 1
   },
   {
@@ -229,57 +183,31 @@
    "days": 1
   },
   {
-   "session": "2026-06-27",
-   "session_title": "Session 7, part 1 (2026-06-27)",
-   "at": 784.8,
-   "clock": "00:13:04",
-   "what": "The party rests for the night during their journey and it is morning.",
-   "quote": "كرفرنس الساعة دلوقتي 11 صبح ماشي",
+   "session": "EeZwrf8bdsTA",
+   "session_title": "Session 20 (2026-12-12)",
+   "at": 5054.296,
+   "clock": "01:24:14",
+   "what": "The party travels north with Chris and Edgar and sets up camp late at night.",
+   "quote": "انتوا ممكن توصلوا على نهايه اليوم بالليل جدا فيو كان sit camp",
    "days": 1
   },
   {
-   "session": "EeZwrf8bdsTA",
-   "session_title": "Session 20 (2026-12-12)",
-   "at": 5030.846,
-   "clock": "01:23:50",
-   "what": "The party finishes the day's travel, sets up camp for the night on the road, and Arnok searches the leftover campsites.",
-   "quote": "it could take you انتوا ممكن توصلوا على نهايه اليوم بالليل جدا فيو كان sit camp",
+   "session": "notes-3",
+   "session_title": "Session 3",
+   "at": null,
+   "clock": "",
+   "notes": "Session 3",
+   "what": "The party meets at the inn, takes a long rest, and sets out the next morning.",
+   "quote": "The party meet at the Inn and share the info they had and rented rooms to sleep for the day \"Long Rest\".",
    "days": 1
   },
   {
-   "session": "EeZwrf8bdsTA",
-   "session_title": "Session 20 (2026-12-12)",
-   "at": 6203.423,
-   "clock": "01:43:23",
-   "what": "The party finishes their training and meditation, takes a long rest for the night, and wakes up at dawn to set off with the carriages towards the trading camp.",
-   "quote": "مع إشراقة يوم جديد رجالة تعمل long rest",
-   "days": 1
-  },
-  {
-   "session": "EeZwrf8bdsTA",
-   "session_title": "Session 20 (2026-12-12)",
-   "at": 11577.744,
-   "clock": "03:12:57",
-   "what": "The party finishes their journey with Lars through the teleportation circle, arrives at Silver Hills, heads into the village, and spends the evening at the Silver Drop cabaret.",
-   "quote": "بعد ما أنتوا بتركبوا الكاريج بتاعتكم وبتبربوا بتاخدوا بالكم إن الجماعة بتوع لارس برضه بيلموا الحاجه بتاعتهم ويحطوها في يعني في العربية أو في الـ... الـ containers اللي هما جابينها معاهم",
-   "days": 1
-  },
-  {
-   "session": "EeZwrf8bdsTA",
-   "session_title": "Session 20 (2026-12-12)",
-   "at": 16013.184,
-   "clock": "04:26:53",
-   "what": "The party spends the evening and night at the Silver Drop cabaret and goes to sleep.",
-   "quote": "I really want to call it a day, I'm sure",
-   "days": 1
-  },
-  {
-   "session": "EeZwrf8bdsTA",
-   "session_title": "Session 20 (2026-12-12)",
-   "at": 17312.9,
-   "clock": "04:48:32",
-   "what": "The party finishes shopping at Silver Hills and Vaelor says good night as the session ends for the day.",
-   "quote": "يا الله good night",
+   "session": "2026-06-29",
+   "session_title": "Session 7, part 2 (2026-06-29)",
+   "at": 1865.0,
+   "clock": "00:31:05",
+   "what": "The party takes a long rest before venturing through the newly opened doorway.",
+   "quote": "اوكي ايو مي بروسيد وده لونج ريست. ده اللي هو انتوا اه هتبدأوا",
    "days": 1
   }
  ],

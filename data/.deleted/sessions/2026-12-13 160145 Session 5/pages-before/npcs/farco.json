@@ -1,0 +1,25 @@
+{
+ "npc": "farco",
+ "id": "farco",
+ "name": "Farco",
+ "aliases": [],
+ "summary": "Farco is Marco's counterpart and boy in Danafor who manages the horses at the stable where Arnok goes to get a mount.",
+ "details": "",
+ "seen": [
+  {
+   "session": "notes-4",
+   "session_title": "Session 4",
+   "at": null,
+   "clock": "",
+   "notes": "Session 4",
+   "what": "He talks with Arnok about getting a horse, but after refusing to give one out for free, he gets knocked out by Arnok who then steals the horse.",
+   "quote": "",
+   "looks": "",
+   "detail": 1,
+   "who": "Farco is Marco's counterpart and boy in Danafor who manages the horses at the stable where Arnok goes to get a mount."
+  }
+ ],
+ "found": true,
+ "added": "2026-12-12",
+ "title": "NPC: Farco"
+}

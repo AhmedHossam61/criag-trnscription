@@ -1,0 +1,24 @@
+{
+ "npc": "the-instructor",
+ "id": "the-instructor",
+ "name": "The Instructor",
+ "aliases": [
+  "المحاضر"
+ ],
+ "summary": "He is a powerful instructor from the Veiled Horizon, possibly associated with the Karmesin Reich. He is also a follower of Shiva.",
+ "details": "",
+ "seen": [
+  {
+   "session": "5oTKajQzwGEm",
+   "session_title": "Session 2026-10-24 (5oTKajQzwGEm)",
+   "at": 13569.744,
+   "clock": "03:46:09",
+   "who": "He is a powerful instructor from the Veiled Horizon, possibly associated with the Karmesin Reich. He is also a follower of Shiva.",
+   "what": "Kael tells the party about his conversation with this instructor, who warned him about the pendant's power. Later, the instructor spars with Arnok, gives him advice, and offers him a place in his training circle.",
+   "quote": "المحاضر المحاضر حس انا قبل ما انام يعني كل واحد فينا تعبان فخلوني اقول بس ان البندنت اللي انتوا حريتوا الشيطان اللي كان فيها ولا مصحوني عرفت من الشخص اللي قابلته دوت"
+  }
+ ],
+ "found": true,
+ "added": "2026-11-28",
+ "title": "NPC: The Instructor"
+}

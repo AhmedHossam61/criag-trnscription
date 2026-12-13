@@ -1,0 +1,26 @@
+{
+ "note": "badge",
+ "topic": "Item",
+ "title": "badge",
+ "text": "A badge worn by members in Silver Hills, featuring a silver dagger in front of a black shield.",
+ "aliases": [],
+ "kind": "wondrous item",
+ "got": "",
+ "seen": [
+  {
+   "session": "EeZwrf8bdsTA",
+   "session_title": "Session 20 (2026-12-12)",
+   "at": 11487.724,
+   "clock": "03:11:27",
+   "what": "Noticed by the party on the guards and some villagers as they walk.",
+   "quote": "لابس زي badge كده على صدره الـ badge ده عليه زي خنجر لونه فضي على وراه زي درع درع أسود",
+   "looks": "A badge of a silver dagger on a black shield.",
+   "detail": 2,
+   "holder": "guards",
+   "got": ""
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-13"
+}

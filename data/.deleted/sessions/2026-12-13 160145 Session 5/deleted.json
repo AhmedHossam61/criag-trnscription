@@ -1,0 +1,21 @@
+{
+ "title": "Session 5",
+ "by": "Ahmed",
+ "when": "2026-12-13 16:01",
+ "sessions": [
+  "notes-5"
+ ],
+ "moved": [
+  "data/lore/settled/notes-5.json",
+  "data/lore/found/notes-5.json",
+  "data/lore/found_places/notes-5.json",
+  "data/lore/found_items/notes-5.json",
+  "data/lore/found_links/notes-5.json",
+  "data/lore/found_days/notes-5.json"
+ ],
+ "pages_gone": {
+  "npcs": 2,
+  "places": 0,
+  "items": 0
+ }
+}

@@ -1,0 +1,36 @@
+{
+ "note": "captain-s-diary",
+ "topic": "Item",
+ "title": "captain's diary",
+ "text": "A diary belonging to the captain of the ship, stolen by Thalion.",
+ "aliases": [],
+ "kind": "book",
+ "seen": [
+  {
+   "session": "notes-1",
+   "session_title": "Session 1",
+   "at": null,
+   "clock": "",
+   "notes": "Session 1 - 2026-06-01",
+   "what": "Thalion sneaked into the captain room and stole it.",
+   "quote": "Thalion also stole the captain's diary.",
+   "looks": "",
+   "detail": 1,
+   "holder": "Thalion"
+  },
+  {
+   "session": "undated-session",
+   "session_title": "Session 12",
+   "at": 0.0,
+   "clock": "00:00:00",
+   "what": "Mentioned as part of known items.",
+   "quote": "",
+   "looks": "",
+   "detail": 0,
+   "holder": ""
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-04"
+}

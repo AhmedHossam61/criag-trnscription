@@ -132,28 +132,6 @@
    "looks": "",
    "detail": 0,
    "been": false
-  },
-  {
-   "session": "EeZwrf8bdsTA",
-   "session_title": "Session 2026-12-12",
-   "at": 117.444,
-   "clock": "00:01:57",
-   "what": "The party is in this village where they visit a merchant's shop.",
-   "quote": "زي ما قلت لك هي قرية صغيرة ففي حد بتاع خضار وفاكهة",
-   "looks": "",
-   "detail": 1,
-   "been": true
-  },
-  {
-   "session": "EeZwrf8bdsTA",
-   "session_title": "Session 2026-12-12",
-   "at": 5853.589,
-   "clock": "01:37:33",
-   "what": "Mentioned as part of the party's journey and origins.",
-   "quote": "",
-   "looks": "",
-   "detail": 0,
-   "been": false
   }
  ],
  "found": true,

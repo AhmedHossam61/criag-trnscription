@@ -1,0 +1,25 @@
+{
+ "npc": "dorasy",
+ "id": "dorasy",
+ "name": "Dorasy",
+ "aliases": [],
+ "summary": "A woman in the village who knows everything and served as a model for all the other waitresses.",
+ "details": "",
+ "seen": [
+  {
+   "session": "EeZwrf8bdsTA",
+   "session_title": "Session 20 (2026-12-12)",
+   "at": null,
+   "clock": "",
+   "notes": "Session 20",
+   "what": "Mentioned in the notes as someone knowledgeable who stood out among the waitresses.",
+   "quote": "Dorasy is the one who knows everything in the village. She was like a model for all the other waitresses.",
+   "looks": "She was like a model for all the other waitresses.",
+   "detail": 1,
+   "who": "A woman in the village who knows everything and served as a model for all the other waitresses."
+  }
+ ],
+ "found": true,
+ "added": "2026-12-13",
+ "title": "NPC: Dorasy"
+}

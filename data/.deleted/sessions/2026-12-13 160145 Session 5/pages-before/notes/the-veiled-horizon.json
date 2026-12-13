@@ -1,0 +1,24 @@
+{
+ "note": "the-veiled-horizon",
+ "topic": "Place",
+ "title": "The Veiled Horizon",
+ "text": "The mages of Solenia. Placcido is the Archmage of the Veiled Horizon. Its hidden library is where Dharak's disciples are.",
+ "by": "Ahmed",
+ "added": "2026-12-04",
+ "accepted_by": "Ahmed",
+ "aliases": [
+  "veld horizon"
+ ],
+ "kind": "order of mages",
+ "seen": [
+  {
+   "session": "5oTKajQzwGEm",
+   "session_title": "Session 2026-10-24",
+   "at": 3911.043,
+   "clock": "01:05:11",
+   "been": false,
+   "what": "Mentioned as the origin and title of Placcido, the Archmage.",
+   "quote": "جرت تمبيل اف دون"
+  }
+ ]
+}

@@ -1,0 +1,37 @@
+{
+ "npc": "gil",
+ "id": "gil",
+ "name": "Gil",
+ "aliases": [
+  "جيل",
+  "غيل"
+ ],
+ "summary": "A man the party met previously and promised a gem to, in exchange for information or help.",
+ "details": "",
+ "seen": [
+  {
+   "session": "notes-5",
+   "session_title": "Session 5",
+   "at": null,
+   "clock": "",
+   "notes": "Session 5",
+   "what": "He met the party, wanted the prize in their carriage, and made a deal with two people to get it.",
+   "quote": "اسم الراجل الغامض غيل (gil) شاب في الثلاثينات دقنة مظبوطة منبته شعره اسود عينه عسلي و مفيش شكل غريب",
+   "looks": "A young man in his thirties with a well-groomed, grown-in beard, black hair, hazel eyes, and no strange features.",
+   "detail": 2,
+   "who": "A mysterious young man in his thirties who met the party and wanted the prize in the carriage."
+  },
+  {
+   "session": "nzvn2MK67jmS",
+   "session_title": "Session 2026-07-04 (nzvn2MK67jmS)",
+   "at": 8730.17,
+   "clock": "02:25:30",
+   "who": "A man the party met previously and promised a gem to, in exchange for information or help.",
+   "what": "The party discusses going to meet him to give him the promised gem. They later search for him in an alley but don't find him.",
+   "quote": "انا اشي انا جيل يستر اللي هو قابلكو ده وقت ياله ريفين بعد ما خبطوا على الراجل وقفل باك"
+  }
+ ],
+ "found": true,
+ "added": "2026-11-28",
+ "title": "NPC: Gil"
+}

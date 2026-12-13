@@ -1,0 +1,24 @@
+{
+ "note": "chrono-vael-s-citadel",
+ "topic": "Place",
+ "title": "Chrono'vael's Citadel",
+ "text": "A majestic citadel located in an otherworldly dimension among clouds and floating platforms, guarded by Chrono'vael.",
+ "aliases": [],
+ "kind": "citadel",
+ "seen": [
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 19, part 1 (2026-11-21)",
+   "at": 14585.259,
+   "clock": "04:03:05",
+   "what": "The party is transported here after meeting the dragon at the temple, where they face Chrono'vael and the shard of Eternity.",
+   "quote": "a place covered with clouds, platforms carrying citadels, castles, مباني كلها مبنية بنفس الstyle الماجستيك",
+   "looks": "A place covered with clouds, platforms carrying citadels, castles, buildings built in the same majestic style, and a very clear sky split by a massive crack.",
+   "detail": 3,
+   "been": true
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-05"
+}

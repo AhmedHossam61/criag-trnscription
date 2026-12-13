@@ -1,0 +1,25 @@
+{
+ "npc": "the-young-woman",
+ "id": "the-young-woman",
+ "name": "The young woman",
+ "aliases": [],
+ "summary": "A young woman in her twenties who was chosen by the von Asteria family to be a host for the shard monster in a dark ritual.",
+ "details": "",
+ "seen": [
+  {
+   "session": "notes-5",
+   "session_title": "Session 5",
+   "at": null,
+   "clock": "",
+   "notes": "Session 5",
+   "what": "She survived the failed ritual unharmed, later married, and gave birth to twin girls whose eyes shone with golden light and who brought a curse upon the family.",
+   "quote": "و هي بنت جميلة ف 20 نتها و ققرو يخلوها هوست لوحش الشارد",
+   "looks": "بنت جميلة ف 20 نتها",
+   "detail": 2,
+   "who": "A young woman in her twenties who was chosen by the von Asteria family to be a host for the shard monster in a dark ritual."
+  }
+ ],
+ "found": true,
+ "added": "2026-12-13",
+ "title": "NPC: The young woman"
+}

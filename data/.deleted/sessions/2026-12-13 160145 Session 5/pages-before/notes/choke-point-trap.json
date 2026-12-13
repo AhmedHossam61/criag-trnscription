@@ -1,0 +1,28 @@
+{
+ "note": "choke-point-trap",
+ "topic": "Item",
+ "title": "choke point trap",
+ "text": "A combination trap made of ball bearings and caltrops designed to trip and stop enemies.",
+ "aliases": [
+  "trap"
+ ],
+ "kind": "wondrous item",
+ "got": "found",
+ "seen": [
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 19, part 1 (2026-11-21)",
+   "at": 1412.264,
+   "clock": "00:23:32",
+   "what": "Thalion crafts it during the down time using Carver's Tools.",
+   "quote": "عايز أعمل trap.",
+   "looks": "",
+   "detail": 1,
+   "holder": "Thalion",
+   "got": "found"
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-05"
+}

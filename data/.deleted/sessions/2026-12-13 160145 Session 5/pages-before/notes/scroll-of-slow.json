@@ -1,0 +1,24 @@
+{
+ "note": "scroll-of-slow",
+ "topic": "Item",
+ "title": "scroll of Slow",
+ "text": "A spell scroll containing the spell Slow.",
+ "aliases": [],
+ "kind": "scroll",
+ "seen": [
+  {
+   "session": "undated-session",
+   "session_title": "Session 12",
+   "at": 4270.703,
+   "clock": "01:11:10",
+   "what": "Kael buys this spell scroll along with another to copy into his spellbook.",
+   "quote": "slow موجودة بس دول الاتنين اللي موجودين",
+   "looks": "",
+   "detail": 0,
+   "holder": "Kael"
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-04"
+}

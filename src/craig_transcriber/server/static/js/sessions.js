@@ -562,6 +562,7 @@ const loadDays = once(async () => (state.days = await api("/api/days")));
 
 function daysOf(d) {
   const keys = new Set((d.parts || [d]).map(sessionKey));
+  if (d.kind !== "recording" && d.number == null && d.date) keys.add(`notes-${d.date}`);   // notes with a day, no number
   return state.days ? state.days.sessions.filter((s) => keys.has(s.id)) : [];
 }
 
@@ -609,8 +610,8 @@ async function refreshDays() {
 function sessionDays(d) {
   const mine = daysOf(d);
   if (!mine.length) return null;
-  const counted = mine.every((s) => s.counted), can = state.days.can_count && mine.length === 1;
-  if (!counted && !state.days.can_count) return null;
+  const counted = mine.every((s) => s.counted), can = state.days.can_count;
+  if (!counted && !can) return null;
   const first = mine[0].first, last = mine[mine.length - 1].last, about = mine[0].about ? "about " : "";
   const moments = mine.flatMap((s) => s.moments);
   const row = el("div", { class: "session-row" }, el("span", { class: "meet-label", text: "Days" }));
@@ -628,19 +629,21 @@ function sessionDays(d) {
     } catch (e) { again.disabled = false; setNote(`Not counted: ${e.message}`, true); }
   });
   if (can) {
-    const s = mine[0];
     const num = el("input", { type: "number", min: 1, max: 365, step: 1, inputmode: "numeric", class: "days-input",
-      value: s.days || "", "aria-label": "Days this session is played on" });
+      value: counted ? last - first + 1 : "", "aria-label": "Days this session is played on" });
+    // a session of several recordings: its days all on the first part, the others going on that same day
     const save = async (days) => {
-      try { state.days = await api(`/api/days/${encodeURIComponent(s.id)}`, jsonBody("PUT", { days })); litSession = sessionKey(d); renderSessions(); }
-      catch (e) { setNote(`Not saved: ${e.message}`, true); }
+      try {
+        for (const [i, s] of mine.entries()) {
+          state.days = await api(`/api/days/${encodeURIComponent(s.id)}`, jsonBody("PUT", { days: days === null ? null : i ? 1 : days }));
+        }
+        litSession = sessionKey(d); renderSessions();
+      } catch (e) { setNote(`Not saved: ${e.message}`, true); }
     };
     row.append(el("form", { class: "days-set", onsubmit: (e) => { e.preventDefault(); if (num.value) save(Number(num.value)); } },
       num, el("button", { class: "inline-btn", type: "submit" }, "Set by hand"),
-      s.set ? el("button", { class: "inline-btn", type: "button", onclick: () => save(null) }, "As the AI counted") : null,
+      mine.some((s) => s.set) ? el("button", { class: "inline-btn", type: "button", onclick: () => save(null) }, "As the AI counted") : null,
       again));
-  } else if (again) {
-    row.append(el("div", { class: "days-set" }, again));
   }
   if (moments.length) {
     row.append(el("details", { class: "day-moments" }, el("summary", { text: plural(moments.length, "new day") }),

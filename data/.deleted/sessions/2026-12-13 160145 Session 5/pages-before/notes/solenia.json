@@ -1,0 +1,147 @@
+{
+ "note": "solenia",
+ "topic": "Place",
+ "title": "Solenia",
+ "text": "A city mentioned by Arnok as a place with expert mages.\n\nA large academic complex, looking like a prestigious university or research center surrounded by gardens with flowers of all kinds.",
+ "aliases": [
+  "سولينيا",
+  "Solenya",
+  "Solen"
+ ],
+ "kind": "city",
+ "seen": [
+  {
+   "session": "undated-session",
+   "session_title": "Session undated-session",
+   "at": 6198.824,
+   "clock": "01:43:18",
+   "been": false,
+   "what": "Arnok suggests the party's next destination should be Solenia to find expert mages and understand magical echo shards.",
+   "quote": "فتفتكر ان كونجيتنا الجاية ان احنا نروح سولينيا بما ان فيها خبر السحر اللي هناك"
+  },
+  {
+   "session": "2026-06-27",
+   "session_title": "Session 2026-06-27",
+   "at": 3.0,
+   "clock": "00:00:03",
+   "been": false,
+   "what": "Mentioned in the campaign glossary.",
+   "quote": "Solenia"
+  },
+  {
+   "session": "5oTKajQzwGEm",
+   "session_title": "Session 2026-10-24",
+   "at": 80.223,
+   "clock": "00:01:20",
+   "been": true,
+   "what": "VAKT approaches and enters this place where scholars and a mysterious hooded figure reside, and where Regulus leads Vaelor to a hidden library containing forbidden books.",
+   "quote": "اسمهم الveld horizon صح"
+  },
+  {
+   "session": "5oTKajQzwGEm",
+   "session_title": "Session 2026-10-24",
+   "at": 3354.103,
+   "clock": "00:55:54",
+   "been": false,
+   "what": "Vaelor mentions it while discussing the prevalence of serving higher entities in places like Solenia.",
+   "quote": "ده شيء شائع جدا في مكان زي سولينيا"
+  },
+  {
+   "session": "5oTKajQzwGEm",
+   "session_title": "Session 2026-10-24",
+   "at": 5209.239,
+   "clock": "01:26:49",
+   "been": false,
+   "what": "Mentioned by the DM as a point of reference for a large tower visible in the distance.",
+   "quote": "برج كبير اللي كان موجود في منتصف سولينيا"
+  },
+  {
+   "session": "5oTKajQzwGEm",
+   "session_title": "Session 2026-10-24",
+   "at": 10134.284,
+   "clock": "02:48:54",
+   "been": false,
+   "what": "Placcido mentions Solenia while talking to Kael about conducting his research there.",
+   "quote": "في الوقت انا موجود في سولينيا انك تسمحلي"
+  },
+  {
+   "session": "5oTKajQzwGEm",
+   "session_title": "Session 2026-10-24",
+   "at": 11856.599,
+   "clock": "03:17:36",
+   "been": false,
+   "what": "The Dungeon Master tells Kael that if he finds himself in Solenia, he can visit Alfonse von Asteria at any time.",
+   "quote": "لو لقيت نفسك في سولينيا تقدر تزورني في وقت"
+  },
+  {
+   "session": "5oTKajQzwGEm",
+   "session_title": "Session 2026-10-24",
+   "at": 13690.824,
+   "clock": "03:48:10",
+   "been": true,
+   "what": "The party rests here, and Vaelor suggests they will know more about the amulet when they leave the city.",
+   "quote": "اعتقد ان احنا ممكن نعرفه لما نيجي نمشي من سولينيا"
+  },
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 19, part 1 (2026-11-21)",
+   "at": 3.763,
+   "clock": "00:00:03",
+   "what": "The party is leaving Solenia for Danafor at the start of the session.",
+   "quote": "you were leaving Solenya for Danafor",
+   "looks": "",
+   "detail": 0,
+   "been": true
+  },
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 19, part 1 (2026-11-21)",
+   "at": 3913.124,
+   "clock": "01:05:13",
+   "what": "Vaelor mentions it when discussing the fatal consequences of their sparring session.",
+   "quote": "مش هنرجع بـ Solen يعني",
+   "looks": "",
+   "detail": 1,
+   "been": false
+  },
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 19, part 1 (2026-11-21)",
+   "at": 9814.064,
+   "clock": "02:43:34",
+   "what": "The party spent two days there before traveling back.",
+   "quote": "قعدنا يومين في Solenia",
+   "looks": "",
+   "detail": 0,
+   "been": false
+  },
+  {
+   "session": "QSNx84W0HKep",
+   "session_title": "Session 19 (2026-12-05)",
+   "at": 567.659,
+   "clock": "00:09:27",
+   "what": "Kael plans to travel here using a magic ring to meet Placcido.",
+   "quote": "من سولينيا لدانافور",
+   "looks": "",
+   "detail": 1,
+   "been": false
+  },
+  {
+   "session": "QSNx84W0HKep",
+   "session_title": "Session 19 (2026-12-05)",
+   "at": 6999.483,
+   "clock": "01:56:39",
+   "what": "Kael arrives at its gates, enters, and visits Placcido's laboratory.",
+   "quote": "while you are at the gates of Selenea",
+   "looks": "",
+   "detail": 1,
+   "been": true
+  }
+ ],
+ "found": false,
+ "by": "Ahmed",
+ "added": "2026-12-01",
+ "edited_by": "Ahmed",
+ "edited": "2026-12-04",
+ "accepted_by": "Ahmed"
+}

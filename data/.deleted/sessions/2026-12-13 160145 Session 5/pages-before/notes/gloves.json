@@ -1,0 +1,26 @@
+{
+ "note": "gloves",
+ "topic": "Item",
+ "title": "gloves",
+ "text": "Gloves made for a master thief.",
+ "aliases": [],
+ "kind": "wondrous item",
+ "got": "",
+ "seen": [
+  {
+   "session": "EeZwrf8bdsTA",
+   "session_title": "Session 20 (2026-12-12)",
+   "at": 16323.443,
+   "clock": "04:32:03",
+   "what": "Kael asks about them in the shop.",
+   "quote": "دي جوانتيات معملوحة لحد سارق بارع. ثـ سعرها مش كبير خالص، مجرد 5000 gold.",
+   "looks": "",
+   "detail": 1,
+   "holder": "shop",
+   "got": ""
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-13"
+}

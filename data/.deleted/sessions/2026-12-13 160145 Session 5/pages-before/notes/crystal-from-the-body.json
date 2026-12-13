@@ -1,0 +1,26 @@
+{
+ "note": "crystal-from-the-body",
+ "topic": "Item",
+ "title": "crystal from the body",
+ "text": "A pale crystal found inside the chest of the hidden body, resembling the echo shards used for experiments.",
+ "aliases": [
+  "كريستاله"
+ ],
+ "kind": "echo shard",
+ "seen": [
+  {
+   "session": "undated-session",
+   "session_title": "Session 12",
+   "at": 10964.883,
+   "clock": "03:02:44",
+   "what": "Vaelor extracts it from the corpse's chest and gives it to Kael.",
+   "quote": "كريستاله لونها باهت",
+   "looks": "A pale crystal, different in shape from Arnok's crystal, with no magical aura coming from it.",
+   "detail": 2,
+   "holder": "Kael"
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-04"
+}

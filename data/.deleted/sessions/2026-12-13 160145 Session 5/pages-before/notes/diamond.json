@@ -1,0 +1,40 @@
+{
+ "note": "diamond",
+ "topic": "Item",
+ "title": "diamond",
+ "text": "A valuable diamond that Arnok tried to sell.",
+ "aliases": [
+  "دايموند"
+ ],
+ "kind": "treasure",
+ "got": "bought",
+ "seen": [
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 19, part 1 (2026-11-21)",
+   "at": 7289.004,
+   "clock": "02:01:29",
+   "what": "Arnok tried to sell it to Hareedy's assistant and then to Hareedy, but they refused to buy it or value it high.",
+   "quote": "طب انا عايز ابيع الdiamond دي ب 1000 gold",
+   "looks": "",
+   "detail": 0,
+   "holder": "Arnok",
+   "got": ""
+  },
+  {
+   "session": "EeZwrf8bdsTA",
+   "session_title": "Session 20 (2026-12-12)",
+   "at": 4004.163,
+   "clock": "01:06:44",
+   "what": "Kael buys it for 900 gold and plans to split it with smithing tools.",
+   "quote": "أتمنى إنكم جاهزين لنفسكم، إحنا مش هنستنى كتير",
+   "looks": "",
+   "detail": 1,
+   "holder": "Kael",
+   "got": "bought"
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-05"
+}

@@ -1,0 +1,111 @@
+{
+ "npc": "hareedy",
+ "id": "hareedy",
+ "name": "Hareedy",
+ "aliases": [
+  "المعلم",
+  "هريتي",
+  "هاريدي",
+  "Hariri",
+  "هريدي"
+ ],
+ "summary": "A prominent and influential merchant in Danafor and the master of Chris, Edgar, and Otto.",
+ "details": "",
+ "seen": [
+  {
+   "session": "notes-3",
+   "session_title": "Session 3",
+   "at": null,
+   "clock": "",
+   "notes": "Session 3",
+   "what": "He is in a bad mood because a friend of his in Kalifra was executed, gets furious when Riven hints at being related to it, but after bargaining agrees to answer questions if the party rescues his two missing trustworthy boys and expensive gem cargo in Sweet Gallows.",
+   "quote": "Zhema and Riven discovered that this is Hareedy's shop",
+   "looks": "",
+   "detail": 2,
+   "who": "The most famous trader in Danafor, well known across all Eldathor, who owns a big shop with a sun split by a long sword flag."
+  },
+  {
+   "session": "nzvn2MK67jmS",
+   "session_title": "Session 2026-07-04 (nzvn2MK67jmS)",
+   "at": 2889.26,
+   "clock": "00:48:09",
+   "who": "A prominent and influential merchant in Danafor and the master of Chris, Edgar, and Otto.",
+   "what": "He is repeatedly mentioned as the party and Chris argue over the failed mission, and he sends an update message to Chris by carrier pigeon.",
+   "quote": "انت عارف هم حركاتهم دي تسببت فقد ايه ضرر للمعلم"
+  },
+  {
+   "session": "nzvn2MK67jmS",
+   "session_title": "Session 2026-07-04 (nzvn2MK67jmS)",
+   "at": 6004.9,
+   "clock": "01:40:04",
+   "who": "He is a famous trader in Danafor and the employer of Chris. He uses pigeons for trade communications.",
+   "what": "Chris receives a letter from him detailing recent events and instructions. Vaelor expresses his intention to deliver jewels directly to Hareedy.",
+   "quote": "الحمام ده المعلم بيستخدمه"
+  },
+  {
+   "session": "nzvn2MK67jmS",
+   "session_title": "Session 2026-07-04 (nzvn2MK67jmS)",
+   "at": 8295.72,
+   "clock": "02:18:15",
+   "who": "The most famous trader in Danafor, well known across all Eldathor, and the party's current employer or benefactor.",
+   "what": "His 'interest' is discussed by the party, specifically regarding the timing of entering a village and dealing with a horse. Arnok believes Hareedy will stand by them after the service they've rendered.",
+   "quote": "مصلحة المعلم. لو كان مصلحة المعلم ان احنا نخش بالليل فقالنا"
+  },
+  {
+   "session": "nzvn2MK67jmS",
+   "session_title": "Session 2026-07-04 (nzvn2MK67jmS)",
+   "at": 11832.41,
+   "clock": "03:17:12",
+   "who": "The most famous trader in Danafor.",
+   "what": "Arnok suggests going to Hareedy and refers to Alfonse's advice about taking Hareedy to their side. Thalion mentions Hareedy in the context of consequences.",
+   "quote": "سنذهب إلى معلم هريتي"
+  },
+  {
+   "session": "AqliOggnsXbo",
+   "session_title": "Session 2026-08-29 (AqliOggnsXbo)",
+   "at": 3485.844,
+   "clock": "00:58:05",
+   "who": "The most famous trader in Danafor.",
+   "what": "Kael expresses concern that Hareedy has already left, as meeting him was the main objective for Kael that day.",
+   "quote": "هو هاريدي يعني هاريدي ما كناش هنلاقيه بكره انت شفته اهو هو مشي اساسا"
+  },
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 19, part 1 (2026-11-21)",
+   "at": 6988.339,
+   "clock": "01:56:28",
+   "what": "The party visits him to check on results, sell their items, negotiate putting their quest board location at his shop, and ask him about the Temple of Dawn.",
+   "quote": "أساعدكوا إزاي النهارده؟",
+   "looks": "He has a desk in his office and a thoughtful expression with a look of concern when Klifra is mentioned.",
+   "detail": 2,
+   "who": "The most famous trader in Danafor, well known across all Eldathor, who runs a trading business and buys and sells valuables like gems and emblems."
+  },
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 19, part 1 (2026-11-21)",
+   "at": 8858.564,
+   "clock": "02:27:38",
+   "what": "He is mentioned by the party while they are interacting around Danafor and Klifra.",
+   "quote": "معلم هريدي.",
+   "looks": "",
+   "detail": 0,
+   "who": "A famous trader in Danafor and known across Eldathor."
+  },
+  {
+   "session": "EeZwrf8bdsTA",
+   "session_title": "Session 2026-12-12",
+   "at": 3952.104,
+   "clock": "01:05:52",
+   "what": "He talks with the party, sells Kael two diamonds for 900 gold after a friend discount, and prepares his trade caravans to travel north.",
+   "quote": "المعلم هريدي الفرونت بتاعت المحل مقفولة ولكن you can hear some rustling coming from the back",
+   "looks": "",
+   "detail": 1,
+   "who": "The most famous trader in Danafor, well known across all Eldathor, who owns the shop and the caravans."
+  }
+ ],
+ "found": true,
+ "added": "2026-11-28",
+ "title": "NPC: Hareedy",
+ "edited_by": "the glossary",
+ "edited": "2026-11-29"
+}

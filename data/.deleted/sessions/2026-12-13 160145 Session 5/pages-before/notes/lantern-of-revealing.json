@@ -1,0 +1,26 @@
+{
+ "note": "lantern-of-revealing",
+ "topic": "Item",
+ "title": "lantern of revealing",
+ "text": "A lantern that lets you enter the darkest places and see invisible things.",
+ "aliases": [],
+ "kind": "wondrous item",
+ "got": "",
+ "seen": [
+  {
+   "session": "EeZwrf8bdsTA",
+   "session_title": "Session 20 (2026-12-12)",
+   "at": 16349.544,
+   "clock": "04:32:29",
+   "what": "Kael and the Dungeon Master discuss it in the shop.",
+   "quote": "الفانوس ده، ده ممكن تستخدمه عشان تخش أظلم الأماكن، ومش بس كده، انت كمان ممكن تشوف الحاجات المختفية.",
+   "looks": "",
+   "detail": 2,
+   "holder": "shop",
+   "got": ""
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-13"
+}

@@ -8,12 +8,24 @@
  "seen": [
   {
    "session": "EeZwrf8bdsTA",
-   "session_title": "Session 2026-12-12",
+   "session_title": "Session 20 (2026-12-12)",
+   "at": null,
+   "clock": "",
+   "notes": "Session 20",
+   "what": "The party saw it.",
+   "quote": "Silver Chuck",
+   "looks": "",
+   "detail": 1,
+   "been": true
+  },
+  {
+   "session": "EeZwrf8bdsTA",
+   "session_title": "Session 20 (2026-12-12)",
    "at": 16193.909,
    "clock": "04:29:53",
-   "what": "Kael visits this shop and is greeted by two identical-looking shopkeepers who offer him a cloak of invisibility made by Silver Chuck with a special discount.",
-   "quote": "محل تاني انت مش قادر تحدد هو WTF did you sell?",
-   "looks": "A shop filled with strange and mysterious inventory items where two identical-looking individuals greet customers.",
+   "what": "Kael visits this shop and sees unique items for sale, including a cloak of invisibility made by Silver Chuck himself.",
+   "quote": "أهدي الحاجات اللي موجودة دلوقتي عندنا في الـstock",
+   "looks": "Two people who look alike greet customers and show off items from Silver Chuck's stock.",
    "detail": 2,
    "been": true
   },

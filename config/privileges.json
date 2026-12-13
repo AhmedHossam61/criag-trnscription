@@ -2,10 +2,13 @@
  "editor": {
   "on": [
    "delete_notes",
-   "recaps",
    "comics",
    "library",
    "plans"
+  ],
+  "off": [
+   "characters",
+   "sheets"
   ]
  },
  "dm": {
