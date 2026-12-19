@@ -5,13 +5,16 @@ a character, a recap, a map's pins and roads (with its picture, if that's gone t
 
 Only what differs from today is offered: gone since, or changed since. What it
 replaces is kept first in the backups folder, under replaced/<when>/, as it was, so bringing
-something back can be undone by hand. The lore is changed under its lock, shared
+something back can be undone by hand: a folder of its own for each one brought back. A map is
+found by its id as well as its picture, so one whose picture was renamed since is the same map.
+A recap brought back is read in the DM's voice again; its newer reading is kept aside. The lore is changed under its lock, shared
 with the scribe commands, and a map under the maps' own.
 """
 
 from __future__ import annotations
 
 import json
+import secrets
 import time
 import zipfile
 from pathlib import Path, PurePosixPath
@@ -43,6 +46,13 @@ def _title(kind: str, path: str, data: dict) -> str:
     return f"{kind}: {name}"
 
 
+def _today(file: str, then: dict, now_maps: dict) -> str:
+    """Where a map in a backup is today: its picture's name then, or the picture holding its id now (renamed since)."""
+    if file in now_maps or not then.get("id"):
+        return file
+    return next((f for f, e in now_maps.items() if e.get("id") == then["id"]), file)
+
+
 class Restore:
     def __init__(self, root: Path, backups, lore):
         self.root, self.backups, self.lore = root, backups, lore
@@ -72,8 +82,9 @@ class Restore:
                 then_maps = _json(z.read(store)).get("maps", {})
                 now_maps = self.lore.maps._stored()
                 for file, entry in sorted(then_maps.items(), key=lambda kv: kv[1].get("name", kv[0]).lower()):
-                    today = now_maps.get(file)
-                    picture_gone = not (self.root / MAPS / file).is_file()
+                    here = _today(file, entry, now_maps)
+                    today = now_maps.get(here)
+                    picture_gone = not (self.root / MAPS / here).is_file()
                     same = today is not None and {k: v for k, v in today.items() if k != "bytes"} == \
                         {k: v for k, v in entry.items() if k != "bytes"}
                     if same and not picture_gone:
@@ -107,7 +118,8 @@ class Restore:
         offered = {t["id"]: t for t in self.things(name)}
         if thing not in offered:
             raise KeyError(thing)
-        stamp = time.strftime("%Y-%m-%d_%H%M%S")
+        # its own folder: two brought back in one second don't share one, nor two maps their one file
+        stamp = f"{time.strftime('%Y-%m-%d_%H%M%S')}-{secrets.token_hex(3)}"
         kept = ""
         with self._zip(name) as z:
             kind, _, rel = thing.partition(":")
@@ -116,20 +128,31 @@ class Restore:
                 with self.lore._lock:
                     if now.is_file():
                         kept = self._keep(stamp, rel, now.read_bytes())
-                    self._write(now, z.read(rel))
+                    data = z.read(rel)
+                    if str(PurePosixPath(rel).parent) == "data/lore/recaps":
+                        # read again in the DM's voice: today's reading reads today's recap
+                        voice = now.with_suffix(".mp3")
+                        if voice.is_file():
+                            self._keep(stamp, str(PurePosixPath(rel).with_suffix(".mp3")), voice.read_bytes())
+                            voice.unlink()
+                        recap = _json(data)
+                        if recap:
+                            data = json.dumps(recap | {"voiced": ""}, ensure_ascii=False, indent=2).encode("utf-8")
+                    self._write(now, data)
             else:
                 maps = self.lore.maps
                 then = _json(z.read(f"{MAPS}/{MAPS_STORE}")).get("maps", {})[rel]
                 with maps._lock:
-                    picture = self.root / MAPS / rel
+                    entries = maps._entries()
+                    here = _today(rel, then, entries)            # its picture renamed since: the same map
+                    picture = self.root / MAPS / here
                     if not picture.is_file():
                         self._write(picture, z.read(f"{MAPS}/{rel}"))
                     store = maps.dir / MAPS_STORE
                     if store.is_file():
                         kept = self._keep(stamp, f"{MAPS}/{MAPS_STORE}", store.read_bytes())
-                    entries = maps._entries()
                     # its id is taken back too, so links to it work; another map holding that id now keeps its own
-                    entries = {f: e for f, e in entries.items() if f == rel or e.get("id") != then.get("id")}
-                    entries[rel] = dict(then) | {"bytes": picture.stat().st_size}
+                    entries = {f: e for f, e in entries.items() if f == here or e.get("id") != then.get("id")}
+                    entries[here] = dict(then) | {"bytes": picture.stat().st_size}
                     maps._save(entries)
         return {"title": offered[thing]["title"], "kept": kept}

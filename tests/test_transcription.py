@@ -1,15 +1,62 @@
 """The transcription pieces that need no audio or GPU: filters, chunk keys, speaker maps."""
 
+import json
+from dataclasses import asdict
+
+import numpy as np
+
+from craig_transcriber.transcription.backends import Backend
 from craig_transcriber.transcription.filters import drop_stock_phrases, has_ngram_loop, screen
 from craig_transcriber.transcription.language import label_script
 from craig_transcriber.transcription.models import Chunk, Segment
 from craig_transcriber.transcription.outputs import fmt_timestamp
-from craig_transcriber.transcription.pipeline import make_batches
+from craig_transcriber.transcription.pipeline import load_done, make_batches, run_batches
 from craig_transcriber.transcription.speakers import is_skipped, load_speaker_map, map_speaker
 
 
 def chunk(seconds=5.0):
     return Chunk(track_index=1, speaker="Kael", chunk_id=3, start_s=0.0, end_s=seconds)
+
+
+class Says(Backend):
+    """A stand-in model: every chunk says the same Arabic line."""
+    def transcribe_batch(self, audio, max_new_tokens):
+        return [("نتحرك للقلعة الصبح", "ar")] * len(audio)
+
+
+def test_a_line_cut_off_by_a_crash_is_kept_aside_and_each_chunk_lands_once(tmp_path):
+    jsonl = tmp_path / "segments.jsonl"
+    chunks = [Chunk(track_index=1, speaker="Kael", chunk_id=i, start_s=i * 10.0, end_s=i * 10.0 + 5) for i in range(4)]
+    silence = lambda batch: [np.zeros(16000, dtype=np.float32)] * len(batch)  # noqa: E731
+
+    def resume():
+        done = load_done(jsonl)
+        todo = [c for c in chunks if c.key not in done]
+        if todo:
+            run_batches(Says(), [todo[:2]], silence, jsonl, [])
+
+    run_batches(Says(), [chunks[:2]], silence, jsonl, [])
+    # a hard kill while writing chunk 2's line, halfway through an Arabic letter
+    line = json.dumps(asdict(Segment(speaker="Kael", start_s=20.0, end_s=25.0, text="نتحرك", track_index=1, chunk_id=2)),
+                      ensure_ascii=False).encode("utf-8")
+    cut = line.index("ن".encode("utf-8")) + 1
+    jsonl.write_bytes(jsonl.read_bytes() + line[:cut])
+    resume()
+    resume()
+    ids = [json.loads(x)["chunk_id"] for x in jsonl.read_text(encoding="utf-8").splitlines()]
+    assert sorted(ids) == [0, 1, 2, 3]                         # each once, the cut one read again
+    assert (tmp_path / "segments.jsonl.broken").read_bytes() == line[:cut] + b"\n"
+
+
+def test_a_whole_last_line_missing_its_newline_gets_one(tmp_path):
+    jsonl = tmp_path / "segments.jsonl"
+    first = Chunk(track_index=1, speaker="Kael", chunk_id=0, start_s=0.0, end_s=5.0)
+    second = Chunk(track_index=1, speaker="Kael", chunk_id=1, start_s=10.0, end_s=15.0)
+    silence = lambda batch: [np.zeros(16000, dtype=np.float32)] * len(batch)  # noqa: E731
+    run_batches(Says(), [[first]], silence, jsonl, [])
+    jsonl.write_bytes(jsonl.read_bytes().rstrip(b"\n"))
+    run_batches(Says(), [[second]], silence, jsonl, [])
+    assert set(load_done(jsonl)) == {"1:0", "1:1"} and not (tmp_path / "segments.jsonl.broken").exists()
 
 
 def test_real_repetition_is_kept_and_loops_dropped():

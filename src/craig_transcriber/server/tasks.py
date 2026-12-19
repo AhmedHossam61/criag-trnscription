@@ -9,7 +9,7 @@ there's one, a due date if there's one, and who it's for.
                 "due": "2026-12-10", "to": ["Seif", "Rica"], "by": "Hazem", "added": "2026-12-04 20:15:00",
                 "done": {"Seif": {"at": "2026-12-05 18:02:11", "reply": "Right, but it's Valthoraak"}},
                 "mailed": {"Seif": "sent", "Rica": "no email address"},
-                "reminded": {"Seif": "2026-12-09"}}]}
+                "reminded": {"Seif": "2026-12-10"}}]}      (the due day it reminded them of)
 
 A player sees the tasks given to them, ticks theirs done with a reply if they
 like (for a review, what they found), and can untick it. Whoever gives tasks sees
@@ -165,9 +165,10 @@ class Tasks:
             self._check(changed)
             new.extend(n for n in changed["to"] if n not in task["to"])
             gone = [n for n in task["to"] if n not in changed["to"]]
+            task |= changed | {"edited_by": by, "edited": _now()}
+            # after the change, so it doesn't bring them back: given it again, they start it again
             for key in ("done", "mailed", "reminded"):
                 task[key] = {n: v for n, v in task.get(key, {}).items() if n not in gone}
-            task |= changed | {"edited_by": by, "edited": _now()}
         return self._change(task_id, apply), new
 
     def delete(self, task_id: str, by: str) -> dict:
@@ -188,7 +189,7 @@ class Tasks:
         return self._change(task_id, apply)
 
     def mailed(self, task_id: str, name: str, result: str, reminder: str = "") -> None:
-        """How emailing someone about it went ("sent", or why not); `reminder`: the day it reminded them."""
+        """How emailing someone about it went ("sent", or why not); `reminder`: the due day it reminded them of."""
         def apply(task):
             task.setdefault("mailed", {})[name] = result
             if reminder:
@@ -199,7 +200,8 @@ class Tasks:
             pass
 
     def due_tomorrow(self, today: date) -> list[tuple[dict, str]]:
-        """(task, name) for each player with a task due tomorrow, not done, and not reminded yet."""
+        """(task, name) for each player with a task due tomorrow, not done, and not reminded of that day yet
+        (a reminder kept before was the day it went: today, for one due tomorrow)."""
         tomorrow = date.fromordinal(today.toordinal() + 1).isoformat()
         return [(t, n) for t in self.all() if t.get("due") == tomorrow for n in t["to"]
-                if n not in t.get("done", {}) and n not in t.get("reminded", {})]
+                if n not in t.get("done", {}) and t.get("reminded", {}).get(n) not in (tomorrow, today.isoformat())]

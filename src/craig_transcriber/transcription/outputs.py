@@ -21,6 +21,9 @@ def fmt_timestamp(seconds: float, comma: bool = True) -> str:
 
 
 CORRECTIONS_FILE = "corrections.json"
+# the lines players said were wrong, as the DM approved them: laid over the AI's, and never touched by
+# `scribe correct` (not even --redo or --undo), so they stay through later correction runs
+PLAYER_FIXES_FILE = "corrections.players.json"
 
 
 def apply_corrections(segments: list[Segment], outdir: Path) -> tuple[list[Segment], int]:
@@ -29,10 +32,12 @@ def apply_corrections(segments: list[Segment], outdir: Path) -> tuple[list[Segme
     of the segments. segments.jsonl is never changed, so the raw model output
     stays available and a new correction pass can always start over.
     """
-    path = outdir / CORRECTIONS_FILE
-    if not path.exists():
+    path, players = outdir / CORRECTIONS_FILE, outdir / PLAYER_FIXES_FILE
+    if not path.exists() and not players.exists():
         return segments, 0
-    fixes = json.loads(path.read_text(encoding="utf-8"))
+    fixes = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    if players.exists():
+        fixes |= {k: {"text": v["text"]} for k, v in json.loads(players.read_text(encoding="utf-8")).items()}
     out, applied = [], 0
     for seg in segments:
         fix = fixes.get(f"{seg.track_index}:{seg.chunk_id}")

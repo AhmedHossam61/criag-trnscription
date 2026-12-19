@@ -103,3 +103,32 @@ def test_a_day_ends_in_the_dms_words_and_one_night_is_counted_once(tmp_path):
     # nobody speaks as the DM (another speaker map): the transcript alone can't say, so it isn't held to it
     other = [line(100, "geniusgamerm", "you all go to sleep for the night")]
     assert d.add({"days": 1, "what": "Sleep.", "at": "00:01:40", "quote": "go to sleep"}, session("X"), other) == "new"
+
+
+def test_a_moment_that_isnt_a_day_end_stays_off_when_counted_again(tmp_path):
+    from craig_transcriber.rag.days import Days
+
+    class Lore:
+        import threading
+        _lock = threading.RLock()
+
+    days = Days(tmp_path / "days.json", Lore())
+    s = {"id": "S20", "title": "Session 20"}
+    dm = [{"start_s": 600.0, "speaker": "Dungeon Master", "text": "you sleep at the inn until morning"},
+          {"start_s": 4000.0, "speaker": "Kael", "text": "good night everyone"}]
+    nobody = [{"start_s": 9000.0, "speaker": "Kael", "text": "we camp here"}]
+    assert days.add({"at": "00:10:00", "days": 1, "what": "They sleep at the inn.", "quote": "sleep at the inn until morning"}, s, dm)
+    assert days.add({"at": "02:30:00", "days": 1, "what": "They camp.", "quote": "we camp here"}, s, nobody)
+    view = days.view([s], {"S20"})["sessions"][0]
+    assert view["days"] == 3 and [m.get("unchecked") for m in view["moments"]] == [None, "no_dm"]
+
+    days.not_a_day({"session": "S20", "at": 9000.0, "quote": "we camp here"}, True, "Rica")
+    assert days.view([s], {"S20"})["sessions"][0]["days"] == 2
+    # counted again: found a little off where it was, it's the same moment, and stays off
+    days.forget_session("S20")
+    days.add({"at": "00:10:00", "days": 1, "what": "They sleep.", "quote": "sleep at the inn until morning"}, s, dm)
+    days.add({"at": "02:31:30", "days": 1, "what": "They make camp.", "quote": "we camp here"}, s, nobody)
+    view = days.view([s], {"S20"})["sessions"][0]
+    assert view["days"] == 2 and [m["not"] for m in view["moments"]] == [False, True]
+    days.not_a_day({"session": "S20", "at": 9090.0}, False, "Rica")           # a day-end after all
+    assert days.view([s], {"S20"})["sessions"][0]["days"] == 3

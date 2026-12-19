@@ -125,8 +125,8 @@ def free_gpu() -> None:
 
 def correct_args(outdir: Path, audio: Path) -> list[str]:
     """`scribe correct` for a folder, carrying on as it was started (with the audio or not, same windows)."""
-    from ..correction.corrector import PROGRESS_FILE, load_json
-    progress = load_json(outdir / PROGRESS_FILE, {})
+    from ..correction.corrector import load_json, progress_file
+    progress = load_json(progress_file(outdir), {})
     argv = ["-o", str(outdir)]
     if progress.get("mode") != "text":
         argv += ["--audio", str(audio)]

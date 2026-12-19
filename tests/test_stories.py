@@ -214,3 +214,30 @@ def test_a_player_uploads_a_new_copy_of_their_sheet(story_archive):
                                      'name = "Vaelor"\nrole = "main"\nsheet = "data/documents/characters/Vaelor.md"'), encoding="utf-8")
     r = send(seif, "vaelor", "vaelor.pdf", b"%PDF-1.4")
     assert r.status_code == 422 and "upload a .md file" in r.json()["detail"]
+
+
+def test_the_library_keeps_the_sheet_rules(story_archive):
+    # Manage the Library is about files; whose sheet a file is still follows the character page's rules
+    engine = RagEngine(story_archive, embedder=FakeEmbedder(), reranker=FakeReranker(), llm=FakeLLM())
+    engine.reindex(progress=lambda _: None)
+    ahmed, seif, noor = client(engine, "Ahmed"), client(engine, "Seif"), client(engine, "Noor")
+    ahmed.put("/api/privileges", json={"role": "member", "privilege": "library", "on": True})
+    sheets = story_archive.root / "data" / "documents" / "characters"
+    upload = lambda c, cid, name: c.post("/api/documents", data={"kind": "character", "character": cid, "same_name": "replace"},  # noqa: E731
+                                         files={"files": (name, b"# Mine now", "text/plain")})
+
+    assert upload(seif, "kael", "kael.md").status_code == 403                    # not his character
+    assert (sheets / "kael.md").read_text(encoding="utf-8") == SHEET
+    assert seif.post("/api/documents/kind", json={"path": "data/documents/characters/kael.md", "kind": "lore"}).status_code == 403
+    assert seif.delete("/api/documents", params={"path": "data/documents/characters/kael.md"}).status_code == 403
+    assert (sheets / "kael.md").is_file()
+    (story_archive.root / "data" / "documents" / "notes.md").write_text("# A note", encoding="utf-8")
+    r = seif.post("/api/documents/kind", json={"path": "data/documents/notes.md", "kind": "character", "character": "kael"})
+    assert r.status_code == 403                                                  # nor made his sheet another way
+    assert upload(noor, "kael", "kael.md").json()["saved"] == ["kael.md"]        # his own player may
+
+    roster = story_archive.root / "config" / "party.toml"                       # a sheet named in party.toml keeps its place
+    roster.write_text(ROSTER.replace('name = "Vaelor"\nrole = "main"',
+                                     'name = "Vaelor"\nrole = "main"\nsheet = "data/documents/characters/Vaelor.md"'), encoding="utf-8")
+    r = upload(seif, "vaelor", "Vaelor.txt")
+    assert "config/party.toml" in r.json()["rejected"]["Vaelor.txt"] and not (sheets / "Vaelor.txt").exists()

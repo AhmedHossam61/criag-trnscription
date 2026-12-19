@@ -36,12 +36,19 @@ from ..transcription.speakers import is_skipped, map_speaker
 
 
 PROGRESS_FILE = "llm_progress.json"
+REDO = ".redo"       # a --redo's new corrections and progress, beside the old ones until it's finished
 INLINE_LIMIT = 14 * 1024 * 1024  # larger audio goes through the Files API
 LINE_PAD_S = 0.15    # each line's audio a little wider than the line, so its first and last words are whole
 
 
 def load_json(path: Path, default):
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else default
+
+
+def progress_file(outdir: Path) -> Path:
+    """The progress a run carries on from: a --redo's not finished yet, else the corrections in use."""
+    redo = outdir / (PROGRESS_FILE + REDO)
+    return redo if redo.exists() else outdir / PROGRESS_FILE
 
 
 def save_json(path: Path, data) -> None:

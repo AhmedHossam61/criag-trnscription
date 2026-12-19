@@ -51,6 +51,7 @@ def install(app: FastAPI, site: Site) -> None:
 
     # -- their story: the AI reads each character's sheet once ------------------
     stories = Stories(lore.dir / "stories")
+    site.keep(stories=stories)          # the plan ideas read the same store (one lock)
     story_jobs: dict[str, dict] = {}     # character id -> {running, error}
 
     def story_view(request: Request, c) -> dict:

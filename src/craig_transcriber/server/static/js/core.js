@@ -51,7 +51,10 @@ const partyName = () => (state.status && state.status.party && state.status.part
 
 /* ---------------------------------------------------------------- storage */
 
-const STORE_KEY = "lorekeeper.v1";
+// Each sign-in's chats apart: on a shared computer the next player doesn't see the last one's
+const SIGNED_IN = document.querySelector('meta[name="signed-in"]')?.content || "";
+const SHARED_KEY = "lorekeeper.v1";
+const STORE_KEY = SIGNED_IN ? `${SHARED_KEY}:${SIGNED_IN}` : SHARED_KEY;
 const storage = {
   get(key, fallback) {
     try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
@@ -115,7 +118,12 @@ const state = {
 };
 
 function loadState() {
-  const saved = storage.get(STORE_KEY, null);
+  let saved = storage.get(STORE_KEY, null);
+  if (!saved && STORE_KEY !== SHARED_KEY) {
+    // kept before chats were each sign-in's own: the first to sign in here takes them, and they're no one else's
+    saved = storage.get(SHARED_KEY, null);
+    if (saved) { storage.set(STORE_KEY, saved); try { localStorage.removeItem(SHARED_KEY); } catch (e) {} }
+  }
   if (saved && Array.isArray(saved.convs)) {
     state.convs = saved.convs;
     state.currentId = saved.currentId;
@@ -221,6 +229,24 @@ function confirmButton(button, label, action) {
   return button;
 }
 
+// Text typed into a page and not saved yet: a field's value when it was first touched, to compare with now.
+// Saving redraws the form, so a saved field is a new one; search boxes aren't writing.
+const typedFrom = new WeakMap();
+const firstTouch = (e) => {
+  const x = e.target;
+  if (x.matches && x.matches("textarea, input:not([type]), input[type=text], input[type=number], input[type=date], [contenteditable]") && !typedFrom.has(x)) {
+    typedFrom.set(x, x.isContentEditable ? x.textContent : x.value);
+  }
+};
+document.addEventListener("focusin", firstTouch);
+document.addEventListener("beforeinput", firstTouch);      // (a window without focus sends no focusin)
+
+function unsaved(root = $("#profile")) {
+  if (!root) return false;
+  return [...root.querySelectorAll("textarea, input, [contenteditable]")].some((x) =>
+    typedFrom.has(x) && (x.isContentEditable ? x.textContent : x.value).trim() !== typedFrom.get(x).trim());
+}
+
 const xIcon = () => el("span", { html: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>' });
 
 const RECENT_QUESTIONS = 5;   // listed under Questions before "All"
@@ -320,6 +346,11 @@ function renderTurn(conv, i) {
     body,
     msg.error ? el("div", { class: "error-box", role: "alert", text: msg.error }) : null,
     last && failed ? el("div", { class: "retry-row" },
+      // kept to files that are all gone: other files, then Try again; or everything, at once
+      msg.focusGone ? el("button", { class: "btn", type: "button", onclick: () => openFocus() }, "Pick other files") : null,
+      msg.focusGone ? el("button", { class: "btn", type: "button", onclick: () => {
+        conv.focus = []; state.focus[scopeOf(conv)] = []; saveState(); syncFocus(); regenerate(i);
+      } }, "Search everything") : null,
       el("button", { class: "btn", type: "button", onclick: () => regenerate(i) }, "Try again")) : null,
     foot.childNodes.length ? foot : null,
     fix);
@@ -470,6 +501,8 @@ function renderCard(s) {
     context.disabled = true;
     try {
       const p = await api(`/api/passages/${encodeURIComponent(s.id)}`);
+      // a passage is known by its file and its place in it: after the file changed, that place holds other words
+      if (p.text.trim() !== s.text.trim()) { context.textContent = "Its file has changed since this answer: no context to show"; return; }
       if (p.before) text.prepend(el("div", { class: "context", text: p.before }), "\n");
       if (p.after) text.append("\n", el("div", { class: "context", text: p.after }));
       card.classList.add("open");
@@ -588,11 +621,23 @@ function closeMenus(except = null) {
 }
 
 function wireMenus() {
+  const narrow = matchMedia(NARROW);
+  // On a phone a menu is a sheet, and Back closes it as it would an app's, instead of leaving the page:
+  // opening one adds a step to the history, and closing it any other way takes that step back off.
+  const sheetShown = () => history.state && history.state.sheet;
   for (const d of menus()) {
-    d.addEventListener("toggle", () => { if (d.open) closeMenus(d); });
+    d.addEventListener("toggle", () => {
+      if (d.open) closeMenus(d);
+      if (d.open && narrow.matches && !sheetShown()) history.pushState({ sheet: true }, "");
+      else if (!d.open && sheetShown() && !menus().some((m) => m.open)) history.back();
+    });
   }
+  window.addEventListener("popstate", () => { if (menus().some((m) => m.open)) closeMenus(); });
   document.addEventListener("click", (e) => {
     if (!e.target.isConnected) return;          // a list drawn again under the click
+    // a page picked from a sheet takes the sheet's step in the history
+    const a = e.target.closest("#masthead details.nav-group[open] a[href^='#']");
+    if (a && sheetShown() && !(e.ctrlKey || e.metaKey || e.shiftKey)) { e.preventDefault(); navigate(fromHash(a.getAttribute("href").slice(1))); }
     if (!e.target.closest("#masthead details.nav-group[open]")) closeMenus();
   });
   document.addEventListener("keydown", (e) => {
@@ -603,7 +648,6 @@ function wireMenus() {
     open.querySelector("summary").focus();
   }, true);
   // a phone: the rest of the menus under More, and back on a wider screen
-  const narrow = matchMedia(NARROW);
   const place = () => {
     const rest = $("#nav-rest");
     if (narrow.matches) $("#group-more .nav-panel").append(rest);
@@ -862,7 +906,7 @@ async function api(path, options = {}) {
   if (!res.ok) {
     let detail = `${res.status} ${res.statusText}`;
     try { const body = await res.json(); if (body.detail) detail = typeof body.detail === "string" ? body.detail : JSON.stringify(body.detail); } catch (e) {}
-    throw new Error(detail);
+    throw Object.assign(new Error(detail), { status: res.status });
   }
   return res.json();
 }
@@ -935,7 +979,7 @@ async function ask(question) {
       else if (ev.type === "token") msg.content += ev.text;
       else if (ev.type === "restart") msg.content = "";
       else if (ev.type === "done") { msg.content = ev.answer; msg.model = ev.model; msg.timing = ev.timing; }
-      else if (ev.type === "error") msg.error = ev.message;
+      else if (ev.type === "error") { msg.error = ev.message; msg.focusGone = ev.code === "focus_gone"; }
       refresh();
     }, state.controller.signal);
   } catch (e) {

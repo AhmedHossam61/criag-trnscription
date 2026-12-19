@@ -340,8 +340,14 @@ class RagEngine:
                    "message": "The archive is empty. Add files to data/documents and run Re-index."}
             return
         answer_system = _PROMPTS[scope][0]
-        # files deleted or renamed since they were picked drop out; none left searches everything
-        focus = [d for d in dict.fromkeys(focus or []) if d in index.docs]
+        # files deleted or renamed since they were picked drop out; none left: ask, rather than search everything
+        picked = list(dict.fromkeys(focus or []))
+        focus = [d for d in picked if d in index.docs]
+        if picked and not focus:
+            yield {"type": "error", "code": "focus_gone",
+                   "message": "Every file this chat was kept to is gone (deleted or renamed since). "
+                              "Pick other files, or search everything."}
+            return
         focus_titles = list(dict.fromkeys(index.docs[d]["title"] for d in focus))
 
         query = self.search_query(question, history)

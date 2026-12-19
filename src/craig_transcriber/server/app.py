@@ -350,8 +350,12 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None, mai
         return HTMLResponse(body, status)
 
     @app.get("/", include_in_schema=False)
-    def index_page():
-        return HTMLResponse(page.replace("{{assets}}", assets_version()), headers={"Cache-Control": "no-cache"})
+    def index_page(request: Request):
+        # who is signed in, so the browser keeps each one's chats apart (a shared computer)
+        user = getattr(request.state, "user", None)
+        who = f'<meta name="signed-in" content="{html.escape(user.name) if user else ""}">\n'
+        return HTMLResponse(page.replace("{{assets}}", assets_version()).replace("<head>\n", "<head>\n" + who, 1),
+                            headers={"Cache-Control": "no-cache"})
 
     @app.get("/login", include_in_schema=False)
     def login_get(request: Request):

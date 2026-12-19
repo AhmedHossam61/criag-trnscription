@@ -78,6 +78,24 @@ def install(app: FastAPI, site: Site) -> None:
             target = folder / f"{stem}{suffix}"
         return target, (target if target.exists() else None)
 
+    def sheet_of(path: Path):
+        """The character whose sheet this file is now, if it's one."""
+        here = path.resolve()
+        for c in engine.party.characters:
+            sheet = engine.party.sheet_path(c)
+            if sheet and sheet.resolve() == here:
+                return c
+        return None
+
+    def guard_sheet(request: Request, c, target: Path | None = None) -> None:
+        """A Library change that touches a character's sheet checks what their page checks: the player's
+        own, or a role with Replace any character's sheet; and a new sheet where config/party.toml says it is."""
+        if not site.may_replace_sheet(request, c.id):
+            raise HTTPException(403, f"only {c.name}'s player, or a role that may replace any sheet, can change {c.name}'s sheet")
+        if target is not None and c.sheet and target.resolve() != config.path(c.sheet).resolve():
+            raise HTTPException(422, f"{c.name}'s sheet is set to {c.sheet} in config/party.toml: add a "
+                                     f"{Path(c.sheet).suffix} file, or have an admin change that line.")
+
     def compare_added(request: Request, paths: list[Path]) -> dict:
         """Session notes just added: each one for a session the site has already is compared with it."""
         if not paths or not can(request, "settle"):
@@ -122,6 +140,9 @@ def install(app: FastAPI, site: Site) -> None:
             raise HTTPException(400, "no documents folder configured in rag.toml")
         if same_name not in ("ask", "replace", "keep"):
             raise HTTPException(422, "same_name is ask, replace or keep")
+        whose = next((c for c in engine.party.characters if c.id == character), None) if kind == "character" else None
+        if whose is not None:
+            guard_sheet(request, whose)                    # before anything is saved
         docs_dir.mkdir(parents=True, exist_ok=True)
         limit = config.server.max_upload_mb * 1024 * 1024
         saved, rejected, same, replaced = [], {}, [], []
@@ -135,6 +156,12 @@ def install(app: FastAPI, site: Site) -> None:
                 rejected[name] = f"larger than {config.server.max_upload_mb} MB"
                 continue
             target, clash = file_place(kind, name, session, date.strip(), character)
+            if whose is not None:
+                try:
+                    guard_sheet(request, whose, target)
+                except HTTPException as exc:
+                    rejected[name] = exc.detail
+                    continue
             if clash is not None and clash.read_bytes() != data:
                 if same_name == "ask":
                     same.append(upload_file.filename or name)      # as sent, so the page knows which file
@@ -172,6 +199,10 @@ def install(app: FastAPI, site: Site) -> None:
         rel = lambda p: p.resolve().relative_to(config.root.resolve()).as_posix()  # noqa: E731
         if target.resolve() == source:
             return {"moved": rel(source)}
+        if (was := sheet_of(source)) is not None:            # a sheet moved away: its character is left without
+            guard_sheet(request, was)
+        if req.kind == "character":                         # a file made someone's sheet
+            guard_sheet(request, next(c for c in engine.party.characters if c.id == req.character), target)
         other = clash if clash is not None else target if target.exists() else None
         replaced = ""
         if other is not None:
@@ -203,6 +234,8 @@ def install(app: FastAPI, site: Site) -> None:
             raise HTTPException(403, "only files in the documents folder can be deleted here")
         if not target.is_file():
             raise HTTPException(404, f"{path} not found")
+        if (c := sheet_of(target)) is not None:
+            guard_sheet(request, c)
         aside = put_aside(target)
         return {"deleted": path, "kept": aside.resolve().relative_to(config.root.resolve()).as_posix(), **_reindex()}
 

@@ -83,69 +83,6 @@
    "days": 1
   },
   {
-   "session": "v3owGZBtlLQA",
-   "session_title": "Session 18, part 1 (2026-11-21)",
-   "at": 121.023,
-   "clock": "00:02:01",
-   "what": "The party sets out from Solenya towards Danafor, travels through the day, and sets up camp for the night.",
-   "quote": "As you know, the journey لـ Danafor من Solenya takes around two days.",
-   "days": 1
-  },
-  {
-   "session": "v3owGZBtlLQA",
-   "session_title": "Session 18, part 1 (2026-11-21)",
-   "at": 1873.32,
-   "clock": "00:31:13",
-   "what": "The party rests for the night at their camp on the road and continues their journey the next day.",
-   "quote": "it's getting dark for the first day you will probably set camp",
-   "days": 1
-  },
-  {
-   "session": "v3owGZBtlLQA",
-   "session_title": "Session 18, part 1 (2026-11-21)",
-   "at": 4636.244,
-   "clock": "01:17:16",
-   "what": "The party finishes their downtime and arrives at Danafor in the evening.",
-   "quote": "so you will be arriving at Danafor على حوالي يعني 6 أو 7 بالليل مثلاً",
-   "days": 1
-  },
-  {
-   "session": "v3owGZBtlLQA",
-   "session_title": "Session 18, part 1 (2026-11-21)",
-   "at": 6614.359,
-   "clock": "01:50:14",
-   "what": "The party wakes up in the morning after resting at the tavern and begins their day.",
-   "quote": "ماشي مع إشراقة يوم جديد يا رب نخلص",
-   "days": 1
-  },
-  {
-   "session": "v3owGZBtlLQA",
-   "session_title": "Session 18, part 1 (2026-11-21)",
-   "at": 8803.219,
-   "clock": "02:26:43",
-   "what": "The party spends the day talking with Alfonse von Asteria in Sweet Gallows.",
-   "quote": "ما عندكش معلومات كفاية",
-   "days": 1
-  },
-  {
-   "session": "v3owGZBtlLQA",
-   "session_title": "Session 18, part 1 (2026-11-21)",
-   "at": 11698.784,
-   "clock": "03:14:58",
-   "what": "The party finishes their investigations and travel to the Temple of Dawn, arriving around sunset where they set up camp for the night.",
-   "quote": "It's getting later. You should probably sleep. يعني just take the day, sleep the night",
-   "days": 1
-  },
-  {
-   "session": "v3owGZBtlLQA",
-   "session_title": "Session 18, part 1 (2026-11-21)",
-   "at": 12284.459,
-   "clock": "03:24:44",
-   "what": "VAKT wakes up at dawn in the temple after sleeping through the night.",
-   "quote": "انتوا دلوقتي دلوقتي الفجرية الفجرية",
-   "days": 1
-  },
-  {
    "session": "QSNx84W0HKep",
    "session_title": "Session 19 (2026-12-05)",
    "at": 763.764,
@@ -209,7 +146,26 @@
    "what": "The party takes a long rest before venturing through the newly opened doorway.",
    "quote": "اوكي ايو مي بروسيد وده لونج ريست. ده اللي هو انتوا اه هتبدأوا",
    "days": 1
+  },
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 18, part 1 (2026-11-21)",
+   "at": 1873.32,
+   "clock": "00:31:13",
+   "what": "The party sets up camp for the night during their journey to Danafor and spars around the campfire.",
+   "quote": "it's getting dark for the first day you will probably set camp",
+   "days": 1
+  },
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 18, part 1 (2026-11-21)",
+   "at": 5624.404,
+   "clock": "01:33:44",
+   "what": "The party finishes their training and long rest, and the next day they arrive in Danafor around the evening to do some shopping.",
+   "quote": "أنا هكونسيدر اليوم خلص بعد الshopping spree اللي أنتوا عملتوها دي",
+   "days": 1
   }
  ],
- "set": {}
+ "set": {},
+ "not": []
 }

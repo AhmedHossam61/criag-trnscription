@@ -109,7 +109,18 @@ def write_recap(llm, session: dict, *, party: str = "", roster: str = "", glossa
         raise ValueError(f"the model's answer wasn't JSON ({exc})") from exc
     model = re.sub(r"\s*\(.*\)$", "", getattr(llm, "last_used", None) or llm.describe())
     return clean_recap(data) | {"session": session["key"], "parts": session["parts"], "title": session["title"],
-                                "model": model, "written": time.strftime("%Y-%m-%d %H:%M"), "calls": len(pieces) + (len(pieces) > 1)}
+                                "model": model, "written": time.strftime("%Y-%m-%d %H:%M"), "calls": len(pieces) + (len(pieces) > 1),
+                                "told": told(session)}
+
+
+def told(session: dict) -> str:
+    """What a recap is written from, as one hash: the session's lines as they are (a correction changes it)."""
+    return hashlib.sha256(transcript_lines(session["segments"]).encode("utf-8")).hexdigest()
+
+
+def retold(recap: dict, session: dict) -> bool:
+    """Whether the session's lines changed since its recap was written (one written before this: not known)."""
+    return bool(recap.get("told")) and recap["told"] != told(session)
 
 
 class Recaps:
@@ -176,12 +187,19 @@ def plan_recaps(recaps: Recaps, sessions: list[dict], only: list[str] | None = N
         if only is not None and not set(s["parts"]) & set(only):
             continue
         old = recaps.get(s["key"])
-        # a session that got another part since its recap was written is written again
-        if old and not redo and set(old.get("parts", [])) >= set(s["parts"]):
+        # a session whose recordings changed since its recap was written (one more, or one moved to another
+        # session) is written again; one the DM wrote over by hand is left to them (moved(), on its page)
+        if old and not redo and (set(old.get("parts", [])) == set(s["parts"]) or old.get("edited_by")):
             continue
         if s["segments"]:
             out.append(s)
     return out
+
+
+def moved(recap: dict, sessions: list[dict]) -> bool:
+    """Whether the session's recordings are others than the recap was written from."""
+    now = next((s["parts"] for s in story_sessions(sessions) if s["key"] == recap.get("session")), None)
+    return now is not None and set(recap.get("parts", [])) != set(now)
 
 
 def previous(recaps: Recaps, sessions: list[dict], key: str) -> dict | None:

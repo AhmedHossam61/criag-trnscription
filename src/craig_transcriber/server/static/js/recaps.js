@@ -29,6 +29,14 @@ function recapCard(r, { home = false } = {}) {
     r.stopped ? el("p", { class: "recap-stopped" }, el("b", { text: "Where we stopped: " }), r.stopped) : null,
     r.open && r.open.length ? el("div", { class: "recap-open" }, el("b", { text: "Still open" }),
       el("ul", {}, r.open.map((o) => el("li", { text: o })))) : null,
+    // its recordings changed since (one moved to another session): kept as the DM corrected it, until they say
+    r.recordings_changed && R && R.can_edit ? el("p", { class: "form-note" },
+      "This session's recordings have changed since this recap was written. ",
+      el("button", { class: "link-btn", type: "button", onclick: async (e) => {
+        e.target.disabled = true;
+        try { await api(`/api/recaps/write?session=${encodeURIComponent(r.session)}`, { method: "POST" }); renderRecapsIfOpen(); }
+        catch (err) { e.target.disabled = false; e.target.after(el("span", { class: "error", text: ` ${err.message}` })); }
+      } }, "Write it again")) : null,
     el("div", { class: "form-actions recap-actions" },
       sound.get().recaps ? recapPlay(r) : null,
       R && R.can_edit ? el("button", { class: "link-btn", type: "button", onclick: () => card.replaceChildren(recapEditor(r, draw)) }, "Edit") : null,

@@ -3,6 +3,8 @@ Sessions: their recaps, settling their notes, numbering and naming them, and the
 """
 from __future__ import annotations
 
+import contextlib
+import io
 import json
 import math
 import re
@@ -15,19 +17,25 @@ from pathlib import Path
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse
 
+from ...correction.corrector import rewrite
 from ...llm.base import LLMUnavailable
 from ...rag.documents import fmt_clock
-from ...rag.lore import FOUND
+from ...rag.index import file_hash
+from ...rag.lore import (FOUND, plan_day_search, plan_item_search, plan_link_search, plan_npc_search, plan_place_search,
+                          reading_hash)
 from ...rag.party import image_version
-from ...rag.recaps import plan_recaps, previous, split_lines, story_sessions, voiced_text, write_recap
-from ...rag.rules import transcript_lines
+from ...rag.recaps import moved, plan_recaps, previous, retold, split_lines, story_sessions, voiced_text, write_recap
+from ...rag.rules import plan_extraction, transcript_lines
 from ...rag.settle import Settled, find_points, hear, text_hash
 from ...sessions import (parse_date, parse_name, parse_number, parse_time, session_date, session_name, session_number,
                          session_time, session_title, set_session_number, update_session)
 from ...transcription.filters import normalize_arabic
+from ...transcription.outputs import PLAYER_FIXES_FILE
+from ...transcription.pipeline import load_done
 from ...transcription.speakers import default_speaker_map, is_skipped, load_speaker_map, map_speaker
-from ..shared import (ExtractRequest, NotesText, RecapEdit, SessionDelete, SessionNumberRequest, SessionRequest, SettleAnswer,
-                      SettleRequest, safe_name, sentence)
+from ..line_fixes import LineFixes
+from ..shared import (ExtractRequest, LineFix, LineFixDecision, NotesText, RecapEdit, SessionDelete, SessionNumberRequest,
+                      SessionRequest, SettleAnswer, SettleRequest, safe_name, sentence)
 from ..voice_clone import ElevenLabs, VoiceCloneError
 from . import Site
 
@@ -38,25 +46,28 @@ def install(app: FastAPI, site: Site) -> None:
     art, can, config, engine, lore = site.art, site.can, site.config, site.engine, site.lore
     make_voice, party, require = site.make_voice, site.party, site.require
 
+    line_fixes = LineFixes(lore.dir)
+
     # -- "Previously on...": each session's recap, read in the DM's voice (rag/recaps.py) ----
     recaps = lore.recaps
     recap_job: dict = {"running": False, "done": 0, "total": 0, "errors": []}
     voicing: dict[str, dict] = {}          # a recap being read by the DM's voice: {running, error}
 
-    def recap_view(r: dict) -> dict:
+    def recap_view(r: dict, sessions: list[dict] | None = None) -> dict:
         key = r["session"]
         heard = recaps.voiced(key, party)
         job = voicing.get(key, {})
         return {k: r.get(k) for k in ("session", "parts", "title", "happened", "stopped", "open", "written",
                                       "edited", "edited_by", "model")} | {
             "audio": f"/api/recaps/{key}/audio?v={image_version(recaps.audio(key))}" if heard else None,
-            "voicing": bool(job.get("running")), "voice_error": job.get("error")}
+            "voicing": bool(job.get("running")), "voice_error": job.get("error"),
+            "recordings_changed": moved(r, sessions if sessions is not None else engine.party.sessions())}
 
     def recaps_view(request: Request) -> dict:
         sessions = engine.party.sessions()
         order = {s["key"]: n for n, s in enumerate(story_sessions(sessions))}
         found = sorted((r for r in recaps.all() if r.get("session") in order), key=lambda r: order[r["session"]])
-        return {"recaps": [recap_view(r) for r in found], "missing": len(plan_recaps(recaps, sessions)),
+        return {"recaps": [recap_view(r, sessions) for r in found], "missing": len(plan_recaps(recaps, sessions)),
                 "can_edit": can(request, "recaps"), "writing": dict(recap_job)}
 
     def _write_recaps(todo: list[dict]) -> None:
@@ -215,16 +226,17 @@ def install(app: FastAPI, site: Site) -> None:
         settle_call(lambda: settled.answer(key, cid, pid, req.choice, req.text, by))
         return settled_view(request)
 
-    @app.delete("/api/settled/{key}/{cid}/{pid}")
-    def settled_undo(request: Request, key: str, cid: str, pid: str):
-        require(request, "settle", "settle the session notes")
-        settle_call(lambda: settled.undo(key, cid, pid))
-        return settled_view(request)
-
+    # before the undo below, whose {cid} would take "facts" for a comparison's id
     @app.delete("/api/settled/{key}/facts/{fid}")
     def settled_fact_remove(request: Request, key: str, fid: str):
         require(request, "settle", "settle the session notes")
         settle_call(lambda: settled.remove_fact(key, fid))
+        return settled_view(request)
+
+    @app.delete("/api/settled/{key}/{cid}/{pid}")
+    def settled_undo(request: Request, key: str, cid: str, pid: str):
+        require(request, "settle", "settle the session notes")
+        settle_call(lambda: settled.undo(key, cid, pid))
         return settled_view(request)
 
     @app.get("/api/recaps")
@@ -232,12 +244,16 @@ def install(app: FastAPI, site: Site) -> None:
         return recaps_view(request)
 
     @app.post("/api/recaps/write")
-    def recaps_write(request: Request):
-        """The AI writes the recaps still missing, oldest first, one session after another."""
+    def recaps_write(request: Request, session: str = ""):
+        """The AI writes the recaps still missing, oldest first, one session after another; `session`: that
+        one again (its recordings changed since, and the DM had written over it)."""
         require(request, "recaps", "write the recaps")
         if recap_job["running"]:
             raise HTTPException(409, "already writing the recaps")
-        todo = plan_recaps(recaps, engine.party.sessions())
+        if session:
+            todo = [s for s in story_sessions(engine.party.sessions()) if s["key"] == session and s["segments"]]
+        else:
+            todo = plan_recaps(recaps, engine.party.sessions())
         if not todo:
             raise HTTPException(422, "every session has its recap")
         recap_job.update(running=True, done=0, total=len(todo), errors=[])
@@ -420,10 +436,94 @@ def install(app: FastAPI, site: Site) -> None:
             start = float(seg["start_s"])
             who = speaker(seg.get("speaker", "")) if at <= start < at + span else None
             if who:
-                lines.append({"start_s": start, "clock": fmt_clock(start), "speaker": who, "text": seg.get("text", "")})
+                lines.append({"start_s": start, "clock": fmt_clock(start), "speaker": who, "text": seg.get("text", ""),
+                              "key": _line_key(seg)})
         length = max((float(seg["end_s"]) for seg in session["segments"]), default=0.0)
         return {"session": session_id, "title": session["title"], "at": at, "until": min(at + span, length),
                 "length_s": round(length), "lines": lines}
+
+    # -- a line a player says is wrong, and the DM's say on it (line_fixes.py) ---------------------
+
+    def _line_key(seg: dict) -> str | None:
+        """What a line is found by when it's corrected: its track and chunk (none for one brought in without)."""
+        if seg.get("track_index") is None or seg.get("chunk_id") is None or not seg.get("track_index"):
+            return None
+        return f"{seg['track_index']}:{seg['chunk_id']}"
+
+    def _fix_view(request: Request, session_id: str) -> dict:
+        me = site.who(request)
+        return {"fixes": [f for f in line_fixes.of(session_id) if f["status"] == "waiting" or f["by"] == me],
+                "can_approve": can(request, "line_fixes")}
+
+    @app.get("/api/fixes")
+    def fixes_waiting(request: Request):
+        """How many corrections wait in each session, for whoever approves them."""
+        if not can(request, "line_fixes"):
+            return {"waiting": {}, "can_approve": False}
+        waiting: dict[str, int] = {}
+        for f in line_fixes.waiting():
+            waiting[f["session"]] = waiting.get(f["session"], 0) + 1
+        return {"waiting": waiting, "can_approve": True}
+
+    @app.get("/api/sessions/{session_id}/fixes")
+    def session_fixes(request: Request, session_id: str):
+        return _fix_view(request, session_id)
+
+    @app.post("/api/sessions/{session_id}/fixes")
+    def suggest_fix(request: Request, session_id: str, req: LineFix):
+        """A player says a line is wrong: what was said instead. It waits for the DM."""
+        by = site.who(request) or "someone"
+        session = next((s for s in engine.party.sessions() if s["id"] == session_id), None)
+        seg = next((x for x in session["segments"] if _line_key(x) == req.key), None) if session else None
+        if seg is None:
+            raise HTTPException(404, "no such line in that session")
+        line = {"session": session_id, "key": req.key, "at": float(seg["start_s"]), "clock": fmt_clock(float(seg["start_s"])),
+                "speaker": _speaker_names()(seg.get("speaker", "")) or seg.get("speaker", ""), "text": seg.get("text", "")}
+        try:
+            line_fixes.suggest(line, req.text, req.why, by)
+        except ValueError as exc:
+            raise HTTPException(422, sentence(str(exc))) from exc
+        return _fix_view(request, session_id)
+
+    @app.post("/api/fixes/{fix_id}")
+    def decide_fix(request: Request, fix_id: str, req: LineFixDecision):
+        """Approved: written into the transcript (and kept when it's corrected again); or declined."""
+        by = require(request, "line_fixes", "approve corrections to the transcripts")
+        try:
+            fix = line_fixes.decide(fix_id, req.approve, by)
+        except KeyError as exc:
+            raise HTTPException(404, "no such correction") from exc
+        except ValueError as exc:
+            raise HTTPException(409, sentence(str(exc))) from exc
+        if req.approve:
+            _write_fix(fix, by)
+        return _fix_view(request, fix["session"])
+
+    def _write_fix(fix: dict, by: str) -> None:
+        folder = config.path(config.sources.transcripts) / fix["session"]
+        kept = folder / PLAYER_FIXES_FILE
+        fixes = json.loads(kept.read_text(encoding="utf-8")) if kept.is_file() else {}
+        fixes[fix["key"]] = {"text": fix["text"], "was": fix["was"], "by": fix["by"], "approved_by": by,
+                             "when": time.strftime("%Y-%m-%d %H:%M")}
+        tmp = kept.with_name(kept.name + ".tmp")
+        tmp.write_text(json.dumps(fixes, ensure_ascii=False, indent=1), encoding="utf-8")
+        tmp.replace(kept)
+        jsonl = folder / "segments.jsonl"
+        if jsonl.is_file():               # written again from the model's lines, as `scribe correct` writes it
+            info = json.loads((folder / "recording.json").read_text(encoding="utf-8")) if (folder / "recording.json").is_file() else {}
+            with contextlib.redirect_stdout(io.StringIO()):
+                rewrite(folder, list(load_done(jsonl).values()), info)
+        else:                             # brought in without them: the line changed where it is
+            transcript = folder / "transcript.json"
+            data = json.loads(transcript.read_text(encoding="utf-8"))
+            for seg in data.get("segments", []):
+                if _line_key(seg) == fix["key"]:
+                    seg["original_text"] = seg.get("original_text") or seg.get("text", "")
+                    seg["text"] = fix["text"]
+            tmp = transcript.with_name("transcript.json.tmp")
+            tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+            tmp.replace(transcript)
+        site._reindex_soon()              # the chats search the line as it was said; nobody waits on it
 
     @app.put("/api/sessions/{session_id}")
     def change_session(request: Request, session_id: str, req: SessionRequest):
@@ -500,27 +600,46 @@ def install(app: FastAPI, site: Site) -> None:
         data/.deleted/sessions/<when> <title>, each where it was under there, with the pages and links as they
         were before (pages-before/), to bring back by hand."""
         by = require(request, "delete_sessions", "delete what was found in sessions")
-        out = _take_off(req, by)
+        with reset_turn:
+            _not_while_reading("deleting what was found")
+            out = _take_off(req, by)
         return {k: v for k, v in out.items() if k not in ("keys", "ids")} | site._reindex()
 
     # -- a session reset: what was found taken off (as above), then read again from the start ---------
     reset_job: dict = {"running": False, "title": "", "step": "", "done": [], "error": None}
+    reset_turn = threading.Lock()        # one reset or delete at a time, from the check to what's taken off
     READ_AGAIN = (("npcs", "the NPCs"), ("places", "the places"), ("items", "the items"), ("links", "the links"),
                   ("days", "the days"), ("rules", "the rulings"), ("recap", "the recap"))
+
+    def _not_while_reading(doing: str) -> None:
+        """A reading going on could write into the session while what was found in it is taken off: 409 until it ends."""
+        going = [what for what, status in (
+            (f"{reset_job.get('title') or 'a session'} is being reset", reset_job),
+            ("the NPCs are being found", lore.extraction), ("the places are being found", lore.place_extraction),
+            ("the items are being found", lore.item_extraction), ("the links are being found", lore.link_extraction),
+            ("the days are being counted", lore.day_extraction), ("the rulings are being found", site.rules.extraction),
+            ("the recaps are being written", recap_job)) if status.get("running")]
+        if any(c.get("status") == "running" for s in settled.all() for c in s.get("compares", [])):
+            going.append("a session's notes are being compared")
+        if going:
+            raise HTTPException(409, f"Not {doing} while {going[0]}: try again when that's done.")
 
     def _wait(status: dict) -> None:
         while status.get("running"):
             time.sleep(0.5)
 
-    def _read_again(keys: list[str], ids: list[str]) -> None:
+    def _read_again(keys: list[str], ids: list[str], only: list[str] | None = None) -> None:
         """One reading after another (one AI at a time), each for this session alone; a reading someone
-        else started is waited for, then this one goes."""
+        else started is waited for, then this one goes. `only`: these readings (by label), and the recap
+        written again though it has one (its lines changed since)."""
         try:
             try:              # the chats stop finding what was taken off, even if nothing is read again
                 engine.reindex(progress=lambda _msg: None)
             except RuntimeError:   # someone else's re-index: go in after it
                 site._reindex_soon()
             for what, label in READ_AGAIN:
+                if only is not None and label not in only:
+                    continue
                 reset_job["step"] = label
                 if what == "rules":
                     if not ids or not site.rules.dir:
@@ -532,11 +651,16 @@ def install(app: FastAPI, site: Site) -> None:
                             raise RuntimeError(f"{label}: {site.rules.extraction['error']}")
                 elif what == "recap":
                     todo = plan_recaps(recaps, engine.party.sessions(), only=ids) if ids else []
+                    if only is not None:        # told from other lines now: written again
+                        todo = [st for st in story_sessions(engine.party.sessions())
+                                if set(st["parts"]) & set(ids) and st["segments"]]
                     if not todo:
                         continue
                     _wait(recap_job)
                     recap_job.update(running=True, done=0, total=len(todo), errors=[])
                     _write_recaps(todo)
+                    if recap_job["errors"]:          # the writer keeps going past a failure: it isn't done
+                        raise RuntimeError(f"{label}: {recap_job['errors'][0]}")
                 else:
                     status = {"npcs": lore.extraction, "places": lore.place_extraction, "items": lore.item_extraction,
                               "links": lore.link_extraction, "days": lore.day_extraction}[what]
@@ -557,12 +681,12 @@ def install(app: FastAPI, site: Site) -> None:
         """A session read again from the start: what was found in it taken off (kept, as a delete keeps it),
         then its NPCs, places, items, links, days, rulings and recap found anew in the background."""
         by = require(request, "reset_sessions", "reset sessions")
-        if reset_job["running"]:
-            raise HTTPException(409, f"already resetting {reset_job['title']}")
-        out = _take_off(req, by)
-        reset_job.clear()
-        reset_job.update(running=True, title=out["deleted"], step="", done=[], error=None,
-                         started=time.strftime("%H:%M"))
+        with reset_turn:                     # two presses at once: the second finds the first running
+            _not_while_reading("resetting")
+            out = _take_off(req, by)
+            reset_job.clear()
+            reset_job.update(running=True, title=out["deleted"], step="", done=[], error=None,
+                             started=time.strftime("%H:%M"))
         threading.Thread(target=_read_again, args=(out["keys"], out["ids"]), daemon=True).start()
         return {k: v for k, v in out.items() if k not in ("keys", "ids")} | {"reset": dict(reset_job)}
 
@@ -570,7 +694,69 @@ def install(app: FastAPI, site: Site) -> None:
     def reset_status():
         return reset_job
 
-    def _take_off(req: SessionDelete, by: str) -> dict:
+    # -- what was read from a session before its transcript was corrected (or its notes changed) --------
+
+    hashed: dict[tuple, str] = {}
+
+    def _hash(path, then=None):
+        """A file's hash, worked out again only when the file changes."""
+        st = path.stat()
+        key = (str(path), st.st_mtime_ns, st.st_size)
+        if key not in hashed:
+            hashed[key] = then() if then else file_hash(path)
+        return hashed[key]
+
+    def _stale() -> dict[str, list[str]]:
+        """Each session (as it was read: a recording's id, or notes-<n>) with what was read from it as it
+        was before: each reading whose lines (or notes) changed since, and a recap written from other lines."""
+        out: dict[str, list[str]] = {}
+        full = {s["id"]: s for s in lore.reading_sessions()}
+        for what, label in READ_AGAIN:
+            if what in ("rules", "recap"):
+                continue
+            for s in lore.sessions_read(what):
+                if not s["done"] or not s["sha"] or s["id"] not in full or (s["path"] and not s["path"].is_file()):
+                    continue
+                now = (_hash(s["path"], lambda s=s: reading_hash(full[s["id"]], s["path"])) if s["path"]
+                       else reading_hash(full[s["id"]], None))
+                if s["sha"] != now:
+                    out.setdefault(s["id"], []).append(label)
+        if site.rules.dir:
+            for s in site.rules.sessions():
+                if s["batches_done"] and s["transcript_sha256"] and s["path"].is_file() \
+                        and s["transcript_sha256"] != _hash(s["path"]):
+                    out.setdefault(s["id"], []).append("the rulings")
+        for st in story_sessions(engine.party.sessions()):
+            r = recaps.get(st["key"])
+            if r and retold(r, st):
+                for part in st["parts"]:
+                    # one the DM corrected by hand isn't written over: they say so on its page
+                    out.setdefault(part, []).append("the recap, corrected by hand" if r.get("edited_by") else "the recap")
+        return out
+
+    @app.get("/api/sessions/stale")
+    def sessions_stale(request: Request):
+        return {"stale": _stale(), "can_read": can(request, "reset_sessions")}
+
+    @app.post("/api/sessions/reread")
+    def reread_session(request: Request, req: SessionDelete):
+        """Only what was read from the session's older lines, read again: nothing else is taken off (each
+        reading puts what it finds in place of its own as it goes)."""
+        require(request, "reset_sessions", "read sessions again")
+        ids, keys, title = _which(req)
+        stale = _stale()
+        todo = [label for label in dict.fromkeys(x for k in keys for x in stale.get(k, [])) if "by hand" not in label]
+        if not todo:
+            raise HTTPException(422, f"Nothing in {title} was read from older lines.")
+        with reset_turn:
+            _not_while_reading("reading it again")
+            reset_job.clear()
+            reset_job.update(running=True, title=title, step="", done=[], error=None, started=time.strftime("%H:%M"))
+        threading.Thread(target=_read_again, args=(keys, ids, todo), daemon=True).start()
+        return {"reread": todo, "reset": dict(reset_job)}
+
+    def _which(req: SessionDelete) -> tuple[list[str], list[str], str]:
+        """The session asked for: its recordings' ids, the keys it was read under, and its title."""
         root = config.path(config.sources.transcripts)
         ids = []
         for rid in dict.fromkeys(req.recordings):
@@ -590,6 +776,23 @@ def install(app: FastAPI, site: Site) -> None:
         # what it was read as: its recordings, or with notes alone notes-<number> (notes-<date>)
         day = next((n["date"] for n in of_notes if n["date"]), "")
         keys = ids or ([f"notes-{number if number is not None else day}"] if number is not None or day else [])
+        return ids, keys, title
+
+    @app.post("/api/sessions/reset/cost")
+    def reset_cost(request: Request, req: SessionDelete):
+        """About how many AI calls a reset of this session takes: each reading of it from the start, and its recap."""
+        require(request, "reset_sessions", "reset sessions")
+        ids, keys, title = _which(req)
+        calls = lambda plan: sum(len(p["batches"]) - p["start"] for p in plan)  # noqa: E731
+        each = {what: calls(planner(lore, keys, True)) if keys else 0
+                for what, planner in (("npcs", plan_npc_search), ("places", plan_place_search), ("items", plan_item_search),
+                                      ("links", plan_link_search), ("days", plan_day_search))}
+        each["rules"] = calls(plan_extraction(site.rules, ids, True)) if ids and site.rules.dir else 0
+        each["recap"] = 1 if ids else 0                  # one recap for the session, its parts together
+        return {"title": title, "calls": sum(each.values()), "each": each}
+
+    def _take_off(req: SessionDelete, by: str) -> dict:
+        ids, keys, title = _which(req)
         aside = config.root / "data" / ".deleted" / "sessions" / safe_name(f"{time.strftime('%Y-%m-%d %H%M%S')} {title}")
         before = aside / "pages-before"
         for folder in ("npcs", "notes"):
@@ -617,6 +820,7 @@ def install(app: FastAPI, site: Site) -> None:
             to.parent.mkdir(parents=True, exist_ok=True)
             shutil.move(str(p), to)
             moved.append(where)
+        aside.mkdir(parents=True, exist_ok=True)           # nothing found in it to move: still a record of the delete
         (aside / "deleted.json").write_text(json.dumps({"title": title, "by": by, "when": time.strftime("%Y-%m-%d %H:%M"),
                                                         "sessions": keys, "moved": moved, "pages_gone": gone},
                                                        ensure_ascii=False, indent=1), encoding="utf-8")

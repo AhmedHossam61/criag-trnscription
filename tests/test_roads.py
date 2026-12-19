@@ -231,3 +231,17 @@ def test_part_of_a_road_is_taken_off_and_the_rest_stays(world):
         maps.cut_road(map_id, branch["id"], [0.5, 0.9], [0.5, 0.9])                  # one spot isn't a stretch
     with pytest.raises(KeyError):
         maps.cut_road(map_id, "nope", [0.1, 0.1], [0.2, 0.2])
+
+
+def test_a_map_deleted_leaves_the_roads_to_the_pin_that_opened_it(world):
+    lore = Lore(world, Party(world))
+    maps, map_id, pin = pinned(lore)
+    city = maps.add("Danafor city", "Danafor city.png", picture(200, 200), "Rica")
+    gate = maps.add_pin(map_id, {"x": 0.3, "y": 0.2, "map": city["id"]}, "Rica")
+    road = maps.add_road(map_id, {"start": {"pin": pin["danafor"]}, "end": {"pin": gate["id"]}}, "Rica")
+    maps.delete(city["id"])
+    [m] = maps.all()
+    assert gate["id"] not in {p["id"] for p in m["pins"]}
+    [kept] = m["roads"]                                  # still there, ending where the pin stood
+    [fork] = m["forks"]
+    assert kept["id"] == road["id"] and kept["ends"] == [pin["danafor"], fork["id"]] and (fork["x"], fork["y"]) == (0.3, 0.2)

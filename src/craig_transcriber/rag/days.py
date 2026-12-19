@@ -5,8 +5,14 @@ or takes a long rest overnight, "the next morning", or a time skip ("three days 
 journey of a week). Kept in data/lore/days.json, each with the moment it happens:
 
     {"moments": [{"session": "QSNx84W0HKep", "at": 5400.2, "clock": "01:30:00", "days": 1,
-                  "what": "The party sleeps at the inn.", "quote": "..."}],
-     "set": {"QSNx84W0HKep": {"days": 3, "by": "Ahmed", "when": "2026-12-13"}}}
+                  "what": "The party sleeps at the inn.", "quote": "...", "unchecked": "no_dm"}],
+     "set": {"QSNx84W0HKep": {"days": 3, "by": "Ahmed", "when": "2026-12-13"}},
+     "not": [{"session": "QSNx84W0HKep", "at": 5400.2, "quote": "...", "by": "Ahmed", "when": "2026-12-14"}]}
+
+A moment the DM says isn't a day-end ("not") isn't counted, and stays so when the session is read
+again: a moment found near the same time (or, read from notes, with the same words) is the same one.
+"unchecked" says a moment's words couldn't be held to the DM's: "notes" (read only from the session
+notes) or "no_dm" (nobody in that stretch is named the DM).
 
 A session's days are the days it is played on: 1, and one more for each day it moves on
 (a skip of three days moves it three). The DM can say how many by hand ("set"); that count
@@ -25,6 +31,7 @@ MOST = 365        # a skip longer than a year is a misreading
 SAME_NIGHT_S = 30 * 60      # two day-ends this close in play are one night told twice (the camp, then the dawn)
 NEAR = 3                    # lines either side of the one a reading points to that may hold its words
 DM = {"dungeon master", "dm"}
+SAME_MOMENT_S = 5 * 60      # a moment found this near one marked "not a day-end" when read again is that one
 
 
 def _int(value) -> int:
@@ -65,7 +72,27 @@ class Days:
 
     def _read(self) -> dict:
         data = _read_json(self.path)
-        return {"moments": data.get("moments", []), "set": data.get("set", {})}
+        return {"moments": data.get("moments", []), "set": data.get("set", {}), "not": data.get("not", [])}
+
+    @staticmethod
+    def _same(m: dict, n: dict) -> bool:
+        """The same moment, read twice: near the same time, or, read from the notes, in the same words."""
+        if m.get("session") != n.get("session"):
+            return False
+        if m.get("at") is not None and n.get("at") is not None:
+            return abs(float(m["at"]) - float(n["at"])) < SAME_MOMENT_S
+        return m.get("at") is None and n.get("at") is None and \
+            _words(m.get("quote") or m.get("what", "")) == _words(n.get("quote") or n.get("what", ""))
+
+    def not_a_day(self, moment: dict, wrong: bool, by: str) -> None:
+        """The DM says a moment isn't a day-end (wrong), or is one after all."""
+        with self.lore._lock:
+            data = self._read()
+            data["not"] = [n for n in data["not"] if not self._same(n, moment)]
+            if wrong:
+                data["not"].append({k: moment.get(k) for k in ("session", "at", "quote", "what")} |
+                                   {"by": by, "when": time.strftime("%Y-%m-%d")})
+            _write_json(self.path, data)
 
     def add(self, raw: dict, session: dict, batch) -> str | None:
         """One moment a batch says the story moves on to a new day. Returns "new"; None for one the
@@ -77,6 +104,10 @@ class Days:
         if not isinstance(batch, dict) and not told_by_dm(raw, batch):
             return None
         moment = {k: v for k, v in _moment(raw, session, batch).items() if k not in ("looks", "detail")}
+        if isinstance(batch, dict):
+            moment["unchecked"] = "notes"
+        elif not any(str(x.get("speaker", "")).strip().lower() in DM for x in batch):
+            moment["unchecked"] = "no_dm"
         with self.lore._lock:
             data = self._read()
             if days == 1 and moment["at"] is not None and any(
@@ -117,9 +148,9 @@ class Days:
         data = self._read()
         day, unsure, out = 1, False, []
         for s in sessions:
-            moments = self.moments(s["id"])
+            moments = [m | {"not": any(self._same(n, m) for n in data["not"])} for m in self.moments(s["id"])]
             hand = data["set"].get(s["id"])
-            moves = hand["days"] - 1 if hand else sum(m["days"] for m in moments)
+            moves = hand["days"] - 1 if hand else sum(m["days"] for m in moments if not m["not"])
             counted = bool(hand) or s["id"] in read
             out.append({"id": s["id"], "title": s["title"], "counted": counted, "moments": moments,
                         "days": moves + 1 if counted else None, "first": day, "last": day + moves,

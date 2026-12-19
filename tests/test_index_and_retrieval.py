@@ -1,3 +1,8 @@
+import dataclasses
+from pathlib import Path
+
+import pytest
+
 from craig_transcriber.rag.index import Index, ingest
 from craig_transcriber.rag.keyword import BM25, tokenize
 from craig_transcriber.rag.retriever import Retriever
@@ -67,3 +72,43 @@ def test_neighbours_stay_within_a_file(archive):
     first = index.passages[0]
     before, _after = index.neighbours(first.id)
     assert before is None
+
+
+def test_a_crash_while_saving_leaves_the_last_good_index(archive, monkeypatch):
+    index, _ = ingest(archive, FakeEmbedder(), progress=lambda _: None)
+    before = [p.text for p in Index.load(archive.index_dir).passages]
+    # the next save, of other text, dies after its first file is in place: the other files are still the old
+    index.passages = [dataclasses.replace(p, text=p.text + " (changed)") for p in index.passages]
+    moves = []
+
+    def dies_on_the_second(real):
+        def move(path, target):
+            moves.append(target)
+            if len(moves) == 2:
+                raise OSError("the power went")
+            return real(path, target)
+        return move
+    monkeypatch.setattr(Path, "rename", dies_on_the_second(Path.rename))
+    monkeypatch.setattr(Path, "replace", dies_on_the_second(Path.replace))
+    with pytest.raises(OSError):
+        index.save()
+    monkeypatch.undo()
+    again = Index.load(archive.index_dir)
+    assert [p.text for p in again.passages] == before and len(again.vectors) == len(before)
+
+    # saved whole: the new one is read; the one before it is kept, older ones and the half-written go
+    index.save()
+    index.save()
+    assert [p.text for p in Index.load(archive.index_dir).passages] == [t + " (changed)" for t in before]
+    saves = [d.name for d in archive.index_dir.iterdir() if d.is_dir() and d.name[:8].isdigit()]
+    assert len(saves) == 2 and not any(n.endswith(".saving") for n in saves)
+    assert not (archive.index_dir / "passages.jsonl").exists()
+
+
+def test_an_index_saved_before_folders_is_read_until_the_next_save(archive):
+    index, _ = ingest(archive, FakeEmbedder(), progress=lambda _: None)
+    here = Index.folder(archive.index_dir)
+    for f in ("manifest.json", "passages.jsonl", "vectors.npy"):
+        (here / f).replace(archive.index_dir / f)
+    (archive.index_dir / "current").unlink()
+    assert len(Index.load(archive.index_dir).passages) == len(index.passages)

@@ -159,6 +159,10 @@ def test_a_note_for_a_session_already_there_is_compared_and_settled(archive):
         docs = wait(lambda: [d for d in engine.documents() if d["kind"] == "settled"])
         assert docs[0]["title"] == "Session 3: settled from the notes" and docs[0]["passages"] >= 1
         assert c.delete(f"{url}/p2").json()["waiting"] == 1
+        # a fact taken back at its own address, which the undo's /{cid}/{pid} would otherwise catch
+        [fact] = c.get("/api/settled").json()["sessions"][0]["facts"]
+        view = c.delete(f"/api/settled/ABC123/facts/{fact['id']}").json()
+        assert view["sessions"][0]["facts"] == [] and view["waiting"] == 2
         # compared again on purpose, by hand
         assert c.post("/api/settled/compare", json={"note": "data/documents/sessions/Session 3.txt"}).json()["started"]
         assert c.post("/api/settled/compare", json={"note": "data/documents/nothing.txt"}).status_code == 404

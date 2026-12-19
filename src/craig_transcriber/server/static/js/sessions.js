@@ -8,6 +8,7 @@
 // the table, the notes written about it, the NPCs met and the rulings made. Asking about one is
 // a button of its own. The DM and admins set each one's number, date, time and name here.
 let litSession = null;    // the session to come back to after a change redraws the page
+let openDays = null;      // the session whose new days stay open after a moment is marked
 async function renderSessions() {
   pageTitle("Sessions");
   const box = $("#profile");
@@ -15,8 +16,10 @@ async function renderSessions() {
   loadSettled.reset();
   loadDays.reset();
   loadReset.reset();
+  loadStale.reset();
+  loadFixesWaiting.reset();
   let all;
-  try { [all] = await Promise.all([loadSessions(), loadParty().catch(() => null), loadNpcs().catch(() => null), loadLevels().catch(() => null), loadRecaps().catch(() => null), loadSettled().catch(() => null), loadDays().catch(() => null), loadReset().catch(() => null)]); }
+  try { [all] = await Promise.all([loadSessions(), loadParty().catch(() => null), loadNpcs().catch(() => null), loadLevels().catch(() => null), loadRecaps().catch(() => null), loadSettled().catch(() => null), loadDays().catch(() => null), loadReset().catch(() => null), loadStale().catch(() => null), loadFixesWaiting().catch(() => null)]); }
   catch (e) { box.replaceChildren(el("div", { class: "profile-inner" }, el("div", { class: "error-box", role: "alert", text: e.message }))); return; }
   if (state.view.kind !== "sessions") return;
   renderPartyList();
@@ -82,9 +85,7 @@ function sessionCard(d, top) {
       : state.canNumber && d.notes.length === 1 && d.notes[0].path.includes("/sessions/")
         ? el("button", { class: "btn", type: "button", onclick: () => card.replaceChildren(notesForm(d.notes[0], top, () => card.replaceWith(sessionCard(d, top)))) },
           "Edit details") : null,
-    state.canReset ? confirmButton(el("button", { class: "btn", type: "button", text: "Reset",
-      title: "Delete what was found in it, then have the AI read it again from the start: its NPCs, places, items, links, days, rulings and recap (what was there is kept in data\\.deleted\\sessions)" }),
-      "Delete what was found and read it again?", () => resetSession(d)) : null,
+    state.canReset ? resetButton(d) : null,
     state.canDelete ? confirmButton(el("button", { class: "btn session-delete", type: "button", text: "Delete what was found",
       title: "Take off the NPCs, places, items and links found in it, its recap, settled facts and rulings; its recordings and notes stay (kept in data\\.deleted\\sessions)" }),
       "Delete all that was found in it?", () => deleteSession(d)) : null);
@@ -99,6 +100,8 @@ function sessionCard(d, top) {
       ? el("p", { class: "muted small", text: `No notes for it yet. A file in data/documents/sessions named “Session ${d.number}” shows here.` }) : null,
     table.length ? el("div", { class: "session-row" }, el("span", { class: "meet-label", text: "At the table" }), el("div", { class: "seats" }, table)) : null,
     named.length ? el("div", { class: "session-row" }, el("span", { class: "meet-label", text: "Comes up" }), comesUp(named)) : null,
+    staleRow(d),
+    fixesRow(d),
     sessionRecap(d),
     sessionDays(d),
     sessionLevels(d),
@@ -134,8 +137,17 @@ function comesUp(named) {
 const READ_SPAN = 600;
 const clockOf = (s) => [s / 3600, (s % 3600) / 60, s % 60].map((n) => String(Math.floor(n)).padStart(2, "0")).join(":");
 
+// Where each player stopped reading each session, on this browser: the reader opens there again.
+const READING_KEY = `lorekeeper.reading${SIGNED_IN ? `:${SIGNED_IN}` : ""}`;
+const readingSpot = (d) => storage.get(READING_KEY, {})[sessionKey(d)] || null;
+const keepReadingSpot = (d, spot) => storage.set(READING_KEY, { ...storage.get(READING_KEY, {}), [sessionKey(d)]: spot });
+
 function sessionReader(d, start = null) {
   const parts = d.parts || [d];
+  // not sent to a moment: where they stopped last time, if they'd read past the start
+  const kept = start ? null : readingSpot(d);
+  if (kept && kept.at > 0) start = { part: parts.find((x) => x.session === kept.part), at: kept.at, kept: true };
+  if (start && !start.part) start = null;              // a recording since moved to another session
   let part = (start && start.part) || parts[0], from = 0, until = 0, length = part.length_s;
   const list = el("ol", { class: "mentions reader-lines", tabindex: "0", "aria-label": "The transcript" });
   const status = el("span", { class: "muted small", role: "status" });
@@ -151,17 +163,63 @@ function sessionReader(d, start = null) {
       load(0);
     } }, `Part ${i + 1} · ${hoursOf(x.length_s)}`))) : null;
 
+  // what players said a line should be, waiting for the DM: beside the line, with Approve and Decline for them
+  let fixes = { fixes: [], can_approve: false };
+  const lineItem = (line) => {
+    const li = el("li", { class: "mention" },
+      el("span", { class: "clock", text: line.clock }),
+      el("div", {}, el("span", { class: "speaker", dir: "auto", text: line.speaker }), el("span", { class: "line", dir: "auto", text: line.text })));
+    const said = li.lastElementChild;               // the speaker and the line: what's under it goes in here too
+    const redraw = () => li.replaceWith(lineItem(line));
+    for (const f of fixes.fixes.filter((x) => x.key === line.key && x.status === "waiting")) {
+      const decide = async (approve, button) => {
+        button.disabled = true;
+        try { fixes = await api(`/api/fixes/${f.id}`, jsonBody("POST", { approve })); loadFixesWaiting.reset(); }
+        catch (e) { button.disabled = false; button.after(el("span", { class: "error", text: ` ${e.message}` })); return; }
+        if (approve) load(from); else redraw();       // approved: the transcript reads it now
+      };
+      said.append(el("p", { class: "line-fix", dir: "auto" },
+        el("span", { class: "muted small", text: `${f.by} suggests: ` }), el("q", { text: f.text }),
+        f.why ? el("span", { class: "muted small", text: ` (${f.why})` }) : null,
+        fixes.can_approve ? el("button", { class: "inline-btn", type: "button", onclick: (e) => decide(true, e.currentTarget) }, "Approve") : null,
+        fixes.can_approve ? el("button", { class: "inline-btn", type: "button", onclick: (e) => decide(false, e.currentTarget) }, "Decline")
+          : el("span", { class: "muted small", text: " · waiting for the DM" })));
+    }
+    if (line.key) {
+      const open = el("button", { class: "link-btn line-fix-btn", type: "button", title: "Say what was really said: the DM approves it" }, "Suggest a correction");
+      open.addEventListener("click", () => {
+        const text = el("textarea", { rows: 2, dir: "auto", "aria-label": "The line as it was said" });
+        text.value = line.text;                           // the line as it reads, to change what's wrong
+        const why = el("input", { type: "text", dir: "auto", placeholder: "Why, if you like (a name in the glossary, I was there…)", "aria-label": "Why" });
+        const note = el("span", { class: "form-note", role: "status" });
+        const form = el("form", { class: "line-fix-form", onsubmit: async (e) => {
+          e.preventDefault();
+          try { fixes = await api(`/api/sessions/${encodeURIComponent(part.session)}/fixes`, jsonBody("POST", { key: line.key, text: text.value, why: why.value })); redraw(); }
+          catch (err) { note.textContent = err.message; note.classList.add("error"); }
+        } }, text, why, el("div", { class: "form-actions" },
+          el("button", { class: "btn btn-primary", type: "submit" }, "Send to the DM"),
+          el("button", { class: "btn", type: "button", onclick: redraw }, "Cancel"), note));
+        open.replaceWith(form);
+        text.focus();
+      });
+      said.append(open);
+    }
+    return li;
+  };
+
   async function load(at, more = false) {
     later.disabled = true;
     status.textContent = "Opening…";
     let r;
-    try { r = await api(`/api/sessions/${encodeURIComponent(part.session)}/lines?at=${at}&span=${READ_SPAN}`); }
+    try {
+      [r, fixes] = await Promise.all([api(`/api/sessions/${encodeURIComponent(part.session)}/lines?at=${at}&span=${READ_SPAN}`),
+        api(`/api/sessions/${encodeURIComponent(part.session)}/fixes`).catch(() => fixes)]);
+    }
     catch (e) { status.textContent = e.message; later.disabled = false; return; }
     until = r.until;
     if (!more) from = at;
-    const lines = r.lines.map((line) => el("li", { class: "mention" },
-      el("span", { class: "clock", text: line.clock }),
-      el("div", {}, el("span", { class: "speaker", dir: "auto", text: line.speaker }), el("span", { class: "line", dir: "auto", text: line.text }))));
+    keepReadingSpot(d, { part: part.session, at: more ? at : from });
+    const lines = r.lines.map(lineItem);
     if (more) list.append(...lines);
     else {
       list.replaceChildren(...lines);
@@ -171,6 +229,10 @@ function sessionReader(d, start = null) {
     }
     if (!list.childElementCount) list.append(el("li", { class: "muted small", text: "Nobody speaks in these ten minutes." }));
     status.textContent = `${clockOf(from)} to ${clockOf(until)}, of ${clockOf(r.length_s)}`;
+    if (start && start.kept && !more && at === Math.floor(start.at)) {
+      status.textContent = `Where you stopped: ${status.textContent}`;
+      status.after(el("button", { class: "link-btn", type: "button", onclick: (e) => { e.currentTarget.remove(); start = null; load(0); } }, "From the start"));
+    }
     later.hidden = until >= r.length_s;
     later.disabled = false;
   }
@@ -204,17 +266,20 @@ function settleBox(d) {
   return box;
 }
 
-function refillSettled(r) {
+function refillSettled(r, from) {
   if (r) state.settled = r;
+  let kept = false;
   for (const [box, d] of settleBoxes) {
+    // a "Write our own" being typed stays as it is (unless it's the one just sent); redrawn once it's left
+    if (box.isConnected && box !== from && unsaved(box)) { kept = true; continue; }
     if (box.isConnected) fillSettle(box, d);
     else settleBoxes.delete(box);
   }
   const waiting = $("#settle-waiting");
   if (waiting) waiting.replaceWith(settleWaiting());
-  // a comparison still going: look again in a moment
+  // a comparison still going, or a box kept: look again in a moment
   clearTimeout(settlePoll);
-  if (state.view.kind === "sessions" && state.settled && state.settled.sessions.some((s) => s.compares.some((c) => c.status === "running"))) {
+  if (state.view.kind === "sessions" && state.settled && (kept || state.settled.sessions.some((s) => s.compares.some((c) => c.status === "running")))) {
     settlePoll = setTimeout(async () => { loadSettled.reset(); try { refillSettled(await loadSettled()); } catch (e) {} }, 3000);
   }
 }
@@ -229,7 +294,7 @@ function fillSettle(box, d) {
   const s = settledFor(d), can = state.settled && state.settled.can_settle;
   if (!s) { box.replaceChildren(); return; }
   const send = async (method, url, body) => {
-    try { refillSettled(await api(url, body ? jsonBody(method, body) : { method })); }
+    try { refillSettled(await api(url, body ? jsonBody(method, body) : { method }), box); }
     catch (e) { box.prepend(el("p", { class: "form-note error", role: "alert", text: e.message })); }
   };
   const facts = s.facts.length ? el("div", { class: "session-row settled-facts" },
@@ -392,11 +457,8 @@ function notesEditor(n, key, cancel) {
 
 // What was found in a session taken off, the session staying; the server keeps it in data\.deleted\sessions.
 async function deleteSession(d) {
-  const parts = d.parts || [d];
   try {
-    const r = await api("/api/sessions/delete", jsonBody("POST", {
-      recordings: parts.filter((x) => x.kind === "recording").map((x) => x.session),
-      notes: d.notes.filter((n) => n.path.includes("/sessions/")).map((n) => n.path) }));
+    const r = await api("/api/sessions/delete", jsonBody("POST", sessionFiles(d)));
     const g = r.pages_gone, pages = [plural(g.npcs, "NPC"), plural(g.places, "place"), plural(g.items, "item")].join(", ");
     setNote(`Deleted what was found in ${r.deleted} (its recordings and notes stay): its moments on the pages, and ${pages} only it had. `
       + `It's kept in ${r.kept.replace(/\//g, "\\")}, to bring back by hand; reading the session again finds it all anew.`);
@@ -410,12 +472,33 @@ async function deleteSession(d) {
 // one reading after another; the bar at the top says which, and the page redraws when it's done.
 const loadReset = once(async () => (state.reset = await api("/api/sessions/reset")));
 
+// Reset asks first, and says what it costs: the first press finds out how many AI calls reading it again takes.
+function resetButton(d) {
+  const ask = "Delete what was found and read it again?";
+  const button = confirmButton(el("button", { class: "btn", type: "button", text: "Reset",
+    title: "Delete what was found in it, then have the AI read it again from the start: its NPCs, places, items, links, days, rulings and recap (what was there is kept in data\\.deleted\\sessions)" }),
+    ask, () => resetSession(d));
+  let said = null;
+  button.addEventListener("click", async () => {
+    if (button.textContent !== ask) return;          // the second press: it's going
+    if (!said) {
+      try { said = `${ask} About ${plural((await api("/api/sessions/reset/cost", jsonBody("POST", sessionFiles(d)))).calls, "AI call")}.`; }
+      catch (e) { return; }
+    }
+    if (button.textContent === ask) button.textContent = said;
+  });
+  return button;
+}
+
+// The files a session is: its recordings, and its notes.
+function sessionFiles(d) {
+  return { recordings: (d.parts || [d]).filter((x) => x.kind === "recording").map((x) => x.session),
+           notes: d.notes.filter((n) => n.path.includes("/sessions/")).map((n) => n.path) };
+}
+
 async function resetSession(d) {
-  const parts = d.parts || [d];
   try {
-    const r = await api("/api/sessions/reset", jsonBody("POST", {
-      recordings: parts.filter((x) => x.kind === "recording").map((x) => x.session),
-      notes: d.notes.filter((n) => n.path.includes("/sessions/")).map((n) => n.path) }));
+    const r = await api("/api/sessions/reset", jsonBody("POST", sessionFiles(d)));
     setNote(`Resetting ${r.deleted}: what was found in it is taken off (kept in ${r.kept.replace(/\//g, "\\")}), and the AI reads it again now.`);
     state.reset = r.reset;
     loadRecaps.reset(); loadRules.reset(); loadRuleSessions.reset(); loadFocusOptions.reset();
@@ -424,6 +507,42 @@ async function resetSession(d) {
 }
 
 let resetPoll = null;     // one look at a time, however often the page is drawn
+
+// Corrections players suggested for its lines, waiting: for whoever approves them, opened in the transcript.
+const loadFixesWaiting = once(async () => (state.fixesWaiting = await api("/api/fixes")));
+
+function fixesRow(d) {
+  const W = state.fixesWaiting;
+  const n = W ? (d.parts || [d]).reduce((sum, x) => sum + (W.waiting[x.session] || 0), 0) : 0;
+  if (!n) return null;
+  return el("div", { class: "session-row" }, el("span", { class: "meet-label", text: "Corrections" }),
+    el("p", { class: "session-npcs", text: `${plural(n, "line")} players say ${n === 1 ? "is" : "are"} wrong, waiting for you: open the transcript to approve or decline.` }));
+}
+
+// Read from older lines: its transcript corrected (or its notes changed) since these were read from it,
+// and the way to read just those again (nothing else is taken off).
+const loadStale = once(async () => (state.stale = await api("/api/sessions/stale")));
+
+function staleRow(d) {
+  const S = state.stale;
+  if (!S) return null;
+  const keys = (d.parts || [d]).map(sessionKey);
+  if (d.kind !== "recording" && d.number == null && d.date) keys.push(`notes-${d.date}`);
+  const what = [...new Set(keys.flatMap((k) => S.stale[k] || []))];
+  if (!what.length) return null;
+  const go = S.can_read && what.some((w) => !w.includes("by hand")) ? el("button", { class: "inline-btn", type: "button" }, "Read those again") : null;
+  if (go) go.addEventListener("click", async () => {
+    go.disabled = true;
+    try {
+      const r = await api("/api/sessions/reread", jsonBody("POST", sessionFiles(d)));
+      state.reset = r.reset;
+      setNote(`Reading ${r.reset.title} again: ${r.reread.join(", ")}.`);
+      filesChanged();
+    } catch (e) { go.disabled = false; setNote(`Not read again: ${e.message}`, true); }
+  });
+  return el("div", { class: "session-row" }, el("span", { class: "meet-label", text: "Read from older lines" }),
+    el("p", { class: "session-npcs", text: `Its lines have changed since these were read from them: ${what.join(", ")}.` }), go);
+}
 
 function resetBar() {
   const R = state.reset;
@@ -437,7 +556,12 @@ function resetBar() {
 
 async function refreshReset() {
   loadReset.reset();
-  try { await loadReset(); } catch { return; }
+  try { await loadReset(); }
+  catch {           // the server didn't answer this time (a restart, a dropped connection): look again in a while
+    clearTimeout(resetPoll);
+    resetPoll = setTimeout(() => state.view.kind === "sessions" && refreshReset(), 8000);
+    return;
+  }
   if (state.view.kind !== "sessions") return;
   const R = state.reset;
   if (!R.running) {
@@ -646,10 +770,25 @@ function sessionDays(d) {
       again));
   }
   if (moments.length) {
-    row.append(el("details", { class: "day-moments" }, el("summary", { text: plural(moments.length, "new day") }),
-      el("ul", {}, moments.map((m) => el("li", { dir: "auto" },
-        el("span", { class: "muted small", text: m.clock || "notes" }), ` ${m.what}`,
-        m.days > 1 ? el("strong", { text: ` (${m.days} days)` }) : null)))));
+    const counts = moments.filter((m) => !m.not).length;
+    // a moment that isn't a day-end, taken off (and kept off when it's counted again); or one after all
+    const mark = async (m, wrong) => {
+      try {
+        state.days = await api(`/api/days/${encodeURIComponent(m.session)}/not`,
+          jsonBody("PUT", { at: m.at, quote: m.quote || "", what: m.what || "", wrong }));
+        openDays = sessionKey(d); litSession = sessionKey(d); renderSessions();
+      } catch (e) { setNote(`Not saved: ${e.message}`, true); }
+    };
+    const unchecked = { notes: "read from the notes only", no_dm: "not checked: nobody here is named the DM" };
+    row.append(el("details", { class: "day-moments", open: openDays === sessionKey(d) },
+      el("summary", { text: plural(counts, "new day") + (counts < moments.length ? ` (${moments.length - counts} taken off)` : "") }),
+      el("ul", {}, moments.map((m) => el("li", { dir: "auto", class: m.not ? "day-not" : "" },
+        el("span", { class: "muted small", text: m.clock || "notes" }), " ",
+        el("span", { class: "day-what", text: m.what }),
+        m.days > 1 ? el("strong", { text: ` (${m.days} days)` }) : null,
+        m.unchecked && unchecked[m.unchecked] ? el("span", { class: "scope-tag", title: "Its words couldn't be held to the DM's: worth a look", text: unchecked[m.unchecked] }) : null,
+        m.not ? el("span", { class: "muted small", text: " not a day-end" }) : null,
+        can ? el("button", { class: "inline-btn", type: "button", onclick: () => mark(m, !m.not) }, m.not ? "It is one" : "Not a day-end") : null)))));
   }
   return row;
 }

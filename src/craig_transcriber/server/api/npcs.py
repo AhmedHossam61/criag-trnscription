@@ -11,7 +11,7 @@ from fastapi import FastAPI, HTTPException, Request
 
 from ...rag.lore import (described, find_days, find_items, find_links, find_npcs, find_places, plan_day_search,
                          plan_item_search, plan_link_search, plan_npc_search, plan_place_search)
-from ..shared import DaysSet, ExtractRequest, LinkRequest, MergeRequest, OnRequest, RankRequest, sentence
+from ..shared import DayNot, DaysSet, ExtractRequest, LinkRequest, MergeRequest, OnRequest, RankRequest, sentence
 from . import Site
 
 
@@ -221,6 +221,16 @@ def install(app: FastAPI, site: Site) -> None:
         if session_id not in {s["id"] for s in lore.reading_sessions()}:
             raise HTTPException(404, f"no session {session_id}")
         lore.days.set(session_id, req.days, by)
+        return days_view(request)
+
+    @app.put("/api/days/{session_id}/not")
+    def days_not(request: Request, session_id: str, req: DayNot):
+        """A moment the reading took for a day-end that isn't one (kept off when the session is counted again)."""
+        by = require(request, "count_days", "say a moment isn't a day-end")
+        if not any(lore.days._same(m, {"session": session_id, "at": req.at, "quote": req.quote, "what": req.what})
+                   for m in lore.days.moments(session_id)):
+            raise HTTPException(404, "no such moment in that session")
+        lore.days.not_a_day({"session": session_id, "at": req.at, "quote": req.quote, "what": req.what}, req.wrong, by)
         return days_view(request)
 
     site.keep(_npc=_npc, _start_finding=_start_finding, session_order=session_order, updated=updated)

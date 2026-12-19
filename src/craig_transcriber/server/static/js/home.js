@@ -61,6 +61,9 @@ function renderHome() {
 function fillHome() {
   const rooms = $("#rooms");
   if (state.view.kind !== "home" || !rooms) return;
+  // a recap being edited, a half-filled form: kept as it is, and Home catches up once it's saved
+  if (unsaved(rooms)) { state.homeLater = true; return; }
+  state.homeLater = false;
   $("#census").textContent = census();
   bannerFigures();
   if (planOpen() && !state.plansAsked) { state.plansAsked = true; loadPlans().then(fillHome, () => {}); }
@@ -330,12 +333,18 @@ function ledgerRow(d) {
         d.parts && d.parts.length > 1 ? plural(d.parts.length, "recording") : ""].filter(Boolean).join(" · ") })));
 }
 
-// Set the question box up for one session: the story chat, searching only that session.
-function askAboutSession(d) {
+// Set the question box up for one session: the story chat, searching only that session. What a session is
+// comes from the chat's own list of sessions (the server's): its recordings, its notes and what was settled from them.
+async function askAboutSession(d) {
   if (state.controller) return;
+  const paths = (d.parts || [d]).map((x) => x.path);
+  const options = await loadFocusOptions().catch(() => null);
+  const listed = ((options && options.story) || []).find((g) => g.group === "Sessions");
+  const items = listed ? listed.items.filter((it) => it.ids.some((id) => paths.includes(id))) : [];
+  const ids = [...new Set([...paths, ...items.flatMap((it) => it.ids)])];
   state.scope = "story";
-  const ids = (d.parts || [d]).map((x) => x.path);
-  state.focus.story = [{ key: ids.join("|"), title: d.parts && d.parts.length > 1 ? sessionHeading(d) : d.title, ids }];
+  state.focus.story = [{ key: items.length === 1 ? focusKey(items[0]) : ids.join("|"),
+                         title: d.parts && d.parts.length > 1 ? sessionHeading(d) : d.title, ids }];
   saveState(); syncScope();
   const q = $("#question");
   q.value = d.number ? `What happened in session ${d.number}?` : "What happened in this session?";

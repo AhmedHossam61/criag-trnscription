@@ -107,3 +107,19 @@ def test_the_dm_corrects_a_recap_and_the_dms_voice_reads_it(archive):
     said = len(voice.said)
     seif.post(f"/api/recaps/{key}/voice")
     assert len(voice.said) == said                                           # kept: not said again
+
+
+def test_a_recording_moved_to_another_session_has_its_recap_written_again(tmp_path):
+    from craig_transcriber.rag.recaps import moved
+    store = Recaps(tmp_path / "recaps")
+    both = [session("a", 4, order=1), session("b", 4, order=2)]
+    store.save(write_recap(Writer(), story_sessions(both)[0]))
+    assert plan_recaps(store, both) == []
+    # "b" was Session 5 all along: Session 4's recap still tells both
+    apart = [session("a", 4, order=1), session("b", 5, order=2)]
+    assert [s["key"] for s in plan_recaps(store, apart)] == ["a", "b"]
+    assert moved(store.get("a"), apart)
+    # corrected by the DM: their words aren't written over; the page asks them instead
+    store.edit("a", {"happened": "Only Klifra."}, "Rica")
+    assert [s["key"] for s in plan_recaps(store, apart)] == ["b"] and moved(store.get("a"), apart)
+    assert not moved(store.get("a"), both)

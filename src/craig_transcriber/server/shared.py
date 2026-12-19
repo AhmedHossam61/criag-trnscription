@@ -131,6 +131,23 @@ class DaysSet(BaseModel):
     days: int | None = Field(None, ge=1, le=365)   # None: as the reading found
 
 
+class LineFix(BaseModel):
+    key: str                       # the line: "<track>:<chunk>", as the reader has it
+    text: str                      # as it was said
+    why: str = ""
+
+
+class LineFixDecision(BaseModel):
+    approve: bool
+
+
+class DayNot(BaseModel):
+    at: float | None = None        # the moment, as the page has it: its time in the session
+    quote: str = ""                # (one read from the notes has no time: its words)
+    what: str = ""
+    wrong: bool = True             # False: it is a day-end after all
+
+
 class LinkRequest(BaseModel):
     character: str = ""        # "" unlinks
 
@@ -327,6 +344,8 @@ class PlanRequest(BaseModel):
     text: str = ""
     status: str = "idea"
     steps: list[dict] = []
+    outcome: str = ""                      # what came of it, once it's done
+    category: str = ""                     # what it's about (rag/plan_ideas.CATEGORIES), or unsorted
     guild: bool = False                    # every player sees it (never the DM); else only `share`
     share: list[str] = []
 
@@ -336,7 +355,29 @@ class PlanEditRequest(BaseModel):
     text: str | None = None
     status: str | None = None
     steps: list[dict] | None = None
+    outcome: str | None = None
+    category: str | None = None
     why: str = ""                          # for the admin, with a change to a guild plan
+
+
+class IdeasRequest(BaseModel):
+    kind: str                              # "guild", or "me": for the asker's character
+    goal: str | None = None                # what they ask a plan for; none: ideas from what's open
+
+
+class IdeaDismiss(BaseModel):
+    kind: str
+    mode: str = "suggest"                  # or "ask": an idea for a goal they asked
+    undo: bool = False
+
+
+class IdeaPost(BaseModel):
+    kind: str
+    mode: str = "suggest"
+    title: str
+    text: str = ""
+    steps: list[dict] = []
+    category: str | None = None            # none: the AI's
 
 
 class PlanShareRequest(BaseModel):

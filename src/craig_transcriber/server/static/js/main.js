@@ -150,10 +150,33 @@ function viewChange(update) {
   t.ready.catch(() => {});
 }
 
+// What's after the #, as text: a link with a stray % in it is read as it's written instead of stopping the page
+function fromHash(text) {
+  try { return decodeURIComponent(text); } catch (e) { return text; }
+}
+
+// Leaving a page with text typed and not saved: the page stays, and a bar asks first
+let leaveAnyway = null;
+function askToLeave(hash) {
+  history.replaceState(history.state, "", state.here ? `#${state.here}` : location.pathname + location.search);
+  $("#leave-bar")?.remove();
+  const bar = el("div", { class: "leave-bar", id: "leave-bar", role: "alertdialog", "aria-label": "Unsaved text" },
+    el("span", { text: "Something typed on this page isn't saved yet." }),
+    el("button", { class: "btn", type: "button", text: "Stay", onclick: () => bar.remove() }),
+    el("button", { class: "btn btn-danger", type: "button", text: "Leave it", onclick: () => { bar.remove(); leaveAnyway = hash; navigate(hash); } }));
+  document.body.append(bar);
+  bar.querySelector("button").focus();
+}
+window.addEventListener("beforeunload", (e) => { if (!$("#profile").hidden && unsaved()) e.preventDefault(); });
+
 async function route() {
-  const hash = decodeURIComponent(location.hash.slice(1));
+  const hash = fromHash(location.hash.slice(1));
+  if (state.view && !$("#profile").hidden && leaveAnyway !== hash && unsaved()) return askToLeave(hash);
+  leaveAnyway = null;
+  $("#leave-bar")?.remove();
+  state.here = hash;
   const before = state.view;
-  state.view = !hash ? { kind: "home" }
+  state.view = !hash || hash === "home" ? { kind: "home" }
     : hash === "chat" ? { kind: "chat" }
     : hash === "people" ? { kind: "people" }
     : hash === "privileges" ? { kind: "privileges" }
@@ -169,7 +192,7 @@ async function route() {
     : hash === "items" ? { kind: "items" }
     : hash === "maps" ? { kind: "maps" }
     : hash === "connections" || hash.startsWith("connections/") ? { kind: "connections", focus: hash.slice(12) }
-    : hash === "recaps" || hash.startsWith("recaps/") ? { kind: "recaps", id: decodeURIComponent(hash.slice(7)) || null }
+    : hash === "recaps" || hash.startsWith("recaps/") ? { kind: "recaps", id: hash.slice(7) || null }
     : hash.startsWith("maps/") ? { kind: "map", id: hash.split("/")[1], pin: hash.split("/")[2] || null }
     : hash === "sessions" ? { kind: "sessions" }
     : hash.startsWith("sessions/") ? { kind: "sessions", id: hash.slice(9) }
@@ -234,8 +257,9 @@ async function route() {
 
 // Shows the page at once (a link's hashchange comes later), and adds it to the history.
 function navigate(hash) {
-  if (decodeURIComponent(location.hash.slice(1)) !== hash) {
-    history.pushState(null, "", hash ? `#${hash}` : location.pathname + location.search);
+  if (fromHash(location.hash.slice(1)) !== hash) {
+    // from a phone's menu sheet: the page takes the sheet's place in the history, so Back skips it
+    history[history.state && history.state.sheet ? "replaceState" : "pushState"](null, "", hash ? `#${hash}` : location.pathname + location.search);
   }
   viewChange(route);
 }
@@ -294,7 +318,7 @@ async function refreshStatus() {
       plans.news ? `${plural(plans.news, "plan")} with something new` : ""].filter(Boolean).join(", ") || "The guild's plans, and yours";
     if (firstLoad || files !== s.documents || glossed !== s.glossary) renderRulesList();   // the Library's and Glossary's counts
     const mine = JSON.stringify([s.user, lore, plans]);
-    if (state.mine !== undefined && state.mine !== mine && state.view.kind === "home") fillHome();
+    if (state.mine !== undefined && (state.mine !== mine || state.homeLater) && state.view.kind === "home") fillHome();
     state.mine = mine;
     if (s.user) {
       $("#account-name").textContent = `${s.user.name}${({ admin: " · admin", dm: " · DM", editor: " · editor" })[s.user.role] || ""}`;
@@ -442,7 +466,7 @@ function wire() {
   });
   // the page open now, as the one a new task asks the players to look at
   $("#give-task").addEventListener("click", () => {
-    const here = decodeURIComponent(location.hash.slice(1));
+    const here = fromHash(location.hash.slice(1));
     state.taskLink = here.startsWith("tasks") ? "" : here;
     closeMenus();
     navigate("tasks/give");

@@ -112,7 +112,12 @@ def install(app: FastAPI, site: Site) -> None:
     def backup_bring_back(request: Request, name: str, req: BringBack):
         """One thing from a backup, as it was then; today's copy kept beside the backups."""
         require_admin(request, "bring things back from a backup")
-        return restore_call(lambda: restore.bring_back(name, req.thing))
+        out = restore_call(lambda: restore.bring_back(name, req.thing))
+        try:                                # the chats search what's back, not the text it replaced
+            engine.reindex(progress=lambda _msg: None)
+        except RuntimeError:                # someone else's re-index: go in after it
+            site._reindex_soon()
+        return out
 
     @app.get("/api/backups/{name}", include_in_schema=False)
     def backup_file(request: Request, name: str):
@@ -147,6 +152,8 @@ def install(app: FastAPI, site: Site) -> None:
             raise HTTPException(400, "you can't remove yourself here; another admin can")
         gone = users.pop(key)
         auth.save(list(users.values()))
+        if getattr(site, "ideas", None):             # their AI plan ideas aren't the next same-named login's
+            site.ideas.forget(gone.name)
         return {"removed": gone.name}
 
     @app.post("/api/users/{name}/sign-out")

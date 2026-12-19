@@ -90,6 +90,10 @@ PRIVILEGES = {
                                 "Delete what was found in a session and have the AI read it again from the start "
                                 "(its NPCs, places, items, links, days, rulings and recap). What was there is kept "
                                 "in data\\.deleted\\sessions.", ("dm", "editor")),
+    "line_fixes": Privilege("Chronicle", "Approve corrections to the transcripts",
+                            "Approve or decline the corrections players suggest for a line of a transcript. An "
+                            "approved one is written into the transcript, and kept when it's corrected again.",
+                            ("dm",)),
     "count_days": Privilege("Chronicle", "Count the days",
                             "Have the AI count the days the story covers in each session (each night slept, next "
                             "morning or skip ahead), and set a session's days by hand.", ("dm", "editor")),
@@ -127,6 +131,20 @@ PRIVILEGES = {
     "plans": Privilege("Plans", "Run the guild's plans",
                        "Change guild plans directly, accept the changes players ask for, and bring deleted ones back.",
                        ()),
+    "suggest_plans": Privilege("Plans", "Ask the AI for plan ideas",
+                               "Suggest guild plans, and plans for your own character, on the Plans page, or ask for a "
+                               "plan for something you want (\"500 gold in 10 days\"): one of your questions for the day "
+                               "each time. Only you see them, and what you asked, until you post one. Gemini reads the "
+                               "last sessions' recaps (as what every character knows), the facts the DM settled, the "
+                               "plans carried out and what came of them, the titles of dropped ones and, for your "
+                               "character, where your story meets the campaign; for something you ask, also the older "
+                               "recaps, settled facts and NPC, place and item pages about it. Never a plan underway or an "
+                               "idea, its comments or votes, the transcripts or the notes. Never the DM's, whatever is "
+                               "switched on here.", ("editor", "member")),
+    "categorize_plans": Privilege("Plans", "Sort guild plans",
+                                  "Give a guild plan its category (Story & lore, Guild growth, Side job, Personal): on a "
+                                  "new one directly, on one already posted as a change an admin accepts (directly, with "
+                                  "Run the guild's plans). Everyone sorts their own plans.", ("editor", "member")),
     "tasks": Privilege("Plans", "Give tasks",
                        "Give players tasks on the Tasks page (to review a page of the site, or anything else), "
                        "emailed to them; change and delete them, and see who has done what. Everyone sees and ticks "

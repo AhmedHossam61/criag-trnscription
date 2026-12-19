@@ -71,7 +71,9 @@ def install(app: FastAPI, site: Site) -> None:
                         result = "sent"
                     except MailError as exc:
                         result = str(exc)
-                tasks.mailed(task["id"], name, result, reminder=date.today().isoformat() if reminder else "")
+                # a reminder is for the day it's due (moved, it reminds again); one that failed is tried next hour
+                tasks.mailed(task["id"], name, result,
+                             reminder=task["due"] if reminder and result in ("sent", "no email address") else "")
         if names:
             threading.Thread(target=run, daemon=True).start()
 

@@ -7,6 +7,9 @@ the page, or a page wider than the screen.
     .venv-qwencleo\\Scripts\\python scripts\\check_pages.py maps people  # just these (and their sub-pages)
     .venv-qwencleo\\Scripts\\python scripts\\check_pages.py --show       # with the browser on screen
 
+Then a few flows, pressing what a player presses: typing on Home while it redraws itself, leaving a
+page with something typed and not saved, and Back with a phone's menu sheet open.
+
 Run it before a change goes in. It works on a copy of config/, assets/ and the data the pages read,
 in a folder of its own, with the tests' stand-in models and no logins (so every page is open, as for
 an admin): your own data is only read. Nothing is sent anywhere; the AI isn't asked anything.
@@ -191,7 +194,7 @@ LOOK = """(() => {
 })()"""
 
 
-async def check(base: str, browser: str, show: bool, todo: list[str]) -> list[tuple[str, str, str]]:
+async def check(base: str, browser: str, show: bool, todo: list[str], flows: bool = True) -> list[tuple[str, str, str]]:
     import websockets
 
     port, profile = free_port(), tempfile.mkdtemp(prefix="scribe-pages-chrome-")
@@ -222,6 +225,8 @@ async def check(base: str, browser: str, show: bool, todo: list[str]) -> list[tu
                     found += [f"error on the page: {b}" for b in look.get("boxes", [])]
                     problems += [(label, width_name, f) for f in found]
                     print(f"  {width_name:8} {label:22} {'ok' if not found else f'{len(found)} problem(s)'}", flush=True)
+            if flows:
+                problems += await run_flows(tab, base)
             tab.reader.cancel()
     finally:
         chrome.terminate()
@@ -230,6 +235,76 @@ async def check(base: str, browser: str, show: bool, todo: list[str]) -> list[tu
         except subprocess.TimeoutExpired:
             chrome.kill()
         shutil.rmtree(profile, ignore_errors=True)
+    return problems
+
+
+# The flows: each is (name, width, the page to open, a script that returns "" or what went wrong).
+# Typing is done as a player's: the field focused first, then an input event.
+TYPE = """const type = (x, text) => {
+  x.focus(); x.dispatchEvent(new FocusEvent("focusin", { bubbles: true }));    // as a click does (a hidden window sends none)
+  x.value = text; x.dispatchEvent(new Event("input", { bubbles: true }));
+};
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const field = () => [...document.querySelectorAll("#profile textarea, #profile input:not([type]), #profile input[type=text]")]
+  .find((x) => x.offsetParent && !x.disabled && !x.readOnly);"""
+FLOWS = [
+    ("typing while Home redraws", "computer", "", TYPE + """
+      const edit = [...document.querySelectorAll("#rooms button")].find((b) => b.textContent === "Edit");
+      if (!field() && edit) { edit.click(); await wait(200); }          // a recap's editor
+      const x = field();
+      if (!x) return "skipped: nothing to type into on Home";
+      type(x, "half a recap");
+      fillHome();                                                  // what the 30 s refresh does on a change
+      await wait(200);
+      return x.isConnected && x.value === "half a recap" ? "" : "what was typed was redrawn away";"""),
+    ("leaving with something unsaved", "computer", "tasks/give", TYPE + """
+      const x = field();
+      if (!x) return "skipped: nothing to type into on #tasks/give";
+      type(x, "Bring the map");
+      location.hash = "npcs";
+      await wait(400);
+      const bar = document.querySelector("#leave-bar");
+      if (!bar) return "left the page without asking";
+      if (location.hash !== "#tasks/give" || !x.isConnected) return "the page went before they said";
+      [...bar.querySelectorAll("button")].find((b) => b.textContent === "Stay").click();
+      if (document.querySelector("#leave-bar") || x.value !== "Bring the map") return "Stay didn't keep the page";
+      location.hash = "npcs";
+      await wait(400);
+      [...document.querySelectorAll("#leave-bar button")].find((b) => b.textContent === "Leave it").click();
+      await wait(600);
+      return location.hash === "#npcs" && !document.querySelector("#leave-bar") ? "" : "Leave it didn't go";"""),
+    ("Back with a menu sheet open", "phone", "npcs", """
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      const menu = document.querySelector("#masthead details.nav-group");
+      if (!menu) return "skipped: no menu sheet";
+      menu.querySelector("summary").click();
+      await wait(300);
+      if (!menu.open) return "the menu sheet didn't open";
+      history.back();
+      await wait(500);
+      return !menu.open && location.hash === "#npcs" ? "" : "Back left the page instead of closing the sheet";"""),
+]
+
+
+async def run_flows(tab: Tab, base: str) -> list[tuple[str, str, str]]:
+    problems = []
+    for name, width_name, page, script in FLOWS:
+        w, h = WIDTHS[width_name]
+        await tab.call("Emulation.setDeviceMetricsOverride", width=w, height=h, deviceScaleFactor=1,
+                       mobile=width_name == "phone")
+        await tab.call("Page.navigate", url="about:blank")
+        tab.events.clear()
+        await tab.call("Page.navigate", url=f"{base}/#{page}")
+        await settle(tab)
+        try:
+            found = await tab.value(f"(async () => {{ {script} }})()") or ""
+        except RuntimeError as exc:              # the page itself went away (Back left the site)
+            found = f"the page went away: {exc}"
+        found = found if isinstance(found, str) else str(found)
+        skipped = found.startswith("skipped")
+        if found and not skipped:
+            problems.append((f"flow: {name}", width_name, found))
+        print(f"  {width_name:8} {name:34} {found if skipped else 'ok' if not found else 'problem'}", flush=True)
     return problems
 
 
@@ -278,6 +353,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Open every page of the lore site and report what's broken.")
     parser.add_argument("only", nargs="*", help="just these pages (as in the address bar: maps, people, npcs ...)")
     parser.add_argument("--show", action="store_true", help="show the browser instead of running it hidden")
+    parser.add_argument("--flows", action="store_true", help="only the flows, not every page")
     args = parser.parse_args()
     for stream in (sys.stdout, sys.stderr):
         stream.reconfigure(encoding="utf-8", errors="replace")
@@ -290,11 +366,11 @@ def main() -> None:
         start_site(site, port)
         base = f"http://127.0.0.1:{port}"
         wait_for(base + "/api/status", "the site")
-        todo = pages(base, args.only)
-        if not todo:
+        todo = [] if args.flows else pages(base, args.only)
+        if not todo and not args.flows:
             sys.exit(f"error: no such page: {', '.join(args.only)}")
         print(f"Opening {len(todo)} pages on a computer's width and a phone's ...", flush=True)
-        problems = asyncio.run(check(base, browser, args.show, todo))
+        problems = asyncio.run(check(base, browser, args.show, todo, flows=not args.only))
     finally:
         shutil.rmtree(site, ignore_errors=True)
     if problems:
@@ -302,7 +378,7 @@ def main() -> None:
         for page, width, what in problems:
             print(f"  {page} ({width}): {what}")
         sys.exit(1)
-    print(f"\nAll {len(todo)} pages are fine on both widths.")
+    print(f"\nAll {len(todo)} pages are fine on both widths" + ("." if args.only else ", and the flows work."))
 
 
 if __name__ == "__main__":

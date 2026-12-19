@@ -166,3 +166,18 @@ def test_email_addresses_and_gmail_refusals():
     assert not mailer.ready()
     with pytest.raises(MailError, match="GMAIL_ADDRESS"):
         mailer.send("seif@gmail.com", "s", "t")
+
+
+def test_given_again_it_starts_again_and_a_moved_due_day_reminds_again(tmp_path):
+    tasks = Tasks(tmp_path)
+    people = {"seif": "Seif", "rica": "Rica"}
+    t = tasks.add({"title": "Check the recap", "due": "2026-12-05", "to": ["Seif", "Rica"]}, "Hazem", people)
+    tasks.tick(t["id"], "seif", True, "It's Valthoraak")
+    tasks.change(t["id"], {"to": ["Rica"]}, "Hazem", people)
+    again, new = tasks.change(t["id"], {"to": ["Rica", "Seif"]}, "Hazem", people)
+    assert new == ["Seif"] and "Seif" not in again["done"]                  # not done, and no old reply
+
+    tasks.mailed(t["id"], "Seif", "sent", reminder="2026-12-05")
+    assert [n for _, n in tasks.due_tomorrow(date(2026, 12, 4))] == ["Rica"]
+    tasks.change(t["id"], {"due": "2026-12-12"}, "Hazem", people)          # moved: a reminder for the new day
+    assert sorted(n for _, n in tasks.due_tomorrow(date(2026, 12, 11))) == ["Rica", "Seif"]

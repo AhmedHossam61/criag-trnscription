@@ -149,6 +149,35 @@ def test_a_session_reset_takes_off_what_was_found_and_reads_it_again(client, arc
     assert client.post("/api/sessions/reset", json={"recordings": ["NOPE"]}).status_code == 404
 
 
+def test_a_reset_waits_for_readings_and_says_when_its_recap_failed(archive):
+    engine = RagEngine(archive, embedder=FakeEmbedder(), reranker=FakeReranker(), llm=FakeLLM(), story_llm=FakeLLM(fail=True))
+    with TestClient(create_app(engine, warm_up=False)) as c:
+        # a reading going on could write into the session: nothing is taken off until it ends
+        engine.lore.place_extraction["running"] = True
+        r = c.post("/api/sessions/reset", json={"recordings": ["ABC123"]})
+        assert r.status_code == 409 and "places" in r.json()["detail"]
+        assert c.post("/api/sessions/delete", json={"recordings": ["ABC123"]}).status_code == 409
+        assert not (archive.root / "data" / ".deleted").exists()
+        engine.lore.place_extraction["running"] = False
+        # nothing found in it yet: still taken off, with its record
+        assert c.post("/api/sessions/reset", json={"recordings": ["ABC123"]}).status_code == 200
+        until = time.time() + 60
+        while (job := c.get("/api/sessions/reset").json())["running"] and time.time() < until:
+            time.sleep(0.2)
+        # the story model out of calls: the recap isn't written, and the reset says so
+        assert "the recap" not in job["done"] and job["error"].startswith("The recap")
+
+
+def test_a_reset_says_what_it_costs_and_takes_nothing_off(client, archive):
+    days = archive.root / "data" / "lore" / "days.json"
+    before = days.read_bytes() if days.is_file() else None
+    r = client.post("/api/sessions/reset/cost", json={"recordings": ["ABC123"]}).json()
+    assert r["calls"] == sum(r["each"].values()) and r["each"]["recap"] == 1
+    assert r["each"]["npcs"] >= 1                   # read again from the start, even when read before
+    assert (days.read_bytes() if days.is_file() else None) == before and not (archive.root / "data" / ".deleted").exists()
+    assert client.post("/api/sessions/reset/cost", json={"recordings": ["NOPE"]}).status_code == 404
+
+
 def test_the_stronger_model_writes_the_answer_when_asked(archive):
     class Strong(FakeLLM):
         def describe(self):
@@ -282,3 +311,36 @@ def test_a_sessions_days_are_shown_and_set_by_hand(client, archive):
     assert client.put("/api/days/ABC123", json={"days": 0}).status_code == 422
     assert client.put("/api/days/NOPE", json={"days": 2}).status_code == 404
     assert client.post("/api/days/find", json={"dry_run": True}).json()["started"] is False
+
+
+def test_a_corrected_transcript_says_what_was_read_from_its_older_lines(archive):
+    from craig_transcriber.rag.lore import find_days, find_npcs
+    engine = RagEngine(archive, embedder=FakeEmbedder(), reranker=FakeReranker(), llm=FakeLLM())
+    with TestClient(create_app(engine, warm_up=False)) as c:
+        find_npcs(engine)
+        find_days(engine)
+        assert c.get("/api/sessions/stale").json() == {"stale": {}, "can_read": True}
+        # a line corrected since: the NPCs and the days were read from what it said before
+        transcript = archive.root / "data" / "transcripts" / "ABC123" / "transcript.json"
+        data = json.loads(transcript.read_text(encoding="utf-8"))
+        data["segments"][1]["text"] = "I make a religion check on the shrine"
+        transcript.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+        assert c.get("/api/sessions/stale").json()["stale"] == {"ABC123": ["the NPCs", "the days"]}
+
+        r = c.post("/api/sessions/reread", json={"recordings": ["ABC123"]})
+        assert r.status_code == 200 and r.json()["reread"] == ["the NPCs", "the days"]
+        until = time.time() + 60
+        while (job := c.get("/api/sessions/reset").json())["running"] and time.time() < until:
+            time.sleep(0.2)
+        assert job["done"] == ["the NPCs", "the days"] and not job["error"]
+        assert c.get("/api/sessions/stale").json()["stale"] == {}
+        assert c.post("/api/sessions/reread", json={"recordings": ["ABC123"]}).status_code == 422
+
+
+def test_a_recap_knows_when_its_lines_changed():
+    from craig_transcriber.rag.recaps import retold, told
+    session = {"segments": [{"start_s": 0.0, "speaker": "DM", "text": "You reach Klifra."}]}
+    recap = {"told": told(session)}
+    assert not retold(recap, session) and not retold({}, session)            # one from before: not known
+    session["segments"][0]["text"] = "You reach Valthoraak's keep."
+    assert retold(recap, session)

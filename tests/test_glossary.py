@@ -121,3 +121,27 @@ def test_a_misheard_name_is_written_down_in_other_spellings(tmp_path):
     bare.write_text("## Campaign names\nValthoraak, the BBEG\n", encoding="utf-8")
     add_spelling(bare, "Valthoraak", "Falorak")
     assert parse_glossary(bare.read_text(encoding="utf-8")).spellings == [["Valthoraak", "Falorak"]]
+
+
+def test_name_accuracy_counts_what_the_correction_mended_and_broke():
+    import importlib.util
+    from pathlib import Path
+    spec = importlib.util.spec_from_file_location("name_accuracy", Path(__file__).parents[1] / "scripts" / "name_accuracy.py")
+    na = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(na)
+    from craig_transcriber.rag.glossary import parse_glossary
+    glossary = parse_glossary("## Other spellings\nValthoraak / Falorak / فالوراك\nKlifra / Klifrah\n")
+    rows = [
+        {"session": "S20", "key": "2:7", "speaker": "Dungeon Master", "raw": "you reach Falorak's gate",
+         "corrected": "you reach Valthoraak's gate", "checked": "you reach Valthoraak's gate", "checked_speaker": ""},
+        {"session": "S20", "key": "3:1", "speaker": "Kael", "raw": "we go back to Klifra",
+         "corrected": "we go back to Klifrah", "checked": "we go back to Klifra", "checked_speaker": "Arnok"},
+        {"session": "S20", "key": "3:2", "speaker": "Kael", "raw": "يلا", "corrected": "يلا Valthoraak", "checked": "يلا",
+         "checked_speaker": ""},
+        {"session": "S20", "key": "3:3", "speaker": "Kael", "raw": "not checked yet", "corrected": "x", "checked": ""},
+    ]
+    s = na.score(rows, glossary)
+    assert (s["lines"], s["names"], s["raw_right"], s["corrected_right"], s["mended"]) == (3, 2, 1, 1, 1)
+    assert [b["name"] for b in s["broke"]] == ["Klifra"] and [a["name"] for a in s["added"]] == ["Valthoraak"]
+    assert s["raw_speakers_wrong"] == 1
+    assert "Names right, corrected:      1 of 2 (50%)" in na.report(s)

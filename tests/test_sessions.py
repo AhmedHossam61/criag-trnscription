@@ -151,9 +151,11 @@ def test_asking_with_a_focus(engine):
     assert route["focus"] == ["Session 2026-09-05"]          # the deleted file just drops out
     assert sources and all(s["doc_id"] == xyz for s in sources)
     assert "limited the search to: Session 2026-09-05" in engine.llm.prompts[-1][1]
+    # every file it was kept to gone: it asks, instead of quietly searching everything
+    asked = len(engine.llm.prompts)
     events = list(engine.ask("What happened at the altar?", mode="single", focus=["data/gone.md"]))
-    assert next(e for e in events if e["type"] == "route")["focus"] == []
-    assert "limited the search" not in engine.llm.prompts[-1][1]
+    assert [e["type"] for e in events] == ["error"] and events[0]["code"] == "focus_gone"
+    assert len(engine.llm.prompts) == asked
 
 
 def test_focus_options_list_sessions_documents_and_rules(engine):

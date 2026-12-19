@@ -462,6 +462,17 @@ function sessionMoments(c) {
     all > picked.length ? el("button", { class: "link-btn", type: "button", onclick: openCatalog }, `All ${plural(all, "moment")}`) : null);
 }
 
+// A link to a page the site doesn't have (an old one, or mistyped): say so, under its own title, with the way home.
+function noSuchPage(what) {
+  $("#chat-title").textContent = "No such page";
+  document.title = `No such page · ${partyName()} Lore`;
+  $("#profile").replaceChildren(el("div", { class: "profile-inner" },
+    el("h2", { text: "No such page" }),
+    el("p", { class: "muted", dir: "auto", text: `The site has no page called "${what}". It may have been renamed or taken off.` }),
+    el("p", {}, el("a", { href: "#", text: "Go to Home" }), " · ",
+      el("button", { class: "link-btn", type: "button", text: "Search the site", onclick: openSearch }))));
+}
+
 async function renderProfile(id) {
   const box = $("#profile");
   // The roster already knows the top of the page: it shows while the rest comes,
@@ -476,6 +487,8 @@ async function renderProfile(id) {
   const originsReady = loadOrigins().catch(() => null);
   try { c = await api(`/api/party/${encodeURIComponent(id)}`); await levelsReady; await originsReady; }
   catch (e) {
+    if (state.view.kind !== "character" || state.view.id !== id) return;   // another page is showing now
+    if (e.status === 404 && !card) return noSuchPage(id);
     box.replaceChildren(el("div", { class: "profile-inner" }, el("div", { class: "error-box", role: "alert", text: e.message })));
     return;
   }

@@ -409,7 +409,9 @@ class Maps:
             up = self._parents(entries)[map_id]
             gone = entries.pop(file)
             for e in entries.values():
-                e["pins"] = [p for p in e.get("pins", []) if p.get("map") != map_id]
+                for pin in [p for p in e.get("pins", []) if p.get("map") == map_id]:
+                    e["pins"].remove(pin)
+                    self._unpin_roads(e, pin)          # as a pin taken off by hand: its roads end where it stood
                 if e.get("parent") == map_id:
                     e["parent"] = up
             (self.dir / DELETED).mkdir(exist_ok=True)

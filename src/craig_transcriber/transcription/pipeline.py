@@ -93,6 +93,7 @@ def run_batches(backend: Backend, batches: list[list[Chunk]], load_batch,
     failed = 0
     start = time.time()
 
+    mend_tail(jsonl)
     with jsonl.open("a", encoding="utf-8") as sink, \
             ThreadPoolExecutor(max_workers=1) as prefetch:
         upcoming = prefetch.submit(load_batch, batches[0]) if batches else None
@@ -139,20 +140,47 @@ def run_batches(backend: Backend, batches: list[list[Chunk]], load_batch,
     return failed
 
 
+def mend_tail(jsonl: Path) -> None:
+    """
+    Make the file end on a whole line before more is appended. A hard kill can leave the
+    last record half-written; appended to as it is, the next record would join it on one
+    line and be skipped too. A whole record missing only its newline gets one; a broken
+    one is moved to segments.jsonl.broken (kept, not erased), and its chunk, which
+    load_done skipped, is transcribed again.
+    """
+    if not jsonl.is_file():
+        return
+    data = jsonl.read_bytes()
+    if not data or data.endswith(b"\n"):
+        return
+    cut = data.rfind(b"\n") + 1
+    tail = data[cut:]
+    try:
+        json.loads(tail.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        with jsonl.with_name(jsonl.name + ".broken").open("ab") as kept:
+            kept.write(tail + b"\n")
+        with jsonl.open("r+b") as fh:
+            fh.truncate(cut)
+        return
+    with jsonl.open("ab") as fh:
+        fh.write(b"\n")
+
+
 def load_done(jsonl: Path) -> dict[str, Segment]:
     """Read already-transcribed segments so a re-run resumes where it stopped."""
     done: dict[str, Segment] = {}
     if not jsonl.exists():
         return done
-    with jsonl.open(encoding="utf-8") as fh:
+    with jsonl.open("rb") as fh:          # bytes: a kill can cut the last line inside a letter
         for line in fh:
             line = line.strip()
             if not line:
                 continue
             try:
-                record = json.loads(line)
-            except json.JSONDecodeError:
-                continue  # tolerate a truncated final line from a hard kill
+                record = json.loads(line.decode("utf-8"))
+            except (UnicodeDecodeError, json.JSONDecodeError):
+                continue  # tolerate a truncated final line from a hard kill (mend_tail sets it aside)
             seg = Segment(**record)
             done[f"{seg.track_index}:{seg.chunk_id}"] = seg
     return done

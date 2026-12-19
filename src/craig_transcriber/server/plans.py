@@ -16,6 +16,10 @@ and say they're in or against.
 Deleting only puts a plan aside, with its steps, comments, votes and the changes
 waiting on it: an admin restores a guild plan, its author a private one.
 
+Each plan has a category, what it's about (rag/plan_ideas.CATEGORIES), or none ("", unsorted):
+its author sorts their own; a guild plan is sorted by whoever has "Sort guild plans", directly if
+they run the plans, else as a change an admin accepts.
+
 Nothing here is indexed: the chats and their search never read plans.
 """
 
@@ -27,10 +31,12 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
+from ..rag.plan_ideas import CATEGORIES
 from ..rag.rules import _read_json, _write_json
 
 STATUSES = {"idea": "Idea", "underway": "Underway", "done": "Done", "dropped": "Dropped"}
-FIELDS = {"title": "Title", "text": "The plan", "status": "Status", "steps": "Steps"}
+FIELDS = {"title": "Title", "text": "The plan", "status": "Status", "steps": "Steps", "outcome": "What came of it",
+          "category": "Category"}
 MAX_STEPS = 40
 
 
@@ -39,6 +45,7 @@ class Viewer:
     name: str               # "" without logins
     player: bool            # any login but the DM's: sees the guild's plans
     admin: bool             # accepts changes to guild plans, and changes them directly
+    sort: bool = True       # gives a guild plan its category (their own plans, always)
 
 
 def _now() -> str:
@@ -62,6 +69,11 @@ class Plans:
 
     def _plans(self) -> list[dict]:
         return _read_json(self.dir / "plans.json").get("plans", [])
+
+    def snapshot(self) -> list[dict]:
+        """Every plan as it is now, read under the lock (for the AI's ideas: rag/plan_ideas.py)."""
+        with self._lock:
+            return self._plans()
 
     def _save(self, plans: list[dict]) -> None:
         _write_json(self.dir / "plans.json", {"plans": plans})
@@ -151,14 +163,29 @@ class Plans:
             out["status"] = fields["status"]
         if "steps" in fields:
             out["steps"] = self._steps(fields["steps"] or [], plan["steps"] if plan else [])
+        if "outcome" in fields:
+            out["outcome"] = _clean(fields["outcome"], 2000)
+        if "category" in fields:
+            out["category"] = str(fields["category"] or "")
+            if out["category"] and out["category"] not in CATEGORIES:
+                raise ValueError(f"the category is one of {', '.join(CATEGORIES)}, or none")
         return out
+
+    @staticmethod
+    def _may_sort(guild: bool, me: Viewer) -> None:
+        if guild and not me.sort:
+            raise PermissionError("your role can't sort guild plans; an admin can allow it on the Privileges page")
 
     def create(self, fields: dict, me: Viewer, guild: bool, share: list[str]) -> dict:
         if not me.player:
             raise PermissionError("plans are the players'")
-        data = self._fields({"title": "", "text": "", "status": "idea", "steps": [], **fields}, None)
+        data = self._fields({"title": "", "text": "", "status": "idea", "steps": [], "outcome": "", "category": "", **fields}, None)
+        if data["status"] != "done":
+            data["outcome"] = ""                # what came of it is a done plan's
+        if data["category"]:
+            self._may_sort(guild, me)
         now = _now()
-        plan = {"id": "p-" + secrets.token_hex(4), **data, "guild": guild, "share": [] if guild else share,
+        plan = {"id": "p-" + secrets.token_hex(4), **data, "status_since": now, "guild": guild, "share": [] if guild else share,
                 "by": me.name, "created": now, "edited": "", "edited_by": "", "updated": now, "updated_by": me.name,
                 "comments": [], "votes": {}}
         with self._lock:
@@ -177,7 +204,11 @@ class Plans:
             plans = self._plans()
             plan = self._find(plans, plan_id, me)
             data = self._fields(fields, plan)
-            changed = {k: v for k, v in data.items() if v != plan.get(k)}
+            if data.get("status", plan["status"]) != "done" and ("outcome" in data or plan.get("outcome")):
+                data["outcome"] = ""            # reopened (or not done yet): what came of it goes with it
+            changed = {k: v for k, v in data.items() if v != plan.get(k, "")}      # older plans have no outcome, or category
+            if "category" in changed:
+                self._may_sort(plan["guild"], me)
             if plan["guild"] and not me.admin:
                 if not changed:
                     raise ValueError("nothing changed")
@@ -192,6 +223,8 @@ class Plans:
     def _apply(self, plan: dict, fields: dict, by: str) -> None:
         if "steps" in fields:          # ticked meanwhile: stays ticked
             fields = {**fields, "steps": self._steps(fields["steps"], plan["steps"])}
+        if "status" in fields and fields["status"] != plan.get("status"):
+            plan["status_since"] = _now()       # "done before Session 21": what came of it is in the sessions after
         plan.update(fields)
         plan["edited"] = plan["updated"] = _now()
         plan["edited_by"] = plan["updated_by"] = by
@@ -205,6 +238,10 @@ class Plans:
                 raise ValueError("it's the guild's: an admin can delete it, but it can't go back to being private")
             if not _same(plan["by"], me.name):
                 raise PermissionError(f"only {plan['by']} chooses who sees it")
+            if guild and not me.player:
+                raise PermissionError("guild plans are the players'")
+            if guild and plan.get("category") and not me.sort:
+                plan["category"] = ""           # sorted as their own; the guild's are sorted by whoever may
             plan["guild"], plan["share"] = guild, [] if guild else share
             plan["updated"], plan["updated_by"] = _now(), me.name
             self._save(plans)

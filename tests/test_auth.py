@@ -139,9 +139,9 @@ def test_admins_set_what_each_role_may_do(engine, archive):
         view = admin.get("/api/privileges").json()
         roles = {r["key"]: r["can"] for r in view["roles"]}
         assert list(roles) == ["admin", "dm", "editor", "member"] and len(roles["admin"]) == len(view["privileges"])
-        assert "rules" in roles["dm"] and "library" not in roles["dm"] and "see_plans" not in roles["dm"]
-        assert "glossary" in roles["editor"] and "art" not in roles["editor"] and roles["member"] == ["conversations", "listen", "strong_model", "see_plans"]
-        assert seif.get("/api/status").json()["can"] == ["conversations", "listen", "strong_model", "see_plans"]
+        assert "rules" in roles["dm"] and "library" not in roles["dm"] and "see_plans" not in roles["dm"] and "suggest_plans" not in roles["dm"] and "categorize_plans" not in roles["dm"]
+        assert "glossary" in roles["editor"] and "art" not in roles["editor"] and roles["member"] == ["conversations", "listen", "strong_model", "see_plans", "suggest_plans", "categorize_plans"]
+        assert seif.get("/api/status").json()["can"] == ["conversations", "listen", "strong_model", "see_plans", "suggest_plans", "categorize_plans"]
         assert "rules" in rica.get("/api/status").json()["can"]
 
         # a switch counts from the next click, and is kept beside users.toml
@@ -150,14 +150,14 @@ def test_admins_set_what_each_role_may_do(engine, archive):
         assert seif.put("/api/privileges", json=turn).status_code == 403
         r = admin.put("/api/privileges", json=turn).json()
         assert next(x for x in r["roles"] if x["key"] == "member") == {
-            "key": "member", "about": "A player: reads, asks and suggests.", "can": ["rules", "conversations", "listen", "strong_model", "see_plans"],
+            "key": "member", "about": "A player: reads, asks and suggests.", "can": ["rules", "conversations", "listen", "strong_model", "see_plans", "suggest_plans", "categorize_plans"],
             "changed": True}
         assert seif.get("/api/rules").json()["can_edit"]
         assert json.loads(saved.read_text(encoding="utf-8")) == {"member": {"on": ["rules"]}}   # what differs
         admin.put("/api/privileges", json={"role": "member", "privilege": "see_plans", "on": False})
         assert seif.get("/api/plans").json()["player"] is False                # the guild's plans are hidden now
         admin.put("/api/privileges", json={"role": "dm", "privilege": "see_plans", "on": True})
-        assert dm.get("/api/plans").json()["player"] is True                    # and the DM may see them
+        assert dm.get("/api/plans").json()["player"] is False                   # never the DM's, even switched on
         assert admin.put("/api/privileges", json=turn | {"role": "admin", "on": False}).status_code == 422
         assert admin.put("/api/privileges", json=turn | {"privilege": "fly"}).status_code == 404
         admin.post("/api/privileges/member/reset")
@@ -321,3 +321,15 @@ def test_each_player_has_a_share_of_the_days_questions(engine, archive):
         assert admin.get("/api/health").json()["usage"]["asked"] == {"Hazem": 3, "Seif": 2}
         admin.put("/api/usage/share", json={"share": 0})                           # no limit
         assert seif.post("/api/chat", json=ask).status_code == 200
+
+
+def test_the_page_says_who_is_signed_in_so_each_keeps_their_own_chats(archive):
+    save_users(archive.root / "config" / "users.toml",
+               [User("Seif", "member", hash_password("a-long-password")), User("Noor", "member", hash_password("a-long-password"))])
+    engine = RagEngine(archive, embedder=FakeEmbedder(), reranker=FakeReranker(), llm=FakeLLM())
+    app = create_app(engine, warm_up=False)
+    with TestClient(app) as seif, TestClient(app) as noor:
+        seif.post("/login", data={"name": "Seif", "password": "a-long-password"})
+        noor.post("/login", data={"name": "Noor", "password": "a-long-password"})
+        assert '<meta name="signed-in" content="Seif">' in seif.get("/").text
+        assert '<meta name="signed-in" content="Noor">' in noor.get("/").text

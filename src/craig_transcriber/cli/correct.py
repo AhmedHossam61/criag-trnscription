@@ -37,7 +37,7 @@ import time
 from pathlib import Path
 
 from ..correction.corrector import (
-    PROGRESS_FILE, AudioSource, ask_gemini, borrowed, build_prompt, load_json, rewrite, save_json,
+    PROGRESS_FILE, REDO, AudioSource, ask_gemini, borrowed, build_prompt, load_json, progress_file, rewrite, save_json,
     speaker_names,
 )
 from ..correction.prompts import SYSTEM_AUDIO, SYSTEM_LINES, SYSTEM_TEXT
@@ -69,7 +69,7 @@ def windows_left(outdir: Path) -> int:
     segments = list(load_done(outdir / "segments.jsonl").values())
     refresh_drops(segments)
     kept = sorted((s for s in segments if not s.dropped), key=lambda s: s.start_s)
-    progress = load_json(outdir / PROGRESS_FILE, {})
+    progress = load_json(progress_file(outdir), {})
     done = set(progress.get("done", []))
     return sum(w not in done for w, _ in split_windows(kept, progress.get("window_s", 30 * 60.0)))
 
@@ -127,11 +127,17 @@ def main(argv: list[str] | None = None) -> None:
     info = load_json(outdir / "recording.json", {})
     corrections_path = outdir / CORRECTIONS_FILE
     progress_path = outdir / PROGRESS_FILE
+    # a --redo writes a new set here, corrections and progress together; the old set stays in use
+    # (and safe from a redo stopped early) until every window is done, then it takes their place
+    redo_corrections, redo_progress = outdir / (CORRECTIONS_FILE + REDO), outdir / (PROGRESS_FILE + REDO)
 
     segments = list(load_done(jsonl).values())
     if args.undo:
-        corrections_path.unlink(missing_ok=True)
-        progress_path.unlink(missing_ok=True)
+        if args.dry_run:
+            print("--dry-run: nothing removed.")
+            return
+        for path in (corrections_path, progress_path, redo_corrections, redo_progress):
+            path.unlink(missing_ok=True)
         (outdir / "transcript-uncorrected.txt").unlink(missing_ok=True)
         rewrite(outdir, segments, info)
         print("Corrections removed; transcript.txt is the uncorrected version again.")
@@ -150,22 +156,30 @@ def main(argv: list[str] | None = None) -> None:
     mode = "lines" if own_mics else "audio" if use_audio else "text"
     glossary = args.glossary.read_text(encoding="utf-8").strip() if args.glossary.exists() else ""
 
-    progress = load_json(progress_path, {})
+    redoing = args.redo or redo_progress.exists()
+    progress = {} if args.redo else load_json(redo_progress if redoing else progress_path, {})
     if mode == "lines" and progress.get("mode") == "audio" and not args.redo:
         # begun before each line came from its own microphone: finished the same way, so the two don't mix
         own_mics, mode = False, "audio"
         print("note: this transcript was begun with everyone's microphones mixed; it's finished that way "
               "(--redo corrects it all again, each line from its own microphone).")
     if args.redo:
-        progress = {}
-        corrections_path.unlink(missing_ok=True)
+        pass                                      # a new set: nothing on disk changes until a window is done
     elif progress and (progress.get("window_s") != window_s or progress.get("mode") != mode):
         sys.exit(f"error: {outdir} was corrected with a different window or mode "
                  f"({progress.get('mode')}, {progress.get('window_s', 0) / 60:g} min). "
                  f"Use the same settings to continue, or --redo to start over.")
     progress.update({"window_s": window_s, "mode": mode, "model": args.model})
     done = set(progress.get("done", []))
-    corrections = load_json(corrections_path, {})
+    corrections_out, progress_out = (redo_corrections, redo_progress) if redoing else (corrections_path, progress_path)
+    corrections = {} if args.redo else load_json(corrections_out, {})
+
+    def finish_redo() -> None:
+        """Every window of the redo done: its set takes the old one's place, corrections first."""
+        if redoing:
+            save_json(redo_corrections, corrections)
+            redo_corrections.replace(corrections_path)
+            redo_progress.replace(progress_path)
 
     windows = split_windows(kept, window_s)
     pending = [(w, lines) for w, lines in windows if w not in done]
@@ -177,10 +191,17 @@ def main(argv: list[str] | None = None) -> None:
     if not glossary:
         print(f"  note: no glossary at {args.glossary} -- names and game terms will be guessed")
     if args.dry_run or not pending:
-        if not pending:
+        if args.dry_run:
+            print("--dry-run: nothing written.")
+        else:
+            save_json(progress_out, progress)
+            finish_redo()
             rewrite(outdir, segments, info)
             print("All windows done.")
         return
+    if args.redo:                                  # begun: the next run carries the redo on, even if none is done today
+        save_json(redo_corrections, {})
+        save_json(redo_progress, progress | {"done": []})
     require_keys(args.api_key)
     if pool.current() is None:
         sys.exit("Daily call limit reached on every key; run the same command again tomorrow.")
@@ -281,13 +302,18 @@ def main(argv: list[str] | None = None) -> None:
             print(f"{changed} corrected, {dropped} marked as no speech{away}")
             done.add(w)
             progress["done"] = sorted(done)
-            save_json(corrections_path, corrections)
-            save_json(progress_path, progress)
+            save_json(corrections_out, corrections)
+            save_json(progress_out, progress)
     finally:
         shutil.rmtree(scratch, ignore_errors=True)
 
-    rewrite(outdir, segments, info)
     remaining = len([w for w, _ in windows if w not in done])
+    if not remaining:
+        finish_redo()
+    elif redoing:
+        print(f"The redo is kept in {redo_corrections.name} until every window is done; "
+              "the transcript uses the corrections from before until then.")
+    rewrite(outdir, segments, info)
     if corrections:
         print(f"\n{len(corrections)} correction(s) in {corrections_path}.")
         print("transcript.txt is corrected; transcript-uncorrected.txt is the original.")

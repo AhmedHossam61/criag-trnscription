@@ -232,3 +232,29 @@ def test_a_correction_that_is_another_lines_words_is_turned_away():
     assert not borrowed("لو حد دخل مشغل قرآن هتعمله ايه", "لو حد دخل مشغل كورونا هتعمله بيه", window)
     assert not borrowed("ايه بقى كده ترسيني", "ايه بقى كده نسمته", window + ["ترسيتني على طقطقة بقى افكار"])
     assert not borrowed("I nod", "هي نضض", window)                     # rewritten whole, but no one else's
+
+
+class Refused(Exception):
+    code = 400
+
+
+def test_a_redo_keeps_the_old_corrections_until_it_is_done(tmp_path, monkeypatch):
+    out = transcript(tmp_path)
+    run(tmp_path, monkeypatch, Gemini([[{"id": 1, "text": "انا هعمل religion check"}], []]))
+    before = {f: (out / f).read_bytes() for f in ("corrections.json", "llm_progress.json")}
+
+    # a preview changes nothing
+    run(tmp_path, monkeypatch, Gemini([]), "--redo", "--dry-run")
+    assert {f: (out / f).read_bytes() for f in before} == before
+
+    # a redo stopped before its first answer: the old corrections still load
+    run(tmp_path, monkeypatch, Gemini([Refused("bad request")]), "--redo")
+    assert {f: (out / f).read_bytes() for f in before} == before
+    assert "religion check" in (out / "transcript.txt").read_text(encoding="utf-8")
+    assert correct.windows_left(out) == 2                      # the redo's windows, not the old run's
+
+    # carried on without --redo: the redo goes on, and its set takes the old one's place when it's done
+    run(tmp_path, monkeypatch, Gemini([[{"id": 1, "text": "انا هعمل ريليجن تشيك"}], []]))
+    assert load_json(out / "corrections.json", {})["1:1"]["text"] == "انا هعمل ريليجن تشيك"
+    assert load_json(out / "llm_progress.json", {})["done"] == [0, 1]
+    assert not list(out.glob("*.redo")) and correct.windows_left(out) == 0

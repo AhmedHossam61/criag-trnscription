@@ -9,6 +9,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import socket
 from pathlib import Path
 
 import numpy as np
@@ -17,6 +18,24 @@ import pytest
 from craig_transcriber.llm.base import LLMProvider, LLMUnavailable
 from craig_transcriber.paths import CONFIG_DIR
 from craig_transcriber.rag.config import RagConfig
+
+
+LOCAL = {"127.0.0.1", "::1", "localhost"}
+
+
+@pytest.fixture(autouse=True)
+def nothing_leaves_this_computer(monkeypatch):
+    """No test reaches a real AI (Gemini, Groq, ElevenLabs...), Gmail, or anything else off this computer:
+    a test that tries fails at once, saying so. The stand-ins below answer instead."""
+    def refuse(connect):
+        def guarded(self, address):
+            host = address[0] if isinstance(address, tuple) else address
+            if isinstance(host, str) and host not in LOCAL:
+                raise RuntimeError(f"a test tried to reach {host}: give it a stand-in (conftest.FakeLLM)")
+            return connect(self, address)
+        return guarded
+    monkeypatch.setattr(socket.socket, "connect", refuse(socket.socket.connect))
+    monkeypatch.setattr(socket.socket, "connect_ex", refuse(socket.socket.connect_ex))
 
 
 class FakeEmbedder:

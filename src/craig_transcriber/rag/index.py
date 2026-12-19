@@ -1,10 +1,17 @@
 """
 The index on disk (data/index/) and keeping it in step with the files.
 
-    manifest.json   one entry per file: its hash, title, kind, passage count
-    passages.jsonl  every passage, in the same order as the vectors
-    vectors.npy     passage embeddings, float16
+    current         the name of the folder below the index is read from
+    <stamp>/        one save of the index, written whole before `current` names it:
+      manifest.json   one entry per file: its hash, title, kind, passage count
+      passages.jsonl  every passage, in the same order as the vectors
+      vectors.npy     passage embeddings, float16
     sections/       each rulebook's text by heading, for the Rules page
+
+A save writes a new folder and then switches `current` to it in one step, so a
+crash leaves the last good index, never new text with old vectors. The one
+before is kept too. An index saved before this (the three files loose in
+data/index) is read as it is until the next save.
 
 Re-indexing only embeds files that are new or changed; passages of unchanged
 files keep their vectors. Changing the embedding model or the chunking
@@ -15,6 +22,8 @@ from __future__ import annotations
 
 import hashlib
 import json
+import secrets
+import shutil
 import time
 from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
@@ -29,6 +38,7 @@ from .keyword import BM25
 from .models import Embedder
 
 INDEX_VERSION = 1
+KEEP = 2          # saves kept: the one in use, and the last good one before it
 
 
 def file_hash(path: Path) -> str:
@@ -76,35 +86,59 @@ class Index:
 
     # -- disk ---------------------------------------------------------------
 
+    @staticmethod
+    def folder(directory: Path) -> Path:
+        """Where the index in use is: the save `current` names, or data/index itself for one saved before."""
+        pointer = directory / "current"
+        if pointer.is_file():
+            name = pointer.read_text(encoding="utf-8").strip()
+            if name and (directory / name / "manifest.json").is_file():
+                return directory / name
+        return directory
+
     @classmethod
     def load(cls, directory: Path) -> "Index":
         index = cls(directory)
-        manifest = directory / "manifest.json"
+        here = cls.folder(directory)
+        manifest = here / "manifest.json"
         if not manifest.exists():
             return index
         index.manifest = json.loads(manifest.read_text(encoding="utf-8"))
-        with (directory / "passages.jsonl").open(encoding="utf-8") as fh:
+        with (here / "passages.jsonl").open(encoding="utf-8") as fh:
             index.passages = [Passage(**json.loads(line)) for line in fh if line.strip()]
-        index.vectors = np.load(directory / "vectors.npy").astype(np.float32)
+        index.vectors = np.load(here / "vectors.npy").astype(np.float32)
         if len(index.vectors) != len(index.passages):
-            raise RuntimeError(f"{directory} is inconsistent; run `scribe rag ingest --rebuild`")
+            raise RuntimeError(f"{here} is inconsistent; run `scribe rag ingest --rebuild`")
         index._refresh()
         return index
 
     def save(self) -> None:
         self.dir.mkdir(parents=True, exist_ok=True)
-        tmp = {name: self.dir / f"{name}.tmp" for name in ("manifest", "passages", "vectors")}
-        with tmp["passages"].open("w", encoding="utf-8") as fh:
+        name = f"{time.strftime('%Y%m%d-%H%M%S')}-{secrets.token_hex(3)}"
+        new = self.dir / f"{name}.saving"
+        new.mkdir()
+        with (new / "passages.jsonl").open("w", encoding="utf-8") as fh:
             for p in self.passages:
                 fh.write(json.dumps(asdict(p), ensure_ascii=False) + "\n")
-        with tmp["vectors"].open("wb") as fh:
+        with (new / "vectors.npy").open("wb") as fh:
             np.save(fh, self.vectors.astype(np.float16))
-        tmp["manifest"].write_text(json.dumps(self.manifest, ensure_ascii=False, indent=1), encoding="utf-8")
-        # Manifest last: a crash mid-save leaves the old manifest pointing at
-        # files that are either both old or both new.
-        tmp["passages"].replace(self.dir / "passages.jsonl")
-        tmp["vectors"].replace(self.dir / "vectors.npy")
-        tmp["manifest"].replace(self.dir / "manifest.json")
+        (new / "manifest.json").write_text(json.dumps(self.manifest, ensure_ascii=False, indent=1), encoding="utf-8")
+        new.rename(self.dir / name)                      # whole now; then the one step that switches to it
+        pointer = self.dir / "current.tmp"
+        pointer.write_text(name, encoding="utf-8")
+        pointer.replace(self.dir / "current")
+        self._tidy(name)
+
+    def _tidy(self, name: str) -> None:
+        """Older saves go, the last good one stays; so do the loose files of an index from before folders."""
+        saves = sorted(p for p in self.dir.iterdir() if p.is_dir() and p.name[:8].isdigit() and p.name != name)
+        for old in saves[:len(saves) - (KEEP - 1)]:
+            shutil.rmtree(old, ignore_errors=True)
+        for p in self.dir.iterdir():
+            if p.name.endswith(".saving"):
+                shutil.rmtree(p, ignore_errors=True)
+            elif p.name in ("manifest.json", "passages.jsonl", "vectors.npy", "manifest.tmp", "passages.tmp", "vectors.tmp"):
+                p.unlink(missing_ok=True)
 
     def _refresh(self) -> None:
         self.by_id = {p.id: i for i, p in enumerate(self.passages)}
