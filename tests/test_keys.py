@@ -5,7 +5,7 @@ import math
 import pytest
 
 from craig_transcriber.llm import gemini, keys
-from craig_transcriber.llm.base import LLMUnavailable
+from craig_transcriber.llm.base import LLMUnavailable, ProviderChain
 
 # Google's refusals, cut down: the limit's name says which it is, and it says how long to wait
 PER_DAY = ("429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota.', 'details': "
@@ -99,3 +99,35 @@ def test_the_health_panel_shows_each_key(tmp_path, monkeypatch):
     pool.mark_exhausted("key 2", PER_DAY)
     assert pool.report() == [{"key": "key 1", "used": 1, "limit": 20, "resting_s": 20},
                              {"key": "key 2", "used": 0, "limit": 20, "resting_s": None}]
+
+
+def test_the_chat_waits_for_no_key_and_leaves_a_busy_model_for_the_next(tmp_path, monkeypatch):
+    clock = Clock(monkeypatch)
+    monkeypatch.setattr(gemini.time, "sleep", clock.sleep)
+    monkeypatch.setattr(gemini.GeminiProvider, "_config", lambda *a: None)
+
+    class Busy(Exception):
+        code = 503
+
+    def provider(name, answers, hurry):
+        class Models:
+            def generate_content(self, **kw):
+                answer = answers.pop(0)
+                if isinstance(answer, Exception):
+                    raise answer
+                return type("R", (), {"text": answer, "candidates": []})()
+        p = gemini.GeminiProvider.__new__(gemini.GeminiProvider)
+        p.model, p.thinking_budget, p.hurry = name, None, hurry
+        p.pool = keys.KeyPool(["a"], 20, name, make_client=lambda k: type("C", (), {"models": Models()})(),
+                              usage_file=tmp_path / f"{name}.json")
+        return p
+
+    started = clock.now
+    first, second = provider("quick-one", [Busy("overloaded")], True), provider("next-one", ["the next one's"], False)
+    assert ProviderChain([first, second]).quick("s", "p") == "the next one's" and clock.now == started
+    first.pool.mark_exhausted("key 1", PER_MINUTE)                          # resting for 20 s: not waited for either
+    second = provider("next-one", ["again"], False)
+    assert ProviderChain([first, second]).quick("s", "p") == "again" and clock.now == started
+    # a reading in the background asks the busy one again
+    patient = provider("patient", [Busy("overloaded"), "worth the wait"], True)
+    assert patient.complete("s", "p") == "worth the wait" and clock.now > started

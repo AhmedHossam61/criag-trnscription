@@ -390,7 +390,7 @@ def test_npcs_take_the_glossarys_spelling(lore_archive, capsys):
     for name, who in (("Falorak", "A being the cult wants to wake."), ("Haridy", "A trader."),
                       ("Kris", "Hareedy's right-hand man."), ("Chris", "Hareedy's protege."),
                       ("Regulus", "A priest who serves Falorak.")):
-        lore.add_sighting({"name": name, "who": who, "quote": f"{name}!"}, earlier, [{"start_s": 10.0}])
+        lore.add_sighting({"name": name, "who": who, "quote": f"{name}!"}, earlier, [{"start_s": 10.0, "text": f"{name}!"}])
     changes = {x["name"]: x for x in lore.glossary_names(engine.glossary.current)}
     assert set(changes) == {"Falorak", "Haridy", "Kris"}
     assert changes["Haridy"]["to"] == "Hareedy" and changes["Haridy"]["sure"]           # listed as a spelling

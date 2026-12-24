@@ -1,0 +1,28 @@
+{
+ "note": "map",
+ "topic": "Item",
+ "title": "map",
+ "text": "A personal map that Thalion draws and updates of the paths they have walked while traveling.",
+ "aliases": [
+  "مابا"
+ ],
+ "kind": "map",
+ "got": "found",
+ "seen": [
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 18, part 1 (2026-11-21)",
+   "at": 1600.363,
+   "clock": "00:26:40",
+   "what": "Thalion draws it while driving the carriage using parchment and writing supplies.",
+   "quote": "بكتب مابا او برسم المابا الخاصه بتاعتي",
+   "looks": "drawn on parchment",
+   "detail": 1,
+   "holder": "Thalion",
+   "got": "found"
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-25"
+}

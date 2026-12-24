@@ -3,13 +3,17 @@
 from __future__ import annotations
 
 import math
+import re
 import time
 from typing import Iterator
 
 from .base import LLMProvider, LLMUnavailable, SearchRefused
 from .keys import KeyPool, api_keys
 
-DEFAULT_MODEL = "gemini-2.5-flash"
+# What `scribe correct` asks: it hears audio and is on the free tier. A model Google retires goes on answering under its
+# old name with another one (gemini-2.5-flash with a Lite one, since 1 December 2026), so the corrections keep the name
+# of the model that really answered (answered_by), and say so when it isn't the one asked for.
+DEFAULT_MODEL = "gemini-3.8-flash"
 # Waits before trying again when Google is overloaded ("503 UNAVAILABLE ... high demand").
 RETRY_DELAYS = (2.0, 5.0)
 # A call with a picture that hangs gives up after this long, and the next model tries.
@@ -29,6 +33,18 @@ def make_client(key: str):
     # The SDK defaults to API v1, which rejects system instructions
     # ("Developer instruction is not enabled for api version v1").
     return genai.Client(api_key=key, http_options=types.HttpOptions(api_version="v1beta", timeout=CLIENT_TIMEOUT_MS))
+
+
+def answered_by(response) -> str:
+    """The model that really gave an answer, as Google names it ("" when it doesn't say)."""
+    return str(getattr(response, "model_version", "") or "").removeprefix("models/")
+
+
+def swapped(asked: str, answered: str) -> bool:
+    """Whether another model answered than the one asked for. "gemini-3.8-flash-001" is gemini-3.8-flash; a "-latest"
+    name follows Google's newest by design."""
+    return bool(answered) and not asked.endswith("-latest") and not re.fullmatch(
+        re.escape(asked) + r"(-(\d+|preview|exp|\d{2}-\d{2,4}))*", answered)
 
 
 def is_quota_error(exc: Exception) -> bool:
@@ -54,10 +70,14 @@ def safety_off():
 
 class GeminiProvider(LLMProvider):
     name = "gemini"
+    hurry = False
 
     def __init__(self, model: str = DEFAULT_MODEL, daily_limit: int = 20,
-                 thinking_budget: int | None = None):
+                 thinking_budget: int | None = None, hurry: bool = False):
+        """`hurry`: another Gemini model comes after this one, so in the chat a busy Google is left for
+        that one at once instead of asked again after RETRY_DELAYS."""
         self.model = model
+        self.hurry = hurry
         self.thinking_budget = thinking_budget
         self.pool = KeyPool(api_keys(), daily_limit, model)
 
@@ -102,6 +122,10 @@ class GeminiProvider(LLMProvider):
             contents = [*(types.Part.from_bytes(data=data, mime_type=mime) for data, mime in images), prompt]
         config = self._config(system, schema, temperature, PICTURE_TIMEOUT_MS if images else None)
         return self._whole(contents, config).text
+
+    def quick(self, system: str, prompt: str, *, schema: dict | None = None, temperature: float = 0.2) -> str:
+        """A whole answer for the chat: no wait for a resting key, and a busy Google is left for the next model."""
+        return self._whole(prompt, self._config(system, schema, temperature), watched=True).text
 
     def search(self, system: str, prompt: str, *, temperature: float = 0.2) -> tuple[str, list[dict]]:
         """Google Search grounding: the model searches as it needs, then answers from the pages. Google may
@@ -152,13 +176,14 @@ class GeminiProvider(LLMProvider):
                                   "start": support.segment.start_index or 0, "end": support.segment.end_index or 0})
         return pages
 
-    def _whole(self, contents, config):
-        """One answer, all at once, with a key that may be used; a busy Google is asked again."""
-        waits, turned_away = list(RETRY_DELAYS), 0
+    def _whole(self, contents, config, watched: bool = False):
+        """One answer, all at once, with a key that may be used; a busy Google is asked again. `watched`:
+        someone is waiting in the chat, so it never sleeps for a key (`quick`)."""
+        waits, turned_away = [] if watched and self.hurry else list(RETRY_DELAYS), 0
         while True:
             # the finding and writing runs: worth a minute's wait, twice; keys turned away after that are
             # turned away for longer than anyone should watch
-            label, client = self._client(wait=turned_away <= 2 * len(self.pool.keys))
+            label, client = self._client(wait=not watched and turned_away <= 2 * len(self.pool.keys))
             self.pool.count_call(label)
             try:
                 response = client.models.generate_content(model=self.model, contents=contents, config=config)
@@ -177,7 +202,7 @@ class GeminiProvider(LLMProvider):
             return response
 
     def stream(self, system: str, prompt: str, *, temperature: float = 0.2) -> Iterator[str]:
-        waits = list(RETRY_DELAYS)
+        waits = [] if self.hurry else list(RETRY_DELAYS)
         while True:
             label, client = self._client()
             self.pool.count_call(label)

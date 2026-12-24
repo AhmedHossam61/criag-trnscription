@@ -209,6 +209,7 @@ async function route() {
     : { kind: "character", id: hash };
   state.cameFrom = before && before.kind === "character" ? before.id : null;
   applyView();
+  if (window.hereChanged) hereChanged();      // (a site not restarted since here.js came has a page without it)
   closePanels();
   if (before && (before.kind !== state.view.kind || before.id !== state.view.id) && !layout.catalogHidden) {
     layout.catalogHidden = true;
@@ -314,6 +315,7 @@ async function refreshStatus() {
     $("#tasks-link").title = toDo ? `${plural(toDo, "task")} for you` : "Tasks";
     $("#give-task").hidden = !(s.user && (s.can || []).includes("tasks"));
     markMore();
+    if (window.hereCount) { hereCount(s); if (firstLoad) sayHere(); }
     $("#plans-link").title = [plans.waiting ? `${plural(plans.waiting, "change")} waiting for you` : "",
       plans.news ? `${plural(plans.news, "plan")} with something new` : ""].filter(Boolean).join(", ") || "The guild's plans, and yours";
     if (firstLoad || files !== s.documents || glossed !== s.glossary) renderRulesList();   // the Library's and Glossary's counts
@@ -332,7 +334,7 @@ async function refreshStatus() {
     else if (!s.passages) { dot.className = "dot"; main.textContent = "No lore indexed yet"; }
     else { dot.className = "dot ok"; main.textContent = s.index_stale ? "Ready · re-index needed" : "Ready"; }
     $("#account-dot").className = dot.className;
-    $("#account-menu summary").title = `${s.user ? `${s.user.name}, ` : ""}Sound, and the server: ${main.textContent}`;
+    $("#account-menu summary").title = `${s.here ? `${s.here} ${s.here === 1 ? "other" : "others"} on the site now. ` : ""}${s.user ? `${s.user.name}, ` : ""}Sound, and the server: ${main.textContent}`;
     const rows = [
       ["Files", `${s.documents} (${Object.entries(s.kinds).map(([k, v]) => `${v} ${k}`).join(", ") || "none"})`],
       ["Passages", s.passages.toLocaleString()],

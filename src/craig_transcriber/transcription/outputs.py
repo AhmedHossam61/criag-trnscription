@@ -6,7 +6,7 @@ import json
 from dataclasses import asdict, replace
 from pathlib import Path
 
-from .filters import refresh_drops
+from .filters import refresh_drops, too_long
 from .language import label_script
 from .models import Segment
 
@@ -26,22 +26,41 @@ CORRECTIONS_FILE = "corrections.json"
 PLAYER_FIXES_FILE = "corrections.players.json"
 
 
+def turned_away(fix: dict, seg: Segment) -> str:
+    """
+    Why one of Gemini's corrections isn't used: "too long" when it has more text than the line's audio could carry
+    (3 words became 6,274 for 26 seconds in one session), "another line" when it was made for words this line no
+    longer has. "" for one that is used. Repeated words are left alone: "يا رب يا رب يا رب" is how people talk.
+    """
+    if fix.get("was") is not None and fix["was"].strip() != seg.text.strip():
+        return "another line"
+    if not fix.get("drop") and too_long((fix.get("text") or "").strip(), seg.end_s - seg.start_s):
+        return "too long"
+    return ""
+
+
 def apply_corrections(segments: list[Segment], outdir: Path) -> tuple[list[Segment], int]:
     """
     Overlay llm_correct.py's fixes, keyed "<track_index>:<chunk_id>", on copies
     of the segments. segments.jsonl is never changed, so the raw model output
-    stays available and a new correction pass can always start over.
+    stays available and a new correction pass can always start over. A fix that
+    can't be right (turned_away) is left out, and the line keeps the speech
+    model's words; what a player corrected and the DM approved always goes in.
     """
     path, players = outdir / CORRECTIONS_FILE, outdir / PLAYER_FIXES_FILE
     if not path.exists() and not players.exists():
         return segments, 0
     fixes = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
     if players.exists():
-        fixes |= {k: {"text": v["text"]} for k, v in json.loads(players.read_text(encoding="utf-8")).items()}
-    out, applied = [], 0
+        fixes |= {k: {"text": v["text"], "approved": True} for k, v in json.loads(players.read_text(encoding="utf-8")).items()}
+    out, applied, away = [], 0, 0
     for seg in segments:
         fix = fixes.get(f"{seg.track_index}:{seg.chunk_id}")
         if fix is None or seg.dropped:
+            out.append(seg)
+            continue
+        if not fix.get("approved") and turned_away(fix, seg):
+            away += 1
             out.append(seg)
             continue
         applied += 1
@@ -49,7 +68,30 @@ def apply_corrections(segments: list[Segment], outdir: Path) -> tuple[list[Segme
             out.append(replace(seg, dropped=True, drop_reason="llm-no-speech"))
         else:
             out.append(replace(seg, text=fix["text"], original_text=seg.text))
+    if away:
+        print(f"  left out {away} correction(s) with more words than the line's audio could hold "
+              "(or made for other words): those lines keep the speech model's")
     return out, applied
+
+
+def needs_rewriting(segments: list[Segment], outdir: Path) -> int:
+    """How many lines of transcript.json carry a correction that is turned away now: written before the check was."""
+    fixes_path, transcript = outdir / CORRECTIONS_FILE, outdir / "transcript.json"
+    if not fixes_path.is_file() or not transcript.is_file():
+        return 0
+    players = outdir / PLAYER_FIXES_FILE
+    approved = json.loads(players.read_text(encoding="utf-8")) if players.is_file() else {}
+    fixes = json.loads(fixes_path.read_text(encoding="utf-8"))
+    bad = {}
+    for seg in segments:
+        key = f"{seg.track_index}:{seg.chunk_id}"
+        fix = fixes.get(key)
+        if fix and fix.get("text") and key not in approved and turned_away(fix, seg):
+            bad[key] = fix["text"]
+    if not bad:
+        return 0
+    shown = json.loads(transcript.read_text(encoding="utf-8")).get("segments", [])
+    return sum(bad.get(f"{s.get('track_index')}:{s.get('chunk_id')}") == s.get("text") for s in shown)
 
 
 def write_transcript_txt(kept: list[Segment], path: Path, info: dict[str, str]) -> None:

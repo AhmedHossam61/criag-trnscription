@@ -97,9 +97,10 @@ question ─► router ─┬─ one-step ──► hybrid search ─► rerank 
 ├── config/
 │   ├── speaker_map.txt         Discord username -> character name (SKIP for bots)
 │   ├── glossary.txt            campaign names and terms for the Gemini correction
-│   ├── hotwords.txt            vocabulary hints for the qwen3asr / whisper backends
+│   ├── hotwords.txt            vocabulary hints for the speech model (`--hotwords`)
 │   ├── rag.toml                archive settings: models, retrieval, router, LLMs
-│   └── router_examples.jsonl   questions labelled one-step / multi-step
+│   ├── router_examples.jsonl   questions labelled one-step / multi-step
+│   └── search_questions.jsonl  questions with known answers (scripts/search_accuracy.py)
 ├── data/
 │   ├── recordings/             Craig zips, phone audio            (not in git)
 │   ├── transcripts/<id>/       one folder per transcribed session

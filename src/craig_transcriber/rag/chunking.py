@@ -4,14 +4,15 @@ Cutting sections into passages: the unit that is embedded, searched and cited.
 Documents are cut at paragraph boundaries into passages of about
 `chunk_words` words, with `overlap_words` carried over so a sentence that
 straddles a cut is still found. Transcripts are grouped into windows of
-consecutive lines, so a passage reads like a stretch of the session.
+consecutive lines, so a passage reads like a stretch of the session (the
+answering model also gets the lines on either side: engine.with_edges).
 """
 
 from __future__ import annotations
 
 import hashlib
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from .config import ChunkingConfig
 from .documents import Section, SourceFile, fmt_clock
@@ -35,6 +36,15 @@ class Passage:
         """What the embedder and the keyword index see: the text with its context."""
         head = " > ".join(p for p in (self.title, self.heading) if p)
         return f"{head}\n{self.text}" if head else self.text
+
+    def rerank_text(self) -> str:
+        """What the reranker reads beside a question: a transcript's without the time of each line, which
+        says nothing about what was said and would take the room of its last lines."""
+        text = self.embed_text()
+        return _CLOCKS.sub("", text) if self.kind == "transcript" else text
+
+
+_CLOCKS = re.compile(r"^\[\d+:\d\d(?::\d\d)?\] ", re.M)
 
 
 def doc_key(doc_id: str) -> str:
@@ -86,10 +96,25 @@ def chunk_document(src: SourceFile, sections: list[Section], cfg: ChunkingConfig
     return passages
 
 
+OVERLAP_WORDS = 50       # the lines a transcript passage repeats from the one before hold at most this many
+
+
+def split_long(line: Section, size: int) -> list[Section]:
+    """One line longer than a passage, in pieces, each with its share of the line's time."""
+    words = line.text.split()
+    if len(words) <= size:
+        return [line]
+    start, end = line.start_s or 0.0, line.end_s or line.start_s or 0.0
+    at = lambda i: start + (end - start) * i / len(words)   # noqa: E731
+    return [replace(line, text=" ".join(words[i:i + size]), start_s=at(i), end_s=at(min(i + size, len(words))),
+                    location=fmt_clock(at(i))) for i in range(0, len(words), size)]
+
+
 def chunk_transcript(src: SourceFile, lines: list[Section], cfg: ChunkingConfig) -> list[Passage]:
+    lines = [piece for line in lines for piece in split_long(line, cfg.transcript_words)]
     passages: list[Passage] = []
     window: list[Section] = []
-    words = 0
+    words = fresh = 0                         # fresh: the lines in the window that no passage has yet
 
     def flush() -> None:
         nonlocal window, words
@@ -103,14 +128,26 @@ def chunk_transcript(src: SourceFile, lines: list[Section], cfg: ChunkingConfig)
             location=f"{fmt_clock(start)}–{fmt_clock(end)}", start_s=start, end_s=end,
             collection=src.collection,
         ))
-        window, words = [], 0
+        # the last line or two again at the start of the next one
+        carried: list[Section] = []
+        for s in reversed(window[1:]):
+            if len(carried) == cfg.transcript_overlap_lines or \
+                    sum(len(c.text.split()) for c in [s, *carried]) > OVERLAP_WORDS:
+                break
+            carried.insert(0, s)
+        window, words = carried, sum(len(c.text.split()) for c in carried)
 
     for line in lines:
         n = len(line.text.split())
-        if window and (words + n > cfg.transcript_words
-                       or (line.end_s or 0) - (window[0].start_s or 0) > cfg.transcript_window_s):
+        if fresh and (words + n > cfg.transcript_words
+                      or (line.end_s or 0) - (window[0].start_s or 0) > cfg.transcript_window_s):
             flush()
+            fresh = 0
+            if window and ((line.start_s or 0) - (window[0].start_s or 0) > cfg.transcript_window_s
+                           or words + n > cfg.transcript_words):
+                window, words = [], 0         # after a long silence, or before a long line, they'd only be in the way
         window.append(line)
         words += n
+        fresh += 1
     flush()
     return passages

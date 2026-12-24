@@ -1,0 +1,26 @@
+{
+ "note": "tinder-box",
+ "topic": "Item",
+ "title": "tinder box",
+ "text": "A small container with flint, steel, and tinder used for lighting fires.",
+ "aliases": [],
+ "kind": "wondrous item",
+ "got": "found",
+ "seen": [
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 18, part 1 (2026-11-21)",
+   "at": 6144.843,
+   "clock": "01:42:24",
+   "what": "Thalion tells Kael to buy one, and Kael says he already has it as a starting item.",
+   "quote": "ما تنساش ما تنساش تشتري tinder box",
+   "looks": "",
+   "detail": 0,
+   "holder": "Kael",
+   "got": "found"
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-25"
+}

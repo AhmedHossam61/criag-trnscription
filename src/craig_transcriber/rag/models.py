@@ -127,16 +127,22 @@ class CrossEncoderReranker:
             self._torch = torch
 
     def score(self, query: str, passages: list[str]) -> np.ndarray:
+        return self.score_pairs([(query, p) for p in passages])
+
+    def score_pairs(self, pairs: list[tuple[str, str]]) -> np.ndarray:
+        """Relevance in [0, 1] of each (question, passage), whichever questions they are: several searches in one
+        go. Longest first, so each batch pads to similar lengths."""
         self.load()
-        if not passages:
-            return np.zeros(0, dtype=np.float32)
+        scores = np.zeros(len(pairs), dtype=np.float32)
         torch = self._torch
-        scores: list[float] = []
-        with self._lock, torch.inference_mode():
-            for start in range(0, len(passages), self.cfg.batch_size):
-                batch = passages[start:start + self.cfg.batch_size]
-                enc = self._tok([query] * len(batch), batch, padding=True, truncation=True,
-                                max_length=self.cfg.max_length, return_tensors="pt").to(self.device)
-                logits = self._model(**enc).logits.view(-1).float()
-                scores += torch.sigmoid(logits).cpu().tolist()
-        return np.asarray(scores, dtype=np.float32)
+        order = sorted(range(len(pairs)), key=lambda i: len(pairs[i][0]) + len(pairs[i][1]), reverse=True)
+        with torch.inference_mode():
+            for start in range(0, len(order), self.cfg.batch_size):
+                idx = order[start:start + self.cfg.batch_size]
+                with self._lock:             # let go between batches: someone else's question gets its turn
+                    enc = self._tok([pairs[i][0] for i in idx], [pairs[i][1] for i in idx], padding=True,
+                                    truncation="only_second", max_length=self.cfg.max_length,
+                                    return_tensors="pt").to(self.device)
+                    logits = self._model(**enc).logits.view(-1).float()
+                    scores[idx] = torch.sigmoid(logits).cpu().numpy()
+        return scores

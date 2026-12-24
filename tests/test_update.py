@@ -1,5 +1,6 @@
 """`scribe update`: every step after a session, in order, each doing only what's new."""
 
+import json
 import shutil
 
 import pytest
@@ -87,6 +88,53 @@ def test_everything_in_order_holding_back_what_isnt_corrected(steps, capsys):
     assert dict(steps)["recaps"][-3:] == ["write", "--session", "ABC123"]
     assert dict(steps)["rag"][-1] == "ingest"
     assert "Not finished: NEW1" in out and "Still to do: correcting NEW1 (3 windows)" in out
+
+
+def test_a_session_with_clips_that_failed_waits_and_they_are_tried_again(steps, archive, capsys, monkeypatch):
+    folder = archive.root / "data" / "transcripts" / "ABC123"
+    (archive.root / "data" / "recordings" / "craig-NEW1-key.sesx.zip").unlink()
+    failed = {"1:4": {"speaker": "Kael", "start_s": 40.0, "end_s": 44.0, "tries": 1}}
+    (folder / "failed.json").write_text(json.dumps(failed), encoding="utf-8")
+    (folder / "recording.json").write_text(json.dumps({"Recording": "ABC123", "Min gap s": "0.6", "Session": "20"}), encoding="utf-8")
+    # the second recording of the same evening is whole; its session isn't
+    other = folder.parent / "DEF456"
+    shutil.copytree(folder, other, ignore=shutil.ignore_patterns("failed.json", "segments.jsonl"))
+    (other / "recording.json").write_text(json.dumps({"Recording": "DEF456", "Session": "20"}), encoding="utf-8")
+    monkeypatch.setattr(craig_cli, "main", lambda argv: steps.append(("craig", list(argv))))
+    assert run() == 0
+    out = capsys.readouterr().out
+    craig = steps[0][1]
+    assert craig[0].endswith("craig-ABC123-key.sesx.zip") and craig[-2:] == ["--min-gap", "0.6"]
+    assert "Clips still failing: ABC123" in out and "1 clip of ABC123 that failed to transcribe" in out
+    assert dict(steps)["rules"][-2:] == ["--session", "DEF456"]
+    assert "recaps" not in dict(steps) and "nothing to recap yet" in out       # half a session has no recap
+
+    steps.clear()
+    failed["1:4"]["tries"] = 3                                                   # given up: nothing waits for it
+    (folder / "failed.json").write_text(json.dumps(failed), encoding="utf-8")
+    assert run() == 0 and [name for name, _ in steps][:2] == ["rules", "npcs"] and "--session" not in dict(steps)["rules"]
+
+
+def test_a_phone_recording_is_corrected_when_its_file_is_found(steps, archive, capsys, monkeypatch):
+    folder = archive.root / "data" / "transcripts" / "phone-game"
+    folder.mkdir()
+    audio = archive.root / "game.m4a"
+    audio.write_bytes(b"sound")
+    line = {"speaker": "SPEAKER_00", "start_s": 1.0, "end_s": 3.0, "text": "يلا بينا", "language": "ar", "track_index": 0, "chunk_id": 1}
+    (folder / "segments.jsonl").write_text(json.dumps(line, ensure_ascii=False) + "\n", encoding="utf-8")
+    (folder / "diarization.json").write_text(json.dumps({"diarizer": "basic", "limit_s": None, "turns": []}), encoding="utf-8")
+    (folder / "recording.json").write_text(json.dumps({"Source": "game.m4a", "Size bytes": "5"}), encoding="utf-8")
+    (folder / "audio.json").write_text(json.dumps({"path": str(audio)}), encoding="utf-8")
+    left = {"ABC123": 0, "NEW1": 0, "phone-game": 1}
+    monkeypatch.setattr(correct_cli, "windows_left", lambda d: left[d.name])
+    run("--skip", "transcribe")
+    corrected = [argv for name, argv in steps if name == "correct"]
+    assert [a[:4] for a in corrected] == [["-o", str(folder), "--audio", str(audio)]]
+    audio.unlink()                                                               # moved away: it says how
+    steps.clear()
+    capsys.readouterr()
+    run("--skip", "transcribe")
+    assert not [1 for name, _ in steps if name == "correct"] and "--audio THE_RECORDING" in capsys.readouterr().out
 
 
 def test_skipping_steps_and_asking_for_the_wrong_thing(steps, archive, capsys):

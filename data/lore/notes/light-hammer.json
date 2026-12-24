@@ -1,0 +1,26 @@
+{
+ "note": "light-hammer",
+ "topic": "Item",
+ "title": "light hammer",
+ "text": "A light hammer.",
+ "aliases": [],
+ "kind": "weapon",
+ "got": "bought",
+ "seen": [
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 18, part 1 (2026-11-21)",
+   "at": 5832.824,
+   "clock": "01:37:12",
+   "what": "Thalion purchases it.",
+   "quote": "light hammer",
+   "looks": "",
+   "detail": 0,
+   "holder": "Thalion",
+   "got": "bought"
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-25"
+}

@@ -69,8 +69,11 @@ class QwenCleoBackend(Backend):
         pip install "qwen-asr>=0.0.6" numpy soundfile huggingface_hub
     """
     name = "qwencleo"
-    default_batch = 16
+    # Most clips are 1-3 s, so 16 of them filled a fraction of the 120 s a batch may hold: the seconds
+    # are what the GPU's memory goes by. A batch that doesn't fit is tried again in halves.
+    default_batch = 32
     default_batch_seconds = 120.0
+    supports_hotwords = True      # as the "context" Qwen3-ASR reads before the audio
 
     _TAGS = {"ar": "Arabic", "en": "English", "auto": None}
 
@@ -100,7 +103,7 @@ class QwenCleoBackend(Backend):
     def transcribe_batch(self, audio: list[np.ndarray], max_new_tokens: int) -> list[tuple[str, str]]:
         self.model.max_new_tokens = max_new_tokens
         results = self.model.transcribe(
-            [(a, SR) for a in audio], language=self._TAGS[self.language]
+            [(a, SR) for a in audio], context=self.hotwords or "", language=self._TAGS[self.language]
         )
 
         out: list[tuple[str, str]] = []
@@ -117,8 +120,7 @@ class Qwen3ASRBackend(Backend):
     Qwen/Qwen3-ASR-1.7B-hf -- QwenCleo's base. Genuinely multilingual with
     built-in language identification, so `--language auto` is reliable here.
     Weaker on Egyptian dialect than the fine-tune, but it is the backend to
-    reach for if QwenCleo produces something odd, and it is the only one
-    that accepts a hotword glossary.
+    reach for if QwenCleo produces something odd.
 
         pip install "transformers>=5.13.0" torch soundfile librosa accelerate
     """

@@ -17,7 +17,7 @@ import tomllib
 from dataclasses import dataclass, field, fields
 from pathlib import Path
 
-from ..sessions import (notes_session, read_info, session_date, session_name, session_number, session_time,
+from ..sessions import (in_order, notes_session, read_info, session_date, session_name, session_number, session_time,
                         session_title, started)
 from ..transcription.filters import normalize_arabic
 from .art import Art
@@ -339,7 +339,7 @@ class Party:
                              "start": info.get("Start time") or "", "order": started(path.parent, info), "segments": segments,
                              # normalized once here, not once per character per page view
                              "norm": [normalize_arabic(s.get("text", "")) for s in segments]})
-        sessions.sort(key=lambda s: s["order"])
+        sessions = in_order(sessions)
         self._sessions_cache = (stamp, sessions)
         self._appearances.clear()
         return sessions

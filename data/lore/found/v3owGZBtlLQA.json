@@ -1,9 +1,10 @@
 {
  "session": "v3owGZBtlLQA",
- "transcript_sha256": "2add32ff3330c354e36713ccc5517aa8abb89d58c21282abe1f63740b34fa8a7",
+ "transcript_sha256": "5c269af75b229c259b63aa1eeb5a7b113bd5e714ca172cd175e3d2c15e6a1bc7",
  "batch_words": 6000,
- "batches_done": 9,
- "batches_total": 9,
- "model": "gemini-flash-lite-latest (1979 calls left today)",
- "extracted": "2026-12-05 14:11"
+ "batches_done": 7,
+ "batches_total": 7,
+ "missed": [],
+ "model": "gemini-flash-lite-latest (1978 calls left today)",
+ "extracted": "2026-12-25 00:24"
 }

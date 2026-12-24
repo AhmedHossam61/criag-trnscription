@@ -13,13 +13,13 @@ AUDIO = [np.zeros(16000, dtype=np.float32), np.zeros(8000, dtype=np.float32)]
 
 def test_every_backend_is_listed_by_its_name():
     assert {name: b.name for name, b in BACKENDS.items()} == {n: n for n in BACKENDS}
-    assert [n for n, b in BACKENDS.items() if b.supports_hotwords] == ["qwen3asr"]
+    assert [n for n, b in BACKENDS.items() if b.supports_hotwords] == ["qwencleo", "qwen3asr"]
 
 
 def test_qwencleo_keeps_the_models_language_or_reads_the_script():
     class Model:
-        def transcribe(self, inputs, language):
-            self.asked = (len(inputs), inputs[0][1], language)
+        def transcribe(self, inputs, language, context=""):
+            self.asked, self.context = (len(inputs), inputs[0][1], language), context
             return [SimpleNamespace(text="انا هعمل religion check", language="Arabic"),
                     SimpleNamespace(text="long rest", language=None)]
 
@@ -27,6 +27,10 @@ def test_qwencleo_keeps_the_models_language_or_reads_the_script():
     b.model = Model()
     out = b.transcribe_batch(AUDIO, 64)
     assert b.model.asked == (2, 16000, "Arabic") and b.model.max_new_tokens == 64
+    assert b.model.context == ""                       # no names unless asked for
+    b.hotwords = "Arnok, Klifra"
+    b.transcribe_batch(AUDIO, 64)
+    assert b.model.context == "Arnok, Klifra"
     assert out == [("انا هعمل religion check", "Arabic"), ("long rest", "en")]
 
 

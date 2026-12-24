@@ -1,0 +1,26 @@
+{
+ "note": "locate-object",
+ "topic": "Item",
+ "title": "locate object",
+ "text": "A spell scroll containing locate object.",
+ "aliases": [],
+ "kind": "scroll",
+ "got": "bought",
+ "seen": [
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 18, part 1 (2026-11-21)",
+   "at": 5036.405,
+   "clock": "01:23:56",
+   "what": "Kael buys it.",
+   "quote": "locate object",
+   "looks": "",
+   "detail": 0,
+   "holder": "Kael",
+   "got": "bought"
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-25"
+}

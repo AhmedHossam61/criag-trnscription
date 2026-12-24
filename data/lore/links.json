@@ -254,6 +254,14 @@
      "clock": "01:09:36",
      "what": "Chris works for Hareedy and prepares carriages for travel.",
      "quote": "كريس وادجار دلوقتي بيجهزوا الكاريج اللي هيتحركوا بيها"
+    },
+    {
+     "session": "v3owGZBtlLQA",
+     "session_title": "Session 18, part 1 (2026-11-21)",
+     "at": 5935.944,
+     "clock": "01:38:55",
+     "what": "Chris is Hareedy's right-hand man and his protege.",
+     "quote": ""
     }
    ],
    "found": true,
@@ -282,6 +290,14 @@
      "clock": "00:39:35",
      "what": "Otto is an employee of Hareedy.",
      "quote": "ناخد اوتو واتجار ونرجع ونشوف هاريدي"
+    },
+    {
+     "session": "v3owGZBtlLQA",
+     "session_title": "Session 18, part 1 (2026-11-21)",
+     "at": 5935.944,
+     "clock": "01:38:55",
+     "what": "Otto is an employee working for Hareedy.",
+     "quote": ""
     }
    ],
    "found": true,
@@ -393,19 +409,11 @@
     },
     {
      "session": "v3owGZBtlLQA",
-     "session_title": "Session 19, part 1 (2026-11-21)",
+     "session_title": "Session 18, part 1 (2026-11-21)",
      "at": 687.539,
      "clock": "00:11:27",
-     "what": "Vaelor is explicitly mentioned as the disciple of Dharak and part of his cult.",
-     "quote": "أنتَ عارف إن أنا جديد في الـ cult بتاع Dark"
-    },
-    {
-     "session": "v3owGZBtlLQA",
-     "session_title": "Session 19, part 1 (2026-11-21)",
-     "at": 8810.459,
-     "clock": "02:26:50",
-     "what": "Vaelor is the disciple of Dharak.",
-     "quote": "disciple of Dharak"
+     "what": "Vaelor belongs to the cult of Dharak.",
+     "quote": "الـ cult بتاع Dark"
     }
    ],
    "found": true,
@@ -714,6 +722,14 @@
      "clock": "01:09:36",
      "what": "Edgar works as an employee for Hareedy alongside Chris.",
      "quote": "كريس وادجار دلوقتي بيجهزوا الكاريج اللي هيتحركوا بيها"
+    },
+    {
+     "session": "v3owGZBtlLQA",
+     "session_title": "Session 18, part 1 (2026-11-21)",
+     "at": 5935.944,
+     "clock": "01:38:55",
+     "what": "Edgar is an employee working for Hareedy.",
+     "quote": ""
     }
    ],
    "found": true,
@@ -736,14 +752,6 @@
      "quote": "حابس نفسي في البيت ده"
     },
     {
-     "session": "QSNx84W0HKep",
-     "session_title": "Session 19 (2026-12-05)",
-     "at": 6850.203,
-     "clock": "01:54:10",
-     "what": "Alfonse von Asteria is an elderly wizard living alone in Sweet Gallows.",
-     "quote": "Alfonse von Asteria, the old man living alone in house in the outskirts of sweet gallows"
-    },
-    {
      "session": "notes-5",
      "session_title": "Session 5",
      "at": null,
@@ -751,6 +759,14 @@
      "notes": "Session 5",
      "what": "Alfonse von Asteria is hiding in Sweet Gallows.",
      "quote": "عشان كدا مستخبي ف سويت جالوز"
+    },
+    {
+     "session": "v3owGZBtlLQA",
+     "session_title": "Session 18, part 1 (2026-11-21)",
+     "at": 5935.944,
+     "clock": "01:38:55",
+     "what": "Alfonse von Asteria is an elderly wizard living alone in Sweet Gallows.",
+     "quote": ""
     }
    ],
    "found": true,
@@ -851,6 +867,14 @@
      "clock": "00:00:00",
      "what": "Regulus is the second disciple of Dharak.",
      "quote": "Regulus (The second disciple of Dharak and a scholar)"
+    },
+    {
+     "session": "v3owGZBtlLQA",
+     "session_title": "Session 18, part 1 (2026-11-21)",
+     "at": 696.784,
+     "clock": "00:11:36",
+     "what": "Regulus is a master/disciple serving Dharak.",
+     "quote": "Master Regulus بنفسه اختارك وشاف فيك أمل كبير"
     }
    ],
    "found": true,
@@ -945,22 +969,6 @@
    "says": "comes from",
    "seen": [
     {
-     "session": "v3owGZBtlLQA",
-     "session_title": "Session 19, part 1 (2026-11-21)",
-     "at": 184.199,
-     "clock": "00:03:04",
-     "what": "The transcript mentions Klifra as Thalion's village near Solenya.",
-     "quote": "Solenya جنب القرية بتاعتي"
-    },
-    {
-     "session": "v3owGZBtlLQA",
-     "session_title": "Session 19, part 1 (2026-11-21)",
-     "at": 8810.459,
-     "clock": "02:26:50",
-     "what": "Kael is a Bladesinger of House Veyron from Klifra.",
-     "quote": "Bladesinger of House Veyron"
-    },
-    {
      "session": "EeZwrf8bdsTA",
      "session_title": "Session 20 (2026-12-12)",
      "at": 6016.764,
@@ -975,59 +983,11 @@
    "added": "2026-12-05"
   },
   {
-   "id": "k-5aa765b2",
-   "from": "pc:ronald-raddish",
-   "to": "npc:dharak",
-   "says": "serves",
-   "seen": [
-    {
-     "session": "v3owGZBtlLQA",
-     "session_title": "Session 19, part 1 (2026-11-21)",
-     "at": 3715.273,
-     "clock": "01:01:55",
-     "what": "Ronald Raddish casts a spell using a pendant of Dharak.",
-     "quote": "بتاع بطيخة درك and will cast cure wounds on you"
-    }
-   ],
-   "found": true,
-   "kept": "",
-   "by": "",
-   "added": "2026-12-05"
-  },
-  {
-   "id": "k-e96cc60f",
-   "from": "pc:kael",
-   "to": "npc:hareedy",
-   "says": "lives in",
-   "seen": [
-    {
-     "session": "v3owGZBtlLQA",
-     "session_title": "Session 19, part 1 (2026-11-21)",
-     "at": 4756.503,
-     "clock": "01:19:16",
-     "what": "Kael plans to visit Hariri when arriving in Danafor.",
-     "quote": "أنا أول ما أوصل هروح لـ Hariri يعني اه أول وجهة ليا تكون Hariri في الـ"
-    }
-   ],
-   "found": true,
-   "kept": "",
-   "by": "",
-   "added": "2026-12-05"
-  },
-  {
    "id": "k-820b3e02",
    "from": "npc:hareedy",
    "to": "place:danafor",
    "says": "lives in",
    "seen": [
-    {
-     "session": "v3owGZBtlLQA",
-     "session_title": "Session 19, part 1 (2026-11-21)",
-     "at": 7027.499,
-     "clock": "01:57:07",
-     "what": "Hareedy is in Danafor where the party visits his shop.",
-     "quote": "أنتو شايفين إن على غير المعتاد أو يعني على غير ما أتوا متعودين مفيش carriages خالص حوالين المحل الـ carriage بتاعت التجارة بتاعته كلها مش موجودة"
-    },
     {
      "session": "notes-3",
      "session_title": "Session 3",
@@ -1036,14 +996,6 @@
      "notes": "Session 3",
      "what": "Hareedy's shop is located in Danafor.",
      "quote": "Zhema and Riven discovered that this is Hareedy's shop"
-    },
-    {
-     "session": "QSNx84W0HKep",
-     "session_title": "Session 19 (2026-12-05)",
-     "at": 4894.043,
-     "clock": "01:21:34",
-     "what": "Hareedy operates and stays in Danafor.",
-     "quote": "Hareedy comes to the back"
     },
     {
      "session": "EeZwrf8bdsTA",
@@ -1066,14 +1018,6 @@
    "says": "serves",
    "seen": [
     {
-     "session": "v3owGZBtlLQA",
-     "session_title": "Session 19, part 1 (2026-11-21)",
-     "at": 7050.449,
-     "clock": "01:57:30",
-     "what": "Abo-el Wafa works as the assistant for Hareedy at his shop.",
-     "quote": "والمساعد الهزيل بتاعه قاعد قاعد في المقدمة بيتكلم مع بعض الناس واضح إن هما زباين"
-    },
-    {
      "session": "notes-3",
      "session_title": "Session 3",
      "at": null,
@@ -1089,182 +1033,14 @@
      "clock": "01:21:26",
      "what": "Abo-el Wafa works as Hareedy's front desk assistant.",
      "quote": "ابو الوفا بيرجع بالdiamond"
-    }
-   ],
-   "found": true,
-   "kept": "",
-   "by": "",
-   "added": "2026-12-05"
-  },
-  {
-   "id": "k-a321c50d",
-   "from": "pc:kael",
-   "to": "npc:hareedy",
-   "says": "gave",
-   "seen": [
-    {
-     "session": "v3owGZBtlLQA",
-     "session_title": "Session 19, part 1 (2026-11-21)",
-     "at": 6992.143,
-     "clock": "01:56:32",
-     "what": "Kael previously gave an emblem to Hareedy to sell.",
-     "quote": "أنا هروح لـ Haridi برضه أشوف البتاعة اللي كنت مديها له دي الemblem of shields"
-    }
-   ],
-   "found": true,
-   "kept": "",
-   "by": "",
-   "added": "2026-12-05"
-  },
-  {
-   "id": "k-eca009ce",
-   "from": "pc:thalion",
-   "to": "npc:ge-eady",
-   "says": "lives in",
-   "seen": [
-    {
-     "session": "v3owGZBtlLQA",
-     "session_title": "Session 19, part 1 (2026-11-21)",
-     "at": 7677.564,
-     "clock": "02:07:57",
-     "what": "Thalion mentions their party base is at Ge'eady's house in Klifra.",
-     "quote": "احنا رحالة. بنرتحل. ما أظنش إن هي دي الكلمة يعني بس لا هي دي الكلمة. بنرتحل في أماكن كتيرة. احنا ما بنقفش بس احنا جبنا مكان مخصص لينا مؤقتا هتلاقيها في قرية كليفرا في البيت بتاع جعيدي صاحب البار اللي هناك."
-    }
-   ],
-   "found": true,
-   "kept": "",
-   "by": "",
-   "added": "2026-12-05"
-  },
-  {
-   "id": "k-9d91bc7e",
-   "from": "npc:aurelius",
-   "to": "npc:jenkins",
-   "says": "is family",
-   "seen": [
-    {
-     "session": "v3owGZBtlLQA",
-     "session_title": "Session 19, part 1 (2026-11-21)",
-     "at": 8810.459,
-     "clock": "02:26:50",
-     "what": "Aurelias is the son of Jenkins.",
-     "quote": "son of Jenkins"
-    }
-   ],
-   "found": true,
-   "kept": "",
-   "by": "",
-   "added": "2026-12-05"
-  },
-  {
-   "id": "k-a0d21bfd",
-   "from": "npc:aurelius",
-   "to": "npc:malachar",
-   "says": "is family",
-   "seen": [
-    {
-     "session": "v3owGZBtlLQA",
-     "session_title": "Session 19, part 1 (2026-11-21)",
-     "at": 8810.459,
-     "clock": "02:26:50",
-     "what": "Aurelias is the brother of Malachar.",
-     "quote": "brother of Malachar"
-    }
-   ],
-   "found": true,
-   "kept": "",
-   "by": "",
-   "added": "2026-12-05"
-  },
-  {
-   "id": "k-91646b9c",
-   "from": "npc:chrono-vael",
-   "to": "place:chrono-vael-s-citadel",
-   "says": "lives in",
-   "seen": [
-    {
-     "session": "v3owGZBtlLQA",
-     "session_title": "Session 19, part 1 (2026-11-21)",
-     "at": 15276.703,
-     "clock": "04:14:36",
-     "what": "Chrono'vael is the guardian who protects the shard of eternity and stays in the citadel.",
-     "quote": "انا Chrono'vael الجارديان المسؤول عن حراسة الشارد ده شارد اوف Eternity"
     },
     {
      "session": "v3owGZBtlLQA",
-     "session_title": "Session 19, part 1 (2026-11-21)",
-     "at": 15400.424,
-     "clock": "04:16:40",
-     "what": "Chrono'vael is associated with Chrono'vael's Citadel.",
-     "quote": "Chrono'vael's Citadel"
-    },
-    {
-     "session": "v3owGZBtlLQA",
-     "session_title": "Session 19, part 1 (2026-11-21)",
-     "at": 18626.439,
-     "clock": "05:10:26",
-     "what": "Chrono'vael is linked to Chrono'vael's Citadel.",
+     "session_title": "Session 18, part 1 (2026-11-21)",
+     "at": 5935.944,
+     "clock": "01:38:55",
+     "what": "Abo-el Wafa works as a front desk man for Hareedy.",
      "quote": ""
-    }
-   ],
-   "found": true,
-   "kept": "",
-   "by": "",
-   "added": "2026-12-05"
-  },
-  {
-   "id": "k-42a36267",
-   "from": "pc:thalion",
-   "to": "npc:gaffar",
-   "says": "owns",
-   "seen": [
-    {
-     "session": "v3owGZBtlLQA",
-     "session_title": "Session 19, part 1 (2026-11-21)",
-     "at": 15400.424,
-     "clock": "04:16:40",
-     "what": "Thalion owns the owl familiar Gaffar.",
-     "quote": "Gaffar"
-    }
-   ],
-   "found": true,
-   "kept": "",
-   "by": "",
-   "added": "2026-12-05"
-  },
-  {
-   "id": "k-88a59509",
-   "from": "npc:helios",
-   "to": "place:the-temple-of-dawn",
-   "says": "lives in",
-   "seen": [
-    {
-     "session": "v3owGZBtlLQA",
-     "session_title": "Session 19, part 1 (2026-11-21)",
-     "at": 18626.439,
-     "clock": "05:10:26",
-     "what": "Helios appears in the Temple of Dawn.",
-     "quote": ""
-    }
-   ],
-   "found": true,
-   "kept": "",
-   "by": "",
-   "added": "2026-12-05"
-  },
-  {
-   "id": "k-9ad6cbe9",
-   "from": "pc:thalion",
-   "to": "item:cepheus-mantle",
-   "says": "carries",
-   "seen": [
-    {
-     "session": "v3owGZBtlLQA",
-     "session_title": "Session 19, part 1 (2026-11-21)",
-     "at": 21451.239,
-     "clock": "05:57:31",
-     "what": "Thalion wakes up wearing the Cepheus Mantle.",
-     "quote": "Thalion will wake up and on his shoulder أو يعني on him he will be wearing a shiny robe"
     }
    ],
    "found": true,
@@ -1315,78 +1091,18 @@
    "added": "2026-12-05"
   },
   {
-   "id": "k-0af77727",
-   "from": "pc:thalion",
-   "to": "item:vorpal-scimitar",
-   "says": "owns",
-   "seen": [
-    {
-     "session": "QSNx84W0HKep",
-     "session_title": "Session 19 (2026-12-05)",
-     "at": 5766.331,
-     "clock": "01:36:06",
-     "what": "Thalion takes and owns the Vorpal Scimitar from Hareedy.",
-     "quote": "أنا اخد الVorpal Scimitar"
-    }
-   ],
-   "found": true,
-   "kept": "",
-   "by": "",
-   "added": "2026-12-07"
-  },
-  {
-   "id": "k-b889f8b9",
-   "from": "npc:hareedy",
-   "to": "item:vorpal-scimitar",
-   "says": "owns",
-   "seen": [
-    {
-     "session": "QSNx84W0HKep",
-     "session_title": "Session 19 (2026-12-05)",
-     "at": 5474.743,
-     "clock": "01:31:14",
-     "what": "Hareedy gives the Vorpal Scimitar to Thalion.",
-     "quote": "هي تكس out a Vorpal Scimitar"
-    }
-   ],
-   "found": true,
-   "kept": "",
-   "by": "",
-   "added": "2026-12-07"
-  },
-  {
-   "id": "k-f99e8570",
-   "from": "npc:placcido",
-   "to": "place:the-veiled-horizon",
-   "says": "rules",
-   "seen": [
-    {
-     "session": "QSNx84W0HKep",
-     "session_title": "Session 19 (2026-12-05)",
-     "at": 6850.203,
-     "clock": "01:54:10",
-     "what": "Placcido is the Archmage of the Veiled Horizon.",
-     "quote": "Placcido (the Archmage of the veiled horizon)"
-    }
-   ],
-   "found": true,
-   "kept": "",
-   "by": "",
-   "added": "2026-12-07"
-  },
-  {
    "id": "k-2d05c607",
    "from": "pc:kael",
    "to": "place:danafor",
    "says": "is in",
    "seen": [
     {
-     "session": "QSNx84W0HKep",
-     "session_title": "Session 19 (2026-12-05)",
-     "at": 11499.483,
-     "clock": "03:11:39",
-     "what": "Kael teleports and opens a portal inside the house of Avarol Holdings in Danafor.",
-     "quote": "ويفتح portal جوه بيت Avrol Holdings"
+     "session": "v3owGZBtlLQA",
+     "session_title": "Session 18, part 1 (2026-11-21)",
+     "at": 3.763,
+     "clock": "00:00:03",
+     "what": "Kael and the party were leaving Solenya for Danafor.",
+     "quote": "you were leaving Solenya for Danafor"
     }
    ],
    "found": true,
@@ -1724,6 +1440,562 @@
    "kept": "",
    "by": "",
    "added": "2026-12-13"
+  },
+  {
+   "id": "k-99c9e986",
+   "from": "pc:vaelor",
+   "to": "place:danafor",
+   "says": "is in",
+   "seen": [
+    {
+     "session": "v3owGZBtlLQA",
+     "session_title": "Session 18, part 1 (2026-11-21)",
+     "at": 3.763,
+     "clock": "00:00:03",
+     "what": "Vaelor is traveling toward Danafor.",
+     "quote": "you were leaving Solenya for Danafor"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-25"
+  },
+  {
+   "id": "k-659a3414",
+   "from": "pc:thalion",
+   "to": "place:danafor",
+   "says": "is in",
+   "seen": [
+    {
+     "session": "v3owGZBtlLQA",
+     "session_title": "Session 18, part 1 (2026-11-21)",
+     "at": 54.924,
+     "clock": "00:00:54",
+     "what": "Thalion drives the carriage toward Danafor.",
+     "quote": "بما إن حازم هو اللي سايق العربية"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-25"
+  },
+  {
+   "id": "k-6791e86a",
+   "from": "pc:arnok",
+   "to": "place:danafor",
+   "says": "is in",
+   "seen": [
+    {
+     "session": "v3owGZBtlLQA",
+     "session_title": "Session 18, part 1 (2026-11-21)",
+     "at": 243.84,
+     "clock": "00:04:03",
+     "what": "Arnok is traveling with the party to Danafor.",
+     "quote": "انتوا دلوقتي اللي راكبين العربية هما ثاليون، كايل، أرنوك، فيلور، حسانين"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-25"
+  },
+  {
+   "id": "k-bc2020c2",
+   "from": "pc:ronald-raddish",
+   "to": "place:danafor",
+   "says": "is in",
+   "seen": [
+    {
+     "session": "v3owGZBtlLQA",
+     "session_title": "Session 18, part 1 (2026-11-21)",
+     "at": 243.84,
+     "clock": "00:04:03",
+     "what": "Ronald Raddish is traveling with the party in the carriage toward Danafor.",
+     "quote": "Ronald Radish the Third"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-25"
+  },
+  {
+   "id": "k-2b67e20c",
+   "from": "pc:hasaneen",
+   "to": "place:danafor",
+   "says": "is in",
+   "seen": [
+    {
+     "session": "v3owGZBtlLQA",
+     "session_title": "Session 18, part 1 (2026-11-21)",
+     "at": 243.84,
+     "clock": "00:04:03",
+     "what": "Hasaneen is in the carriage traveling with the party.",
+     "quote": "حسانين"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-25"
+  },
+  {
+   "id": "k-772baa6b",
+   "from": "pc:ronald-raddish",
+   "to": "npc:dharak",
+   "says": "serves",
+   "seen": [
+    {
+     "session": "v3owGZBtlLQA",
+     "session_title": "Session 18, part 1 (2026-11-21)",
+     "at": 817.284,
+     "clock": "00:13:37",
+     "what": "Ronald Raddish follows the teachings of Dharak.",
+     "quote": "أنا ناوي إن أنا أنفذ تعاليم دارك"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-25"
+  },
+  {
+   "id": "k-2cdb5e11",
+   "from": "pc:ronald-raddish",
+   "to": "npc:regulus",
+   "says": "serves",
+   "seen": [
+    {
+     "session": "v3owGZBtlLQA",
+     "session_title": "Session 18, part 1 (2026-11-21)",
+     "at": 1059.439,
+     "clock": "00:17:39",
+     "what": "Ronald Raddish is under the direct guidance of Regulus.",
+     "quote": "تحت التوجيه المباشر لـ Regulus"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-25"
+  },
+  {
+   "id": "k-eb213745",
+   "from": "pc:kael",
+   "to": "npc:hareedy",
+   "says": "serves",
+   "seen": [
+    {
+     "session": "v3owGZBtlLQA",
+     "session_title": "Session 18, part 1 (2026-11-21)",
+     "at": 4757.744,
+     "clock": "01:19:17",
+     "what": "Kael says his first destination upon reaching Danafor will be Hareedy.",
+     "quote": "أنا أول ما أوصل هروح لـ Hariri يعني اه أول وجهة ليا تكون Hariri في الـ"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-25"
+  },
+  {
+   "id": "k-d341fdf7",
+   "from": "npc:hareedy",
+   "to": "place:danafor",
+   "says": "rules",
+   "seen": [
+    {
+     "session": "v3owGZBtlLQA",
+     "session_title": "Session 18, part 1 (2026-11-21)",
+     "at": 5935.944,
+     "clock": "01:38:55",
+     "what": "Hareedy is a famous trader in Danafor and works out of his shop there.",
+     "quote": ""
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-25"
+  },
+  {
+   "id": "k-d5bf654c",
+   "from": "npc:ge-eady",
+   "to": "place:klifra",
+   "says": "rules",
+   "seen": [
+    {
+     "session": "v3owGZBtlLQA",
+     "session_title": "Session 18, part 1 (2026-11-21)",
+     "at": 5935.944,
+     "clock": "01:38:55",
+     "what": "Ge'eady owns the tavern in Klifra and is the landlord for the party.",
+     "quote": ""
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-25"
+  },
+  {
+   "id": "k-fb9445b8",
+   "from": "pc:kael",
+   "to": "item:scroll-case",
+   "says": "carries",
+   "seen": [
+    {
+     "session": "v3owGZBtlLQA",
+     "session_title": "Session 18, part 1 (2026-11-21)",
+     "at": 10360.063,
+     "clock": "02:52:40",
+     "what": "Kael carries scroll case with scrolls.",
+     "quote": "دول تمام عشان الـ rope trick والـ rope trick والـ water breathing والـ locate object"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-25"
+  },
+  {
+   "id": "k-49ec0be2",
+   "from": "pc:thalion",
+   "to": "npc:gaffar",
+   "says": "owns",
+   "seen": [
+    {
+     "session": "v3owGZBtlLQA",
+     "session_title": "Session 18, part 1 (2026-11-21)",
+     "at": 9608.04,
+     "clock": "02:40:08",
+     "what": "Thalion borrows Kael's owl familiar Gaffar.",
+     "quote": "وآخد وأستلف منك بس الـ owl اللي معاك لمدة نص يوم"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-25"
+  },
+  {
+   "id": "k-9243d5a2",
+   "from": "pc:thalion",
+   "to": "place:the-temple-of-dawn",
+   "says": "is in",
+   "seen": [
+    {
+     "session": "v3owGZBtlLQA",
+     "session_title": "Session 18, part 1 (2026-11-21)",
+     "at": 9723.454,
+     "clock": "02:42:03",
+     "what": "Thalion and the party are at The Temple of Dawn.",
+     "quote": "ودلوقتي احنا بنحاول نحرر معبد كبير"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-25"
+  },
+  {
+   "id": "k-6e12d5d7",
+   "from": "pc:kael",
+   "to": "place:the-temple-of-dawn",
+   "says": "is in",
+   "seen": [
+    {
+     "session": "v3owGZBtlLQA",
+     "session_title": "Session 18, part 1 (2026-11-21)",
+     "at": 10229.324,
+     "clock": "02:50:29",
+     "what": "Kael is at The Temple of Dawn.",
+     "quote": "as you arrive انتوا بتقدروا انتوا تشوفوا في الـ horizon بتاعتكوا الـ temple"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-25"
+  },
+  {
+   "id": "k-589fe1a3",
+   "from": "pc:vaelor",
+   "to": "place:the-temple-of-dawn",
+   "says": "is in",
+   "seen": [
+    {
+     "session": "v3owGZBtlLQA",
+     "session_title": "Session 18, part 1 (2026-11-21)",
+     "at": 10229.324,
+     "clock": "02:50:29",
+     "what": "Vaelor is at The Temple of Dawn.",
+     "quote": "as you arrive انتوا بتقدروا انتوا تشوفوا في الـ horizon بتاعتكوا الـ temple"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-25"
+  },
+  {
+   "id": "k-ab5c30fa",
+   "from": "pc:arnok",
+   "to": "place:the-temple-of-dawn",
+   "says": "is in",
+   "seen": [
+    {
+     "session": "v3owGZBtlLQA",
+     "session_title": "Session 18, part 1 (2026-11-21)",
+     "at": 10229.324,
+     "clock": "02:50:29",
+     "what": "Arnok is at The Temple of Dawn.",
+     "quote": "as you arrive انتوا بتقدروا انتوا تشوفوا في الـ horizon بتاعتكوا الـ temple"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-25"
+  },
+  {
+   "id": "k-7309c1c0",
+   "from": "pc:ronald-raddish",
+   "to": "place:the-temple-of-dawn",
+   "says": "is in",
+   "seen": [
+    {
+     "session": "v3owGZBtlLQA",
+     "session_title": "Session 18, part 1 (2026-11-21)",
+     "at": 11561.837,
+     "clock": "03:12:41",
+     "what": "Ronald Raddish is at The Temple of Dawn with the party.",
+     "quote": "وأنت وأنت يعني at the moment you are doing that Radish بيمسك إيدك"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-25"
+  },
+  {
+   "id": "k-eb25d142",
+   "from": "npc:chrono-vael",
+   "to": "item:shard-of-eternity",
+   "says": "guards",
+   "seen": [
+    {
+     "session": "v3owGZBtlLQA",
+     "session_title": "Session 18, part 1 (2026-11-21)",
+     "at": 15282.504,
+     "clock": "04:14:42",
+     "what": "Chrono'vael is the guardian protecting the shard of Eternity.",
+     "quote": "انا Chrono'vael الجارديان المسؤول عن حراسة الشارد ده شارد اوف Eternity"
+    },
+    {
+     "session": "v3owGZBtlLQA",
+     "session_title": "Session 18, part 1 (2026-11-21)",
+     "at": 15602.06,
+     "clock": "04:20:02",
+     "what": "Chrono'vael is the guardian that protects the shard of Eternity.",
+     "quote": ""
+    },
+    {
+     "session": "v3owGZBtlLQA",
+     "session_title": "Session 18, part 1 (2026-11-21)",
+     "at": 18967.063,
+     "clock": "05:16:07",
+     "what": "Chrono'vael is the guardian who protects the shard of Eternity.",
+     "quote": ""
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-25"
+  },
+  {
+   "id": "k-92140707",
+   "from": "pc:thalion",
+   "to": "item:shiny-robe",
+   "says": "carries",
+   "seen": [
+    {
+     "session": "v3owGZBtlLQA",
+     "session_title": "Session 18, part 1 (2026-11-21)",
+     "at": 21451.239,
+     "clock": "05:57:31",
+     "what": "Thalion wakes up wearing a shiny robe.",
+     "quote": "Thalion will wake up and on his shoulder أو يعني on him he will be wearing a shiny robe"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-25"
+  },
+  {
+   "id": "k-d6531c38",
+   "from": "pc:kael",
+   "to": "npc:placcido",
+   "says": "serves",
+   "seen": [
+    {
+     "session": "QSNx84W0HKep",
+     "session_title": "Session 19 (2026-12-05)",
+     "at": 2595.3,
+     "clock": "00:43:15",
+     "what": "Kael travels to visit Placcido.",
+     "quote": "أنا هنروح هنروح الاول على دنفور سيلفر داجر مين"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-25"
+  },
+  {
+   "id": "k-99f27b9a",
+   "from": "pc:thalion",
+   "to": "npc:hareedy",
+   "says": "serves",
+   "seen": [
+    {
+     "session": "QSNx84W0HKep",
+     "session_title": "Session 19 (2026-12-05)",
+     "at": 3994.364,
+     "clock": "01:06:34",
+     "what": "Thalion visits Hareedy at his lab in Danafor to show him the item they got and gain his trust.",
+     "quote": "أنا هطلع عامل كام كام حاجة بسيطة بس أنا هروح لهريدي عشان أقول له شوف يا خالي الحاجة اللي احنا جبناها إيه"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-25"
+  },
+  {
+   "id": "k-b7b3ce3d",
+   "from": "npc:kai",
+   "to": "item:vorpal-scimitar",
+   "says": "gave",
+   "seen": [
+    {
+     "session": "QSNx84W0HKep",
+     "session_title": "Session 19 (2026-12-05)",
+     "at": 5512.064,
+     "clock": "01:31:52",
+     "what": "Kai gave the Vorpal Scimitar to Hareedy through his proxy boys.",
+     "quote": "انا واحد من معارفي اللي موجودين على الحص الشمالية دهوني قال لي ان انا ممكن احمي بي نفسي وقدرى عنه ممكن تقتل بيتي نين"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-25"
+  },
+  {
+   "id": "k-a4983a01",
+   "from": "pc:thalion",
+   "to": "item:vorpal-scimitar",
+   "says": "owns",
+   "seen": [
+    {
+     "session": "QSNx84W0HKep",
+     "session_title": "Session 19 (2026-12-05)",
+     "at": 5807.505,
+     "clock": "01:36:47",
+     "what": "Thalion receives and takes the Vorpal Scimitar from Hareedy.",
+     "quote": "انا اخد الVorpal Scimitar و"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-25"
+  },
+  {
+   "id": "k-4ea18b69",
+   "from": "npc:avarol-holdens",
+   "to": "place:danafor",
+   "says": "lives in",
+   "seen": [
+    {
+     "session": "QSNx84W0HKep",
+     "session_title": "Session 19 (2026-12-05)",
+     "at": 5943.343,
+     "clock": "01:39:03",
+     "what": "Vaelor mentions reading the book about Avarol Holdens, who used to live in Danafor.",
+     "quote": "انا قلت انا بقرا في الكتاب بتاع Avril Holdens لحد ما اخلصه"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-25"
+  },
+  {
+   "id": "k-bfd50872",
+   "from": "pc:kael",
+   "to": "item:book-on-dragons",
+   "says": "owns",
+   "seen": [
+    {
+     "session": "QSNx84W0HKep",
+     "session_title": "Session 19 (2026-12-05)",
+     "at": 10714.683,
+     "clock": "02:58:34",
+     "what": "Kael takes the book on dragons from Placcido and adds it to his inventory.",
+     "quote": "تمام شكرا اخد منك كتاب"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-25"
+  },
+  {
+   "id": "k-eebc87b3",
+   "from": "npc:placcido",
+   "to": "item:book-on-dragons",
+   "says": "made",
+   "seen": [
+    {
+     "session": "QSNx84W0HKep",
+     "session_title": "Session 19 (2026-12-05)",
+     "at": 10678.204,
+     "clock": "02:57:58",
+     "what": "Placcido gives Kael a book on dragons from his shelf.",
+     "quote": "نعم كابتن عايز حضرتك ماشي وبيجيب كتاب كده وبيديهولك ده ده اكتر كتاب انا لقيته بيتكلم عن الموضوع ده بشكل قدر الامكان ما فيهوش تحاوز"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-25"
+  },
+  {
+   "id": "k-351781b6",
+   "from": "pc:kael",
+   "to": "place:danafor",
+   "says": "lives in",
+   "seen": [
+    {
+     "session": "QSNx84W0HKep",
+     "session_title": "Session 19 (2026-12-05)",
+     "at": 11499.483,
+     "clock": "03:11:39",
+     "what": "Kael teleports and opens a portal inside the house of Avarol Holdings in Danafor.",
+     "quote": "قادر يرجع نفسه ويتيليبور ويفتح portal جوه بيت Avrol Holdings"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-25"
   }
  ],
  "not_links": []

@@ -56,14 +56,14 @@ def cmd_find(args) -> None:
     from ..rag.lore import find_items, plan_item_search
     engine = _engine(args)
     plan = plan_item_search(engine.lore, args.session or None, args.redo)
-    calls = sum(len(p["batches"]) - p["start"] for p in plan)
+    calls = sum(len(p["todo"]) for p in plan)
     if not plan:
         print("Every session has been read for items. --redo reads them again.")
         return
     print(f"{len(plan)} session(s), {calls} LLM call(s) ({engine.config.lore.session_words} words each):")
     for p in plan:
-        resume = f", carrying on from batch {p['start'] + 1}" if p["start"] else ""
-        print(f"  {p['session']['title']}: {len(p['batches']) - p['start']} call(s){resume}")
+        resume = f" ({p['start']} of {len(p['batches'])} parts read already)" if p["start"] else ""
+        print(f"  {p['session']['title']}: {len(p['todo'])} call(s){resume}")
     if args.dry_run:
         print(f"\nAnswers come from: {engine.llm.describe()}")
         return
@@ -78,6 +78,8 @@ def cmd_find(args) -> None:
     print(f"\n{result['new']} new item(s), {result['found']} moment(s) in {result['calls_done']} call(s).")
     if result["error"]:
         print(f"error: {result['error']}", file=sys.stderr)
+    if result["missed"]:
+        print(f"note: {result['missed']}")
     if result["calls_done"] and not args.no_index:
         print("Indexing them, so the chats find them ...")
         print(engine.reindex(progress=lambda _msg: None).summary())

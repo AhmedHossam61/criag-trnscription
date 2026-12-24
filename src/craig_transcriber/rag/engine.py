@@ -21,12 +21,15 @@ import json
 import re
 import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 from typing import Callable, Iterator
 
 from ..llm.base import RESTART, LLMProvider, LLMUnavailable, ProviderChain
+from ..transcription.filters import normalize_arabic
 from ..sessions import notes_session, read_info, session_date, session_number, session_title
 from . import prompts
 from .config import RagConfig
+from .followup import capital_at, resolve
 from .glossary import GlossaryFile
 from .index import Index, IngestReport, ingest
 from .lore import Lore
@@ -36,13 +39,6 @@ from .retriever import Hit, Retriever
 from .router import QueryRouter, Route
 from .rules import Rules
 
-# Words that mean the question leans on the previous one ("what about him?").
-_FOLLOW_UP = re.compile(
-    r"\b(he|she|it|they|him|her|them|his|its|their|that|this|those|these|there|then|"
-    r"what about|and the|same)\b|(هو|هي|هم|ده|دي|دول|كده|بتاعه|بتاعها)",
-    re.IGNORECASE,
-)
-
 
 def build_llm(config: RagConfig) -> LLMProvider:
     providers: list[LLMProvider] = []
@@ -50,8 +46,9 @@ def build_llm(config: RagConfig) -> LLMProvider:
         if name == "gemini":
             from ..llm.gemini import GeminiProvider
             g = config.llm.gemini
-            for model in [g.model, *g.fallback_models]:
-                providers.append(GeminiProvider(model, g.daily_limit, g.thinking_budget))
+            models = [g.model, *g.fallback_models]
+            for n, model in enumerate(models, start=1):
+                providers.append(GeminiProvider(model, g.daily_limit, g.thinking_budget, hurry=n < len(models)))
         elif name == "ollama":
             from ..llm.ollama import OllamaProvider
             o = config.llm.ollama
@@ -66,7 +63,7 @@ def build_strong_llm(config: RagConfig, usual: LLMProvider) -> LLMProvider:
     quota (a free key may have little or none of Pro), so the question is still answered."""
     from ..llm.gemini import GeminiProvider
     g = config.llm.gemini
-    strong: list[LLMProvider] = [GeminiProvider(m, g.daily_limit, g.thinking_budget) for m in g.strong_models]
+    strong: list[LLMProvider] = [GeminiProvider(m, g.daily_limit, g.thinking_budget, hurry=True) for m in g.strong_models]
     return ProviderChain([*strong, *(usual.providers if isinstance(usual, ProviderChain) else [usual])]) if strong else usual
 
 
@@ -82,6 +79,46 @@ _PROMPTS = {
     "story": (prompts.ANSWER_SYSTEM, prompts.PLAN_SYSTEM, prompts.FOLLOWUP_SYSTEM),
     "rules": (prompts.RULES_ANSWER_SYSTEM, prompts.RULES_PLAN_SYSTEM, prompts.RULES_FOLLOWUP_SYSTEM),
 }
+
+
+EDGE_LINES, EDGE_WORDS = 2, 50
+
+
+def with_edges(sources: list[dict], index: Index) -> list[dict]:
+    """The sources as the answering model reads them: a transcript's with the line or two just before and after,
+    so a question and its answer aren't cut apart. (Repeating those lines in the passages searched instead made
+    the search no better: scripts/search_accuracy.py.)"""
+    here = {s["id"] for s in sources}
+
+    def edge(passage, last: bool) -> list[str]:
+        if passage is None or passage.id in here:       # it's a source itself
+            return []
+        lines = [x for x in passage.text.splitlines() if x.strip()]
+        kept: list[str] = []
+        for line in (lines[::-1] if last else lines)[:EDGE_LINES]:
+            if sum(len(x.split()) for x in [*kept, line]) > EDGE_WORDS:
+                break
+            kept.append(line)
+        return kept[::-1] if last else kept
+
+    out = []
+    for s in sources:
+        if s["kind"] == "transcript":
+            before, after = index.neighbours(s["id"])
+            s = s | {"text": "\n".join([*edge(before, True), s["text"], *edge(after, False)])}
+        out.append(s)
+    return out
+
+
+def spread(per_query: list[list[Hit]], limit: int) -> list[Hit]:
+    """The best passages of several searches, a round of each at a time, so every part of a question gets its
+    best ones in before any gets its third."""
+    picked: dict[str, Hit] = {}
+    for depth in range(max((len(hits) for hits in per_query), default=0)):
+        for hits in per_query:
+            if depth < len(hits) and len(picked) < limit:
+                picked.setdefault(hits[depth].passage.id, hits[depth])
+    return list(picked.values())
 
 
 def heuristic_split(question: str, limit: int) -> list[str]:
@@ -151,13 +188,16 @@ class RagEngine:
                 model.load()
         self.router.ensure_model()
 
-    def reindex(self, *, rebuild: bool = False, progress: Callable[[str], None] = print) -> IngestReport:
+    def reindex(self, *, rebuild: bool = False, full: bool = False,
+                progress: Callable[[str], None] = print) -> IngestReport:
+        """`full`: also embed again what only its title or its cutting changed (index.ingest): for the re-index
+        someone asks for, as nobody should wait on that for a small change on the site."""
         with self._lock:
             if self.ingesting:
                 raise RuntimeError("indexing is already running")
             self.ingesting = True
         try:
-            index, report = ingest(self.config, self.embedder, rebuild=rebuild, progress=progress)
+            index, report = ingest(self.config, self.embedder, rebuild=rebuild, full=full, progress=progress)
             with self._lock:
                 self._index = index
                 self.last_ingest = report
@@ -273,10 +313,12 @@ class RagEngine:
             return None
         p = index.passages[i]
         before, after = index.neighbours(passage_id)
+        # a transcript's passages share a line or two at their edges: shown once
+        shown = set(p.text.splitlines()) if p.kind == "transcript" else set()
+        rest = lambda q: ("\n".join(x for x in q.text.splitlines() if x not in shown) or None) if q else None   # noqa: E731
         return {
             "id": p.id, "doc_id": p.doc_id, "title": p.title, "kind": p.kind, "heading": p.heading,
-            "location": p.location, "text": p.text,
-            "before": before.text if before else None, "after": after.text if after else None,
+            "location": p.location, "text": p.text, "before": rest(before), "after": rest(after),
         }
 
     # -- asking ---------------------------------------------------------------
@@ -314,12 +356,28 @@ class RagEngine:
             glossary = ""
         return prompts.for_party(system, self.config.party.name, roster, glossary)
 
+    def names_at(self) -> Callable[[str], int | None]:
+        """Where in a text the first thing the campaign knows by name is: the party, an NPC, a place or an item
+        (as their pages spell them), a glossary name, or else a word with a capital letter."""
+        try:
+            known = {x for n in self.lore.links.nodes().values() for x in n["names"]}
+        except (OSError, ValueError, KeyError):      # a broken file in data/lore must not stop an answer
+            known = set()
+        try:
+            known |= {normalize_arabic(x).lower() for x in self.glossary.current.names}
+        except (OSError, ValueError):
+            pass
+        names = sorted((re.escape(x) for x in known if len(x) > 2), key=len, reverse=True)
+        found = re.compile(rf"(?<!\w)(?:{'|'.join(names)})(?!\w)") if names else None
+
+        def at(text: str) -> int | None:
+            m = found.search(normalize_arabic(text).lower()) if found else None
+            return min((x for x in (m.start() if m else None, capital_at(text)) if x is not None), default=None)
+        return at
+
     def search_query(self, question: str, history: list[dict]) -> str:
-        """Fold the previous question in when this one only makes sense after it."""
-        last_user = next((m.get("content", "") for m in reversed(history) if m.get("role") == "user"), "")
-        if last_user and (len(question.split()) <= 6 or _FOLLOW_UP.search(question)):
-            return f"{last_user.strip()} {question.strip()}"
-        return question
+        """The question as it is searched: with the one it leans on, when it only makes sense after it (followup.py)."""
+        return resolve(question, history, self.names_at())[0] if history else question
 
     def ask(self, question: str, history: list[dict] | None = None,
             mode: str = "auto", scope: str = "story", focus: list[str] | None = None,
@@ -364,13 +422,13 @@ class RagEngine:
             hits = retriever.search(query, self.config.retrieval.final_k, query_vec, scope)
             yield {"type": "plan", "hop": 1, "queries": [query], "planner": "none"}
         else:
-            hits = yield from self._multi_step(question, query, query_vec, retriever, scope)
+            hits = yield from self._multi_step(query, query_vec, retriever, scope)
         search_s = time.time() - t_search
 
         sources = [h.as_source(n) for n, h in enumerate(hits, start=1)]
         yield {"type": "sources", "sources": sources}
 
-        prompt = prompts.answer_prompt(question, sources, history, self.config.llm.history_turns, focus_titles)
+        prompt = prompts.answer_prompt(question, with_edges(sources, index), history, self.config.llm.history_turns, focus_titles)
         system = self._system(answer_system)
         try:     # what the things the question names are linked to (links.py), a step or two out
             linked = self.lore.links.describe_for(query) if scope == "story" else ""
@@ -405,8 +463,8 @@ class RagEngine:
     def _plan(self, question: str, scope: str = "story") -> tuple[list[str], str]:
         limit = self.config.multistep.max_subqueries
         try:
-            raw = self.llm.complete(self._system(_PROMPTS[scope][1].format(max_q=limit)), question,
-                                    schema=prompts.PLAN_SCHEMA, temperature=0.0)
+            raw = self.llm.quick(self._system(_PROMPTS[scope][1].format(max_q=limit)), question,
+                                 schema=prompts.PLAN_SCHEMA, temperature=0.0)
             queries = [q.strip() for q in json.loads(raw).get("queries", []) if q.strip()]
             if queries:
                 return queries[:limit], "llm"
@@ -414,51 +472,41 @@ class RagEngine:
             pass
         return heuristic_split(question, limit), "rules"
 
-    def _follow_up(self, question: str, tried: list[str], hits: list[Hit], scope: str = "story") -> list[str]:
+    def _follow_up(self, question: str, tried: list[str], per_query: list[list[Hit]], scope: str = "story") -> list[str]:
+        """What to search for next, having seen the best passages found for every part so far."""
         limit = self.config.multistep.max_subqueries
-        sample = [h.as_source(0) for h in hits[:12]]
+        sample = [h.as_source(0) for h in spread(per_query, 12)]
         try:
-            raw = self.llm.complete(self._system(_PROMPTS[scope][2].format(max_q=limit)),
-                                    prompts.followup_prompt(question, tried, sample),
-                                    schema=prompts.FOLLOWUP_SCHEMA, temperature=0.0)
+            raw = self.llm.quick(self._system(_PROMPTS[scope][2].format(max_q=limit)),
+                                 prompts.followup_prompt(question, tried, sample),
+                                 schema=prompts.FOLLOWUP_SCHEMA, temperature=0.0)
             data = json.loads(raw)
         except (LLMUnavailable, json.JSONDecodeError):
             return []
-        if data.get("complete"):
+        if not isinstance(data, dict) or data.get("complete"):
             return []
         seen = {q.lower() for q in tried}
         return [q.strip() for q in data.get("queries", []) if q.strip() and q.strip().lower() not in seen][:limit]
 
-    def _multi_step(self, question: str, query: str, query_vec, retriever: Retriever, scope: str = "story"):
+    def _multi_step(self, query: str, query_vec, retriever: Retriever, scope: str = "story"):
+        """`query`: the question as it can be searched alone (search_query), which the planner reads too."""
         ms = self.config.multistep
-        subqueries, planner = self._plan(question, scope)
-        queries = [query] + [q for q in subqueries if q.lower() != query.lower()]
-        yield {"type": "plan", "hop": 1, "queries": queries, "planner": planner}
+        # the question itself is searched while the model thinks how to split it
+        with ThreadPoolExecutor(max_workers=1) as thinking:
+            planned = thinking.submit(self._plan, query, scope)
+            per_query: list[list[Hit]] = [retriever.search(query, ms.per_query_k, query_vec, scope)]
+            subqueries, planner = planned.result()
+        queries = list({q.lower(): q for q in reversed(subqueries) if q.lower() != query.lower()}.values())[::-1]
+        yield {"type": "plan", "hop": 1, "queries": [query, *queries], "planner": planner}
 
-        per_query: list[list[Hit]] = []
-        tried: list[str] = []
+        tried: list[str] = [query]
         for hop in range(1, ms.max_hops + 1):
-            for q in queries:
-                vec = query_vec if q == query else None
-                per_query.append(retriever.search(q, ms.per_query_k, vec, scope))
-                tried.append(q)
+            per_query += retriever.search_many(queries, ms.per_query_k, scope)
+            tried += queries
             if hop == ms.max_hops or planner != "llm":
                 break
-            found = [h for hits in per_query for h in hits]
-            queries = self._follow_up(question, tried, found, scope)
+            queries = self._follow_up(query, tried, per_query, scope)
             if not queries:
                 break
             yield {"type": "plan", "hop": hop + 1, "queries": queries, "planner": "llm"}
-
-        # Round-robin over the searches so every sub-question gets its best
-        # passages in before any gets its third.
-        picked: dict[str, Hit] = {}
-        depth = 0
-        while len(picked) < ms.max_context and any(depth < len(h) for h in per_query):
-            for hits in per_query:
-                if depth < len(hits) and hits[depth].passage.id not in picked:
-                    picked[hits[depth].passage.id] = hits[depth]
-                    if len(picked) >= ms.max_context:
-                        break
-            depth += 1
-        return list(picked.values())
+        return spread(per_query, ms.max_context)

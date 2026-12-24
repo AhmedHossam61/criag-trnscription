@@ -180,8 +180,10 @@ class Recaps:
             _write_json(self._path(key), recap)
 
 
-def plan_recaps(recaps: Recaps, sessions: list[dict], only: list[str] | None = None, redo: bool = False) -> list[dict]:
-    """The story sessions that need a recap, oldest first; only: their recordings' ids."""
+def plan_recaps(recaps: Recaps, sessions: list[dict], only: list[str] | None = None, redo: bool = False,
+                changed: bool = False) -> list[dict]:
+    """The story sessions that need a recap, oldest first; only: their recordings' ids. `changed`: those whose
+    lines changed since theirs was written too (a correction finished, or a clip came in later)."""
     out = []
     for s in story_sessions(sessions):
         if only is not None and not set(s["parts"]) & set(only):
@@ -189,7 +191,8 @@ def plan_recaps(recaps: Recaps, sessions: list[dict], only: list[str] | None = N
         old = recaps.get(s["key"])
         # a session whose recordings changed since its recap was written (one more, or one moved to another
         # session) is written again; one the DM wrote over by hand is left to them (moved(), on its page)
-        if old and not redo and (set(old.get("parts", [])) == set(s["parts"]) or old.get("edited_by")):
+        if old and not redo and (old.get("edited_by") or (set(old.get("parts", [])) == set(s["parts"])
+                                                          and not (changed and retold(old, s)))):
             continue
         if s["segments"]:
             out.append(s)

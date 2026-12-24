@@ -5,7 +5,8 @@
  "aliases": [
   "أوريوليوس",
   "أوريولوس",
-  "Aurelius"
+  "Aurelius",
+  "ريلزي"
  ],
  "summary": "A captain and commander at the camp, brother of Malachar, and son of Jenkins, who commands guards and investigates disappearances.",
  "details": "",
@@ -57,6 +58,17 @@
    "who": "One of Jenkins' sons, he is a leader in the camp.",
    "what": "He is alerted by an explosion and is seen running to his tent. Later, he is informed by the party and a knight about meteorites and magical activity, and orders his guards to secure the forest.",
    "quote": "النايت اول حاجة مين هو بيجري على الخيمة بتاعة Aurelius"
+  },
+  {
+   "session": "QSNx84W0HKep",
+   "session_title": "Session 19 (2026-12-05)",
+   "at": 11971.459,
+   "clock": "03:19:31",
+   "what": "He is standing outside the house smoking and talking with another guard when Kael teleports right into the house and opens the door.",
+   "quote": "انا بخافش من حد الاولاني بيرد بالي انا بخافش من حد انا قائد وريليوس ده يلا ده يا فرص",
+   "looks": "",
+   "detail": 1,
+   "who": "One of the guards or leaders stationed at Avarol Holdings who talks and smokes with his comrade outside."
   }
  ],
  "found": true,

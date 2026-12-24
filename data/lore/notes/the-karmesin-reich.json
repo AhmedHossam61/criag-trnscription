@@ -8,7 +8,8 @@
  "accepted_by": "Ahmed",
  "aliases": [
   "الكارمزن رايح",
-  "الكارميسين رايح"
+  "الكارميسين رايح",
+  "Crimson Raikh"
  ],
  "kind": "order of warriors",
  "seen": [
@@ -29,6 +30,17 @@
    "been": true,
    "what": "Arnok spends the morning training here, spars with an instructor, and talks about joining the training circle.",
    "quote": "لو انت هدفك انك تتدرب هنا في الكارميسين رايح انا ممكن اكون sparing opponent ليك"
+  },
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 18, part 1 (2026-11-21)",
+   "at": 410.204,
+   "clock": "00:06:50",
+   "what": "Arnok tries to recover and remember the information and training exercises he received from his mentor here.",
+   "quote": "الـ Crimson Raikh والـ mentor اللي كان هناك",
+   "looks": "",
+   "detail": 1,
+   "been": false
   }
  ]
 }

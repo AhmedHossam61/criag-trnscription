@@ -60,7 +60,8 @@ from .recaps import Recaps, story_sessions
 from .routes import Routes
 from .party import add_spellings, slug
 from .sharedlock import SharedLock
-from .rules import _read_json, _write_json, batches, parse_clock, transcript_lines
+from .reading import ask_twice, evidence, missed_note, numbered_lines, plan_reading, redo_path, whole
+from .rules import _read_json, _write_json, batches
 
 # What can be suggested for each kind, with the labels the archive and the pages use.
 CHARACTER_FIELDS = {"title": "One line under the name", "summary": "Who they are", "appearance": "Looks",
@@ -723,6 +724,19 @@ class Lore:
                 merged.append(r)
         return merged
 
+    def last_night_before(self, session_id: str) -> str:
+        """The last day-end before this session, which may open on the morning after it: the part or the session
+        before it, or the one before those when no day ended in them. "" past a session nobody recorded."""
+        played = self.reading_sessions()
+        i = next((i for i, s in enumerate(played) if s["id"] == session_id), 0)
+        for before, s in zip(reversed(played[:i]), reversed(played[1:i + 1])):
+            if before.get("number") and s.get("number") and s["number"] - before["number"] > 1:
+                break
+            nights = [m for m in self.days.view([before], set())["sessions"][0]["moments"] if not m["not"]]
+            if nights:
+                return nights[-1]["what"]
+        return ""
+
     def describe(self) -> str:
         """
         For the LLM: the important NPCs, who they are and how the transcripts spell
@@ -1245,18 +1259,25 @@ class Lore:
     def forget_session(self, session_id: str) -> None:
         """Before a session is read again: its moments go; NPCs only it had, that nobody edited, too."""
         with self._lock:
-            marked = {i for ids in self._marks().values() for i in ids}
             for npc in self.npcs():
                 if not any(s.get("session") == session_id for s in npc.get("seen", [])):
                     continue
+                gone = self.only_found_in(npc, session_id)
                 npc = self.npc(npc["id"])
                 npc["seen"] = [s for s in npc["seen"] if s.get("session") != session_id]
-                touched = npc.get("edited_by") or npc.get("rank_by") or npc["id"] in marked
-                if not npc["seen"] and npc.get("found") and not touched:
+                if gone:
                     self._path("npcs", npc["id"]).unlink()
                     self._drop_marks(npc["id"])
                 else:
                     self._save_npc(npc)
+
+    def only_found_in(self, page: dict, session_id: str) -> bool:
+        """Whether an NPC, place or item is there only because a reading of this session found it: nobody edited,
+        ranked or starred it, or said how an item was come by, and no other session has it."""
+        if not page.get("found") or any(s.get("session") != session_id for s in page.get("seen", [])):
+            return False
+        touched = page.get("edited_by") or page.get("rank_by") or page.get("got_by")
+        return not touched and page.get("id") not in {i for ids in self._marks().values() for i in ids}
 
     def add_sighting(self, raw: dict, session: dict, batch: list[dict]) -> str | None:
         """One NPC the LLM found in a batch: a new page, or one more moment on theirs. Returns "new"/"seen"."""
@@ -1296,9 +1317,9 @@ class Lore:
             for place in (self.places() if topic == "Place" else self.items()):
                 if not any(s.get("session") == session_id for s in place.get("seen", [])):
                     continue
+                gone = self.only_found_in(place, session_id)
                 place["seen"] = [s for s in place["seen"] if s.get("session") != session_id]
-                # nobody touched it (an item someone said was bought or found is kept, with their word)
-                if not place["seen"] and place.get("found") and not place.get("edited_by") and not place.get("got_by"):
+                if gone:
                     self._path("notes", place["note"]).unlink()
                 else:
                     _write_json(self._path("notes", place["note"]), place)
@@ -1385,7 +1406,8 @@ class Lore:
                         if s["recording"] else None,
                         "done": found.get("batches_done", 0), "total": found.get("batches_total", 0),
                         "batch_words": found.get("batch_words"), "sha": found.get("transcript_sha256"),
-                        "extracted": found.get("extracted"), "model": found.get("model")})
+                        "extracted": found.get("extracted"), "model": found.get("model"),
+                        "missed": found.get("missed", [])})
         return out
 
 
@@ -1393,14 +1415,14 @@ def _moment(raw: dict, session: dict, batch) -> dict:
     """One moment someone or somewhere comes up: when (none in the notes), what happens, how it looks."""
     line = lambda key, limit: " ".join(str(raw.get(key, "")).split())[:limit]   # noqa: E731
     if isinstance(batch, dict):          # the session's notes: no time to it
-        when = {"at": None, "clock": "", "notes": batch["note"]}
-    else:
-        at = parse_clock(raw.get("at"))
-        starts = [float(s["start_s"]) for s in batch]
-        at = min(starts, key=lambda s: abs(s - at)) if at is not None else starts[0]
-        when = {"at": at, "clock": fmt_clock(at)}
+        when, quote = {"at": None, "clock": "", "notes": batch["note"]}, line("quote", 400)
+    else:                                # the time and the words are the transcript's (reading.py)
+        said = evidence(raw, batch, 400)
+        when, quote = {"at": said["at"], "clock": fmt_clock(said["at"])}, said["quote"]
+        if not said["sure"]:
+            when["unsure"] = True
     return {"session": session["id"], "session_title": session["title"], **when,
-            "what": line("what", 600), "quote": line("quote", 400), "looks": line("looks", 800),
+            "what": line("what", 600), "quote": quote, "looks": line("looks", 800),
             "detail": _detail(raw.get("detail"))}
 
 
@@ -1414,9 +1436,10 @@ def plan_place_search(lore: Lore, session_ids: list[str] | None = None, redo: bo
     return plan_search(lore, "places", session_ids, redo)
 
 
-def reading_hash(session: dict, path: Path | None) -> str:
-    """What a session is read from, as one hash: its transcript's, changed when its notes are added or change."""
-    sha = file_hash(path) if path else ""
+def reading_hash(session: dict, path: Path | None, hashed: Callable[[Path], str] = file_hash) -> str:
+    """What a session is read from, as one hash: its transcript's, changed when its notes are added or change.
+    `hashed`: how to get the transcript's own hash (the site keeps them)."""
+    sha = hashed(path) if path else ""
     if session["notes"]:
         sha = hashlib.sha256((sha + "".join(n["path"] + "\n" + n["text"] for n in session["notes"])).encode()).hexdigest()
     return sha
@@ -1429,23 +1452,25 @@ def plan_item_search(lore: Lore, session_ids: list[str] | None = None, redo: boo
 
 def plan_search(lore: Lore, what: str, session_ids: list[str] | None = None, redo: bool = False) -> list[dict]:
     """Each session to read, with its parts (a batch of transcript lines, or a piece of its notes, as a
-    dict {note, text}) and where to start."""
+    dict {note, text}) and which of them are left ("todo"; plan_reading has the rest)."""
     words = lore.config.lore.session_words
     full = {s["id"]: s for s in lore.reading_sessions()}
     plan = []
     for s in lore.sessions_read(what):
         if session_ids and s["id"] not in session_ids:
             continue
-        sha = reading_hash(full[s["id"]], s["path"])
-        same = s["sha"] == sha and s["batch_words"] == words
-        if same and s["done"] >= s["total"] > 0 and not redo:
-            continue
         notes, lines = note_pieces(full[s["id"]]["notes"], words), batches(full[s["id"]]["segments"], words)
         # the days: the transcript or the notes, not both, which tell of the same nights
         parts = (lines or notes) if what == "days" else notes + lines
-        if parts:
-            start = s["done"] if same and not redo else 0
-            plan.append({"session": full[s["id"]], "sha": sha, "batches": parts, "start": min(start, len(parts))})
+        if not parts:
+            continue
+        sha = reading_hash(full[s["id"]], s["path"])
+        found = {"transcript_sha256": s["sha"], "batch_words": s["batch_words"], "batches_done": s["done"],
+                 "batches_total": s["total"], "missed": s.get("missed", [])}
+        left = plan_reading(found, _read_json(redo_path(lore.dir / FOUND[what] / f"{s['id']}.json")), sha, words,
+                            len(parts), redo)
+        if left:
+            plan.append({"session": full[s["id"]], "sha": sha, "batches": parts} | left)
     return plan
 
 
@@ -1619,83 +1644,124 @@ def find_items(engine, session_ids: list[str] | None = None, redo: bool = False,
 
 def _find_in_sessions(engine, what: str, session_ids, redo, progress) -> dict:
     lore: Lore = engine.lore
-    npcs = what == "npcs"
     system = engine._system({"npcs": prompts.SESSION_NPCS_SYSTEM, "places": prompts.SESSION_PLACES_SYSTEM,
                              "items": prompts.SESSION_ITEMS_SYSTEM, "links": prompts.SESSION_LINKS_SYSTEM,
                              "days": prompts.SESSION_DAYS_SYSTEM}[what])
+    schema = {"npcs": prompts.SESSION_NPCS_SCHEMA, "places": prompts.SESSION_PLACES_SCHEMA,
+              "items": prompts.SESSION_ITEMS_SCHEMA, "links": prompts.SESSION_LINKS_SCHEMA,
+              "days": prompts.SESSION_DAYS_SCHEMA}[what]
     add = {"npcs": lore.add_sighting, "places": lore.add_place, "items": lore.add_item, "links": lore.add_link,
            "days": lore.days.add}[what]
+    forget = {"npcs": lore.forget_session, "links": lore.links.forget_session, "days": lore.days.forget_session}.get(
+        what, lambda session_id: lore.forget_places(session_id, FOUND_TOPIC[what]))
     try:   # a name the glossary lists as another spelling becomes the one to use
         listed = {_norm(v): g[0] for g in engine.glossary.current.spellings for v in g[1:]}
     except (OSError, ValueError):
         listed = {}
     plan = plan_search(lore, what, session_ids, redo)
-    status = {"sessions": len(plan), "session_n": 0, "calls": sum(len(p["batches"]) - p["start"] for p in plan),
-              "calls_done": 0, "found": 0, "new": 0, "session": "", "error": None}
-    for p in plan:
-        session = p["session"]
-        status.update(session_n=status["session_n"] + 1, session=session["title"])
-        if not p["start"]:
-            if npcs:
-                lore.forget_session(session["id"])
-            elif what == "links":
-                lore.links.forget_session(session["id"])
-            elif what == "days":
-                lore.days.forget_session(session["id"])
-            else:
-                lore.forget_places(session["id"], FOUND_TOPIC[what])
-        for b in range(p["start"], len(p["batches"])):
-            progress(status | {"batch": b + 1, "batches": len(p["batches"])})
-            batch = p["batches"][b]
-            # a piece of the session's notes, or a batch of its lines
-            text = batch if isinstance(batch, dict) else transcript_lines(batch)
-            if npcs:
-                known = [n["name"] + (f" ({', '.join(n['aliases'])})" if n.get("aliases") else "") for n in lore.npcs()]
-                prompt, schema = prompts.npc_prompt(known, text), prompts.SESSION_NPCS_SCHEMA
-            elif what == "places":
-                known = [n["title"] + (f" ({', '.join(n['aliases'])})" if n.get("aliases") else "") for n in lore.places()]
-                prompt, schema = prompts.place_prompt(known, text), prompts.SESSION_PLACES_SCHEMA
-            elif what == "days":
-                counted = [f"[{m['clock']}] {m['what']}" if m.get("clock") else m["what"]
-                           for m in lore.days.moments(session["id"])]
-                prompt, schema = prompts.day_prompt(text, counted), prompts.SESSION_DAYS_SCHEMA
-            elif what == "links":
-                spelled = lambda name, also: name + (f" ({', '.join(also)})" if also else "")   # noqa: E731
-                known = {"party": [spelled(c.name, [t for t in c.terms if t != c.name]) for c in lore.party.characters],
-                         "npcs": [spelled(n["name"], n.get("aliases", [])) for n in lore.npcs()],
-                         "places": [spelled(n["title"], n.get("aliases", [])) for n in lore.places()],
-                         "items": [spelled(n["title"], n.get("aliases", [])) for n in lore.items()]}
-                prompt, schema = prompts.link_prompt(known, text), prompts.SESSION_LINKS_SCHEMA
-            else:
-                known = [n["title"] + (f" ({', '.join(n['aliases'])})" if n.get("aliases") else "") for n in lore.items()]
-                prompt, schema = prompts.item_prompt(known, text), prompts.SESSION_ITEMS_SCHEMA
-            llm = engine.llm
+    status = {"sessions": len(plan), "session_n": 0, "calls": sum(len(p["todo"]) for p in plan),
+              "calls_done": 0, "found": 0, "new": 0, "session": "", "error": None, "missed": ""}
+    unread: list[tuple[str, int]] = []
+
+    def ask(prompt: str) -> str:
+        nonlocal llm
+        if what == "days":      # where a day ends takes judgment: the stronger story models, a few calls a session
             try:
-                if what == "days":      # where a day ends takes judgment: the stronger story models, a few calls a session
-                    try:
-                        raw, llm = engine.story_llm.complete(system, prompt, schema=schema, temperature=0.1), engine.story_llm
-                    except LLMUnavailable:
-                        raw = engine.llm.complete(system, prompt, schema=schema, temperature=0.1)
-                else:
-                    raw = engine.llm.complete(system, prompt, schema=schema, temperature=0.1)
-                items = json.loads(raw).get(what, [])
+                raw = engine.story_llm.complete(system, prompt, schema=schema, temperature=0.1)
+                llm = engine.story_llm
+                return raw
+            except LLMUnavailable:
+                pass
+        llm = engine.llm
+        return llm.complete(system, prompt, schema=schema, temperature=0.1)
+
+    def spelled(item: dict) -> dict:
+        name = _norm(str(item.get("name") or ""))
+        return item | {"name": listed[name], "spelled": item.get("spelled") or item["name"]} if name in listed else item
+
+    for p in plan:
+        session, path, total = p["session"], lore.dir / FOUND[what] / f"{p['session']['id']}.json", len(p["batches"])
+        status.update(session_n=status["session_n"] + 1, session=session["title"])
+        done, missed, parts, llm = p["start"], set(p["missed"]), dict(p["parts"]), engine.llm
+        if not p["start"] and not p["replaces"]:
+            forget(session["id"])
+
+        def save(to: Path, **more) -> None:
+            _write_json(to, {
+                "session": session["id"], "transcript_sha256": p["sha"],
+                "batch_words": engine.config.lore.session_words, "batches_done": done, "batches_total": total,
+                "missed": sorted(missed), "model": getattr(llm, "last_used", None) or llm.describe(),
+                "extracted": time.strftime("%Y-%m-%d %H:%M")} | more)
+
+        def take(items: list[dict], batch, count: bool = True) -> None:
+            for item in items:
+                got = add(spelled(item), session, batch)
+                status["found"] += bool(got) and count
+                status["new"] += got == "new"
+
+        for b in p["todo"]:
+            progress(status | {"batch": b + 1, "batches": total})
+            batch = p["batches"][b]            # a piece of the session's notes, or a batch of its lines
+            prompt = _finding_prompt(lore, what, session, batch, p, parts)
+            try:
+                items = ask_twice(lambda: ask(prompt), what)
             except LLMUnavailable as exc:
                 status["error"] = f"stopped: no language model could answer ({exc}). Run it again to carry on."
+                status["missed"] = missed_note(unread) if unread else ""
                 return status
-            except (json.JSONDecodeError, AttributeError):
-                items = []     # a garbled answer loses this batch only
-            for item in items if isinstance(items, list) else []:
-                if isinstance(item, dict) and item.get("name") and _norm(str(item["name"])) in listed:
-                    item = item | {"name": listed[_norm(str(item["name"]))], "spelled": item.get("spelled") or item["name"]}
-                got = add(item, session, batch) if isinstance(item, dict) else None
-                status["found"] += bool(got)
-                status["new"] += got == "new"
+            if items is None:
+                missed.add(b)
+                unread.append((session["title"], b + 1))
+            else:
+                missed.discard(b)
+                done += 1
             status["calls_done"] += 1
-            _write_json(lore.dir / FOUND[what] / f"{session['id']}.json", {
-                "session": session["id"], "transcript_sha256": p["sha"],
-                "batch_words": engine.config.lore.session_words, "batches_done": b + 1,
-                "batches_total": len(p["batches"]),
-                "model": getattr(llm, "last_used", None) or llm.describe(),
-                "extracted": time.strftime("%Y-%m-%d %H:%M")})
+            if p["replaces"]:                  # read again: what was found before stays until every part is in
+                if items is not None:
+                    parts[str(b)] = items
+                    status["found"] += len(items)
+                save(redo_path(path), parts=parts)
+            else:
+                take(items or [], batch)
+                save(path)
+        if p["replaces"] and whole(parts, total, p["missed"]):
+            with lore._lock:
+                forget(session["id"])
+                for b in sorted(int(b) for b in parts):
+                    take(parts[str(b)], p["batches"][b], count=False)
+                save(path)
+                redo_path(path).unlink(missing_ok=True)
+    status["missed"] = missed_note(unread) if unread else ""
     progress(status | {"batch": 0, "batches": 0})
     return status
+
+
+def _finding_prompt(lore: Lore, what: str, session: dict, batch, p: dict, parts: dict) -> str:
+    """What the finders ask of one part: what is known already, then the part. While a session is read again,
+    what only its old reading had isn't "known" (a name it got wrong would be found again), and what the new
+    one found in its other parts is."""
+    text = batch if isinstance(batch, dict) else numbered_lines(batch)
+    with_also = lambda name, also: name + (f" ({', '.join(also)})" if also else "")   # noqa: E731
+    if what == "days":
+        moments = lore.days.moments(session["id"])
+        if p["replaces"]:
+            moments = [m for b in sorted(int(b) for b in parts) for raw in parts[str(b)]
+                       if (m := lore.days.moment(raw, session, p["batches"][b]))]
+        return prompts.day_prompt(text, [f"[{m['clock']}] {m['what']}" if m.get("clock") else m["what"] for m in moments],
+                                  before=lore.last_night_before(session["id"]) if batch is p["batches"][0] else "")
+    if what == "links":
+        return prompts.link_prompt({
+            "party": [with_also(c.name, [t for t in c.terms if t != c.name]) for c in lore.party.characters],
+            "npcs": [with_also(n["name"], n.get("aliases", [])) for n in lore.npcs()],
+            "places": [with_also(n["title"], n.get("aliases", [])) for n in lore.places()],
+            "items": [with_also(n["title"], n.get("aliases", [])) for n in lore.items()]}, text)
+    pages = {"npcs": lore.npcs, "places": lore.places, "items": lore.items}[what]()
+    if p["replaces"]:
+        pages = [n for n in pages if not lore.only_found_in(n, session["id"])]
+    known = {_norm(n.get("name") or n["title"]): with_also(n.get("name") or n["title"], n.get("aliases", [])) for n in pages}
+    for b in sorted(int(b) for b in parts):
+        for raw in parts[str(b)]:
+            if name := " ".join(str(raw.get("name", "")).split())[:80]:
+                known.setdefault(_norm(name), with_also(name, [raw["spelled"]] if raw.get("spelled") else []))
+    ask = {"npcs": prompts.npc_prompt, "places": prompts.place_prompt, "items": prompts.item_prompt}[what]
+    return ask(list(known.values()), text)

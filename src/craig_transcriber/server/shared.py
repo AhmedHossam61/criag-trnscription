@@ -128,7 +128,7 @@ class OnRequest(BaseModel):
 
 
 class DaysSet(BaseModel):
-    days: int | None = Field(None, ge=1, le=365)   # None: as the reading found
+    days: int | None = Field(None, ge=0, le=365)   # None: as the reading found; 0: only for sessions with no recording
 
 
 class LineFix(BaseModel):

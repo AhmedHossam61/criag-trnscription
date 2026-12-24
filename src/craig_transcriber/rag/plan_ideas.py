@@ -204,7 +204,7 @@ def day_record(day: int | None, about: bool) -> dict | None:
         return None
     return {"kind": "day", "ref": "day", "label": "The campaign's day", "link": "#sessions", "entities": [],
             "text": f"The story is on {'about ' if about else ''}day {day} of the campaign"
-                    + (" (some sessions' days aren't counted yet)." if about else ".")}
+                    + (" (the days in some sessions aren't known yet)." if about else ".")}
 
 
 def evidence(kind: str, *, recaps: list[tuple[dict, dict]], facts: dict[str, list[dict]], history: list[dict],

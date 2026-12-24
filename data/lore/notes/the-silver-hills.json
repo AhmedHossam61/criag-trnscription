@@ -5,10 +5,22 @@
  "text": "The large village of the Silver Dagger faction, newly named from the old Silver Dagger.",
  "aliases": [
   "السيلفر هيلز",
-  "The Silver Dagger"
+  "The Silver Dagger",
+  "السيلفر داجر"
  ],
  "kind": "village",
  "seen": [
+  {
+   "session": "QSNx84W0HKep",
+   "session_title": "Session 19 (2026-12-05)",
+   "at": 2490.143,
+   "clock": "00:41:30",
+   "what": "Vaelor suggests going there to show them who rules the kingdom after the party finishes their other tasks.",
+   "quote": "نروح على السيلفر داجر دول اللي كله معلقة محترمة ونوريهم مين اللي حاكم المملكة دي",
+   "looks": "",
+   "detail": 1,
+   "been": true
+  },
   {
    "session": "EeZwrf8bdsTA",
    "session_title": "Session 20 (2026-12-12)",

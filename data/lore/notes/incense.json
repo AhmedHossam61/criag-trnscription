@@ -1,0 +1,26 @@
+{
+ "note": "incense",
+ "topic": "Item",
+ "title": "incense",
+ "text": "A fragrant gum or other substance used for spellcasting components.",
+ "aliases": [],
+ "kind": "wondrous item",
+ "got": "",
+ "seen": [
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 18, part 1 (2026-11-21)",
+   "at": 6144.843,
+   "clock": "01:42:24",
+   "what": "Thalion reminds Kael to buy incense for his spellcasting.",
+   "quote": "وتشتري incense عشان الcast بتاعك",
+   "looks": "",
+   "detail": 0,
+   "holder": "Kael",
+   "got": ""
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-25"
+}

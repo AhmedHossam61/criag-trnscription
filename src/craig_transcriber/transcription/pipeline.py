@@ -79,18 +79,54 @@ def transcribe_with_fallback(backend: Backend, batch: list[Chunk],
                 + transcribe_with_fallback(backend, batch[mid:], audio[mid:]))
 
 
+FAILED_FILE = "failed.json"
+MAX_TRIES = 3               # runs a clip may fail in before it's given up, and stops holding its session back
+
+
+def _read_failed(outdir: Path) -> dict[str, dict]:
+    path = outdir / FAILED_FILE
+    try:
+        return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+    except (OSError, json.JSONDecodeError):
+        return {}
+
+
+def failed_clips(outdir: Path) -> dict[str, dict]:
+    """
+    The clips of a transcript the speech model failed on that are still worth trying again, by key:
+    {speaker, start_s, end_s, tries}. One that failed in MAX_TRIES runs is given up: it isn't here.
+    """
+    return {k: v for k, v in _read_failed(outdir).items() if v.get("tries", 0) < MAX_TRIES}
+
+
+def note_failed(outdir: Path, failed: list[Chunk], landed: set[str]) -> None:
+    """Keep which clips failed in this run (once more each), and take off those that came through."""
+    before = _read_failed(outdir)
+    now = {k: v for k, v in before.items() if k not in landed}
+    for c in failed:
+        now[c.key] = {"speaker": c.speaker, "start_s": round(c.start_s, 3), "end_s": round(c.end_s, 3),
+                      "tries": before.get(c.key, {}).get("tries", 0) + 1}
+    path = outdir / FAILED_FILE
+    if now:
+        path.write_text(json.dumps(now, ensure_ascii=False, indent=1), encoding="utf-8")
+    else:
+        path.unlink(missing_ok=True)
+
+
 def run_batches(backend: Backend, batches: list[list[Chunk]], load_batch,
                 jsonl: Path, segments: list[Segment]) -> int:
     """
     Transcribe every batch, appending each result to `segments` and to
     segments.jsonl as it lands. `load_batch(batch)` returns the batch's audio;
     it runs on a worker thread so the next batch is cut while the GPU works.
-    Returns the number of chunks that failed (left out of the jsonl, so a
-    re-run retries them).
+    Returns the number of chunks that failed: left out of the jsonl, so a
+    re-run retries them, and listed in failed.json (note_failed), so
+    `scribe update` knows to.
     """
     pending_speech = sum(c.duration_s for b in batches for c in b)
     processed_audio = 0.0
-    failed = 0
+    failed: list[Chunk] = []
+    landed: set[str] = set()
     start = time.time()
 
     mend_tail(jsonl)
@@ -107,8 +143,9 @@ def run_batches(backend: Backend, batches: list[list[Chunk]], load_batch,
 
             for chunk, result in zip(batch, results):
                 if result is None:
-                    failed += 1
+                    failed.append(chunk)
                     continue
+                landed.add(chunk.key)
                 text, lang = result
                 keep, reason = screen(text, chunk)
                 seg = Segment(
@@ -137,7 +174,8 @@ def run_batches(backend: Backend, batches: list[list[Chunk]], load_batch,
                 end="\r", flush=True,
             )
         print()
-    return failed
+    note_failed(jsonl.parent, failed, landed)
+    return len(failed)
 
 
 def mend_tail(jsonl: Path) -> None:

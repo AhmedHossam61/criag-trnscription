@@ -46,33 +46,44 @@
   },
   {
    "session": "v3owGZBtlLQA",
-   "session_title": "Session 19, part 1 (2026-11-21)",
-   "at": 8178.263,
-   "clock": "02:16:18",
-   "what": "The party discusses visiting it, and Master Hareedy warns them against going there.",
-   "quote": "المعبد. كان اسمه Temple of Tone. اه تعرف حاجة عنه؟",
-   "looks": "Ancient ruins that are not normal, where people feel as if they saw death.",
+   "session_title": "Session 18, part 1 (2026-11-21)",
+   "at": 8486.484,
+   "clock": "02:21:26",
+   "what": "The party asks Hareedy about this temple, and he warns them against going there.",
+   "quote": "Temple of Tone",
+   "looks": "old ruins that have been there for years in a place that is not quite normal",
    "detail": 2,
    "been": false
   },
   {
    "session": "v3owGZBtlLQA",
-   "session_title": "Session 19, part 1 (2026-11-21)",
+   "session_title": "Session 18, part 1 (2026-11-21)",
    "at": 9588.604,
    "clock": "02:39:48",
-   "what": "The party arrives here around sunset, investigates the altar and ruins, sets up camp, and rests for the night while Arnok prays.",
+   "what": "The party travels here, investigates its altar and glowing celestial magic, and rests for the night.",
    "quote": "يلا على الـ Temple of Dawn",
-   "looks": "It's a very large ruin built on a mountain slope that doesn't feel crumbling despite its ancient historical appearance. As they approach, there are signs of past campfires and small sacks, with absolute silence cutting through the area and a faint trace of celestial magic all around.",
+   "looks": "It is a very large ruin on a mountain slope that does not feel crumbling. It is quiet with no sound cutting the silence, and at dawn it begins glowing with a golden pattern and appearing runes on its pillars.",
    "detail": 3,
    "been": true
   },
   {
    "session": "v3owGZBtlLQA",
-   "session_title": "Session 19, part 1 (2026-11-21)",
-   "at": 21391.844,
-   "clock": "05:56:31",
-   "what": "The party wakes back up here at the end of the trial after the old man intervenes and Cronovile's test concludes.",
-   "quote": "you you all come back to the temple that there is seven oh",
+   "session_title": "Session 18, part 1 (2026-11-21)",
+   "at": 12403.999,
+   "clock": "03:26:43",
+   "what": "The party discovers celestial runes on the altar and columns, hears a loud weep, and encounters a celestial dragon guardian and an old man before being transported.",
+   "quote": "الـ معبد من حواليكوا نور",
+   "looks": "Surrounded by light, with an altar in its heart that shines light piercing the sky, and columns carved with celestial runes.",
+   "detail": 3,
+   "been": true
+  },
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 18, part 1 (2026-11-21)",
+   "at": 21243.803,
+   "clock": "05:54:03",
+   "what": "The party comes back to this temple after the trial and wakes up there.",
+   "quote": "That has met you in the temple",
    "looks": "",
    "detail": 1,
    "been": true
@@ -82,11 +93,22 @@
    "session_title": "Session 19 (2026-12-05)",
    "at": 842.284,
    "clock": "00:14:02",
-   "what": "The party finishes a long rest here, talks about their future visions, and prepares to leave.",
-   "quote": "كل الرونز والكتابات اللي كانت على جدران التيمبل هتبدأ تفيد قوي وكأنها لم تكن",
-   "looks": "Every rune and writing on the temple walls fades away and disappears as the sun begins to rise at dawn.",
+   "what": "The party wakes up here, discusses their futures seen in visions, performs group oaths, and departs from here.",
+   "quote": "الشمس بتبدأ تشرق فاحنا وقت الفجر وفي الوقت ده كل الرونز والكتابات اللي كانت على جدران التيمبل هتبدأ تفيد قوي وكأنها لم تكن",
+   "looks": "At dawn, all the runes and inscriptions on the temple walls begin to fade away as if they never existed.",
    "detail": 2,
    "been": true
+  },
+  {
+   "session": "QSNx84W0HKep",
+   "session_title": "Session 19 (2026-12-05)",
+   "at": 3877.184,
+   "clock": "01:04:37",
+   "what": "The party discusses whether their trip to the temple actually happened or if it was undone by time resetting.",
+   "quote": "شكل كده اليوم اللي احنا رحنا فيه المعبد ده اتلغى من التاريخ",
+   "looks": "",
+   "detail": 1,
+   "been": false
   }
  ],
  "aliases": [
@@ -94,6 +116,8 @@
   "Temple of Tone",
   "الـ temple",
   "الtemple",
-  "التيمبل"
+  "التيمبل",
+  "المعبد",
+  "الـ معبد"
  ]
 }

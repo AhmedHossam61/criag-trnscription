@@ -164,9 +164,9 @@ def install(app: FastAPI, site: Site) -> None:
         if status.get("running"):
             raise HTTPException(409, f"already finding the {'NPCs' if what == 'npcs' else what} in the sessions")
         plan = planner(lore, req.sessions or None, req.redo)
-        calls = sum(len(p["batches"]) - p["start"] for p in plan)
-        if not calls or req.dry_run:
-            return {"started": False, "sessions": len(plan) if calls else 0, "calls": calls}
+        calls = sum(len(p["todo"]) for p in plan)
+        if not plan or req.dry_run:
+            return {"started": False, "sessions": len(plan), "calls": calls}
         status.clear()
         status.update(running=True, sessions=len(plan), calls=calls, calls_done=0, found=0, new=0,
                       session="", error=None, started=time.strftime("%H:%M"))
@@ -216,10 +216,14 @@ def install(app: FastAPI, site: Site) -> None:
 
     @app.put("/api/days/{session_id}")
     def days_set(request: Request, session_id: str, req: DaysSet):
-        """How many days a session is played on, as the DM says; no number: as the reading found."""
+        """How many days a session is played on, as the DM says; no number: as the reading found. For a gap
+        (sessions with no recording or notes, "gap-9-11"): how many days passed in it."""
         by = require(request, "count_days", "set a session's days")
-        if session_id not in {s["id"] for s in lore.reading_sessions()}:
-            raise HTTPException(404, f"no session {session_id}")
+        if session_id not in {g["id"] for g in days_view(request)["gaps"]}:
+            if session_id not in {s["id"] for s in lore.reading_sessions()}:
+                raise HTTPException(404, f"no session {session_id}")
+            if req.days == 0:
+                raise HTTPException(422, "a session is played on one day at least")
         lore.days.set(session_id, req.days, by)
         return days_view(request)
 

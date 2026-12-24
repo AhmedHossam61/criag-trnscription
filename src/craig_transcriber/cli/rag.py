@@ -47,7 +47,7 @@ def print_sources(sources: list[dict]) -> None:
 def cmd_ingest(args) -> None:
     engine = _engine(args, need_llm=False)
     print(f"Indexing with {engine.embedder.name} ...")
-    report = engine.reindex(rebuild=args.rebuild)
+    report = engine.reindex(rebuild=args.rebuild, full=True)
     print(f"\nDone: {report.summary()}")
     for doc, err in report.failed.items():
         print(f"  ! {doc}: {err}")

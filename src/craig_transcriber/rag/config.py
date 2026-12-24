@@ -48,7 +48,7 @@ class LoreConfig:
 class StoriesConfig:
     # Reading each character's story for their timeline and the people in it: one call each,
     # the whole story at once, tried in this order. The full Flash thinks harder than Flash-Lite.
-    models: list[str] = field(default_factory=lambda: ["gemini-flash-latest", "gemini-2.5-flash"])
+    models: list[str] = field(default_factory=lambda: ["gemini-flash-latest", "gemini-3.8-flash"])
     thinking_budget: int | None = None   # None: the model decides how long to think
 
 
@@ -77,6 +77,7 @@ class ChunkingConfig:
     overlap_words: int = 40
     transcript_window_s: float = 120.0
     transcript_words: int = 220
+    transcript_overlap_lines: int = 0     # lines a passage repeats from the one before; changing it re-embeds the transcripts only
 
 
 @dataclass
@@ -102,7 +103,7 @@ class RetrievalConfig:
 class RerankerConfig:
     enabled: bool = True
     model: str = "BAAI/bge-reranker-v2-m3"
-    max_length: int = 512
+    max_length: int = 1024     # a passage of Arabic takes 600-900 tokens: at 512 the end of most was never read
     batch_size: int = 8
 
 
@@ -123,10 +124,10 @@ class MultistepConfig:
 
 @dataclass
 class GeminiConfig:
-    model: str = "gemini-2.5-flash"
+    model: str = "gemini-3.8-flash"
     fallback_models: list[str] = field(default_factory=list)  # tried in order when `model` is down
     # "Stronger model" in the chat: these answer first, then the usual ones when they're out of quota
-    strong_models: list[str] = field(default_factory=lambda: ["gemini-pro-latest", "gemini-2.5-pro"])
+    strong_models: list[str] = field(default_factory=lambda: ["gemini-pro-latest", "gemini-3.8-flash"])
     daily_limit: int = 20
     thinking_budget: int | None = None
 
@@ -135,7 +136,7 @@ class GeminiConfig:
 class OllamaConfig:
     model: str = "qwen3:4b"
     url: str = "http://localhost:11434"
-    think: bool | None = None
+    think: bool | None = False         # qwen3 thinks before it answers unless told not to; None leaves it to the model
 
 
 @dataclass

@@ -24,9 +24,9 @@ def install(app: FastAPI, site: Site) -> None:
     def documents():
         return {"documents": engine.documents(), "documents_dir": str(docs_dir)}
 
-    def _reindex(rebuild: bool = False) -> dict:
+    def _reindex(rebuild: bool = False, full: bool = False) -> dict:
         try:
-            report = engine.reindex(rebuild=rebuild, progress=lambda _msg: None)
+            report = engine.reindex(rebuild=rebuild, full=full, progress=lambda _msg: None)
         except RuntimeError as exc:
             raise HTTPException(409, str(exc)) from exc
         return {"summary": report.summary(), "added": report.added, "updated": report.updated,
@@ -242,7 +242,7 @@ def install(app: FastAPI, site: Site) -> None:
     @app.post("/api/reindex")
     def reindex(request: Request, req: ReindexRequest | None = None):
         require(request, "library", "change the library")
-        return _reindex(bool(req and req.rebuild))
+        return _reindex(bool(req and req.rebuild), full=True)
 
     @app.get("/api/passages/{passage_id}")
     def passage(passage_id: str):

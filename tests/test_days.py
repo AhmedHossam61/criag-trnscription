@@ -58,7 +58,7 @@ def test_the_days_are_read_from_the_transcript_or_else_the_notes_never_both(tmp_
     note = {"path": "data/documents/sessions/Session 4.txt", "text": "They slept. " * 10, "name": "Session 4"}
     both = {"id": "A", "title": "A", "date": "", "notes": [note], "segments": lines, "recording": True}
     notes_only = {"id": "notes-5", "title": "Session 5", "date": "", "notes": [note], "segments": [], "recording": False}
-    lore = SimpleNamespace(config=SimpleNamespace(lore=SimpleNamespace(session_words=6000)),
+    lore = SimpleNamespace(dir=tmp_path, config=SimpleNamespace(lore=SimpleNamespace(session_words=6000)),
                            reading_sessions=lambda: [both, notes_only],
                            sessions_read=lambda what: [{"id": s["id"], "path": None, "sha": "", "batch_words": 6000,
                                                         "done": 0, "total": 0} for s in (both, notes_only)])
@@ -132,3 +132,54 @@ def test_a_moment_that_isnt_a_day_end_stays_off_when_counted_again(tmp_path):
     assert view["days"] == 2 and [m["not"] for m in view["moments"]] == [False, True]
     days.not_a_day({"session": "S20", "at": 9090.0}, False, "Rica")           # a day-end after all
     assert days.view([s], {"S20"})["sessions"][0]["days"] == 3
+
+
+def test_sessions_nobody_recorded_leave_a_gap_the_dm_can_fill(tmp_path):
+    d = days(tmp_path)
+    d.add({"days": 1, "what": "Sleep.", "at": "", "quote": ""}, session("S8"), [{"start_s": 5.0}])
+    played = [session("S8") | {"number": 8}, session("S12a") | {"number": 12}, session("S12b") | {"number": 12}, session("S14") | {"number": 14}]
+    read = {s["id"] for s in played}
+    v = d.view(played, read)
+    assert [(g["id"], g["title"], g["before"], g["days"]) for g in v["gaps"]] == [
+        ("gap-1-7", "Sessions 1 to 7", "S8", None), ("gap-9-11", "Sessions 9 to 11", "S12a", None), ("gap-13-13", "Session 13", "S14", None)]
+    assert v["day"] == 2 and v["about"]                              # day 2 at the least
+    d.set("gap-1-7", 0, "Rica")                                      # still the same day: 0 is an answer
+    d.set("gap-9-11", 3, "Rica")
+    v = d.view(played, read)
+    assert [(s["first"], s["last"], s["about"]) for s in v["sessions"]] == [(1, 2, False), (5, 5, False), (5, 5, False), (5, 5, True)]
+    d.set("gap-13-13", 1, "Rica")
+    v = d.view(played, read)
+    assert v["day"] == 6 and not v["about"] and v["gaps"][1]["set_by"] == "Rica"
+    d.set("S8", 0, "Rica")                                           # a session itself is a day at least
+    assert d.view(played, read)["sessions"][0]["days"] == 1
+    assert d.view([session("A"), session("B")], {"A", "B"})["gaps"] == []      # no numbers, nothing to miss
+
+
+def test_a_numbered_session_with_no_day_goes_by_its_number():
+    # Session 12's first part, imported from text with no date, was counted before Session 7
+    from craig_transcriber.sessions import in_order
+    s = lambda sid, number, date: {"id": sid, "number": number, "date": date, "order": (date, "", sid)}   # noqa: E731
+    got = in_order([s("12a", 12, ""), s("16", 16, "2026-10-24"), s("7", 7, "2026-06-27"), s("12b", 12, "2026-08-29"),
+                    s("9", 9, ""), s("loose", None, ""), s("20", 20, ""), s("12a2", 12, "")])
+    assert [x["id"] for x in got] == ["loose", "7", "9", "12a", "12a2", "12b", "16", "20"]
+
+
+def test_a_session_is_told_the_night_the_one_before_ended_on():
+    from craig_transcriber.rag.prompts import SESSION_DAYS_SYSTEM, day_prompt
+    first = day_prompt("[00:12:43] DM: الليل عدى", before="The party sleeps in the temple.")
+    assert first.index("The party sleeps in the temple.") < first.index("counted already") < first.index("00:12:43")
+    assert "temple" not in day_prompt("[01:00:00] DM: x", ["[00:20:00] They camp."], before="The party sleeps in the temple.")
+    assert "not once for each character" in SESSION_DAYS_SYSTEM.replace("\n", " ")
+
+
+def test_the_night_before_is_looked_for_past_a_part_where_no_day_ended(tmp_path):
+    # Session 19 opens at dawn in the temple; they went to sleep there in part 1 of Session 18, and part 2 has no night
+    from craig_transcriber.rag.lore import Lore
+    d = days(tmp_path)
+    d.add({"days": 1, "what": "They camp on the road.", "at": "", "quote": ""}, session("18a"), [{"start_s": 5.0}])
+    d.add({"days": 1, "what": "They sleep in the temple.", "at": "03:00:00", "quote": ""}, session("18a"), [{"start_s": 10800.0}])
+    played = [session(i) | {"number": n} for i, n in (("18a", 18), ("18b", 18), ("19", 19), ("22", 22))]
+    lore = SimpleNamespace(days=d, reading_sessions=lambda: played)
+    assert Lore.last_night_before(lore, "19") == Lore.last_night_before(lore, "18b") == "They sleep in the temple."
+    assert Lore.last_night_before(lore, "18a") == Lore.last_night_before(lore, "nope") == ""
+    assert Lore.last_night_before(lore, "22") == ""                 # sessions 20 and 21 weren't recorded

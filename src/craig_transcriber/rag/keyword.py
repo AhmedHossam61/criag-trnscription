@@ -23,13 +23,23 @@ each just more most other over some such through up very
 """.split())
 
 _TOKEN = re.compile(r"\w+", re.UNICODE)
+_SCRIPTS = re.compile(r"[\u0600-\u06ff]+|[^\u0600-\u06ff]+")
+# what Egyptian speech puts on the front of an English word, written joined to it: "الcast", "بالspell"
+_JOINED = {"ال", "بال", "وال", "لل", "فال", "كال", "عال", "هال", "و", "ب", "ل", "ف", "ه", "ح", "م", "بي", "هي", "بت", "هت", "مت"}
 
 
 def tokenize(text: str) -> list[str]:
     tokens = []
+    found = []
     for tok in _TOKEN.findall(normalize_arabic(text).lower()):
+        parts = _SCRIPTS.findall(tok)
+        found += [tok] if len(parts) == 1 else [p for p in parts if p not in _JOINED]
+    for tok in found:
         if tok in STOPWORDS or (len(tok) == 1 and not tok.isdigit()):
             continue
+        # "the" is joined on in Arabic: "القلعة" finds "قلعة"
+        if len(tok) > 4 and tok.startswith("ال"):
+            tok = tok[2:]
         # Light plural folding so "guardians" finds "guardian".
         if len(tok) > 4 and tok.isascii() and tok.endswith("s") and not tok.endswith("ss"):
             tok = tok[:-1]

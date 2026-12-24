@@ -38,15 +38,6 @@
    "days": 1
   },
   {
-   "session": "AqliOggnsXbo",
-   "session_title": "Session 12, part 2 (2026-08-29)",
-   "at": 2792.284,
-   "clock": "00:46:32",
-   "what": "The party goes to sleep in Danafor after two in the morning, and the next day begins.",
-   "quote": "ااه بقى وذ يعني في الوقت ده في حد بيجي من اللي شغالين في التاور وبيجي معاه صنيه فيها الفطار الصوم اسومينجلي",
-   "days": 1
-  },
-  {
    "session": "5oTKajQzwGEm",
    "session_title": "Session 16 (2026-10-24)",
    "at": 3696.844,
@@ -164,8 +155,122 @@
    "what": "The party finishes their training and long rest, and the next day they arrive in Danafor around the evening to do some shopping.",
    "quote": "أنا هكونسيدر اليوم خلص بعد الshopping spree اللي أنتوا عملتوها دي",
    "days": 1
+  },
+  {
+   "session": "AqliOggnsXbo",
+   "session_title": "Session 12, part 2 (2026-08-29)",
+   "at": 2013.179,
+   "clock": "00:33:33",
+   "what": "Kael, Vaelor and Arnok go to bed in Danafor at two in the morning, and Thalion wakes up in Klifra the next day.",
+   "quote": "هسيبكم نايمين انتوا في في ضنفور وشفت ال",
+   "days": 1
+  },
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 18, part 1 (2026-11-21)",
+   "at": 11895.243,
+   "clock": "03:18:15",
+   "what": "The party sleeps the night in the ancient temple.",
+   "quote": "الـ long rest على الرجالة. كله يرجع الـ spell slots بتاعته",
+   "days": 1
   }
  ],
- "set": {},
- "not": []
+ "set": {
+  "undated-session": {
+   "days": 1,
+   "by": "Claude",
+   "when": "2026-12-25"
+  },
+  "AqliOggnsXbo": {
+   "days": 2,
+   "by": "Claude",
+   "when": "2026-12-25"
+  },
+  "5oTKajQzwGEm": {
+   "days": 2,
+   "by": "Claude",
+   "when": "2026-12-25"
+  },
+  "v3owGZBtlLQA": {
+   "days": 4,
+   "by": "Claude",
+   "when": "2026-12-25"
+  },
+  "QSNx84W0HKep": {
+   "days": 2,
+   "by": "Claude",
+   "when": "2026-12-25"
+  },
+  "EeZwrf8bdsTA": {
+   "days": 2,
+   "by": "Claude",
+   "when": "2026-12-25"
+  }
+ },
+ "not": [
+  {
+   "session": "undated-session",
+   "at": 4678.899,
+   "quote": "وتدخلوا الكامب اللي كنتم محبوسين فيه لحد امبارح",
+   "what": "The party speaks with Aurelius in the camp after spending the previous night there.",
+   "by": "Claude",
+   "when": "2026-12-25"
+  },
+  {
+   "session": "undated-session",
+   "at": 15282.043,
+   "quote": "مش خلاص الدنيا ليلت",
+   "what": "The party finishes their evening activities and goes to sleep for the night.",
+   "by": "Claude",
+   "when": "2026-12-25"
+  },
+  {
+   "session": "undated-session",
+   "at": 18963.279,
+   "quote": "a new day comes",
+   "what": "The party finishes the night and the next morning begins in Danafor.",
+   "by": "Claude",
+   "when": "2026-12-25"
+  },
+  {
+   "session": "5oTKajQzwGEm",
+   "at": 3696.844,
+   "quote": "face flips",
+   "what": "Vaelor goes to sleep for the night and wakes up the next morning.",
+   "by": "Claude",
+   "when": "2026-12-25"
+  },
+  {
+   "session": "5oTKajQzwGEm",
+   "at": 4370.323,
+   "quote": "تعود له تاني بكره الصبح",
+   "what": "Arnok sleeps overnight in the arena under the open sky while waiting to talk to the Battle Master in the morning.",
+   "by": "Claude",
+   "when": "2026-12-25"
+  },
+  {
+   "session": "5oTKajQzwGEm",
+   "at": 14135.664,
+   "quote": "هو انت صحيت عرفت عرفت تقول ايه كأنه نام وفاهم وصحي لقد الدنيا بقى الصبح فاهم",
+   "what": "The party finishes their long rest and wakes up in the morning.",
+   "by": "Claude",
+   "when": "2026-12-25"
+  },
+  {
+   "session": "QSNx84W0HKep",
+   "at": 763.764,
+   "quote": "الليل عدى وكأنه كان حلم طويل ... حبايبنا الحلوين بيصحوا او ما نقدرش نقول بيصحوا بيفوقوا من التجربة الغريبه اللي مروا بيها",
+   "what": "The party wakes up from a long rest in the temple after the strange events of the previous night.",
+   "by": "Claude",
+   "when": "2026-12-25"
+  },
+  {
+   "session": "QSNx84W0HKep",
+   "at": 7620.439,
+   "quote": "خلاص غالبا هاكل حبه راس كافطار عادي يعني في بدايه اليوم كده",
+   "what": "The party member Kael eats some rations at the beginning of the day and then heads out.",
+   "by": "Claude",
+   "when": "2026-12-25"
+  }
+ ]
 }

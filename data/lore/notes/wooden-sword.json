@@ -10,12 +10,12 @@
  "seen": [
   {
    "session": "v3owGZBtlLQA",
-   "session_title": "Session 19, part 1 (2026-11-21)",
+   "session_title": "Session 18, part 1 (2026-11-21)",
    "at": 214.799,
    "clock": "00:03:34",
-   "what": "Kael crafts them for the party to practice and train with, and one gets broken during training.",
-   "quote": "وكنت هعمل سيوف خشبية كده نتمرن بيها.",
-   "looks": "Made of wood.",
+   "what": "Kael makes them to train with the party and Ronald Raddish, and one of them breaks during the sparring session.",
+   "quote": "سيوف خشبية",
+   "looks": "wooden",
    "detail": 1,
    "holder": "the party",
    "got": "found"

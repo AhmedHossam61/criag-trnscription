@@ -7,7 +7,8 @@
  "added": "2026-12-04",
  "accepted_by": "Ahmed",
  "aliases": [
-  "veld horizon"
+  "veld horizon",
+  "الـfield horizon"
  ],
  "kind": "order of mages",
  "seen": [
@@ -19,6 +20,17 @@
    "been": false,
    "what": "Mentioned as the origin and title of Placcido, the Archmage.",
    "quote": "جرت تمبيل اف دون"
+  },
+  {
+   "session": "QSNx84W0HKep",
+   "session_title": "Session 19 (2026-12-05)",
+   "at": 7046.584,
+   "clock": "01:57:26",
+   "what": "Kael visits Placcido's messy laboratory filled with jars and biological specimens to undergo an arcane experiment.",
+   "quote": "الفيلد هورايزون",
+   "looks": "A messy laboratory with jarred specimens and scattered books.",
+   "detail": 2,
+   "been": true
   }
  ]
 }

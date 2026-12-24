@@ -18,6 +18,10 @@ A session's days are the days it is played on: 1, and one more for each day it m
 (a skip of three days moves it three). The DM can say how many by hand ("set"); that count
 stays when the session is read again. The campaign's day comes from adding them up in the
 order the sessions were played, a session taking up where the one before stopped.
+
+A session with no recording and no notes (the numbers skip from 8 to 12) has days nobody can count:
+view() lists those as "gaps", and the DM can say how many days passed in them ("set", by the gap's
+id, "gap-9-11"; 0 when none did). Until then the campaign's day is at least what it says.
 """
 
 from __future__ import annotations
@@ -25,7 +29,8 @@ from __future__ import annotations
 import re
 import time
 
-from .rules import _read_json, _write_json, parse_clock
+from .reading import evidence
+from .rules import _read_json, _write_json
 
 MOST = 365        # a skip longer than a year is a misreading
 SAME_NIGHT_S = 30 * 60      # two day-ends this close in play are one night told twice (the camp, then the dawn)
@@ -53,10 +58,10 @@ def told_by_dm(raw: dict, batch: list[dict]) -> bool:
     somewhere else a misreading. A session with nobody speaking as the DM isn't held to it."""
     if not any(str(s.get("speaker", "")).strip().lower() in DM for s in batch):
         return True
-    at = parse_clock(raw.get("at"))
-    if at is None:
+    found = evidence(raw, batch)
+    if not found["sure"]:
         return False
-    i = min(range(len(batch)), key=lambda n: abs(float(batch[n]["start_s"]) - at))
+    i = found["line"]
     quote = set(_words(raw.get("quote", "")))
     for s in batch[max(0, i - NEAR): i + NEAR + 1]:
         if str(s.get("speaker", "")).strip().lower() in DM and quote:
@@ -94,9 +99,10 @@ class Days:
                                    {"by": by, "when": time.strftime("%Y-%m-%d")})
             _write_json(self.path, data)
 
-    def add(self, raw: dict, session: dict, batch) -> str | None:
-        """One moment a batch says the story moves on to a new day. Returns "new"; None for one the
-        transcript doesn't bear out (told_by_dm), or a night counted already a little before or after it."""
+    @staticmethod
+    def moment(raw: dict, session: dict, batch) -> dict | None:
+        """One moment a batch says the story moves on to a new day, or None for one the transcript doesn't
+        bear out (told_by_dm)."""
         from .lore import _moment
         days = min(_int(raw.get("days")), MOST)
         if days < 1:
@@ -108,13 +114,21 @@ class Days:
             moment["unchecked"] = "notes"
         elif not any(str(x.get("speaker", "")).strip().lower() in DM for x in batch):
             moment["unchecked"] = "no_dm"
+        return moment | {"days": days}
+
+    def add(self, raw: dict, session: dict, batch) -> str | None:
+        """A moment (above) kept. Returns "new"; None for none, or a night counted already a little before or
+        after it."""
+        moment = self.moment(raw, session, batch)
+        if moment is None:
+            return None
         with self.lore._lock:
             data = self._read()
-            if days == 1 and moment["at"] is not None and any(
+            if moment["days"] == 1 and moment["at"] is not None and any(
                     m.get("session") == session["id"] and m.get("days") == 1 and m.get("at") is not None
                     and abs(m["at"] - moment["at"]) < SAME_NIGHT_S for m in data["moments"]):
                 return None
-            data["moments"].append(moment | {"days": days})
+            data["moments"].append(moment)
             _write_json(self.path, data)
         return "new"
 
@@ -137,17 +151,28 @@ class Days:
             if days is None:
                 data["set"].pop(session_id, None)
             else:
-                data["set"][session_id] = {"days": max(1, min(int(days), MOST)), "by": by,
+                least = 0 if session_id.startswith("gap-") else 1        # a gap: the days that passed in it
+                data["set"][session_id] = {"days": max(least, min(int(days), MOST)), "by": by,
                                            "when": time.strftime("%Y-%m-%d")}
             _write_json(self.path, data)
 
     def view(self, sessions: list[dict], read: set[str]) -> dict:
         """Each session in the order played: its moments, its days, and the campaign's days it covers
         (first, last). `read`: the sessions read for days; one neither read nor set has no count, and
-        those after it say so ("about")."""
+        those after it say so ("about"). "gaps": the numbers skipped between them, {id, title, before (the
+        session they come before), days (None: nobody said)}."""
         data = self._read()
-        day, unsure, out = 1, False, []
+        day, unsure, out, gaps, reached = 1, False, [], [], 0
         for s in sessions:
+            number = s.get("number") or 0
+            if number > reached + 1:
+                a, b = reached + 1, number - 1
+                said = data["set"].get(f"gap-{a}-{b}")
+                gaps.append({"id": f"gap-{a}-{b}", "title": f"Session {a}" if a == b else f"Sessions {a} to {b}",
+                             "before": s["id"], "days": said["days"] if said else None, "set_by": said["by"] if said else ""})
+                day += said["days"] if said else 0
+                unsure = unsure or not said
+            reached = max(reached, number)
             moments = [m | {"not": any(self._same(n, m) for n in data["not"])} for m in self.moments(s["id"])]
             hand = data["set"].get(s["id"])
             moves = hand["days"] - 1 if hand else sum(m["days"] for m in moments if not m["not"])
@@ -157,4 +182,4 @@ class Days:
                         "about": unsure, "set": bool(hand), "set_by": hand["by"] if hand else ""})
             day += moves
             unsure = unsure or not counted
-        return {"sessions": out, "day": day, "about": unsure}
+        return {"sessions": out, "day": day, "about": unsure, "gaps": gaps}

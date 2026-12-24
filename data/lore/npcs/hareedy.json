@@ -71,25 +71,25 @@
   },
   {
    "session": "v3owGZBtlLQA",
-   "session_title": "Session 19, part 1 (2026-11-21)",
-   "at": 6988.339,
-   "clock": "01:56:28",
-   "what": "The party visits him to check on results, sell their items, negotiate putting their quest board location at his shop, and ask him about the Temple of Dawn.",
-   "quote": "أساعدكوا إزاي النهارده؟",
-   "looks": "He has a desk in his office and a thoughtful expression with a look of concern when Klifra is mentioned.",
+   "session_title": "Session 18, part 1 (2026-11-21)",
+   "at": 7204.723,
+   "clock": "02:00:04",
+   "what": "He talks with VAKT about their business, buys Kael's emblem for 1750 gold, discusses publishing bounty contracts for them for a fee, and warns them against visiting the Temple of Tone.",
+   "quote": "المعلم هريدي اه هو رجع من آخر رحلة تجارية طلعها وموجود في مكتبه",
+   "looks": "He sits in his private office, keeps books and ledgers, and has a concerned facial expression when Klifra is mentioned.",
    "detail": 2,
-   "who": "The most famous trader in Danafor, well known across all Eldathor, who runs a trading business and buys and sells valuables like gems and emblems."
+   "who": "The most famous trader across all Eldathor and the owner of the trading post in Danafor."
   },
   {
-   "session": "v3owGZBtlLQA",
-   "session_title": "Session 19, part 1 (2026-11-21)",
-   "at": 8858.564,
-   "clock": "02:27:38",
-   "what": "He is mentioned by the party while they are interacting around Danafor and Klifra.",
-   "quote": "معلم هريدي.",
-   "looks": "",
-   "detail": 0,
-   "who": "A famous trader in Danafor and known across Eldathor."
+   "session": "QSNx84W0HKep",
+   "session_title": "Session 19 (2026-12-05)",
+   "at": 4302.783,
+   "clock": "01:11:42",
+   "what": "He talks with Thalion and Raddish in his office and later outside by the carriages, expresses confusion about their quick return from the temple, lists his business, and eventually gives Thalion a Vorpal Scimitar as a gift he received from Kai.",
+   "quote": "جيتلك من جديد يا معلم قعدت تقول فكت مش هتعرف تعمل حاجة وقللت من شأن أربعة أبطال خمسة Raddish وبشعلش راحوا مهمة وتقلل من شأننا بس",
+   "looks": "He has a look of visual confusion in his eyes, sits on a carriage, and a look of pride appears on his face when talking about his empire.",
+   "detail": 2,
+   "who": "The most famous trader in Danafor, well known across all Eldathor."
   }
  ],
  "found": true,

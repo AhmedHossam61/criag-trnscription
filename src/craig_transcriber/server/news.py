@@ -44,6 +44,12 @@ class Visits:
         tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
         os.replace(tmp, self.path)
 
+    def last(self) -> dict[str, float]:
+        """When each login last looked at Home."""
+        with self._lock:
+            data = self._read()
+        return {k: float(v["last"]) for k, v in data.items() if isinstance(v, dict) and isinstance(v.get("last"), (int, float))}
+
     def look(self, name: str, now_ids: dict[str, list[str]], *, clear: bool = False,
              now: float | None = None) -> tuple[dict[str, set[str]], float | None]:
         """

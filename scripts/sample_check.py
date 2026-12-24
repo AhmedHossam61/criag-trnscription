@@ -142,7 +142,7 @@ def main() -> None:
     if not progress.get("done"):
         print(f"note: {args.folder} hasn't been corrected yet (scribe correct): VERSION B will be the same as A")
     kept = [s for s in segs if not s["dropped"]]
-    model = progress.get("model", "gemini-2.5-flash")
+    model = " and ".join(sorted(set(progress.get("answered", {}).values()))) or progress.get("model", "Gemini")
     parts = [HEAD.format(clip=clip.name, t0=clock(t0), t1=clock(t0 + LENGTH), session=args.session, model=model,
                          a4=A4 if args.beams else "", a4ask=A4ASK if args.beams else "",
                          versions="all three versions" if args.beams else "both versions",

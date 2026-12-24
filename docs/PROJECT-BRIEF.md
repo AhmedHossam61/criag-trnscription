@@ -122,7 +122,7 @@ It is built by one of the players, who is also the site's admin and runs the PC,
 **Session numbers:** `--session 19` labels a recording "Session 19 (date)" across the site. It can be set later on the site.
 
 **Known weaknesses**
-- **Names get misheard.** Fantasy names and D&D terms come out wrong, and QwenCleo ignores hotwords.
+- **Names get misheard.** Fantasy names and D&D terms come out wrong. `scribe craig --names` gives QwenCleo the glossary's names to listen for (new, not measured on the table's audio yet).
 - **NPC lines aren't told apart from narration.** The DM voices every NPC on one track.
 - **In-character and out-of-character talk aren't separated.**
 - **Quiet audio can still produce an occasional invented line.**
@@ -132,9 +132,10 @@ It is built by one of the players, who is also the site's admin and runs the PC,
 
 - **What Gemini gets:** 30 minutes of **audio** at a time, with the transcript lines and `config/glossary.txt` (78 lines of campaign names, descriptions and other spellings).
 - **What it returns:** only the lines it hears are wrong, plus lines where nobody actually spoke.
-- **Cost:** 1 call per 30 minutes of session, so 12 calls for a 6-hour session. The free tier allows about 20 calls per key per day for `gemini-2.5-flash`, counted in `data/.gemini_usage.json`.
+- **Cost:** 1 call per 30 minutes of session, so 12 calls for a 6-hour session. The free tier allows about 20 calls per key per day for `gemini-3.8-flash`, counted in `data/.gemini_usage.json`.
 - **Resumable:** it continues the next day when quota runs out.
 - **Reversible:** `--undo` and `--redo`; `segments.jsonl` is never modified.
+- **Held to the audio:** a correction far too long for the time its line took is turned away, and the original words stay.
 - Without the audio it falls back to a much weaker text-only mode.
 
 ### 5.3 The archive and the two chats (RAG): every signed-in user
@@ -146,7 +147,7 @@ It is built by one of the players, who is also the site's admin and runs the PC,
 - Lore written on the site (5.5).
 
 **Indexing**
-- Passages of about 220 words with 40 words of overlap, kept under their document headings. Transcripts are cut into windows of up to 2 minutes.
+- Passages of about 220 words with 40 words of overlap, kept under their document headings. Transcripts are cut into windows of up to 2 minutes, and the answering model also gets the line or two on either side.
 - Embeddings: **BAAI/bge-m3** (multilingual, so an Arabic question finds English text) and **BM25** for exact names.
 - Incremental: only new or changed files are embedded again. The index is about 33 MB.
 - Re-index from the CLI (`scribe rag ingest`) or from the site's Library page (admin only).
@@ -154,7 +155,7 @@ It is built by one of the players, who is also the site's admin and runs the PC,
 
 **How a question is answered**
 1. **Router:** logistic regression over the question's embedding plus a few keyword counts, trained on 91 labelled examples (`config/router_examples.jsonl`). It decides between **one-step** and **multi-step**. The user can also force either.
-2. **Search:** dense top 40 and BM25 top 40 are merged by reciprocal rank fusion into 30 candidates. **bge-reranker-v2-m3** (cross-encoder) reranks them, and the answer uses the top 6.
+2. **Search:** dense top 40 and BM25 top 40 are merged by reciprocal rank fusion into 30 candidates. **bge-reranker-v2-m3** (cross-encoder) reranks them, reading up to 1,024 tokens of each, and the answer uses the top 6. `scripts/search_accuracy.py` measures it on 48 questions (`config/search_questions.jsonl`): the right passage is in the top 6 for 47 of them.
 3. **Multi-step only:** the LLM plans up to 4 sub-questions, each is searched (4 passages each), and one follow-up round runs if something is missing. The answer uses up to 10 passages.
 4. **Answer:** the LLM writes from the passages only, citing `[1]`, `[2]`.
    - Gemini **Flash-Lite** first: about 500 calls a day per Google Cloud project on the free tier, as reported. The site counts calls and shows how many are left.
@@ -168,7 +169,7 @@ It is built by one of the players, who is also the site's admin and runs the PC,
   - The **Story** chat reads documents, transcripts and lore, never the rulebooks.
   - The **Rules** chat reads house rules first, then the 2024 books, then older editions (only for ideas, and it says so). At most 50% of its sources can come from the story.
 - **Scope filter:** search only some sessions, documents or books.
-- **Memory:** follow-up questions are searched together with the previous question. The last 3 turns are shown to the LLM. Conversations are stored only in each person's browser.
+- **Memory:** a follow-up question is searched together with the question it leans on (`rag/followup.py`); one that stands alone isn't. The last 3 turns are shown to the LLM. Conversations are stored only in each person's browser.
 - **Spellings:** a question that uses one spelling of a name ("Hareedy / Haridy / هريدي") searches for all of them, from the glossary's `## Other spellings` and each character's aliases.
 - **Trust order:** lore written by players and checked by the DM or an admin is trusted for who someone is. Transcripts are trusted for what happened at the table. Answers point out where the two disagree.
 - **Something wrong?** under every answer starts a correction to the right page.
@@ -333,7 +334,7 @@ It is built by one of the players, who is also the site's admin and runs the PC,
 |---|---|
 | One-step answer | 1 (Flash-Lite) |
 | Multi-step answer | 2 to 3 |
-| Correction | 1 per 30 minutes of audio (`gemini-2.5-flash`, about 20 a day per key, counted separately) |
+| Correction | 1 per 30 minutes of audio (`gemini-3.8-flash`, about 20 a day per key, counted separately) |
 | Find NPCs or rulings | About 1 per 6,000 transcript words |
 | Read a character's story | 1 per character (Flash) |
 | Check a suggestion against the sessions | 1 |
@@ -431,8 +432,9 @@ It is built by one of the players, who is also the site's admin and runs the PC,
 | Tried or decided | Result |
 |---|---|
 | Beam search 4 instead of 1 | No real gain (12 lines better, 11 worse, 2 more invented lines) at 2 to 3× the time. Kept at 1. |
-| Batch sizes | QwenCleo doesn't really batch internally, so gains plateau around batch 8. |
-| Hotwords for names | QwenCleo ignores them. Gemini correction with a glossary was chosen instead. |
+| Batch sizes | QwenCleo's own wrapper doesn't batch, so the Qwen3-ASR model under it is loaded directly. 32 clips a batch since December 2026 (16 before), not timed yet. |
+| Hotwords for names | QwenCleo's wrapper ignores them; the model under it takes them (`--names`, off unless asked for, not measured yet). Gemini correction with a glossary stays the main way. |
+| Transcript passages that overlap | 1 or 2 shared lines found no more than none (30 to 32 of 40 questions). The lines around a passage go to the answering model instead. |
 | Pause that splits lines | 1.5 s (whole sentences) replaced 0.45 s. |
 | Hallucination control | Peak-dB gate, speech-ratio gate (Silero), phrase blacklist, n-gram loop detector, re-screen at write time. |
 | Diarization for phone audio | The built-in detector was 96% correct in a test; pyannote is optional and better with overlap. |

@@ -1,0 +1,40 @@
+{
+ "note": "shard-of-eternity",
+ "topic": "Item",
+ "title": "shard of Eternity",
+ "text": "A powerful shard protected by Chrono'vael that contains unspeakable power and is held above in the hands of the guardian.",
+ "aliases": [
+  "الشرط في eternity"
+ ],
+ "kind": "artifact",
+ "got": "found",
+ "seen": [
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 18, part 1 (2026-11-21)",
+   "at": 14652.859,
+   "clock": "04:04:12",
+   "what": "Chrono'vael carries and lifts it up in the middle of the room, and the party approaches it before combat breaks out.",
+   "quote": "and in the middle of the room",
+   "looks": "pure raw magic, held above the guardian's hands",
+   "detail": 2,
+   "holder": "Chrono'vael",
+   "got": ""
+  },
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 18, part 1 (2026-11-21)",
+   "at": 19435.179,
+   "clock": "05:23:55",
+   "what": "Arnok and Thalion successively hold and grasp the shard, attempting to channel its power and rewrite fate.",
+   "quote": "الشرط في eternity",
+   "looks": "",
+   "detail": 1,
+   "holder": "Arnok",
+   "got": "found"
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-25"
+}

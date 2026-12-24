@@ -85,14 +85,26 @@ class Retriever:
     def search(self, query: str, k: int, query_vec: np.ndarray | None = None,
                scope: str | None = None) -> list[Hit]:
         """scope: None searches everything, "story" leaves the rulebooks out, "rules" is rules first."""
+        return self.search_many([query], k, scope, {query: query_vec} if query_vec is not None else None)[0]
+
+    def search_many(self, queries: list[str], k: int, scope: str | None = None,
+                    vecs: dict[str, np.ndarray] | None = None) -> list[list[Hit]]:
+        """Several searches at once, as search() does each: the questions embedded together, and every passage
+        found for any of them reranked in one go. `vecs`: the vectors of those embedded already."""
         if not self.index.passages:
-            return []
-        if query_vec is None:
-            query_vec = self.embedder.encode([query], query=True)[0]
-        if scope != "rules":
-            return self._search(query, k, query_vec, self._among(scope), self.cfg.candidates)
-        rules = self._search(query, k, query_vec, self._among("rules"), self.cfg.candidates)
-        story = self._search(query, k, query_vec, self._among("story"), max(4, self.cfg.candidates // 2))
+            return [[] for _ in queries]
+        vecs = dict(vecs or {})
+        new = [q for q in dict.fromkeys(queries) if q not in vecs]
+        if new:
+            vecs |= dict(zip(new, self.embedder.encode(new, query=True)))
+        half = max(4, self.cfg.candidates // 2)
+        parts = [("rules", self.cfg.candidates), ("story", half)] if scope == "rules" else [(scope, self.cfg.candidates)]
+        lists = [[self._shortlist(q, vecs[q], self._among(part), n) for part, n in parts] for q in queries]
+        self._rerank([(q, shortlist) for q, found in zip(queries, lists) for shortlist in found])
+        return [self._share(*(x[:k] for x in found), k) if scope == "rules" else found[0][:k] for found in lists]
+
+    def _share(self, rules: list[Hit], story: list[Hit], k: int) -> list[Hit]:
+        """The rules chat's: rules first, the story at most story_share of them."""
         cap = max(1, round(k * self.story_share))
         picked, spare = [], []
         for hit in sorted(rules + story, key=lambda h: h.score, reverse=True):
@@ -103,8 +115,7 @@ class Retriever:
         picked = picked[:k] + spare[:max(0, k - len(picked))]
         return sorted(picked, key=lambda h: h.score, reverse=True)
 
-    def _search(self, query: str, k: int, query_vec: np.ndarray, among: np.ndarray | None,
-                candidates: int) -> list[Hit]:
+    def _shortlist(self, query: str, query_vec: np.ndarray, among: np.ndarray | None, candidates: int) -> list[Hit]:
         dense = self.index.dense_top(query_vec, self.cfg.dense_k, among)
         keyword = self.index.keyword.top(self.expand(query) if self.expand else query, self.cfg.keyword_k, among)
 
@@ -117,12 +128,23 @@ class Retriever:
             hit.score += 1 / (RRF_K + rank)
         for hit in fused.values():
             hit.score *= weight(hit.passage)
-        shortlist = sorted(fused.values(), key=lambda h: h.score, reverse=True)[:candidates]
+        return sorted(fused.values(), key=lambda h: h.score, reverse=True)[:candidates]
 
-        if self.reranker is not None and shortlist:
-            scores = self.reranker.score(query, [h.passage.embed_text() for h in shortlist])
-            for hit, s in zip(shortlist, scores):
-                hit.rerank = float(s)
-                hit.score = float(s) * weight(hit.passage)
-            shortlist.sort(key=lambda h: h.score, reverse=True)
-        return shortlist[:k]
+    def _rerank(self, searches: list[tuple[str, list[Hit]]]) -> None:
+        """Each search's shortlist put in the reranker's order."""
+        if self.reranker is None:
+            return
+        pairs = [(q, h.passage.rerank_text()) for q, hits in searches for h in hits]
+        if not pairs:
+            return
+        if hasattr(self.reranker, "score_pairs"):
+            scores = self.reranker.score_pairs(pairs)
+        else:
+            scores = [s for q, hits in searches if hits
+                      for s in self.reranker.score(q, [h.passage.rerank_text() for h in hits])]
+        scores = iter(scores)
+        for _q, hits in searches:
+            for hit in hits:
+                hit.rerank = float(next(scores))
+                hit.score = hit.rerank * weight(hit.passage)
+            hits.sort(key=lambda h: h.score, reverse=True)

@@ -234,6 +234,66 @@ def test_a_correction_that_is_another_lines_words_is_turned_away():
     assert not borrowed("I nod", "هي نضض", window)                     # rewritten whole, but no one else's
 
 
+def test_a_correction_longer_than_its_audio_is_turned_away(tmp_path, monkeypatch, capsys):
+    """One session's 3 words came back as 6,274 for 26 seconds of talk."""
+    from craig_transcriber.cli.update import rewrite_overlong
+    from craig_transcriber.transcription.outputs import needs_rewriting
+    from craig_transcriber.transcription.pipeline import load_done
+    out = transcript(tmp_path)
+    long = "وبعدين " * 300
+    run(tmp_path, monkeypatch, Gemini([[{"id": 1, "text": long}], []]))
+    assert "1 turned away (more words than its audio could hold)" in capsys.readouterr().out
+    assert load_json(out / "corrections.json", {}) == {} and long.strip() not in (out / "transcript.txt").read_text(encoding="utf-8")
+
+    # one let in before this was checked: the transcript has it until it's written again, with no AI
+    save_json(out / "corrections.json", {"1:1": {"text": long, "was": "انا هعمل الريجيت شيك"}})
+    data = json.loads((out / "transcript.json").read_text(encoding="utf-8"))
+    next(s for s in data["segments"] if s["chunk_id"] == 1 and s["track_index"] == 1)["text"] = long
+    (out / "transcript.json").write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+    segments = list(load_done(out / "segments.jsonl").values())
+    assert needs_rewriting(segments, out) == 1 and rewrite_overlong(out, dry_run=True) == 1
+    assert rewrite_overlong(out, dry_run=False) == 1 and rewrite_overlong(out, dry_run=False) == 0
+    assert "الريجيت" in (out / "transcript.txt").read_text(encoding="utf-8")
+    # people do say a thing over and over: that alone isn't a reason
+    from craig_transcriber.transcription.outputs import turned_away
+    assert turned_away({"text": "يا رب يا رب يا رب يا رب يا رب", "was": "يا رب"}, Segment("Kael", 0.0, 4.0, "يا رب")) == ""
+
+
+def test_a_clip_that_comes_in_later_is_corrected_with_the_lines_around_it(tmp_path, monkeypatch, capsys):
+    out = transcript(tmp_path)
+    run(tmp_path, monkeypatch, Gemini([[{"id": 1, "text": "انا هعمل religion check"}], []]))
+    progress = load_json(out / "llm_progress.json", {})
+    # corrected before the lines were kept track of: marked as they are when more come in
+    save_json(out / "llm_progress.json", {k: v for k, v in progress.items() if k != "lines"})
+    assert correct.windows_left(out) == 0
+    correct.mark_windows(out)
+    late = Segment("Kael", 16.0, 19.0, "نروح للقلعه بكره الصبح بدري", "ar", 1, 77)
+    with (out / "segments.jsonl").open("a", encoding="utf-8") as fh:
+        fh.write(json.dumps(asdict(late), ensure_ascii=False) + "\n")
+    assert correct.windows_left(out) == 1
+    gemini = Gemini([[{"id": n, "text": "نروح القلعة بكرة"} for n in (1, 2, 3)]])
+    run(tmp_path, monkeypatch, gemini)
+    assert len(gemini.sent) == 1 and "1 new lines" in capsys.readouterr().out
+    fixes = load_json(out / "corrections.json", {})
+    assert fixes["1:1"]["text"] == "انا هعمل religion check"            # sent for what the talk is about, not changed
+    assert [k for k, v in fixes.items() if v["text"] == "نروح القلعة بكرة"] == ["1:77"]
+    assert correct.windows_left(out) == 0
+
+
+def test_the_model_that_really_answered_is_kept_and_said(tmp_path, monkeypatch, capsys):
+    from craig_transcriber.llm.gemini import swapped
+    assert swapped("gemini-2.5-flash", "gemini-3.5-flash-lite") and not swapped("gemini-3.8-flash", "gemini-3.8-flash-001")
+    assert not swapped("gemini-flash-latest", "gemini-3.8-flash") and not swapped("gemini-3.8-flash", "")
+    out = transcript(tmp_path)
+    gemini = Gemini([[], []])
+    plain = gemini.generate_content
+    gemini.generate_content = lambda **k: SimpleNamespace(**vars(plain(**k)), model_version="gemini-3.5-flash-lite")
+    run(tmp_path, monkeypatch, gemini, "--model", "gemini-2.5-flash")
+    said = capsys.readouterr().out
+    assert said.count("gemini-3.5-flash-lite answered, not gemini-2.5-flash") == 1          # once, not every window
+    assert load_json(out / "llm_progress.json", {})["answered"] == {"0": "gemini-3.5-flash-lite", "1": "gemini-3.5-flash-lite"}
+
+
 class Refused(Exception):
     code = 400
 

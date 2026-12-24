@@ -24,10 +24,10 @@ scribe update                # do it
 ```
 It runs every step below in order, and each does only what's new:
 
-1. **Transcribe** each Craig zip in `data\recordings\` that has no transcript yet (Part A).
-2. **Correct** each Craig session not fully corrected, with its zip (Part C).
+1. **Transcribe** each Craig zip in `data\recordings\` that has no transcript yet, and the clips an earlier run couldn't (Part A; up to 3 tries each, then it goes on without them).
+2. **Correct** each session not fully corrected, with its zip or phone recording (Part C). A correction far too long for the time its line took is put back to the speech model's words first.
 3. **Find the rules, the NPCs, the places, the items and the links between them** in the sessions not read yet (D.12, D.13).
-4. **Write the recap** ("Previously on…", on Home) of each session without one (D.9).
+4. **Write the recap** ("Previously on…", on Home) of each session without one, or whose lines changed since; one the DM edited is left alone (D.9).
 5. **Read the characters' stories** not read yet, or whose sheet changed (D.9).
 6. **Read the class and level** of each character who has none yet, from their sheet (D.9). Once each: after that, levels go up on the site.
 7. **Index** it all, so both chats find it (D.2).
@@ -168,7 +168,9 @@ Folders made before the "whole sentences" change used the older 0.45 s setting. 
 | `--min-peak-db` | `-40` | Skips near-silent chunks (mic hiss) that the model turns into invented sentences. Use `-35` if you still see junk such as "web development"; use `-45` if a quiet player loses real lines. |
 | `--min-gap` | `1.5` | Pause length (seconds) that splits a player's speech. Higher gives longer lines. |
 | `--batch-seconds` | `120` | Lower it (e.g. `60`) if you get out-of-memory errors or the run is very slow. |
-| `--batch-size` | `16` | Max chunks per GPU batch. |
+| `--batch-size` | `32` | Max chunks per GPU batch (`--batch-seconds` limits it too). It was 16: go back to `--batch-size 16` if a run is slower or runs out of memory. |
+| `--names`, `--names 50` | off | Gives the speech model the campaign's names (30, or as many as you say) from the glossary to listen for. An experiment: try it on ten minutes first (A.4), with and without, in two folders, since a model told a name can also hear it where nobody said it. |
+| `--hotwords FILE` | off | The same with your own list, one name per line. |
 | `--beams` | `1` | Beam search. Tested with `4` on 5 minutes checked against the audio: no real gain (12 lines better, 11 worse) and 2 more invented lines, at 2–3× the time. Leave at `1`. |
 | `--start` | none | Start N seconds into the recording, for testing a window (see A.4). |
 | `--min-speech-ratio` | `0.25` | Clips up to 6 s where a speech detector hears talking in less than 25% of the clip are skipped (laughs, breaths, lip smacks the model writes sentences for). `0` turns it off; `0.35` is stricter but may cut real one-word replies. |
@@ -274,7 +276,7 @@ The "who spoke when" result is saved. To redo it, for example with a different `
 # Speakers and names only, no transcription (about 1 minute)
 scribe phone "data\recordings\session.m4a" -o data\experiments\phone --num-speakers 5 --dry-run
 
-# First 5 minutes, fully transcribed
+# First 5 minutes, fully transcribed (a full run into the same folder starts over: the trial is set aside)
 scribe phone "data\recordings\session.m4a" -o data\experiments\phone5 --num-speakers 5 --limit 300
 ```
 
@@ -331,6 +333,7 @@ scribe correct -o data\transcripts\phone-session --audio "data\recordings\sessio
 ```
 
 - **One call per 30 minutes of session.** A 6-hour session needs 12 calls; the free tier gives about 20 per key per day. Played one after another, a Craig window's lines make about 34 minutes of audio.
+- **The lines around it.** Each window is sent with the last lines before it and the first after, to read, not to correct. When Google answers with another model than the one asked, the run says so.
 - **Progress is saved after every call.** If the daily limit is reached, run the same command the next day and it continues. When Google is busy ("503 UNAVAILABLE", "high demand"), the window is tried again after 30 seconds and again after 90; if it's still busy, the run moves on and the next run of the same command (or `scribe update`) does that window. A session isn't read for NPCs, places, items, links or its recap until its every window is corrected.
 - **Try one call first:** add `--max-calls 1`. To see the plan without spending calls: `--dry-run` (it changes no file, with `--redo` too).
 - **`--redo`** corrects it all again into a new set beside the old one (`corrections.json.redo`, `llm_progress.json.redo`); the transcript keeps the old corrections until every window of the redo is done, then the new set takes their place. Stopped early (out of calls), the next run of the same command, without `--redo`, carries the redo on.
@@ -356,7 +359,7 @@ scribe correct -o data\transcripts\phone-session --audio "data\recordings\sessio
 |---|---|---|
 | `--glossary` | `config\glossary.txt` | Your names and terms. |
 | `--window-min` | `30` | Minutes of session per call. Larger means fewer calls, but Gemini may skim. |
-| `--model` | `gemini-2.5-flash` | Which Gemini model. `--list-models` shows what your key can use. |
+| `--model` | `gemini-3.8-flash` | Which Gemini model. `--list-models` shows what your key can use. |
 | `--daily-limit` | `20` | Calls per key per day; the command stops before Google does. |
 | `--max-calls` | none | Stop after N calls in this run. |
 | Without `--audio` | | Text-only mode: Gemini only fixes obvious things (glossary names, English spelled in Arabic letters). Much weaker; use the audio. |
@@ -378,8 +381,8 @@ The page is named after your party, set under `[party]` in `config\rag.toml` (`n
 ### D.1 How an answer is made
 1. **Router.** A small classifier decides whether the question needs **one search** ("What does Ritual Adept do?") or **several** ("Compare what the cult and the guardians want"). It is trained on the examples in `config\router_examples.jsonl`.
 2. **Search.** Each search combines meaning (the `bge-m3` embedding model, which matches English and Arabic to each other) with exact words (BM25, for names like "Arnok").
-3. **Rerank.** A local cross-encoder (`bge-reranker-v2-m3`) reads the question with each candidate passage and keeps the most relevant.
-4. **Multi-step only.** The LLM splits the question into sub-questions, each is searched, and if something is still missing it runs one more round of searches.
+3. **Rerank.** A local cross-encoder (`bge-reranker-v2-m3`) reads the question with each candidate passage, whole, and keeps the most relevant.
+4. **Multi-step only.** The LLM splits the question into sub-questions while the question itself is searched, the sub-questions are searched together, and if something is still missing it runs one more round of searches.
 5. **Answer.** The LLM (Gemini, or a local Ollama model) writes the answer from the passages only, citing them as `[1]`, `[2]`.
 
 ### D.2 First run
@@ -423,12 +426,12 @@ A file already in the Library has **What is it?** too, to move it where it belon
 - **Resetting a session.** **Reset** on its card (press twice; for those with **Reset sessions**, the DM and editors; the first press says about how many AI calls it takes) does the same delete, then has the AI read that session again from the start, one reading after another: its NPCs, places, items, links, days, rulings and recap. A bar at the top of the Sessions page says which reading it's on, and the page redraws when it's done. A count of days set by hand stays, and what was settled from its notes comes back as waiting for the DM to settle again. Reset and **Delete what was found** wait their turn: while a reading, a recap or a notes comparison is going they say so and take nothing off.
 - **Read from older lines.** When a transcript is corrected (or a session's notes change) after it was read, its card says which readings came from what it said before (the NPCs, the days, the recap...), and **Read those again** reads just those (for those with **Reset sessions**); nothing else is taken off. A recap the DM corrected by hand isn't written over: its card on the Recaps page offers **Write it again**, as it does when a recording moves to another session.
 - **A line that's wrong.** In **Read the transcript**, **Suggest a correction** beside a line sends what was really said to the DM. Whoever has **Approve corrections to the transcripts** (the DM) sees it under the line, with **Approve** and **Decline**, and the card says how many wait. An approved line is written into the transcript and its `corrections.players.json`, so it stays when the transcript is corrected again. The reader also opens where you stopped reading that session last time, with **From the start**.
-- **Counting the days.** **Count the days in N sessions** at the top of the Sessions page has the AI find each place the story's day ends: the party makes camp or goes to bed, the DM ends the day or gives the long rest, or the story skips ahead ("three days later"). One night is one day, however many lines tell of it (camp, long rest, dawn, breakfast). Each session's **Days** row shows how many days it covers and which of the story's; **Count again** recounts that session alone, and **Set by hand** overrides the AI's count. Under **N new days**, **Not a day-end** takes one wrong moment off (it stays off through **Count again**; **It is one** puts it back). A moment read only from the notes, or from a stretch where nobody is named the DM, is marked: its words couldn't be held to the DM's.
+- **Counting the days.** **Count the days in N sessions** at the top of the Sessions page has the AI find each place the story's day ends: the party makes camp or goes to bed, the DM ends the day or gives the long rest, or the story skips ahead ("three days later"). One night is one day, however many lines tell of it (camp, long rest, dawn, breakfast). Each session's **Days** row shows how many days it covers and which of the story's; **Count again** recounts that session alone, and **Set by hand** overrides the AI's count. Under **N new days**, **Not a day-end** takes one wrong moment off (it stays off through **Count again**; **It is one** puts it back). A moment read only from the notes, or from a stretch where nobody is named the DM, is marked: its words couldn't be held to the DM's. Sessions with no recording and no notes can't be counted, so the story is on **at least** a day until someone says: open **Days are missing** at the top and type how many days passed in each gap (0 if it was still the same day). A recording with a session number but no date is counted by its number.
 - Under each answer, **… searches** (or **One search**) opens how it searched: one-step or multi-step, the router's probability, and the searches it ran. The answer itself comes first.
 - **Sources** (the right panel): the passages the answer used, numbered like the citations. Click a `[2]` in the answer, or **… sources** under it, to open them at that passage. **Show context** loads the passages just before and after it. **Show all** opens a passage, with its scores: the reranker's relevance (`rel`), the meaning similarity (`sim`) and the keyword score (`kw`).
 - Conversations are kept in your browser, each sign-in's apart: on a shared computer the next player doesn't see yours. Leaving a page with something typed and not saved asks first (**Stay** or **Leave it**), and a page that redraws itself leaves a box being typed in as it is.
 - A chat kept to files that are all gone since (deleted or renamed) stops and asks: **Pick other files**, or **Search everything**.
-- A follow-up like "and what about him?" is searched together with your previous question.
+- A follow-up like "and what about him?" or "طب وليه؟" is searched together with the question it leans on, even two questions back. One that stands alone ("What does Kael think of him?" names Kael) is searched as it is.
 - The server's line (**● Ready**, in the menu at the top right; the dot beside your name shows the same) opens, when clicked, to show the models, the index size, and how many Gemini calls are left today.
 
 ### D.4 From the terminal
@@ -441,7 +444,10 @@ scribe rag search "celestial shards"    # retrieval only, no LLM call: check wha
 scribe rag classify "Who has dark vision in the party?"
 scribe rag router-eval                  # router accuracy on its examples
 scribe rag ingest --rebuild             # re-embed everything
+python scripts\search_accuracy.py       # how often the search finds the right passage (no LLM call)
 ```
+
+`search_accuracy.py` asks the 48 questions in `config\search_questions.jsonl`, half of them in Arabic, each with where its answer is. `--misses` shows what it got wrong, `--transcripts` searches the recordings alone (harder), and `--save before.json`, then `--against before.json` after a change, says which questions got better or worse. Add a question the chat got wrong: one line, with the session's folder and the time of the answer.
 
 ### D.5 Which LLM answers
 Set in `config\rag.toml` under `[llm]`. Providers are tried in order:
@@ -470,7 +476,11 @@ All in `config\rag.toml`:
 | `[embedding] model` | `BAAI/bge-m3` | Any Hugging Face embedding model. Set `pooling` to match it (`cls` for bge, `mean` for e5, `last` for Qwen3-Embedding), and the prefixes for models that want them (`query: ` / `passage: ` for e5). Changing it rebuilds the index. |
 | `[reranker] model` | `BAAI/bge-reranker-v2-m3` | Any cross-encoder. `enabled = false`, or `scribe serve --no-rerank`, to compare answers without it. |
 | `[retrieval] final_k` | `6` | Passages an answer is written from (one-step). |
+| `[reranker] max_length` | `1024` | How much of a passage it reads, in tokens. At 512 the end of most Arabic passages was cut off. |
 | `[chunking] chunk_words` | `220` | Passage size. Changing it rebuilds the index. |
+| `[chunking] transcript_overlap_lines` | `0` | Lines each transcript passage repeats from the one before. 1 and 2 were measured and found no more. Changing it embeds the transcripts again, not the books. |
+
+Numbering a session renames it everywhere at once; the next `scribe rag ingest` (or **Re-index**, or `scribe update`) also embeds it under its new name.
 
 `scribe rag search "..."` is the quickest way to see how a change affects what is found.
 
@@ -621,7 +631,7 @@ scribe users list
 ```
 Each asks for a password (8 characters or more), stored only as a hash in `config\users.toml` (not committed). `scribe users passwd NAME` sets a new one and signs that person out everywhere; `scribe users role NAME admin|dm|editor|member` gives someone another role (so does the Privileges page, below); `scribe users remove NAME` takes a login away. Admins can also remove people on the site: **People** (in the menu at the top right, next to **Sign out**) lists who can sign in, with a **Remove** button (click twice) that signs that person out at once. A running server picks up changes at once.
 
-**Privileges.** What each role may do is set on the **Privileges** page (next to **People**, admins only), the way a Discord server sets its roles. Pick a role on the left: it shows who has it, with **Make someone a …** to give it to someone, and a switch for each privilege: review suggestions, write about any character, replace any character's sheet, delete lore notes and places, manage the NPCs, mark the bosses, find the places in the sessions, find the items in the sessions, manage the links, edit the travel times, edit the maps, level up the party, edit the recaps, add comics, number the sessions, change the rules, change the glossary, manage the Library, change anyone's picture and voice, hear answers read aloud, see the guild's plans, run them, give the players tasks (D.16), ask beyond the daily share of questions (below), and settle the session notes (D.17). A switch counts from that person's next click; nobody signs in again. **Back to the defaults** undoes a role's changes. The switches are kept in `config\privileges.json`, beside `users.toml`, as each role's changes from its defaults, so a privilege added later starts as its defaults say.
+**Privileges.** What each role may do is set on the **Privileges** page (next to **People**, admins only), the way a Discord server sets its roles. Pick a role on the left: it shows who has it, with **Make someone a …** to give it to someone, and a switch for each privilege: review suggestions, write about any character, replace any character's sheet, delete lore notes and places, manage the NPCs, mark the bosses, find the places in the sessions, find the items in the sessions, manage the links, edit the travel times, edit the maps, level up the party, edit the recaps, add comics, number the sessions, change the rules, change the glossary, manage the Library, change anyone's picture and voice, hear answers read aloud, see the guild's plans, run them, give the players tasks (D.16), ask beyond the daily share of questions (below), see who's on the site (below), and settle the session notes (D.17). A switch counts from that person's next click; nobody signs in again. **Back to the defaults** undoes a role's changes. The switches are kept in `config\privileges.json`, beside `users.toml`, as each role's changes from its defaults, so a privilege added later starts as its defaults say.
 
 - **Admin** may do everything, always, and alone sees People and Privileges. Their switches stay on, and nobody can change their own role, so there is always an admin.
 - **DM**, until you change it: reviews suggestions, writes about any character, replaces anyone's sheet, manages the NPCs, marks the bosses, finds the places and the items in the sessions, manages the links, edits the travel times and the maps (and draws the roads on them), levels up the party, edits the recaps, adds comics, numbers the sessions, changes the rules and the glossary, changes anyone's picture and voice, gives the players tasks (D.16), asks beyond the daily share of questions, settles the session notes (D.17), and hears answers read aloud. The guild's plans are hidden from them.
@@ -629,6 +639,8 @@ Each asks for a password (8 characters or more), stored only as a hash in `confi
 - **Member**: reads, asks and suggests, writes about their own character, uploads a new copy of their own sheet, hears answers read aloud (with a key of their own), and sees the guild's plans.
 
 If someone can't sign in: the name ignores capitals, but the password must match exactly. Phones don't capitalise the first letter in a password box, so `Moon2525` typed as `moon2525` fails. Eight wrong tries lock that name for 15 minutes on that device's address only, so a stranger guessing someone's password locks out only themselves; 60 wrong tries from anywhere lock the name everywhere (restarting `scribe serve` clears it). When in doubt, `scribe users passwd NAME` sets a fresh one.
+
+**Who's on the site now.** The green number on the person icon at the top right is how many others have the site open. Open that menu for the list: a full dot is someone using it now (the page is in front, and they touched it in the last two minutes), a ring is someone who only has it open. **People** has the same with more: their character, a phone or a computer, since when, and when everyone else was **Last here**. It keeps itself up to date. You see which part of the site they're on (NPCs, Chat, Plans), never which plan, or what they ask. Closing the page counts at once; a phone that goes to sleep drops off after about a minute and a half. Only people who signed in are known: someone looking at the sign-in page isn't shown. Admins see it; **See who's on the site** on Privileges gives it to another role, and one that can't see the guild's plans isn't told when someone is on them. When each person was last here is kept in `data\presence.json`; nothing else is.
 
 **A lost phone, or a shared computer left signed in.** **Sign out my other devices**, in the menu at the top right, signs you out everywhere but where you are. Admins have **Sign out everywhere** on each person on **People** (click twice), and `scribe users signout NAME` does the same from a terminal. The password stays as it was, so they just sign in again on their own devices.
 

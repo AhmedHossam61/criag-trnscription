@@ -129,6 +129,22 @@ def started(folder: Path, info: dict) -> tuple:
     return session_date(info), start if "T" in start else session_time(info), folder.name
 
 
+def in_order(sessions: list[dict]) -> list[dict]:
+    """
+    Sessions ({order: started(), number, date}) in the order they were played. One with a number and no
+    day (imported from text) goes by its number: before the dated recordings of that session (_part calls
+    it the earlier part), or before the next session. By its day alone it would come before every other.
+    """
+    lost = [s for s in sessions if s.get("number") and not s.get("date")]
+    out = sorted((s for s in sessions if s not in lost), key=lambda s: s["order"])
+    for s in sorted(lost, key=lambda s: (s["number"], s["order"])):
+        n = s["number"]
+        at = next((i for i, r in enumerate(out) if r.get("number") and (r["number"] > n or (r["number"] == n and r.get("date")))),
+                  len(out))
+        out.insert(at, s)
+    return out
+
+
 def _part(folder: Path, info: dict) -> int | None:
     """Which part of its session this recording is (1, 2, ...), when the session has more than one."""
     try:

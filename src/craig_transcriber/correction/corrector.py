@@ -164,9 +164,12 @@ def decode_span(path: Path, seek_s: float, length_s: float, dest: Path) -> Path:
 
 
 def ask_gemini(client, model: str, system: str, prompt: str, audio: Path | None,
-               clips: list[tuple[str, bytes]] | None = None) -> list[dict]:
-    """`clips`: each line's text, then its own audio, after the prompt (a Craig window)."""
+               clips: list[tuple[str, bytes]] | None = None) -> tuple[list[dict], str]:
+    """The lines to change, and the model that really answered (Google gives a retired model's calls to another).
+    `clips`: each line's text, then its own audio, after the prompt (a Craig window)."""
     from google.genai import types
+
+    from ..llm.gemini import answered_by
 
     contents: list = []
     if audio is not None:
@@ -215,7 +218,7 @@ def ask_gemini(client, model: str, system: str, prompt: str, audio: Path | None,
     fixes = json.loads(response.text)
     if not isinstance(fixes, list):
         raise RuntimeError("response is not a JSON array")
-    return fixes
+    return [f for f in fixes if isinstance(f, dict)], answered_by(response)
 
 
 def speaker_names(outdir: Path) -> dict[str, str]:

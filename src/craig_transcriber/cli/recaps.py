@@ -52,7 +52,7 @@ def cmd_write(args) -> None:
     from ..rag.rules import transcript_lines
     config, party, lore = _setup(args)
     sessions = party.sessions()
-    plan = plan_recaps(lore.recaps, sessions, only=args.session or None, redo=args.redo)
+    plan = plan_recaps(lore.recaps, sessions, only=args.session or None, redo=args.redo, changed=True)
     if not plan:
         print("Every session has its recap. --redo writes them again.")
         return
@@ -92,7 +92,7 @@ def main(argv: list[str] | None = None) -> None:
                         help="settings file (default config/rag.toml)")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("list", help="every session's recap").set_defaults(func=cmd_list)
-    p = sub.add_parser("write", help="write the recaps still missing (LLM)")
+    p = sub.add_parser("write", help="write the recaps still missing, or whose session's lines changed (LLM)")
     p.add_argument("--session", action="append", metavar="ID", help="only the session of this recording (repeatable)")
     p.add_argument("--redo", action="store_true", help="write them again, even those edited on the site")
     p.add_argument("--dry-run", action="store_true", help="say what it would do, without calling the LLM")

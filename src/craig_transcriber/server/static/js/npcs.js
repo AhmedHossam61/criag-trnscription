@@ -46,8 +46,9 @@ const byDetail = (a, b) => (b.detail || 0) - (a.detail || 0) || (b.described || 
 const detailBadge = (x) => (x.detail >= DETAILED ? el("span", { class: "detail-badge", title: "The DM has described this in detail", text: "Described in detail" }) : null);
 
 // When a moment was: its time in the transcript, or the session's notes (they have no time).
-const momentWhen = (m) => m.clock || "notes";
-const momentSource = (m) => `${m.session_title}, ${m.clock || "the notes"}`;
+// "unsure": nothing in the AI's answer pointed to a line, so all that's known is the part of the session it's in.
+const momentWhen = (m) => (m.unsure ? "after " : "") + (m.clock || "notes");
+const momentSource = (m) => `${m.session_title}, ${m.unsure ? "after " : ""}${m.clock || "the notes"}`;
 function momentLink(m, title, npc = null) {
   return m.notes
     ? el("a", { class: "link-btn", href: `#sessions/${encodeURIComponent(m.session)}`, title: m.notes }, "Read the notes")
@@ -263,7 +264,8 @@ function npcFindBox(data) {
   box.append(el("div", { class: "extract-line" }, el("span", { class: "dot" + (unread ? "" : " ok") }),
     unread ? `${plural(unread, "session")} not read for NPCs yet.` : "Every session has been read for NPCs."));
   if (x.error) box.append(el("p", { class: "note error", text: x.error }));
-  else if (x.finished) box.append(el("p", { class: "note", text: `The last run finished at ${x.finished} and found ${plural(x.new || 0, "new NPC")}.` }));
+  if (x.missed) box.append(el("p", { class: "note", text: x.missed }));
+  else if (!x.error && x.finished) box.append(el("p", { class: "note", text: `The last run finished at ${x.finished} and found ${plural(x.new || 0, "new NPC")}.` }));
   if (unread) {
     const start = el("button", { class: "btn btn-primary", type: "button" }, "Find the NPCs in them");
     start.addEventListener("click", () => confirmNpcFind(start));

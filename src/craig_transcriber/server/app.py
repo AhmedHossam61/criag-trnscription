@@ -36,6 +36,8 @@ them), and the helpers that need no app in shared.py.
     GET    /api/tasks             the tasks given to you, and (Give tasks) all of them;  POST gives one {title, text, link, due, to}
     PUT    /api/tasks/{id}        changes it;  DELETE puts it aside;  POST .../email emails who hasn't done it again
     PUT    /api/tasks/{id}/done   {done, reply}: yours, done (with what you found) or not
+    POST   /api/here              {tab, page, hidden, idle}: a page of yours is open;  POST /api/here/left {tab}: closed
+    GET    /api/here              who has the site open now, and when each of the others was last here (See who's on the site)
     GET    /api/privileges        what each role may do, and who has which role (admins)
     PUT    /api/privileges        {"role", "privilege", "on"};  POST /api/privileges/{role}/reset: its defaults
     GET    /api/party            the characters in config/party.toml
@@ -153,6 +155,7 @@ from .backup import Backups
 from .comics import load_comics
 from .images import prune_weekly, sized
 from .mailer import Mailer
+from .presence import Presence
 from .privileges import Privileges
 from .shared import (COOKIE, MEDIA_TYPES, OPEN_PATHS, SAFETY_HEADERS, STATIC, VersionedStatic, assets_version,
                      find_emblem, safe_name)
@@ -258,6 +261,7 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None, mai
     privileges = Privileges((users_file.parent if users_file else config.root / "config") / "privileges.json")
     sound = Sound(config.root / "data" / "sound.json")
     usage = Usage(config.root / "data" / "usage.json")         # each player's questions today
+    presence = Presence(config.root / "data" / "presence.json")   # who's on the site now
     backup_dir = config.path(config.server.backups)
     backups = Backups(config.root, backup_dir, config.server.backups_kept, config.server.backup_hour) if backup_dir else None
 
@@ -479,7 +483,7 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None, mai
                 can=can, config=config, dm_art=dm_art, dm_file=dm_file, docs_dir=docs_dir, emblem=emblem,
                 emblem_url=emblem_url, engine=engine, icon_version=icon_version, image_cache=image_cache, lore=lore,
                 mailer=mailer, may_change_art=may_change_art, may_replace_sheet=may_replace_sheet,
-                may_write_about=may_write_about, party=party, privileges=privileges, require=require,
+                may_write_about=may_write_about, party=party, presence=presence, privileges=privileges, require=require,
                 require_admin=require_admin, reviewer=reviewer, send_image=send_image, signed_in=signed_in, sound=sound,
                 state=state, usage=usage, voice_maker=voice_maker, welcome=welcome, who=who, with_lore=with_lore)
     install_parts(app, site)        # each adds its routes (api/__init__.py: in which order)

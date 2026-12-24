@@ -9,14 +9,16 @@ Usage:
 
 The steps, in order, each doing only what's new:
 
-    transcribe  each Craig zip in data/recordings with no transcript yet   (scribe craig)
-    correct     each Craig session not fully corrected, with its zip     (scribe correct)
+    transcribe  each Craig zip in data/recordings with no transcript yet,
+                and the clips an earlier run failed on                   (scribe craig)
+    correct     each session not fully corrected, with its recording     (scribe correct)
     rules       the rules in the sessions not read yet                    (scribe rules extract)
     npcs        the NPCs in them                                          (scribe npcs find)
     places      the places in them                                        (scribe places find)
     items       the items in them                                         (scribe items find)
     links       the links between the party, NPCs, places and items       (scribe links find)
-    recaps      a "Previously on..." for each session without one         (scribe recaps write)
+    recaps      a "Previously on..." for each session without one, or
+                whose lines changed since (not one corrected by hand)    (scribe recaps write)
     stories     the characters' stories not read yet, or changed          (scribe stories read)
     levels      the class and level of a character without one yet       (scribe levels read)
     index       new or changed files and all of the above, for the chats  (scribe rag ingest)
@@ -24,8 +26,10 @@ The steps, in order, each doing only what's new:
 Run it again any time: what's done is skipped. When the daily Gemini quota runs
 out, a step stops and the next run carries on where it stopped. A session whose
 correction isn't finished isn't read for rules, NPCs or places yet: read before
-its names are fixed, it would have to be read again. A phone recording needs
-`scribe phone` first (it asks how many speakers); `scribe update` then does the rest.
+its names are fixed, it would have to be read again. The same goes for one with
+clips that failed to transcribe: they're tried again each run, and given up after
+three. A phone recording needs `scribe phone` first (it asks how many speakers);
+`scribe update` then does the rest.
 """
 
 from __future__ import annotations
@@ -90,16 +94,64 @@ def run(main, argv: list[str]) -> bool:
     return True
 
 
+def phone_audio(outdir: Path, recordings: Path) -> Path | None:
+    """The recording a phone transcript was made from: where scribe phone read it, or in data/recordings."""
+    from ..correction.corrector import load_json
+    from ..transcription.phone import AUDIO_FILE
+    info = load_json(outdir / "recording.json", {})
+    size = str(info.get("Size bytes", ""))
+    where = load_json(outdir / AUDIO_FILE, {}).get("path")
+    for path in ([Path(where)] if where else []) + ([recordings / info["Source"]] if info.get("Source") else []):
+        if path.is_file() and (not size or str(path.stat().st_size) == size):
+            return path
+    return None
+
+
+def min_gap_of(outdir: Path) -> list[str]:
+    """The --min-gap a folder was transcribed with: scribe craig goes on with that one only."""
+    from ..correction.corrector import load_json
+    from ..transcription.pipeline import LEGACY_MIN_GAP_S
+    return ["--min-gap", str(load_json(outdir / "recording.json", {}).get("Min gap s", f"{LEGACY_MIN_GAP_S:g}"))]
+
+
+def rewrite_overlong(outdir: Path, dry_run: bool) -> int:
+    """The transcript written again when it carries corrections with more words than their audio could hold
+    (outputs.turned_away), from before they were checked: no AI. Returns how many lines."""
+    from ..correction.corrector import load_json, rewrite
+    from ..transcription.outputs import needs_rewriting
+    from ..transcription.pipeline import load_done
+    segments = list(load_done(outdir / "segments.jsonl").values())
+    lines = needs_rewriting(segments, outdir)
+    if lines and not dry_run:
+        rewrite(outdir, segments, load_json(outdir / "recording.json", {}))
+    return lines
+
+
+def reading_calls(config, session_id: str) -> int:
+    """The LLM calls reading one session again takes: its rules, NPCs, places, items and links."""
+    from ..rag.lore import Lore, plan_item_search, plan_link_search, plan_npc_search, plan_place_search
+    from ..rag.party import Party
+    from ..rag.rules import Rules, plan_extraction
+    party = Party(config)
+    lore = Lore(config, party)
+    plans = [plan(lore, [session_id], True) for plan in (plan_npc_search, plan_place_search, plan_item_search, plan_link_search)]
+    return sum(len(p["todo"]) for plan in [*plans, plan_extraction(Rules(config, party), [session_id], True)] for p in plan)
+
+
 def still_to_do(config, steps: list[str], craig: list[tuple[Path, Path]]) -> list[str]:
     """What a next run would still do: corrections and LLM calls a quota (or an error) cut short."""
     from ..rag.lore import Lore, plan_item_search, plan_link_search, plan_npc_search, plan_place_search
     from ..rag.party import Party
     from ..rag.rules import Rules, plan_extraction
+    from ..transcription.pipeline import failed_clips
     from .correct import windows_left
-    calls = lambda plan: sum(len(p["batches"]) - p["start"] for p in plan)   # noqa: E731
+    calls = lambda plan: sum(len(p["todo"]) for p in plan)   # noqa: E731
     party = Party(config)
     lore = Lore(config, party)
     left = []
+    if "transcribe" in steps:
+        left += [f"{n} clip{'s' if n > 1 else ''} of {d.name} that failed to transcribe" for d, _ in craig
+                 if (n := len(failed_clips(d)))]
     if "correct" in steps:
         left += [f"correcting {d.name} ({n} window{'s' if n > 1 else ''})" for d, _ in craig if (n := windows_left(d))]
     for step, what, count in (("rules", "rules", lambda: calls(plan_extraction(Rules(config, party)))),
@@ -147,6 +199,8 @@ def update(args) -> int:
     from . import recaps as recaps_cli
     from . import rules as rules_cli
     from . import stories as stories_cli
+    from ..transcription.phone import limit_of
+    from ..transcription.pipeline import failed_clips
 
     config = load_config(args.config)
     skip = {s for x in args.skip or [] for s in x.split(",") if s}
@@ -174,11 +228,18 @@ def update(args) -> int:
 
     def craig_sessions() -> list[tuple[Path, Path]]:
         """The transcribed Craig sessions with their zip, which can be corrected."""
-        return [(d, zips[d.name]) for d in (sorted(transcripts.iterdir()) if transcripts.is_dir() else [])
-                if (d / "segments.jsonl").is_file() and d.name in zips]
+        return [(d, zips[d.name]) for d in transcribed() if d.name in zips]
+
+    def transcribed() -> list[Path]:
+        return [d for d in (sorted(transcripts.iterdir()) if transcripts.is_dir() else []) if (d / "segments.jsonl").is_file()]
+
+    def phone_sessions() -> list[tuple[Path, Path | None]]:
+        """The transcribed phone recordings with their audio (None: not found), but for trials of the first minutes."""
+        return [(d, phone_audio(d, recordings)) for d in transcribed()
+                if (d / "diarization.json").is_file() and not limit_of(d)]
 
     trouble: list[str] = []
-    held: list[str] = []          # sessions still being corrected: not read for rules, NPCs or places yet
+    held: list[str] = []          # sessions still being transcribed or corrected: not read for rules, NPCs or places yet
     if args.dry_run:
         print("A dry run: nothing is transcribed, corrected or sent to a language model.")
     up = server_running(config)
@@ -187,8 +248,14 @@ def update(args) -> int:
         print(f"\n== {n}/{len(steps)}  {TITLES[step]} ==", flush=True)
 
         if step == "transcribe":
-            if not new:
+            again = [(d, z, len(failed_clips(d))) for d, z in craig_sessions() if failed_clips(d)]
+            on_phone = [(d, audio, len(failed_clips(d))) for d, audio in phone_sessions() if failed_clips(d)]
+            for d, audio, n_failed in on_phone:
+                print(f"{d.name}: {n_failed} clip(s) failed to transcribe. Run this to try them again:\n"
+                      f'  scribe phone "{audio or "THE RECORDING"}" -o "{d}"')
+            if not new and not again:
                 print(f"Nothing new: every Craig zip in {recordings} has its transcript.")
+                held += [d.name for d, _, _ in on_phone]
                 continue
             if up:
                 print("Note: scribe serve is running and shares the GPU, so transcribing is slower. "
@@ -203,14 +270,38 @@ def update(args) -> int:
                     print("\nTranscribing stopped, so nothing after it runs. Fix what it says, then run "
                           "scribe update again: it carries on where it stopped.", file=sys.stderr)
                     return 1
+            for d, z, n_failed in again:
+                print(f"{d.name}: {n_failed} clip(s) failed to transcribe in an earlier run: trying them again")
+                if not args.dry_run and not run(craig_cli.main, [str(z), "-o", str(d), *min_gap_of(d)]):
+                    trouble.append(f"transcribing the clips of {d.name} that failed")
+            if not args.dry_run:
+                missing = [d.name for d, _ in craig_sessions() if failed_clips(d)]
+                if missing:
+                    print(f"\nClips still failing: {', '.join(missing)}. Those sessions are read for rules, NPCs and "
+                          "places once every clip is in: run scribe update again. A clip that fails three times is given up.")
+                held += missing + [d.name for d, _, _ in on_phone]
             free_gpu()
 
         elif step == "correct":
+            for d in transcribed():
+                lines = rewrite_overlong(d, args.dry_run)
+                if not lines:
+                    continue
+                n_calls = reading_calls(config, d.name)
+                print(f"{d.name}: {lines} line(s) had a correction with more words than anyone could say in that time. "
+                      f"{'They go' if args.dry_run else 'They went'} back to the speech model's words, and the session "
+                      f"is read again below ({n_calls} LLM call(s){', not counted there yet' if args.dry_run else ''}).")
             todo = [(d, z) for d, z in craig_sessions() if correct_cli.windows_left(d)]
+            for d, audio in phone_sessions():
+                if correct_cli.windows_left(d) and audio:
+                    todo.append((d, audio))
+                elif correct_cli.windows_left(d):
+                    print(f"{d.name}: its recording isn't where it was, so it isn't corrected. To do it: "
+                          f'scribe correct -o "{d}" --audio THE_RECORDING')
             if args.dry_run and new and "transcribe" in steps:
                 print(f"After transcribing: {', '.join(rid for rid, _ in new)}.")
             if not todo:
-                print("Every Craig session transcribed so far is corrected.")
+                print("Every session transcribed so far is corrected.")
                 continue
             for d, z in todo:
                 print(f"{d.name}:")
@@ -220,9 +311,10 @@ def update(args) -> int:
                 print("Once corrected, a session already read for rules, NPCs or places is read again, so the "
                       "names are right (what was edited on the site is kept). The steps below don't count those calls yet.")
             if not args.dry_run:
-                held = [d.name for d, _ in todo if correct_cli.windows_left(d)]
-                if held:
-                    print(f"\nNot finished: {', '.join(held)}. Those sessions are read for rules, NPCs and places "
+                unfinished = [d.name for d, _ in todo if correct_cli.windows_left(d)]
+                held += [name for name in unfinished if name not in held]
+                if unfinished:
+                    print(f"\nNot finished: {', '.join(unfinished)}. Those sessions are read for rules, NPCs and places "
                           "once they are, so their names are right: run scribe update again (tomorrow, if the "
                           "daily limit stopped it).")
 
@@ -235,7 +327,7 @@ def update(args) -> int:
                 every = party.sessions() if step == "rules" else Lore(config, party).reading_sessions()
                 sessions = [s["id"] for s in every if s["id"] not in held]
                 if not sessions:
-                    print("Every session is still being corrected: nothing to read yet.")
+                    print("Every session is still being transcribed or corrected: nothing to read yet.")
                     continue
             only = [x for sid in sessions for x in ("--session", sid)]
             main, command = {"rules": (rules_cli.main, "extract"), "npcs": (npcs_cli.main, "find"),
@@ -244,13 +336,15 @@ def update(args) -> int:
             if not run(main, conf + [command, "--no-index", *only, *dry]):
                 trouble.append(TITLES[step].lower())
 
-        elif step == "recaps":     # a session still being corrected waits, like the finders
+        elif step == "recaps":     # a session still being corrected waits, like the finders: all its recordings
             only = []
             if held:
                 from ..rag.party import Party
-                only = [x for s in Party(config).sessions() if s["id"] not in held for x in ("--session", s["id"])]
+                from ..rag.recaps import story_sessions
+                only = [x for s in story_sessions(Party(config).sessions()) if not set(s["parts"]) & set(held)
+                        for x in ("--session", s["key"])]
                 if not only:
-                    print("Every session is still being corrected: nothing to recap yet.")
+                    print("Every session is still being transcribed or corrected: nothing to recap yet.")
                     continue
             if not run(recaps_cli.main, conf + ["write", *only, *dry]):
                 trouble.append("writing the recaps")
@@ -275,7 +369,7 @@ def update(args) -> int:
     if args.dry_run:
         print("Run scribe update without --dry-run to do it.")
         return 0
-    left = still_to_do(config, steps, craig_sessions())
+    left = still_to_do(config, steps, craig_sessions() + [(d, a) for d, a in phone_sessions() if a])
     if trouble:
         print(f"These had an error (see above): {'; '.join(trouble)}.")
     if left:

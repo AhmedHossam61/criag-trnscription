@@ -40,7 +40,7 @@ CHECK_LINES = {"en": "Hello there, the voice on this PC works.", "arz": "أهل�
 def language(text: str) -> str:
     """Egyptian Arabic if it has Arabic letters (English words in it are fine), else English.
     Unsaid, VoiceTut reads everything as Egyptian Arabic, English with that accent too."""
-    return "arz" if re.search(r"[\u0600-\u06ff]", text) else "en"
+    return "arz" if re.search(r"[\u0621-\u064a\u0671-\u06d3]", text) else "en"
 
 
 def joined(out: str, pieces: list, rate: int) -> None:

@@ -154,6 +154,7 @@ def install(app: FastAPI, site: Site) -> None:
         auth.save(list(users.values()))
         if getattr(site, "ideas", None):             # their AI plan ideas aren't the next same-named login's
             site.ideas.forget(gone.name)
+        site.presence.forget(gone.name)
         return {"removed": gone.name}
 
     @app.post("/api/users/{name}/sign-out")

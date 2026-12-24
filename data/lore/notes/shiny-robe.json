@@ -1,0 +1,26 @@
+{
+ "note": "shiny-robe",
+ "topic": "Item",
+ "title": "shiny robe",
+ "text": "A magic ivory-white mantle with delicate golden embroidery and faint gold threads that provides primordial resilience and healing properties.",
+ "aliases": [],
+ "kind": "wondrous item",
+ "got": "found",
+ "seen": [
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 18, part 1 (2026-11-21)",
+   "at": 21451.239,
+   "clock": "05:57:31",
+   "what": "Thalion wakes up wearing it on his shoulder after the trial.",
+   "quote": "shiny robe",
+   "looks": "ivory white with delicate golden embroidery along its edges, feels unusually warm, faint gold threads occasionally shimmer across its surface",
+   "detail": 3,
+   "holder": "Thalion",
+   "got": "found"
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-25"
+}

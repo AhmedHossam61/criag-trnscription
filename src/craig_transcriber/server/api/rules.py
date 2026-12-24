@@ -183,9 +183,9 @@ def install(app: FastAPI, site: Site) -> None:
         if rules.extraction.get("running"):
             raise HTTPException(409, "already finding rules in the sessions")
         plan = plan_extraction(rules, req.sessions or None, req.redo)
-        calls = sum(len(p["batches"]) - p["start"] for p in plan)
-        if not calls or req.dry_run:
-            return {"started": False, "sessions": len(plan) if calls else 0, "calls": calls}
+        calls = sum(len(p["todo"]) for p in plan)
+        if not plan or req.dry_run:
+            return {"started": False, "sessions": len(plan), "calls": calls}
         rules.extraction.clear()
         rules.extraction.update(running=True, sessions=len(plan), calls=calls, calls_done=0, found=0,
                                 session="", error=None, started=time.strftime("%H:%M"))

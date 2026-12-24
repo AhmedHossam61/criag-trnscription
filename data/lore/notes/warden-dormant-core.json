@@ -5,7 +5,20 @@
  "text": "A magical core that glows intensely, pulls Thalion toward a staircase in the otherworldly chamber, and reacts to the presence of the shard of Eternity.",
  "aliases": [],
  "kind": "wondrous item",
- "seen": [],
+ "seen": [
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 18, part 1 (2026-11-21)",
+   "at": 14124.644,
+   "clock": "03:55:24",
+   "what": "Thalion holds it, notices its intense glowing, and uses it to guide the party upward through the tower while feeling a pull toward the sanctuary.",
+   "quote": "the second thing that you can notice ااا there is glowing very intense glowing coming from your bag يا Thalion",
+   "looks": "glowing very intensely, oozing with magic power",
+   "detail": 2,
+   "holder": "Thalion",
+   "got": "found"
+  }
+ ],
  "found": true,
  "by": "",
  "added": "2026-12-04",

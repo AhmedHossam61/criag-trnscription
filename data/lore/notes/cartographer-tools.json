@@ -1,0 +1,26 @@
+{
+ "note": "cartographer-tools",
+ "topic": "Item",
+ "title": "cartographer tools",
+ "text": "Cartographer's tools used for making maps.",
+ "aliases": [],
+ "kind": "tools",
+ "got": "found",
+ "seen": [
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 18, part 1 (2026-11-21)",
+   "at": 6111.383,
+   "clock": "01:41:51",
+   "what": "Kael mentions taking them from Thalion.",
+   "quote": "أنا هعتبر إن أنت اديتني الcartographer tools بقى يا حازم ماشي",
+   "looks": "",
+   "detail": 0,
+   "holder": "Kael",
+   "got": "found"
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-25"
+}

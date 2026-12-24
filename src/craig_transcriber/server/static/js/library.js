@@ -388,6 +388,7 @@ function glossaryList(g, edit) {
     } });
   const changed = g.changed ? ` Last changed on the site by ${g.changed.by || "someone"} on ${g.changed.when}.` : "";
   return [
+    edit && g.left_out ? el("p", { class: "note error", text: `The glossary is longer than a question to the AI has room for: its last ${plural(g.left_out, "line")} ${g.left_out === 1 ? "isn't" : "aren't"} read by the chats. Shorten some lines, or move what matters most up (Edit as text).` }) : null,
     el("div", { class: "rule-tools" }, el("div", { class: "rule-search" }, search),
       edit ? el("button", { class: "btn", type: "button", onclick: edit }, "Edit as text") : null),
     g.sections.length ? box : el("p", { class: "muted", text: edit ? "The glossary is empty. Add the campaign's names above." : "The glossary is empty." }), none,

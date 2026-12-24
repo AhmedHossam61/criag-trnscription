@@ -502,7 +502,8 @@ function linkFindBox(data) {
   box.append(el("div", { class: "extract-line" }, el("span", { class: "dot" + (unread ? "" : " ok") }),
     !data.sessions_all ? "No sessions to read yet." : unread ? `${plural(unread, "session")} not read for links yet.` : "Every session has been read for links."));
   if (x.error) box.append(el("p", { class: "note error", text: x.error }));
-  else if (x.finished) box.append(el("p", { class: "note", text: `The last run finished at ${x.finished} and found ${plural(x.new || 0, "new link")}.` }));
+  if (x.missed) box.append(el("p", { class: "note", text: x.missed }));
+  else if (!x.error && x.finished) box.append(el("p", { class: "note", text: `The last run finished at ${x.finished} and found ${plural(x.new || 0, "new link")}.` }));
   if (unread) {
     const start = el("button", { class: "btn btn-primary", type: "button" }, "Find the links in them");
     start.addEventListener("click", async () => {

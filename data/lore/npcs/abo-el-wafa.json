@@ -22,24 +22,24 @@
   },
   {
    "session": "v3owGZBtlLQA",
-   "session_title": "Session 19, part 1 (2026-11-21)",
-   "at": 7050.449,
-   "clock": "01:57:30",
-   "what": "He helps customers, greets the party, and inspects Arnok's diamond.",
-   "quote": "أهلاً بيكوا عاملين إيه؟",
-   "looks": "Described as a thin assistant sitting at the front.",
+   "session_title": "Session 18, part 1 (2026-11-21)",
+   "at": 7087.004,
+   "clock": "01:58:07",
+   "what": "He helps customers outside, handles the diamond evaluation for Arnok, and takes messages back and forth to Haridi.",
+   "quote": "ما هو ده أبو الوفا يا أسطى",
+   "looks": "His appearance is lean, and he gets easily flustered or nervous around the party.",
    "detail": 1,
-   "who": "The front desk man and assistant who works for Hareedy at his shop."
+   "who": "The lean shop assistant working at Haridi's trading post who helps customers and deals with the front desk."
   },
   {
-   "session": "v3owGZBtlLQA",
-   "session_title": "Session 19, part 1 (2026-11-21)",
-   "at": 8984.464,
-   "clock": "02:29:44",
-   "what": "Kael asks if he knows anything about the contracts.",
-   "quote": "طيب أبو الوفا هيعرف يقول لي أي حاجة عن الـ contracts ولا بلح؟",
+   "session": "QSNx84W0HKep",
+   "session_title": "Session 19 (2026-12-05)",
+   "at": 4183.904,
+   "clock": "01:09:43",
+   "what": "He is at his post at the front desk when Thalion and Raddish arrive, watching Thalion enter without stopping and looking at him in disbelief.",
+   "quote": "يا عم يلا يا ابو الوفا يلا بص أول contributors للascention بتاعك يلا go",
    "looks": "",
-   "detail": 0,
+   "detail": 1,
    "who": "The front desk man who works for Hareedy."
   }
  ],

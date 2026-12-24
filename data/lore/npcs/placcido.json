@@ -6,7 +6,8 @@
   "بلاشدو",
   "The Wizard",
   "The Prophet",
-  "الprofit"
+  "الprofit",
+  "بلشدو"
  ],
  "summary": "The Archmage of the Veiled Horizon. Kael previously spoke with him about a book.",
  "details": "",
@@ -32,13 +33,13 @@
   {
    "session": "QSNx84W0HKep",
    "session_title": "Session 19 (2026-12-05)",
-   "at": 7022.823,
-   "clock": "01:57:02",
-   "what": "He wakes up by casting create water on his head, talks with Kael about his research, performs an arcane surgical procedure on Kael's chest that reveals Kael has draconic magic in his blood, heals him, gives him failing prototype scrolls and notes, and later gifts him an unbiased book on dragons.",
-   "quote": "ايه ده انت ترجع تبعد عن المتوقع، توقعت انك هترجع بالسرعة دي",
-   "looks": "He wears robes and has a laboratory filled with messy jars containing body parts, papers, and books.",
+   "at": 7332.239,
+   "clock": "02:02:12",
+   "what": "He receives Kael in his laboratory, examines him, discovers that Kael has draconic magic in his blood, heals him, talks about his tragic past as a tiefling from a destroyed village, and gives him a book on dragons.",
+   "quote": "أنا عندي ابحاث كتير اشتغل عليها",
+   "looks": "He wears a cloak thrown over his back, uses his fingers with a sharp edge of blood to perform tests, and looks focused.",
    "detail": 2,
-   "who": "The Archmage of the Veiled Horizon and a powerful wizard who conducts arcane research and experiments in his laboratory."
+   "who": "The Archmage of the Veiled Horizon and a powerful wizard who has a laboratory in Solenia and conducts arcane research."
   }
  ],
  "found": true,

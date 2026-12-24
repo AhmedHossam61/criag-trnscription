@@ -8,8 +8,21 @@
  "accepted_by": "Ahmed",
  "aliases": [
   "The True Light Bearers",
-  "the true lightbearers"
+  "the true lightbearers",
+  "True Life Pillars"
  ],
  "kind": "order of healers",
- "seen": []
+ "seen": [
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 18, part 1 (2026-11-21)",
+   "at": 3.763,
+   "clock": "00:00:03",
+   "what": "Leo and his family are heading here to see if they can fix his problem and heal him.",
+   "quote": "True Life Pillars",
+   "looks": "",
+   "detail": 1,
+   "been": false
+  }
+ ]
 }

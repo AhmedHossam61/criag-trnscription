@@ -54,7 +54,7 @@ def install(app: FastAPI, site: Site) -> None:
         return {"text": raw, "version": image_version(path) if path.is_file() else "", "file": label,
                 "sections": glossary_sections(raw), "name_sections": name_sections(raw), "changed": meta.get("changed"),
                 "renames": renames, "missing": lore.not_in_glossary(glossary, skip={x["npc"] for x in renames}),
-                "can_edit": True}
+                "left_out": glossary.left_out, "can_edit": True}
 
     def glossary_changed(path: Path, by: str, before: bytes | None = None) -> None:
         """Keep the version being replaced (the last 30), and say who changed it.

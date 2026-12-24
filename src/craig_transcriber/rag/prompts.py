@@ -128,7 +128,7 @@ SESSION_RULES_SYSTEM = """\
 You read part of the transcript of a Dungeons & Dragons session (5th edition, \
 2024 rules), played in Egyptian Arabic mixed with English game terms. The \
 transcript is automatic, so words can be misheard. Each line is \
-"[hh:mm:ss] Speaker: text".
+"[hh:mm:ss] #number Speaker: text".
 
 Find every moment where the table deals with a game RULE:
 - ruling: the DM decides how a rule applies to a case ("you can't sneak attack \
@@ -148,7 +148,7 @@ sentences that make sense on their own, with the game terms of the 2024 \
 Player's Handbook;
 - kind: ruling, house rule or explanation;
 - category: the closest of the categories given;
-- at: the timestamp of the line where it starts, exactly as written;
+- line: the number of the line where it starts (12 for "#12");
 - speaker: who stated it (the DM, if the DM decided it);
 - quote: the key words as said at the table, copied from the transcript in its \
 own language, at most 200 characters."""
@@ -161,9 +161,9 @@ SESSION_RULES_SCHEMA = {
             "title": {"type": "STRING"}, "rule": {"type": "STRING"},
             "kind": {"type": "STRING", "enum": RULE_KINDS},
             "category": {"type": "STRING", "enum": RULE_CATEGORIES},
-            "at": {"type": "STRING"}, "speaker": {"type": "STRING"}, "quote": {"type": "STRING"},
+            "line": {"type": "STRING"}, "speaker": {"type": "STRING"}, "quote": {"type": "STRING"},
         },
-        "required": ["title", "rule", "kind", "category", "at", "speaker", "quote"],
+        "required": ["title", "rule", "kind", "category", "line", "speaker", "quote"],
     }}},
     "required": ["rules"],
 }
@@ -173,7 +173,7 @@ SESSION_NPCS_SYSTEM = """\
 You read part of a Dungeons & Dragons session, played in Egyptian Arabic \
 mixed with English game terms: either a part of its transcript, or a part of the \
 notes the players wrote about it. The transcript is automatic, so names can be \
-misheard; each line is "[hh:mm:ss] Speaker: text". The notes were written by hand \
+misheard; each line is "[hh:mm:ss] #number Speaker: text". The notes were written by hand \
 after the session: they spell the names right and keep what the transcript \
 missed or garbled, so trust them for names, and for who someone is. The Dungeon Master speaks for every non-player character.
 
@@ -207,8 +207,8 @@ detail given; "" when it says nothing about their looks;
 - detail: how fully this part describes them, 0 to 3: 0 only named or \
 mentioned; 1 a word or two about them; 2 a few details; 3 a long, vivid \
 description, the Dungeon Master taking time over them;
-- at: the timestamp of the first line where they come up, exactly as written; \
-"" in the notes;
+- line: the number of the first line where they come up (12 for "#12"); "" in \
+the notes;
 - quote: the key words said by or about them, copied from the transcript (or \
 the notes) in its own language, at most 200 characters."""
 
@@ -216,9 +216,9 @@ SESSION_NPCS_SCHEMA = {
     "type": "OBJECT",
     "properties": {"npcs": {"type": "ARRAY", "items": {
         "type": "OBJECT",
-        "properties": {name: {"type": "STRING"} for name in ("name", "spelled", "who", "what", "looks", "at", "quote")}
+        "properties": {name: {"type": "STRING"} for name in ("name", "spelled", "who", "what", "looks", "line", "quote")}
         | {"detail": {"type": "INTEGER"}},
-        "required": ["name", "spelled", "who", "what", "looks", "detail", "at", "quote"],
+        "required": ["name", "spelled", "who", "what", "looks", "detail", "line", "quote"],
     }}},
     "required": ["npcs"],
 }
@@ -228,7 +228,7 @@ SESSION_PLACES_SYSTEM = """\
 You read part of a Dungeons & Dragons session, played in Egyptian Arabic \
 mixed with English game terms: either a part of its transcript, or a part of the \
 notes the players wrote about it. The transcript is automatic, so names can be \
-misheard; each line is "[hh:mm:ss] Speaker: text". The notes were written by hand \
+misheard; each line is "[hh:mm:ss] #number Speaker: text". The notes were written by hand \
 after the session: they spell the names right and keep what the transcript \
 missed or garbled, so trust them for names, and for who someone is. The Dungeon Master describes the world.
 
@@ -266,8 +266,8 @@ mentioned; 1 a word or two about it; 2 a few details; 3 a long, vivid \
 description, the Dungeon Master taking time over it;
 - been: "yes" when the party is there in this part, "no" when they only hear \
 or talk about it;
-- at: the timestamp of the first line where it comes up, exactly as written; \
-"" in the notes;
+- line: the number of the first line where it comes up (12 for "#12"); "" in \
+the notes;
 - quote: the key words said about it, copied from the transcript (or the \
 notes) in its own language, at most 200 characters."""
 
@@ -276,9 +276,9 @@ SESSION_PLACES_SCHEMA = {
     "properties": {"places": {"type": "ARRAY", "items": {
         "type": "OBJECT",
         "properties": {name: {"type": "STRING"}
-                       for name in ("name", "spelled", "kind", "about", "what", "looks", "been", "at", "quote")}
+                       for name in ("name", "spelled", "kind", "about", "what", "looks", "been", "line", "quote")}
         | {"detail": {"type": "INTEGER"}},
-        "required": ["name", "spelled", "kind", "about", "what", "looks", "detail", "been", "at", "quote"],
+        "required": ["name", "spelled", "kind", "about", "what", "looks", "detail", "been", "line", "quote"],
     }}},
     "required": ["places"],
 }
@@ -288,7 +288,7 @@ SESSION_ITEMS_SYSTEM = """\
 You read part of a Dungeons & Dragons session, played in Egyptian Arabic \
 mixed with English game terms: either a part of its transcript, or a part of the \
 notes the players wrote about it. The transcript is automatic, so names can be \
-misheard; each line is "[hh:mm:ss] Speaker: text". The notes were written by hand \
+misheard; each line is "[hh:mm:ss] #number Speaker: text". The notes were written by hand \
 after the session: they spell the names right and keep what the transcript \
 missed or garbled, so trust them for names, and for who has what. The Dungeon \
 Master describes the world.
@@ -347,8 +347,8 @@ creature, furniture, a fixture, part of a room or a puzzle, or a body;
 - got: how the party came by it, if they get it in this part: "bought" when they \
 paid for it or traded for it (a shop, a trader, a market), "found" when they \
 found, looted, won or were given it; "" when they don't get it in this part;
-- at: the timestamp of the first line where it comes up, exactly as written; \
-"" in the notes;
+- line: the number of the first line where it comes up (12 for "#12"); "" in \
+the notes;
 - quote: the key words said about it, copied from the transcript (or the \
 notes) in its own language, at most 200 characters."""
 
@@ -357,9 +357,9 @@ SESSION_ITEMS_SCHEMA = {
     "properties": {"items": {"type": "ARRAY", "items": {
         "type": "OBJECT",
         "properties": {name: {"type": "STRING"}
-                       for name in ("name", "spelled", "kind", "about", "what", "looks", "holder", "got", "at", "quote")}
+                       for name in ("name", "spelled", "kind", "about", "what", "looks", "holder", "got", "line", "quote")}
         | {"detail": {"type": "INTEGER"}, "portable": {"type": "BOOLEAN"}},
-        "required": ["name", "spelled", "kind", "about", "what", "looks", "detail", "holder", "portable", "got", "at", "quote"],
+        "required": ["name", "spelled", "kind", "about", "what", "looks", "detail", "holder", "portable", "got", "line", "quote"],
     }}},
     "required": ["items"],
 }
@@ -369,7 +369,7 @@ SESSION_LINKS_SYSTEM = """\
 You read part of a Dungeons & Dragons session, played in Egyptian Arabic \
 mixed with English game terms: either a part of its transcript, or a part of the \
 notes the players wrote about it. The transcript is automatic, so names can be \
-misheard; each line is "[hh:mm:ss] Speaker: text". The notes were written by hand \
+misheard; each line is "[hh:mm:ss] #number Speaker: text". The notes were written by hand \
 after the session: they spell the names right, so trust them for names. The \
 Dungeon Master describes the world.
 
@@ -394,8 +394,8 @@ place; after "carries", "owns", "made" and "sold" an item. Read which way it \
 goes ("Chris serves Hareedy" when Chris works for Hareedy), and give each link \
 once, one way;
 - what: what this part says about it, in one English sentence;
-- at: the timestamp of the first line that shows it, exactly as written; "" in \
-the notes;
+- line: the number of the first line that shows it (12 for "#12"); "" in the \
+notes;
 - quote: the key words, copied from the transcript (or the notes) in its own \
 language, at most 200 characters."""
 
@@ -403,8 +403,8 @@ SESSION_LINKS_SCHEMA = {
     "type": "OBJECT",
     "properties": {"links": {"type": "ARRAY", "items": {
         "type": "OBJECT",
-        "properties": {name: {"type": "STRING"} for name in ("from", "to", "says", "what", "at", "quote")},
-        "required": ["from", "to", "says", "what", "at", "quote"],
+        "properties": {name: {"type": "STRING"} for name in ("from", "to", "says", "what", "line", "quote")},
+        "required": ["from", "to", "says", "what", "line", "quote"],
     }}},
     "required": ["links"],
 }
@@ -414,7 +414,7 @@ SESSION_DAYS_SYSTEM = """\
 You read part of a Dungeons & Dragons session, played in Egyptian Arabic \
 mixed with English game terms: either a part of its transcript, or a part of the \
 notes the players wrote about it. The transcript is automatic; each line is \
-"[hh:mm:ss] Speaker: text". The Dungeon Master describes the world.
+"[hh:mm:ss] #number Speaker: text". The Dungeon Master describes the world.
 
 List each moment a day of the game ends and the next begins. A day ends where \
 the Dungeon Master ends it: the party makes camp or goes to bed for the night, the \
@@ -429,6 +429,11 @@ morning") are all the same night. List it once, at the line where the day ends \
 the breakfast or the setting off after it. A morning counts on its own only when \
 no night before it is told, in this part or in what was counted already (the \
 session opens on a new morning, say).
+
+The party often splits up, and the DM plays one character's evening, then goes \
+back and plays another's. Those are the same evening and the same night: list it \
+once, where the last of them turns in or the DM says the day is over, not once for \
+each character who goes to sleep.
 
 A day ends only in the Dungeon Master's telling of the game, and the quote is \
 the DM's own words from that line. The table's real evening is not the party's \
@@ -447,7 +452,7 @@ For each one:
 morning", 3 for "three days later";
 - what: what happens, in one English sentence ("The party sleeps at the Silver \
 Drop and sets out in the morning.");
-- at: the timestamp of the line where it happens, exactly as written; "" in the \
+- line: the number of the line where it happens (12 for "#12"); "" in the \
 notes;
 - quote: the key words, copied from the transcript (or the notes) in its own \
 language, at most 200 characters."""
@@ -456,8 +461,8 @@ SESSION_DAYS_SCHEMA = {
     "type": "OBJECT",
     "properties": {"days": {"type": "ARRAY", "items": {
         "type": "OBJECT",
-        "properties": {"days": {"type": "INTEGER"}, **{name: {"type": "STRING"} for name in ("what", "at", "quote")}},
-        "required": ["days", "what", "at", "quote"],
+        "properties": {"days": {"type": "INTEGER"}, **{name: {"type": "STRING"} for name in ("what", "line", "quote")}},
+        "required": ["days", "what", "line", "quote"],
     }}},
     "required": ["days"],
 }
@@ -796,11 +801,13 @@ def link_prompt(known: dict[str, list[str]], lines: str | dict) -> str:
     return f"{head or 'Nothing is known yet.'}\n\n{_part(lines)}"
 
 
-def day_prompt(lines: str | dict, counted: list[str] | None = None) -> str:
+def day_prompt(lines: str | dict, counted: list[str] | None = None, before: str = "") -> str:
     """The part, after the nights counted already in the session's earlier parts: a night told across
-    two parts (the camp in one, the morning in the next) is counted once."""
+    two parts (the camp in one, the morning in the next) is counted once. In its first part, `before`:
+    the last night of the session before it, whose morning this one may open on."""
     if not counted:
-        return _part(lines)
+        return (f"The session before this one had its last day end here: {before}\nIf this one opens on the morning after "
+                f"that night, it's counted already.\n\n" if before else "") + _part(lines)
     return ("Counted already in this session's earlier parts (each a day that ended; the morning, waking up, "
             "breakfast and setting off after it are part of it, not a new day):\n"
             + "\n".join(f"- {c}" for c in counted) + "\n\n" + _part(lines))

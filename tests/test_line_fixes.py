@@ -53,7 +53,7 @@ def test_a_player_suggests_a_line_the_dm_approves_it_and_it_stays(archive):
         assert rica.post(f"/api/fixes/{fix['id']}", json={"approve": False}).status_code == 409
 
     # the AI corrects the transcript again later (scribe correct, even --redo): the approved line stays
-    (folder / "corrections.json").write_text(json.dumps({"2:7": {"text": "you reach Falorak's gate", "was": "x"},
-                                                         "3:1": {"text": "I make a religion check!", "was": "x"}}), encoding="utf-8")
+    (folder / "corrections.json").write_text(json.dumps({"2:7": {"text": "you reach Falorak's gate", "was": "you reach falorak's gate"},
+                                                         "3:1": {"text": "I make a religion check!", "was": "I make a religion check"}}), encoding="utf-8")
     rewrite(folder, list(load_done(folder / "segments.jsonl").values()), {})
     assert text() == ["you reach Valthoraak's gate", "I make a religion check!"]

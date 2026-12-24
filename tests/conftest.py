@@ -92,6 +92,9 @@ class FakeLLM(LLMProvider):
                 queries, self.follow_up = self.follow_up, None
                 return json.dumps({"complete": False, "queries": queries})
             return json.dumps({"complete": True, "queries": []})
+        asked = (schema or {}).get("properties", {})
+        if asked and "queries" not in asked:           # a reading of a session: nothing found, in the shape asked for
+            return json.dumps({k: [] if str(v.get("type", "")).lower() == "array" else "" for k, v in asked.items()})
         return json.dumps({"queries": self.plan})
 
     def stream(self, system, prompt, *, temperature=0.2):

@@ -33,7 +33,7 @@ from pathlib import Path
 
 import numpy as np
 
-from ..paths import TRANSCRIPTS_DIR
+from ..paths import CONFIG_DIR, TRANSCRIPTS_DIR
 from ..sessions import number_arg, with_number
 from ..transcription.audio import close_pcm, open_pcm, read_chunk_audio
 from ..transcription.backends import BACKENDS
@@ -46,6 +46,40 @@ from ..transcription.pipeline import (
 )
 from ..transcription.settings import MIN_GAP_S, MIN_PEAK_DBFS, MIN_SPEECH_RATIO, VAD_MAX_CHUNK_S
 from ..transcription.speakers import default_speaker_map, is_skipped, load_speaker_map, map_speaker
+from .correct import mark_windows
+
+
+def add_hotwords(parser: argparse.ArgumentParser) -> None:
+    """--hotwords and --names, for scribe craig and scribe phone."""
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument(
+        "--hotwords", type=Path, default=None, metavar="FILE",
+        help="text file of names and words the speech model reads before each clip (qwencleo, qwen3asr, faster-whisper)",
+    )
+    group.add_argument(
+        "--names", type=int, nargs="?", const=30, default=None, metavar="N",
+        help=(
+            "the same with N names (default 30) from config/glossary.txt, those often misheard first. "
+            "An experiment: names may be heard better, or be heard where nobody said them. Try it "
+            "on ten minutes with its own -o folder before using it for a session."
+        ),
+    )
+
+
+def hotwords_from(args) -> str | None:
+    if args.hotwords:
+        return args.hotwords.read_text(encoding="utf-8").strip()
+    if not args.names:
+        return None
+    from ..rag.glossary import parse_glossary
+    path = CONFIG_DIR / "glossary.txt"
+    if not path.is_file():
+        sys.exit(f"error: --names takes the names from {path}, which isn't there")
+    glossary = parse_glossary(path.read_text(encoding="utf-8"))
+    misheard = [group[0] for group in glossary.spellings]
+    names = list(dict.fromkeys([*misheard, *(n for n in glossary.names if n[:1].isupper())]))[:max(1, args.names)]
+    print(f"Names given to the speech model ({len(names)}): {', '.join(names)}")
+    return ", ".join(names)
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -83,10 +117,7 @@ def main(argv: list[str] | None = None) -> None:
             "sentences mixed in."
         ),
     )
-    parser.add_argument(
-        "--hotwords", type=Path, default=None, metavar="FILE",
-        help="text file of domain vocabulary to bias decoding (qwen3asr, faster-whisper)",
-    )
+    add_hotwords(parser)
     parser.add_argument(
         "--speaker-map", type=Path, default=default_speaker_map(), metavar="FILE",
         help=(
@@ -124,7 +155,7 @@ def main(argv: list[str] | None = None) -> None:
     )
     parser.add_argument(
         "--batch-size", type=int, default=None,
-        help="max chunks per batch (default: backend's, 16 for qwencleo)",
+        help="max chunks per batch (default: backend's, 32 for qwencleo)",
     )
     parser.add_argument(
         "--batch-seconds", type=float, default=None, metavar="SECONDS",
@@ -259,10 +290,7 @@ def main(argv: list[str] | None = None) -> None:
             print("\nDry run -- no model loaded.")
             return
 
-        hotwords = None
-        if args.hotwords:
-            hotwords = args.hotwords.read_text(encoding="utf-8").strip()
-
+        hotwords = hotwords_from(args)
         backend = BACKENDS[args.backend](language=args.language, hotwords=hotwords)
         backend.beams = args.beams
         if hotwords and not backend.supports_hotwords:
@@ -292,6 +320,8 @@ def main(argv: list[str] | None = None) -> None:
                 f"{batch_seconds:g}s padded audio, language={args.language})..."
             )
             backend.load()
+        if done and pending:
+            mark_windows(args.outdir)          # what's corrected already: the lines to come are corrected after
         batches = make_batches(pending, batch_size, batch_seconds)
         print(f"{len(pending)} chunks to transcribe in {len(batches)} batches (longest first).")
 
@@ -324,7 +354,7 @@ def main(argv: list[str] | None = None) -> None:
             f"{len(skipped) - n_quiet} with too little speech."
         )
         if failed:
-            print(f"  {failed} chunk(s) failed -- re-run the same command to retry them.")
+            print(f"  {failed} chunk(s) failed -- scribe update (or the same command again) retries them.")
         report = language_report(segments)
         if report:
             print("Script mix (by output, not by requested tag):")

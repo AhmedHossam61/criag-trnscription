@@ -18,6 +18,7 @@ def install(app: FastAPI, site: Site) -> None:
     # -- what's new since your last visit (news.py) -------------------------------------
 
     visits = Visits(config.root / "data" / "visits.json")
+    site.keep(visits=visits)
 
     def news_items() -> dict[str, list[dict]]:
         """Every session, NPC, place, comic, level-up and accepted suggestion there is, newest first."""

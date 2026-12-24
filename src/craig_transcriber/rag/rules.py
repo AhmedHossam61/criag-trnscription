@@ -34,28 +34,12 @@ from .chunking import doc_key
 from .config import RagConfig
 from .documents import fmt_clock, read_sections, scan_sources
 from .index import Index, file_hash, load_sections
+from .reading import ask_twice, evidence, missed_note, numbered_lines, parse_clock, plan_reading, redo_path, whole
 
 ADDED = "added.json"
 PAGES = ("books", "sessions")
 LIMITS = {"title": 140, "text": 3000, "category": 40, "where": 140, "quote": 400, "speaker": 60}
 SNIPPET = 220
-
-
-def parse_clock(value) -> float | None:
-    """'01:23:45', '23:45' or seconds -> seconds."""
-    if value in (None, ""):
-        return None
-    if isinstance(value, (int, float)):
-        return float(value)
-    parts = str(value).strip().strip("[]").split(":")
-    try:
-        nums = [float(p) for p in parts]
-    except ValueError:
-        return None
-    seconds = 0.0
-    for n in nums:
-        seconds = seconds * 60 + n
-    return seconds if len(nums) <= 3 else None
 
 
 def _norm(text: str) -> str:
@@ -354,18 +338,15 @@ def _rule_from_llm(raw: dict, session: dict, batch: list[dict]) -> dict | None:
     text = " ".join(str(raw.get("rule", "")).split())
     if not text:
         return None
-    at = parse_clock(raw.get("at"))
-    starts = [float(s["start_s"]) for s in batch]
-    # the nearest line in this batch: a timestamp the model got slightly wrong still lands on the moment
-    at = min(starts, key=lambda s: abs(s - at)) if at is not None else starts[0]
+    said = evidence(raw, batch, LIMITS["quote"])       # the time, the speaker and the words are the transcript's
     kind = raw.get("kind") if raw.get("kind") in prompts.RULE_KINDS else "ruling"
     category = raw.get("category") if raw.get("category") in prompts.RULE_CATEGORIES else "Other"
     return {"id": f"s-{secrets.token_hex(4)}", "page": "sessions", "kind": kind,
             "title": " ".join(str(raw.get("title", "")).split())[:LIMITS["title"]],
             "text": text[:LIMITS["text"]], "category": category,
-            "session": session["id"], "session_title": session["title"], "at": at, "clock": fmt_clock(at),
-            "speaker": " ".join(str(raw.get("speaker", "")).split())[:LIMITS["speaker"]],
-            "quote": " ".join(str(raw.get("quote", "")).split())[:LIMITS["quote"]]}
+            "session": session["id"], "session_title": session["title"], "at": said["at"], "clock": fmt_clock(said["at"]),
+            "speaker": " ".join(str(said["speaker"] or raw.get("speaker", "")).split())[:LIMITS["speaker"]],
+            "quote": said["quote"]} | ({} if said["sure"] else {"unsure": True})
 
 
 def _same(a: dict, b: dict) -> bool:
@@ -380,16 +361,14 @@ def plan_extraction(rules: Rules, session_ids: list[str] | None = None, redo: bo
     for s in rules.sessions():
         if session_ids and s["id"] not in session_ids:
             continue
-        sha = file_hash(s["path"])
-        same = s["transcript_sha256"] == sha and s["batch_words"] == words
-        if same and s["batches_done"] >= s["batches_total"] > 0 and not redo:
-            continue
         full = next(x for x in rules.party.sessions() if x["id"] == s["id"])
         parts = batches(full["segments"], words)
-        if parts:
-            # carry on after the last batch saved, unless the transcript or the batch size changed
-            start = s["batches_done"] if same and not redo else 0
-            plan.append({"session": full, "sha": sha, "batches": parts, "start": min(start, len(parts))})
+        path = rules.dir / "sessions" / f"{s['id']}.json"
+        sha = file_hash(s["path"])
+        # carry on with the parts not read yet, unless the transcript or the batch size changed
+        left = plan_reading(_read_json(path), _read_json(redo_path(path)), sha, words, len(parts), redo) if parts else None
+        if left:
+            plan.append({"session": full, "sha": sha, "batches": parts} | left)
     return plan
 
 
@@ -399,50 +378,76 @@ def extract_sessions(engine, session_ids: list[str] | None = None, redo: bool = 
     Ask the LLM for the rules in each session that hasn't been read (or has
     changed), a batch of lines per call. Each batch is saved as it's done, so a
     run cut short by the daily quota carries on where it stopped next time.
-    Rules someone edited on the site are kept when a session is read again.
+    Rules someone edited on the site are kept when a session is read again, and
+    the ones found before stay until the whole session has been (reading.py).
     """
     rules: Rules = engine.rules
     system = engine._system(prompts.SESSION_RULES_SYSTEM)
     system += "\n\nCategories: " + ", ".join(prompts.RULE_CATEGORIES) + "."
     plan = plan_extraction(rules, session_ids, redo)
-    total_calls = sum(len(p["batches"]) - p["start"] for p in plan)
+    total_calls = sum(len(p["todo"]) for p in plan)
     status = {"sessions": len(plan), "session_n": 0, "calls": total_calls, "calls_done": 0, "found": 0,
-              "session": "", "error": None}
+              "session": "", "error": None, "missed": ""}
+    unread: list[tuple[str, int]] = []
     for p in plan:
         session = p["session"]
         status.update(session_n=status["session_n"] + 1, session=session["title"])
         path = rules.dir / "sessions" / f"{session['id']}.json"
         with rules._lock:
             old = _read_json(path)
-        kept = [r for r in old.get("rules", []) if r.get("edited")]
-        found = old.get("rules", []) if p["start"] else kept
-        for b in range(p["start"], len(p["batches"])):
-            progress(status | {"batch": b + 1, "batches": len(p["batches"])})
-            batch = p["batches"][b]
-            try:
-                raw = engine.llm.complete(system, transcript_lines(batch), schema=prompts.SESSION_RULES_SCHEMA,
-                                          temperature=0.1)
-                items = json.loads(raw).get("rules", [])
-            except LLMUnavailable as exc:
-                status["error"] = f"stopped: no language model could answer ({exc}). Run it again to carry on."
-                return status
-            except (json.JSONDecodeError, AttributeError):
-                items = []     # a garbled answer loses this batch only
-            for item in items if isinstance(items, list) else []:
+        total = len(p["batches"])
+        found = old.get("rules", []) if p["start"] and not p["replaces"] else [r for r in old.get("rules", []) if r.get("edited")]
+        done, missed, parts = p["start"], set(p["missed"]), dict(p["parts"])
+
+        def take(items: list[dict], batch: list[dict]) -> None:
+            for item in items:
                 rule = _rule_from_llm(item, session, batch)
                 if rule and not any(_same(rule, r) for r in found):
                     found.append(rule)
                     status["found"] += 1
+
+        def save(to: Path, **more) -> None:
+            _write_json(to, {
+                "title": f"Rules from {session['title']}", "session": session["id"],
+                "session_title": session["title"], "date": session["date"],
+                "transcript_sha256": p["sha"], "batch_words": engine.config.rules.session_words,
+                "batches_done": done, "batches_total": total, "missed": sorted(missed),
+                "model": getattr(engine.llm, "last_used", None) or engine.llm.describe() if p["todo"] else old.get("model"),
+                "extracted": time.strftime("%Y-%m-%d %H:%M")} | more)
+
+        for b in p["todo"]:
+            progress(status | {"batch": b + 1, "batches": total})
+            batch = p["batches"][b]
+            try:
+                items = ask_twice(lambda: engine.llm.complete(system, numbered_lines(batch), schema=prompts.SESSION_RULES_SCHEMA,
+                                                              temperature=0.1), "rules")
+            except LLMUnavailable as exc:
+                status["error"] = f"stopped: no language model could answer ({exc}). Run it again to carry on."
+                status["missed"] = missed_note(unread) if unread else ""
+                return status
+            if items is None:
+                missed.add(b)
+                unread.append((session["title"], b + 1))
+            else:
+                missed.discard(b)
+                done += 1
             status["calls_done"] += 1
             with rules._lock:
-                _write_json(path, {
-                    "title": f"Rules from {session['title']}", "session": session["id"],
-                    "session_title": session["title"], "date": session["date"],
-                    "transcript_sha256": p["sha"], "batch_words": engine.config.rules.session_words,
-                    "batches_done": b + 1, "batches_total": len(p["batches"]),
-                    "model": getattr(engine.llm, "last_used", None) or engine.llm.describe(),
-                    "extracted": time.strftime("%Y-%m-%d %H:%M"), "rules": found,
-                })
+                if p["replaces"]:        # read again: what was found before stays until every part is in
+                    if items is not None:
+                        parts[str(b)] = items
+                    save(redo_path(path), parts=parts)
+                else:
+                    take(items or [], batch)
+                    save(path, rules=found)
+        if p["replaces"] and whole(parts, total, p["missed"]):
+            with rules._lock:            # what someone edited while it was being read is kept too
+                found = [r for r in _read_json(path).get("rules", []) if r.get("edited")]
+                for b in sorted(int(b) for b in parts):
+                    take(parts[str(b)], p["batches"][b])
+                save(path, rules=found)
+                redo_path(path).unlink(missing_ok=True)
+    status["missed"] = missed_note(unread) if unread else ""
     progress(status | {"batch": 0, "batches": 0})
     return status
 

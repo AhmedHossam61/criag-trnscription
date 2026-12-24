@@ -1,0 +1,26 @@
+{
+ "note": "commercial-rations",
+ "topic": "Item",
+ "title": "commercial rations",
+ "text": "Standard rations consumed by travelers for food.",
+ "aliases": [],
+ "kind": "food",
+ "got": "found",
+ "seen": [
+  {
+   "session": "QSNx84W0HKep",
+   "session_title": "Session 19 (2026-12-05)",
+   "at": 7020.124,
+   "clock": "01:57:00",
+   "what": "Kael eats a handful of rations for breakfast at the beginning of the day.",
+   "quote": "some Rations",
+   "looks": "",
+   "detail": 1,
+   "holder": "Kael",
+   "got": "found"
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-25"
+}

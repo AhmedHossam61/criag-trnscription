@@ -93,7 +93,7 @@
       </button>
       <details class="nav-group account-menu" id="account-menu">
         <summary title="You, Sound, and the server">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5c.9-3.6 3.6-5.5 7-5.5s6.1 1.9 7 5.5"/></svg><span class="nav-label" id="account-short">Site</span><span class="dot" id="account-dot"></span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5c.9-3.6 3.6-5.5 7-5.5s6.1 1.9 7 5.5"/></svg><span class="nav-label" id="account-short">Site</span><span class="here-count" id="here-count" role="img" hidden></span><span class="dot" id="account-dot"></span>
         </summary>
         <div class="nav-panel">
           <footer class="status" id="status">
@@ -106,6 +106,7 @@
               <form method="post" action="/logout"><button class="link-btn" type="submit">Sign out</button></form>
               <button class="link-btn" id="sign-out-elsewhere" type="button" title="A lost phone: every other sign-in of yours ends; your password stays">Sign out my other devices</button>
             </div>
+            <section class="here-menu" id="here-menu" aria-label="Who's on the site now" hidden></section>
             <button class="link-btn sound-btn" id="sound-toggle" type="button" aria-expanded="false" aria-controls="sound-panel">Sound</button>
             <div class="sound-panel" id="sound-panel" role="group" aria-label="Sound" hidden></div>
             <button class="status-line" id="status-toggle" type="button" aria-expanded="false" aria-controls="status-grid" title="The server's details">
@@ -196,6 +197,7 @@
 <script src="/static/js/comics.js?v={{assets}}"></script>
 <script src="/static/js/rules.js?v={{assets}}"></script>
 <script src="/static/js/people.js?v={{assets}}"></script>
+<script src="/static/js/here.js?v={{assets}}"></script>
 <script src="/static/js/lore.js?v={{assets}}"></script>
 <script src="/static/js/npcs.js?v={{assets}}"></script>
 <script src="/static/js/places.js?v={{assets}}"></script>

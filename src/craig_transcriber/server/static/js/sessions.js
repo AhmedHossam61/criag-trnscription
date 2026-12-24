@@ -696,9 +696,9 @@ const dayRange = (first, last) => (first === last ? `day ${first}` : `days ${fir
 function daysBar() {
   const D = state.days;
   if (!D || !D.sessions.length) return null;
-  const x = D.status || {};
+  const x = D.status || {}, gaps = D.gaps || [];         // (a site not restarted since the gaps came sends none)
   const parts = [el("span", { text: D.sessions.some((s) => s.counted)
-    ? `The story is on ${D.about ? "about " : ""}day ${D.day}.` : "The days the story covers haven't been counted yet." })];
+    ? `The story is on ${gaps.some((g) => g.days == null) ? "at least " : D.about ? "about " : ""}day ${D.day}.` : "The days the story covers haven't been counted yet." })];
   if (x.running) {
     parts.push(el("span", { class: "muted small", text: `Counting the days… ${x.calls_done || 0} of ${plural(x.calls || 0, "AI call")}${x.session ? `, in ${x.session}` : ""}` }));
     setTimeout(() => state.view.kind === "sessions" && refreshDays(), 4000);
@@ -717,7 +717,31 @@ function daysBar() {
       parts.push(go);
     }
   }
+  if (gaps.length && D.can_count) parts.push(dayGaps(D));
   return el("div", { class: "days-bar", id: "days-bar" }, ...parts);
+}
+
+// The sessions with no recording and no notes: only the table knows how many days passed in them.
+let gapsOpen = false;
+function dayGaps(D) {
+  const left = D.gaps.filter((g) => g.days == null).length;
+  return el("details", { class: "day-gaps", open: gapsOpen, ontoggle: (e) => { if (e.target.isConnected) gapsOpen = e.target.open; } },
+    el("summary", { text: left ? `Days are missing: ${plural(left, "gap")} with no recording or notes` : "Days in the sessions with no recording or notes" }),
+    el("p", { class: "muted small", text: "How many days of the story passed in them? 0 if it was still the same day." }),
+    el("ul", {}, D.gaps.map((g) => {
+      const num = el("input", { type: "number", min: 0, max: 365, step: 1, inputmode: "numeric", class: "days-input", value: g.days ?? "",
+        "aria-label": `Days that passed in ${g.title}` });
+      const save = async (days) => {
+        try {
+          state.days = await api(`/api/days/${g.id}`, jsonBody("PUT", { days }));
+          gapsOpen = true; renderSessions();
+        } catch (e) { setNote(`Not saved: ${e.message}`, true); }
+      };
+      return el("li", {}, el("form", { class: "days-set", onsubmit: (e) => { e.preventDefault(); if (num.value !== "") save(Number(num.value)); } },
+        el("span", { class: "day-gap-name", text: g.title }), num, el("span", { class: "muted small", text: "days passed" }),
+        el("button", { class: "inline-btn", type: "submit" }, "Save"),
+        g.days != null ? el("button", { class: "inline-btn", type: "button", onclick: () => save(null) }, "Not known") : null));
+    })));
 }
 
 async function refreshDays() {

@@ -1,0 +1,51 @@
+// Questions with known answers, for scripts/search_accuracy.py: how often the search finds the right passage.
+// "in": where the answer is, any one of them counts. A transcript by its folder and time ("from", "to"); any file by
+// words its passage must hold ("says", all of them). They hold when passages are cut another way or re-indexed.
+{"q": "What did Chris do to Edgar when he arrived with the wagon?", "in": [{"file": "nzvn2MK67jmS", "from": "00:45:00", "to": "00:48:00"}]}
+{"q": "What bottle did Ronald give Arnok in the carriage?", "in": [{"file": "v3owGZBtlLQA", "from": "00:19:00", "to": "00:21:30"}]}
+{"q": "How many parchments did Kael buy and for how much?", "in": [{"file": "v3owGZBtlLQA", "from": "02:37:00", "to": "02:39:00"}]}
+{"q": "Who is second in command after Kai?", "in": [{"file": "EeZwrf8bdsTA", "from": "02:23:30", "to": "02:26:30"}]}
+{"q": "What did Placcido take out of the wooden cabinet for Kael?", "in": [{"file": "QSNx84W0HKep", "from": "02:14:00", "to": "02:16:30"}]}
+{"q": "What did the battle master notice on the floor of his room?", "in": [{"file": "5oTKajQzwGEm", "from": "01:56:00", "to": "01:58:30"}]}
+{"q": "How did Vaelor prove to Aurelias that he had met Jenkins?", "in": [{"file": "undated-session", "from": "01:18:30", "to": "01:20:30"}]}
+{"q": "What did Alfonse read in the ancient book?", "in": [{"file": "nzvn2MK67jmS", "from": "01:06:00", "to": "01:10:30"}]}
+{"q": "What happened when they put the dormant core in the temple's bowl?", "in": [{"file": "v3owGZBtlLQA", "from": "03:12:30", "to": "03:15:00"}]}
+{"q": "How much do the gloves made for a skilled thief cost?", "in": [{"file": "EeZwrf8bdsTA", "from": "04:31:00", "to": "04:33:30"}]}
+{"q": "What does the twin sisters' shop sell?", "in": [{"file": "EeZwrf8bdsTA", "from": "04:29:30", "to": "04:34:00"}]}
+{"q": "Who guards the Shard of Eternity, and what does the shard keep in balance?", "in": [{"file": "F4fL0XAStKft", "from": "00:01:00", "to": "00:03:30"}, {"file": "v3owGZBtlLQA", "from": "04:12:30", "to": "04:15:30"}]}
+{"q": "How does Regulus explain Dharak's philosophy?", "in": [{"file": "5oTKajQzwGEm", "from": "00:35:30", "to": "00:40:00"}]}
+{"q": "Why does Arnok want to become a disciple of Shiva?", "in": [{"file": "5oTKajQzwGEm", "from": "04:06:00", "to": "04:11:00"}]}
+{"q": "Which scroll was looted from the magic merchant's shop?", "in": [{"file": "EeZwrf8bdsTA", "from": "00:15:30", "to": "00:18:00"}]}
+{"q": "Where is the masked card dealer in the tavern from?", "in": [{"file": "undated-session", "from": "01:00:00", "to": "01:03:00"}]}
+{"q": "Who told Thalion about a note a strange man left for him?", "in": [{"file": "AqliOggnsXbo", "from": "00:48:00", "to": "00:52:00"}]}
+{"q": "What did Vaelor smash to show the aura around the craters?", "in": [{"file": "AqliOggnsXbo", "from": "00:08:30", "to": "00:11:30"}]}
+{"q": "How did the fight with the mimic go?", "in": [{"file": "2026-06-27", "from": "08:35:00", "to": "09:20:00"}]}
+{"q": "What was the wooden amulet they found in the chest among the gold?", "in": [{"file": "2026-06-27", "from": "07:35:30", "to": "07:42:00"}]}
+{"q": "What does the living stone armor say when it wakes up?", "in": [{"file": "2026-06-29", "from": "01:11:00", "to": "01:16:00"}]}
+{"q": "What did Thalion ask Hareedy to tell people who have jobs for them?", "in": [{"file": "v3owGZBtlLQA", "from": "02:07:00", "to": "02:09:30"}]}
+{"q": "الحمام الزاجل جاب لكريس رسالة من المعلم فيها ايه؟", "in": [{"file": "nzvn2MK67jmS", "from": "01:13:30", "to": "01:16:00"}, {"file": "nzvn2MK67jmS", "from": "01:38:30", "to": "01:42:00"}]}
+{"q": "كايل اشترى كام ورقة parchment وبكام؟", "in": [{"file": "v3owGZBtlLQA", "from": "02:37:00", "to": "02:39:00"}]}
+{"q": "مين قال ان القائد كاي بيحب الاستقرار؟", "in": [{"file": "EeZwrf8bdsTA", "from": "02:37:30", "to": "02:40:30"}]}
+{"q": "بلاسيدو كان عايز يعمل تشريح لمين؟", "in": [{"file": "5oTKajQzwGEm", "from": "02:51:30", "to": "02:55:30"}]}
+{"q": "اللي عنده شغل لينا يدور علينا فين في كليفرا؟", "in": [{"file": "v3owGZBtlLQA", "from": "02:07:00", "to": "02:09:30"}]}
+{"q": "قعدنا كام يوم في سولينيا؟", "in": [{"file": "v3owGZBtlLQA", "from": "02:42:30", "to": "02:45:00"}]}
+{"q": "ليه لورد ريفين مش عايز كريس يسوق العربية؟", "in": [{"file": "nzvn2MK67jmS", "from": "01:51:30", "to": "01:56:00"}]}
+{"q": "الجندي قال لثاليون ايه عن زميله اللي اتضرب؟", "in": [{"file": "5oTKajQzwGEm", "from": "01:20:30", "to": "01:23:30"}]}
+{"q": "احنا وعدنا جيل بايه؟", "in": [{"file": "nzvn2MK67jmS", "from": "02:21:00", "to": "02:27:30"}]}
+{"q": "الـ breastplate بيزود ايه لارنوك؟", "in": [{"file": "EeZwrf8bdsTA", "from": "04:45:00", "to": "04:49:00"}]}
+{"q": "ربطنا الحبل في مين واحنا بندخل الاوض؟", "in": [{"file": "2026-06-27", "from": "08:00:00", "to": "08:12:00"}]}
+{"q": "ثاليون قابل لافاييت فين؟", "in": [{"file": "undated-session", "from": "04:18:30", "to": "04:24:00"}]}
+{"q": "ارنوك اقترح نروح فين عشان نسأل خبراء السحر عن الشاردز؟", "in": [{"file": "undated-session", "from": "01:42:00", "to": "01:45:00"}]}
+{"q": "ايه اللي وقع من الوردن لما اتكسر على الارض؟", "in": [{"file": "nzvn2MK67jmS", "from": "00:11:30", "to": "00:15:30"}]}
+{"q": "ابو الوفا يعرف حاجة عن الـ contracts؟", "in": [{"file": "v3owGZBtlLQA", "from": "02:28:30", "to": "02:31:30"}]}
+{"q": "رحنا مقر الـ True Light Bearers ليه؟", "in": [{"file": "undated-session", "from": "03:48:30", "to": "03:53:30"}]}
+{"q": "ثاليون عايز يعمل trap بايه؟", "in": [{"file": "v3owGZBtlLQA", "from": "00:22:30", "to": "00:25:30"}]}
+{"q": "سويت جالوس في انهي ناحية؟", "in": [{"file": "undated-session", "from": "05:34:00", "to": "05:37:30"}]}
+{"q": "What does Reckless Attack do for a Barbarian?", "scope": "rules", "in": [{"file": "Players_Handbook", "says": ["reckless attack", "advantage"]}]}
+{"q": "How many magic items can I be attuned to at once?", "scope": "rules", "in": [{"file": "Dungeon_Masters_Guide", "says": ["attuned", "three"]}, {"file": "Players_Handbook", "says": ["attuned", "three"]}, {"file": "data/rules/sessions/5oTKajQzwGEm", "says": ["attuned"]}]}
+{"q": "Can a wizard cast a ritual spell that isn't prepared?", "scope": "rules", "in": [{"file": "Players_Handbook", "says": ["ritual adept"]}]}
+{"q": "Does Arnok's rage halve the damage he does to himself?", "scope": "rules", "in": [{"file": "data/rules/sessions/5oTKajQzwGEm", "says": ["rage", "damage"]}, {"file": "data/transcripts/5oTKajQzwGEm", "from": "02:19:30", "to": "02:22:30"}]}
+{"q": "ازاي اعمل grapple لحد؟", "scope": "rules", "in": [{"file": "Players_Handbook", "says": ["grapple", "unarmed strike"]}, {"file": "data/rules/sessions/EeZwrf8bdsTA", "says": ["grappl"]}]}
+{"q": "لو حد ضربني وانا عامل concentration ايه اللي يحصل؟", "scope": "rules", "in": [{"file": "Players_Handbook", "says": ["concentration", "constitution saving throw"]}, {"file": "data/rules/sessions/EeZwrf8bdsTA", "says": ["concentration"]}]}
+{"q": "التورش بيعمل ايه في الـ darkness؟", "scope": "rules", "in": [{"file": "data/rules/sessions/EeZwrf8bdsTA", "says": ["dim light"]}, {"file": "Players_Handbook", "says": ["torch", "dim light"]}]}
+{"q": "ينفع اعمل teleport جوه حاجة صلبة؟", "scope": "rules", "in": [{"file": "data/rules/sessions/QSNx84W0HKep", "says": ["teleport"]}, {"file": "data/transcripts/QSNx84W0HKep", "from": "03:13:00", "to": "03:16:00"}]}

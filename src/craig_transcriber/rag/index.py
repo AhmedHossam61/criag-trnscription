@@ -14,8 +14,13 @@ before is kept too. An index saved before this (the three files loose in
 data/index) is read as it is until the next save.
 
 Re-indexing only embeds files that are new or changed; passages of unchanged
-files keep their vectors. Changing the embedding model or the chunking
-settings rebuilds everything, since old and new vectors don't mix.
+files keep their vectors. A file's title is part of what is embedded, so a full
+re-index (`scribe rag ingest`, the site's Re-index) embeds a session given
+another number again too; a change on the site only gives its passages the new
+name, and the word search finds them by it. How a transcript's passages overlap
+(cut_of) redoes the transcripts only, in a full re-index too. Changing the
+embedding model or the other chunking settings rebuilds everything, since old
+and new vectors don't mix.
 """
 
 from __future__ import annotations
@@ -202,14 +207,26 @@ def load_sections(directory: Path, doc_id: str) -> list[dict] | None:
     return json.loads(path.read_text(encoding="utf-8")).get("sections", [])
 
 
+TRANSCRIPT_CUT = 1          # bumped when chunk_transcript cuts another way
+
+
 def settings_signature(config: RagConfig) -> dict:
     """Whatever, if changed, makes existing vectors unusable."""
+    chunking = {k: v for k, v in asdict(config.chunking).items() if k != "transcript_overlap_lines"}
     return {"embedding": asdict(config.embedding) | {"batch_size": None, "device": None},
-            "chunking": asdict(config.chunking), "reader": READER_VERSION}
+            "chunking": chunking, "reader": READER_VERSION}
 
 
-def ingest(config: RagConfig, embedder: Embedder, *, rebuild: bool = False,
+def cut_of(kind: str, config: RagConfig) -> str:
+    """How a kind of file is cut into passages, beyond the settings all share: another one, and only those
+    files are done again (the rulebooks take many minutes to embed)."""
+    return f"{TRANSCRIPT_CUT}:{config.chunking.transcript_overlap_lines}" if kind == "transcript" else ""
+
+
+def ingest(config: RagConfig, embedder: Embedder, *, rebuild: bool = False, full: bool = True,
            progress: Callable[[str], None] = print) -> tuple[Index, IngestReport]:
+    """`full`: embed again the files whose title, or how their kind is cut, changed (False: a new title is only
+    put on their passages, and the next full one does the rest)."""
     t0 = time.time()
     report = IngestReport()
     old = Index.load(config.index_dir) if not rebuild else Index(config.index_dir)
@@ -238,13 +255,16 @@ def ingest(config: RagConfig, embedder: Embedder, *, rebuild: bool = False,
         # Hashing 400 MB of rulebooks on every re-index adds up: same size and time, same file.
         same_stamp = prev and prev.get("size") == st.st_size and prev.get("mtime_ns") == st.st_mtime_ns
         digest = prev["sha256"] if same_stamp else file_hash(src.path)
-        if prev and prev.get("sha256") == digest and src.doc_id in old_rows:
+        same = prev and prev.get("sha256") == digest and src.doc_id in old_rows \
+            and prev.get("kind") == src.kind \
+            and (src.kind != "pdf" or prev.get("collection", "story") == src.collection)    # a rulebook is read by its rules
+        embedded = prev.get("embedded_title", prev.get("title")) if prev else None
+        if same and (not full or (embedded == src.title and prev.get("cut", "") == cut_of(src.kind, config))):
             rows = old_rows[src.doc_id]
-            # a new title in config/books.toml, or a folder now counted as rules, needs no re-embedding
             passages += [replace(old.passages[i], title=src.title, collection=src.collection) for i in rows]
             vectors.append(old.vectors[rows])
             new_docs[src.doc_id] = prev | {"title": src.title, "collection": src.collection,
-                                           "mtime_ns": st.st_mtime_ns}
+                                           "embedded_title": embedded, "mtime_ns": st.st_mtime_ns}
             report.unchanged += 1
         else:
             to_embed.append((src, digest))
@@ -273,6 +293,7 @@ def ingest(config: RagConfig, embedder: Embedder, *, rebuild: bool = False,
         new_docs[src.doc_id] = {
             "path": src.doc_id, "title": src.title, "kind": src.kind, "collection": src.collection,
             "sha256": digest, "size": st.st_size, "mtime_ns": st.st_mtime_ns, "passages": len(doc_passages),
+            "cut": cut_of(src.kind, config),
             "indexed": time.strftime("%Y-%m-%d %H:%M"),
         }
         (report.updated if src.doc_id in old_docs else report.added).append(src.doc_id)

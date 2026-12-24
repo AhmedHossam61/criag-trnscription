@@ -38,6 +38,10 @@ class LLMProvider:
         pictures to look at with the prompt, each (bytes, MIME type), for a model that sees."""
         raise NotImplementedError
 
+    def quick(self, system: str, prompt: str, *, schema: dict | None = None, temperature: float = 0.2) -> str:
+        """`complete` with someone watching (the chat planning its searches): it doesn't wait for a resting key."""
+        return self.complete(system, prompt, schema=schema, temperature=temperature)
+
     def stream(self, system: str, prompt: str, *, temperature: float = 0.2) -> Iterator[str]:
         """The answer as it is generated, piece by piece."""
         raise NotImplementedError
@@ -97,6 +101,17 @@ class ProviderChain(LLMProvider):
         for provider in self.providers:
             try:
                 text = provider.complete(system, prompt, schema=schema, temperature=temperature, **extra)
+                self.last_used = provider.describe()
+                return text
+            except LLMUnavailable as exc:
+                errors.append(f"{getattr(provider, 'model', provider.name)}: {exc}")
+        raise LLMUnavailable("; ".join(errors))
+
+    def quick(self, system: str, prompt: str, *, schema: dict | None = None, temperature: float = 0.2) -> str:
+        errors = []
+        for provider in self.providers:
+            try:
+                text = provider.quick(system, prompt, schema=schema, temperature=temperature)
                 self.last_used = provider.describe()
                 return text
             except LLMUnavailable as exc:

@@ -17,7 +17,8 @@ so names get spelled right; the archive uses it too:
   for the voice clones, so they say it as the table does.
 
 Lines starting with a single '#' are notes for whoever edits the file and are
-left out; '## ' lines are section headings.
+left out; '## ' lines are section headings. The chats don't get the section of
+misheard expressions either, and no more than MAX_CHARS in all.
 """
 
 from __future__ import annotations
@@ -36,7 +37,7 @@ _DESCRIBES = {"the", "a", "an", "who", "that", "is", "from", "of"}
 _WHOSE = ("his ", "her ", "their ", "its ")
 _HEAD = re.compile(r"\s+--\s+|,\s|\s*\(|:\s")   # where the name ends: "Name -- ...", "Name, ...", "Name (..."
 _SOUNDS = re.compile(r'\bsounds like "([^"]+)"', re.IGNORECASE)
-MAX_CHARS = 8000   # a glossary is meant to be a page or two; anything past this is cut
+MAX_CHARS = 16000  # what each question sends of it: some four pages. Anything past this is left out (left_out)
 
 
 @dataclass
@@ -45,6 +46,7 @@ class Glossary:
     spellings: list[list[str]] = field(default_factory=list)     # each: one name's spellings, the one to use first
     names: dict[str, str] = field(default_factory=dict)          # each campaign name -> its glossary line
     sounds: dict[str, str] = field(default_factory=dict)         # a name -> how to write it for a voice to say it
+    left_out: int = 0                                            # lines at its end that didn't fit in `text`
 
     def expand(self, query: str) -> str:
         return add_spellings(query, self.spellings)
@@ -113,14 +115,16 @@ def parse_glossary(raw: str) -> Glossary:
             found = line_names(s)
             if len(found) == 1:
                 sounds[found[0]] = sound.group(1)
-        kept.append(line.rstrip())
+        if "expression" not in section:       # words misheard in the audio: for `scribe correct`, not the chats
+            kept.append(line.rstrip())
     # every way a name is written sounds the same
     for listed in spellings:
         sound = next((sounds[n] for n in listed if n in sounds), None)
         if sound:
             sounds |= {n: sound for n in listed if n not in sounds}
     text = re.sub(r"\n{3,}", "\n\n", "\n".join(kept)).strip()
-    return Glossary(text[:MAX_CHARS], spellings, names, sounds)
+    fits = text if len(text) <= MAX_CHARS else text[:MAX_CHARS].rsplit("\n", 1)[0]     # whole lines only
+    return Glossary(fits, spellings, names, sounds, len([x for x in text[len(fits):].splitlines() if x.strip()]))
 
 
 def glossary_sections(raw: str) -> list[dict]:

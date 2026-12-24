@@ -121,6 +121,16 @@ def has_ngram_loop(text: str) -> bool:
     return has_tandem_repeat(tokens) or has_dominant_ngram(tokens)
 
 
+def too_long(text: str, duration_s: float) -> bool:
+    """
+    Whether a line has far more text than its audio could carry: whoever wrote it was making it up. English runs
+    denser per second than Arabic, so the looser of the two limits is used when it has Latin script.
+    """
+    latin, _ = script_mix(text)
+    ceiling = 30.0 if latin > 0.3 else 25.0
+    return len(text) > ceiling * max(duration_s, 1.0) * 1.6
+
+
 def screen(text: str, chunk: Chunk) -> tuple[bool, str]:
     """Return (keep, reason_if_dropped)."""
     stripped = text.strip()
@@ -137,12 +147,7 @@ def screen(text: str, chunk: Chunk) -> tuple[bool, str]:
     if has_ngram_loop(stripped):
         return False, "ngram-loop"
 
-    # A model that produces far more text than the audio could carry is
-    # confabulating. English runs denser per second than Arabic, so use the
-    # looser of the two limits when the output contains Latin script.
-    latin, _ = script_mix(stripped)
-    ceiling = 30.0 if latin > 0.3 else 25.0
-    if len(stripped) > ceiling * max(chunk.duration_s, 1.0) * 1.6:
+    if too_long(stripped, chunk.duration_s):
         return False, "text-exceeds-audio-duration"
 
     return True, ""

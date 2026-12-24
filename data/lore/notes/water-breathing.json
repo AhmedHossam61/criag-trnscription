@@ -1,0 +1,26 @@
+{
+ "note": "water-breathing",
+ "topic": "Item",
+ "title": "water breathing",
+ "text": "A spell scroll containing water breathing.",
+ "aliases": [],
+ "kind": "scroll",
+ "got": "bought",
+ "seen": [
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 18, part 1 (2026-11-21)",
+   "at": 5128.843,
+   "clock": "01:25:28",
+   "what": "Thalion asks for it and Kael gets it.",
+   "quote": "water breathing",
+   "looks": "",
+   "detail": 0,
+   "holder": "Thalion",
+   "got": "bought"
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-25"
+}

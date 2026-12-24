@@ -243,6 +243,8 @@ data/backups/
 data/sound.json
 # when each login was last here, for "what's new" (server/news.py)
 data/visits.json
+# When each person was last on the site (server/presence.py)
+data/presence.json
 # The tasks given to the players and their replies (server/tasks.py)
 data/tasks/
 # Each player's questions asked today, and their daily share (server/usage.py)

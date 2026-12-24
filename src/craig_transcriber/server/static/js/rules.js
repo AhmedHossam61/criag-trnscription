@@ -93,7 +93,7 @@ function ruleCard(rule, page) {
     el("div", { class: "rule-head" },
       el("span", { class: `rule-kind ${KIND_CLASS[rule.kind] || ""}`, text: rule.kind }),
       rule.category ? el("span", { class: "rule-cat", text: rule.category }) : null,
-      page === "sessions" && rule.clock ? el("span", { class: "clock", text: rule.clock }) : null),
+      page === "sessions" && rule.clock ? el("span", { class: "clock", text: (rule.unsure ? "after " : "") + rule.clock }) : null),
     rule.title ? el("h3", { dir: "auto", text: rule.title }) : null,
     el("p", { class: "rule-text", dir: "auto", text: rule.text }),
     rule.quote ? el("blockquote", { class: "rule-quote", dir: "auto" },
@@ -372,7 +372,8 @@ function extractBox() {
     el("span", { class: "dot" + (unread.length ? "" : " ok") }),
     unread.length ? `${plural(unread.length, "session")} not read for rules yet.` : "Every session has been read for rules."));
   if (x.error) box.append(el("p", { class: "note error", text: x.error }));
-  else if (x.finished) box.append(el("p", { class: "note", text: `The last run finished at ${x.finished} and found ${plural(x.found || 0, "rule")}.` }));
+  if (x.missed) box.append(el("p", { class: "note", text: x.missed }));
+  else if (!x.error && x.finished) box.append(el("p", { class: "note", text: `The last run finished at ${x.finished} and found ${plural(x.found || 0, "rule")}.` }));
   if (r.can_edit && unread.length) {
     const start = el("button", { class: "btn btn-primary", type: "button" }, "Find the rules in them");
     start.addEventListener("click", () => confirmExtraction(box, start));

@@ -25,6 +25,7 @@ from ...rag.lore import (FOUND, plan_day_search, plan_item_search, plan_link_sea
                           reading_hash)
 from ...rag.party import image_version
 from ...rag.recaps import moved, plan_recaps, previous, retold, split_lines, story_sessions, voiced_text, write_recap
+from ...rag.reading import redo_path
 from ...rag.rules import plan_extraction, transcript_lines
 from ...rag.settle import Settled, find_points, hear, text_hash
 from ...sessions import (parse_date, parse_name, parse_number, parse_time, session_date, session_name, session_number,
@@ -303,7 +304,7 @@ def install(app: FastAPI, site: Site) -> None:
 
     @app.put("/api/sessions/{session_id}/number")
     def number_session(request: Request, session_id: str, req: SessionNumberRequest):
-        """Admins and the DM number the sessions; the archive renames it without re-embedding."""
+        """Admins and the DM number the sessions; the archive renames it at once (the next full re-index embeds it so)."""
         require(request, "sessions", "number the sessions")
         root = config.path(config.sources.transcripts)
         folder = (root / session_id).resolve() if root else None
@@ -633,6 +634,7 @@ def install(app: FastAPI, site: Site) -> None:
         """One reading after another (one AI at a time), each for this session alone; a reading someone
         else started is waited for, then this one goes. `only`: these readings (by label), and the recap
         written again though it has one (its lines changed since)."""
+        unread: list[str] = []
         try:
             try:              # the chats stop finding what was taken off, even if nothing is read again
                 engine.reindex(progress=lambda _msg: None)
@@ -650,6 +652,8 @@ def install(app: FastAPI, site: Site) -> None:
                         _wait(site.rules.extraction)
                         if site.rules.extraction.get("error"):
                             raise RuntimeError(f"{label}: {site.rules.extraction['error']}")
+                        if site.rules.extraction.get("missed"):
+                            unread.append(f"{label}: {site.rules.extraction['missed']}")
                 elif what == "recap":
                     todo = plan_recaps(recaps, engine.party.sessions(), only=ids) if ids else []
                     if only is not None:        # told from other lines now: written again
@@ -670,7 +674,11 @@ def install(app: FastAPI, site: Site) -> None:
                         _wait(status)
                         if status.get("error"):
                             raise RuntimeError(f"{label}: {status['error']}")
+                        if status.get("missed"):     # a part the AI's answer couldn't be read for: go on, and say so
+                            unread.append(f"{label}: {status['missed']}")
                 reset_job["done"].append(label)
+            if unread:
+                reset_job["error"] = sentence(" ".join(unread))
         except Exception as exc:  # noqa: BLE001 -- shown on the page
             traceback.print_exc()
             reset_job["error"] = str(exc.detail) if isinstance(exc, HTTPException) else sentence(str(exc))
@@ -697,15 +705,15 @@ def install(app: FastAPI, site: Site) -> None:
 
     # -- what was read from a session before its transcript was corrected (or its notes changed) --------
 
-    hashed: dict[tuple, str] = {}
+    hashed: dict[str, tuple[tuple, str]] = {}
 
-    def _hash(path, then=None):
+    def _hash(path):
         """A file's hash, worked out again only when the file changes."""
         st = path.stat()
-        key = (str(path), st.st_mtime_ns, st.st_size)
-        if key not in hashed:
-            hashed[key] = then() if then else file_hash(path)
-        return hashed[key]
+        stamp = (st.st_mtime_ns, st.st_size)
+        if hashed.get(str(path), (None,))[0] != stamp:
+            hashed[str(path)] = (stamp, file_hash(path))
+        return hashed[str(path)][1]
 
     def _stale() -> dict[str, list[str]]:
         """Each session (as it was read: a recording's id, or notes-<n>) with what was read from it as it
@@ -718,9 +726,7 @@ def install(app: FastAPI, site: Site) -> None:
             for s in lore.sessions_read(what):
                 if not s["done"] or not s["sha"] or s["id"] not in full or (s["path"] and not s["path"].is_file()):
                     continue
-                now = (_hash(s["path"], lambda s=s: reading_hash(full[s["id"]], s["path"])) if s["path"]
-                       else reading_hash(full[s["id"]], None))
-                if s["sha"] != now:
+                if s["sha"] != reading_hash(full[s["id"]], s["path"], _hash):
                     out.setdefault(s["id"], []).append(label)
         if site.rules.dir:
             for s in site.rules.sessions():
@@ -784,7 +790,7 @@ def install(app: FastAPI, site: Site) -> None:
         """About how many AI calls a reset of this session takes: each reading of it from the start, and its recap."""
         require(request, "reset_sessions", "reset sessions")
         ids, keys, title = _which(req)
-        calls = lambda plan: sum(len(p["batches"]) - p["start"] for p in plan)  # noqa: E731
+        calls = lambda plan: sum(len(p["todo"]) for p in plan)  # noqa: E731
         each = {what: calls(planner(lore, keys, True)) if keys else 0
                 for what, planner in (("npcs", plan_npc_search), ("places", plan_place_search), ("items", plan_item_search),
                                       ("links", plan_link_search), ("days", plan_day_search))}
@@ -814,6 +820,7 @@ def install(app: FastAPI, site: Site) -> None:
         found = [*(p for k in keys for p in (recaps.dir / f"{k}.json", recaps.dir / f"{k}.mp3", settled.dir / f"{k}.json",
                                             *(lore.dir / folder / f"{k}.json" for folder in FOUND.values()))),
                  *((site.rules.dir / "sessions" / f"{i}.json") for i in ids if site.rules.dir)]
+        found += [redo_path(p) for p in found if p.suffix == ".json"]       # and a reading of it again, under way
         moved = []
         for p in (p for p in found if p.exists()):
             where = rel(p)

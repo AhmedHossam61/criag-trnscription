@@ -1,0 +1,26 @@
+{
+ "note": "chastity-belt",
+ "topic": "Item",
+ "title": "chastity belt",
+ "text": "A device designed to prevent sexual intercourse.",
+ "aliases": [],
+ "kind": "armour",
+ "got": "",
+ "seen": [
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 18, part 1 (2026-11-21)",
+   "at": 8446.579,
+   "clock": "02:20:46",
+   "what": "The Dungeon Master teases Arnok about whether he bought a chastity belt.",
+   "quote": "انت روحت اشتريت chastity belt؟",
+   "looks": "",
+   "detail": 0,
+   "holder": "in the shop",
+   "got": ""
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-25"
+}

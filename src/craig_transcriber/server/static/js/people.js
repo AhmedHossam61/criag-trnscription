@@ -72,6 +72,7 @@ async function renderPeople(note = null) {
       el("p", { class: "muted", text: "Who can sign in to the site, and who each of them plays: their Home shows that character, and they can write about them. Removing someone signs them out at once." }),
       el("p", { class: "muted" }, "Roles, and what each role may do, are on ", el("a", { href: "#privileges" }, "Privileges"), ".")),
     status,
+    res.users.length && window.hereSection ? hereSection() : null,
     res.users.length ? el("ul", { class: "people" }, res.users.map(row))
       : el("p", { class: "muted note", text: "Nobody has a login, so the site is open on this computer only." }),
     el("section", { class: "people-help" },

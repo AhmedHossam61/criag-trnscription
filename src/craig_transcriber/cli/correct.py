@@ -14,7 +14,10 @@ Corrections go to <outdir>/corrections.json. segments.jsonl is never touched;
 transcript.txt shows the corrected text and transcript-uncorrected.txt the
 original. Built for the free tier's ~20 calls/day: one call per window
 (30 min by default, so 12 calls for a 6-hour session), progress is saved after
-every call, and a re-run continues with the windows that are left.
+every call, and a re-run continues with the windows that are left. Lines
+added to a window after it was corrected (a clip that failed to transcribe, and
+came in later) reopen it: only those lines are corrected, with the ones around
+them to go by.
 
 API keys are read from .env in the project root (GEMINI_API=..., and
 GEMINI_API_2=... etc. as spares that take over when one runs out of quota),
@@ -29,6 +32,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import os
 import shutil
 import sys
@@ -41,16 +45,17 @@ from ..correction.corrector import (
     speaker_names,
 )
 from ..correction.prompts import SYSTEM_AUDIO, SYSTEM_LINES, SYSTEM_TEXT
-from ..llm.gemini import DEFAULT_MODEL, is_quota_error, is_transient, make_client
+from ..llm.gemini import DEFAULT_MODEL, is_quota_error, is_transient, make_client, swapped
 from ..llm.keys import KeyPool, api_keys, require_keys
 from ..paths import CONFIG_DIR
 from ..transcription.environment import require_ffmpeg
-from ..transcription.filters import refresh_drops
+from ..transcription.filters import refresh_drops, too_long
 from ..transcription.outputs import CORRECTIONS_FILE, fmt_timestamp
 from ..transcription.pipeline import load_done
 from ..transcription.speakers import default_speaker_map, load_speaker_map
 
 
+AROUND = 4                # lines either side of a new one, sent with it for what the talk is about
 BUSY_WAITS_S = (30, 90)   # Google busy (503 and the like): try the window again after these, then leave it for a re-run
 
 
@@ -64,14 +69,55 @@ def split_windows(kept: list, window_s: float) -> list[tuple[int, list]]:
     return windows
 
 
-def windows_left(outdir: Path) -> int:
-    """How many windows of a transcript still wait for Gemini: 0 once it's all corrected."""
+def line_mark(seg) -> str:
+    """A line's fingerprint: which clip it is, and its words as the speech model wrote them."""
+    return hashlib.sha1(f"{seg.track_index}:{seg.chunk_id} {seg.text.strip()}".encode()).hexdigest()[:8]
+
+
+def not_corrected(progress: dict, w: int, lines: list) -> list:
+    """The window's lines Gemini hasn't seen: all of them, or, in one done already, those added or changed since
+    (none in one corrected before the lines were kept track of: mark_windows takes those as they are)."""
+    if w not in progress.get("done", []):
+        return lines
+    seen = progress.get("lines", {}).get(str(w))
+    return [] if seen is None else [s for s in lines if line_mark(s) not in set(seen.split())]
+
+
+def kept_lines(outdir: Path) -> list:
     segments = list(load_done(outdir / "segments.jsonl").values())
     refresh_drops(segments)
-    kept = sorted((s for s in segments if not s.dropped), key=lambda s: s.start_s)
+    return sorted((s for s in segments if not s.dropped), key=lambda s: s.start_s)
+
+
+def windows_of(outdir: Path) -> list[tuple[int, list]]:
+    """A transcript's windows, with their lines."""
+    return split_windows(kept_lines(outdir), load_json(progress_file(outdir), {}).get("window_s", 30 * 60.0))
+
+
+def windows_left(outdir: Path) -> int:
+    """How many windows of a transcript still wait for Gemini: 0 once it's all corrected."""
     progress = load_json(progress_file(outdir), {})
-    done = set(progress.get("done", []))
-    return sum(w not in done for w, _ in split_windows(kept, progress.get("window_s", 30 * 60.0)))
+    return sum(bool(not_corrected(progress, w, lines)) for w, lines in windows_of(outdir))
+
+
+def mark_windows(outdir: Path) -> None:
+    """Before more lines come into a transcript: the lines its done windows have now are the ones corrected."""
+    path = progress_file(outdir)
+    progress = load_json(path, {})
+    marks = progress.setdefault("lines", {})
+    unmarked = [w for w in progress.get("done", []) if str(w) not in marks]
+    if not unmarked:
+        return
+    windows = dict(windows_of(outdir))
+    for w in unmarked:
+        marks[str(w)] = " ".join(line_mark(s) for s in windows.get(w, []))
+    save_json(path, progress)
+
+
+def with_neighbours(lines: list, wanted: list) -> list:
+    """The wanted lines and those AROUND them, in order: what a new line is corrected with."""
+    at = {i for i, s in enumerate(lines) if any(s is w for w in wanted)}
+    return [s for i, s in enumerate(lines) if any(abs(i - a) <= AROUND for a in at)]
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -170,6 +216,7 @@ def main(argv: list[str] | None = None) -> None:
                  f"({progress.get('mode')}, {progress.get('window_s', 0) / 60:g} min). "
                  f"Use the same settings to continue, or --redo to start over.")
     progress.update({"window_s": window_s, "mode": mode, "model": args.model})
+    marks, answered = progress.setdefault("lines", {}), progress.setdefault("answered", {})
     done = set(progress.get("done", []))
     corrections_out, progress_out = (redo_corrections, redo_progress) if redoing else (corrections_path, progress_path)
     corrections = {} if args.redo else load_json(corrections_out, {})
@@ -182,7 +229,11 @@ def main(argv: list[str] | None = None) -> None:
             redo_progress.replace(progress_path)
 
     windows = split_windows(kept, window_s)
-    pending = [(w, lines) for w, lines in windows if w not in done]
+    for w, lines in windows:                       # corrected before the lines were kept track of
+        if w in done:
+            marks.setdefault(str(w), " ".join(line_mark(s) for s in lines))
+    # each window to do: all its lines, and those Gemini hasn't seen
+    pending = [(w, lines, new) for w, lines in windows if (new := not_corrected(progress, w, lines))]
 
     pool = KeyPool(api_keys(args.api_key), args.daily_limit, args.model, make_client)
     print(f"{len(kept)} lines in {len(windows)} window(s) of {window_s / 60:g} min "
@@ -214,12 +265,15 @@ def main(argv: list[str] | None = None) -> None:
     out_of_calls = False
     try:
         audio_src = AudioSource(args.audio, scratch, speaker_map, info) if use_audio else None
-        for w, lines in pending:
+        for w, window_lines, new in pending:
             if out_of_calls or (args.max_calls and calls >= args.max_calls):
                 print("Stopping here (call limit); run the same command again to continue.")
                 break
             start = w * window_s
             end = start + window_s
+            again = w in done                              # corrected before; lines came in since
+            lines = with_neighbours(window_lines, new) if again else window_lines
+            wanted = {f"{s.track_index}:{s.chunk_id}" for s in new}
             ids = {i: seg for i, seg in enumerate(lines, start=1)}
             speakers = sorted({names.get(s.speaker, s.speaker) for s in lines})
             clips = None
@@ -249,13 +303,13 @@ def main(argv: list[str] | None = None) -> None:
                     out_of_calls = True
                     break
                 key_label, client = picked
-                print(f"  window {label}: {len(lines)} lines ({key_label}) ...", end=" ", flush=True)
+                print(f"  window {label}: {len(new)} {'new ' if again else ''}lines ({key_label}) ...", end=" ", flush=True)
                 pool.count_call(key_label)
                 calls += 1
                 try:
-                    fixes = ask_gemini(client, args.model,
-                                       SYSTEM_LINES if own_mics else SYSTEM_AUDIO if use_audio else SYSTEM_TEXT,
-                                       prompt, audio, clips)
+                    fixes, model = ask_gemini(client, args.model,
+                                              SYSTEM_LINES if own_mics else SYSTEM_AUDIO if use_audio else SYSTEM_TEXT,
+                                              prompt, audio, clips)
                 except Exception as exc:  # noqa: BLE001 -- keep what's done, report, move on
                     if is_quota_error(exc):
                         print(f"{key_label} was turned away (quota); trying the next key.")
@@ -282,12 +336,19 @@ def main(argv: list[str] | None = None) -> None:
                     break
                 continue
 
-            changed = dropped = turned_away = 0
+            if swapped(args.model, model) and model not in answered.values():
+                print(f"\n    note: {model} answered, not {args.model}: Google may have retired it. "
+                      "See --list-models, and --model to choose another.\n   ", end=" ")
+            changed = dropped = turned_away = overlong = 0
+            for key in wanted if again else ():             # a line whose words changed: what was made for the old ones goes
+                corrections.pop(key, None)
             for fix in fixes:
                 seg = ids.get(fix.get("id"))
                 if seg is None:
                     continue  # an id Gemini made up
                 key = f"{seg.track_index}:{seg.chunk_id}"
+                if key not in wanted:
+                    continue  # sent only for what the talk is about: corrected already
                 text = (fix.get("text") or "").strip()
                 if fix.get("drop") and use_audio:
                     corrections[key] = {"drop": True, "was": seg.text}
@@ -296,18 +357,25 @@ def main(argv: list[str] | None = None) -> None:
                     if borrowed(text, seg.text, [s.text for s in lines if s is not seg]):
                         turned_away += 1               # another line's words: the line keeps its own
                         continue
+                    if too_long(text, seg.end_s - seg.start_s):
+                        overlong += 1                  # more than anyone could say in that time: made up
+                        continue
                     corrections[key] = {"text": text, "was": seg.text}
                     changed += 1
             away = f", {turned_away} turned away (another line's words)" if turned_away else ""
+            away += f", {overlong} turned away (more words than its audio could hold)" if overlong else ""
             print(f"{changed} corrected, {dropped} marked as no speech{away}")
             done.add(w)
             progress["done"] = sorted(done)
+            marks[str(w)] = " ".join(line_mark(s) for s in window_lines)
+            if model:
+                answered[str(w)] = model
             save_json(corrections_out, corrections)
             save_json(progress_out, progress)
     finally:
         shutil.rmtree(scratch, ignore_errors=True)
 
-    remaining = len([w for w, _ in windows if w not in done])
+    remaining = sum(bool(not_corrected(progress, w, lines)) for w, lines in windows)
     if not remaining:
         finish_redo()
     elif redoing:

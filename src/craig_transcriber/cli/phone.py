@@ -50,14 +50,17 @@ from ..transcription.environment import require_ffmpeg
 from ..transcription.models import Track
 from ..transcription.outputs import language_report
 from ..transcription.phone import (
-    DEFAULT_VOICES, EXTRA_CLUSTERS, PHONE_MIN_PEAK_DBFS, PYANNOTE_MODEL, Embedder, Turn,
-    check_source, diarize_basic, diarize_pyannote, display_names, enroll, load_voices,
-    match_speakers, merge_same_voice, print_speakers, speaker_centroids, turns_to_chunks,
+    AUDIO_FILE, DEFAULT_VOICES, EXTRA_CLUSTERS, PHONE_MIN_PEAK_DBFS, PYANNOTE_MODEL, Embedder, Turn,
+    check_source, choose_names, diarize_basic, diarize_pyannote, display_names, enroll, load_voices,
+    match_speakers, merge_same_voice, print_speakers, same_source, set_trial_aside, speaker_centroids,
+    turns_to_chunks,
     write_named_outputs, write_samples,
 )
 from ..transcription.pipeline import load_done, make_batches, run_batches
 from ..transcription.settings import MIN_GAP_S, SR
 from ..transcription.speakers import load_speaker_map
+from .correct import mark_windows
+from .craig import add_hotwords, hotwords_from
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -96,6 +99,7 @@ def main(argv: list[str] | None = None) -> None:
                         help="Hugging Face token (default: $HF_TOKEN, or a saved `hf auth login`)")
     parser.add_argument("--backend", default="qwencleo", choices=sorted(BACKENDS))
     parser.add_argument("--language", default="auto", choices=["ar", "en", "auto"])
+    add_hotwords(parser)
     parser.add_argument("--min-gap", type=float, default=MIN_GAP_S, metavar="SECONDS",
                         help=f"join one speaker's turns across pauses up to this long (default {MIN_GAP_S:g})")
     parser.add_argument("--min-peak-db", type=float, default=PHONE_MIN_PEAK_DBFS, metavar="DBFS",
@@ -138,6 +142,10 @@ def main(argv: list[str] | None = None) -> None:
             (args.outdir / "recording.json").write_text(json.dumps(info, ensure_ascii=False, indent=2),
                                                         encoding="utf-8")
             print(f"Numbered it Session {args.session}")
+        if user_map:                      # kept, so the next command that writes the transcript has them too
+            choose_names(speakers, user_map)
+            (args.outdir / "speakers.json").write_text(json.dumps(speakers, ensure_ascii=False, indent=2),
+                                                       encoding="utf-8")
         write_named_outputs(list(load_done(jsonl).values()), args.outdir, info, speakers, user_map)
         names = display_names(speakers, user_map)
         print("\n".join(f"  {lab} -> {names[lab]}" for lab in sorted(names)))
@@ -169,7 +177,13 @@ def main(argv: list[str] | None = None) -> None:
             info["Limit s"] = f"{args.limit:g}"
         if args.session is not None:
             info = with_number(info, args.session)
+        same_source(args.outdir, info)
+        aside = set_trial_aside(args.outdir, args.limit)
+        if aside:
+            print(f"The earlier trial of the first minutes is kept in {aside}; this run starts from the beginning.")
         check_source(args.outdir, info)          # keeps a number set before unless --session gives one
+        (args.outdir / AUDIO_FILE).write_text(json.dumps({"path": str(src.resolve())}, ensure_ascii=False),
+                                              encoding="utf-8")
 
         print(f"Decoding {src.name}...")
         pcm_path = decode_to_pcm(src, scratch / "mix.wav")
@@ -240,20 +254,21 @@ def main(argv: list[str] | None = None) -> None:
                 if len({t.label for t in turns}) < n_labels:
                     print(f"  merged into {len({t.label for t in turns})} speakers by voice match")
             diar_path.write_text(json.dumps(
-                {"diarizer": used, "turns": [asdict(t) for t in turns]}, indent=1), encoding="utf-8")
+                {"diarizer": used, "limit_s": args.limit, "turns": [asdict(t) for t in turns]}, indent=1),
+                encoding="utf-8")
 
         # --- 2. naming -----------------------------------------------------
         speakers_path = args.outdir / "speakers.json"
         labels = sorted({t.label for t in turns})
+        before = json.loads(speakers_path.read_text(encoding="utf-8")) if speakers_path.exists() else {}
         if voices:
             embedder = embedder or Embedder()
             speakers = match_speakers(speaker_centroids(pcm, turns, embedder), voices)
-        elif speakers_path.exists():
-            speakers = json.loads(speakers_path.read_text(encoding="utf-8"))
         else:
-            speakers = {}
+            speakers = dict(before)
         for lab in labels:
             speakers.setdefault(lab, {"name": None, "similarity": None, "best": None})
+        choose_names(speakers, user_map, before)        # names given by hand stay for the runs after this one
         if embedder:
             embedder.unload()
         speakers_path.write_text(json.dumps(speakers, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -281,7 +296,8 @@ def main(argv: list[str] | None = None) -> None:
         pending = [c for c in loud if c.key not in done]
         failed = 0
         if pending:
-            backend = BACKENDS[args.backend](language=args.language)
+            mark_windows(args.outdir)          # what's corrected already: the lines to come are corrected after
+            backend = BACKENDS[args.backend](language=args.language, hotwords=hotwords_from(args))
             backend.beams = args.beams
             batches = make_batches(pending, args.batch_size or max(1, backend.default_batch // args.beams),
                                    args.batch_seconds or backend.default_batch_seconds / args.beams)

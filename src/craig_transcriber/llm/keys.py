@@ -32,9 +32,17 @@ from ..paths import ENV_FILE, GEMINI_USAGE_FILE
 _COUNTING = threading.Lock()   # the server's threads count calls one at a time, so none is lost
 
 
+def pacific(now: datetime) -> datetime:
+    """The time in California at `now` (UTC). America's summer time runs from the second Sunday of March to the
+    first Sunday of November, changing at 2 in the morning there: worked out here, as Windows has no time zone files."""
+    march, november = datetime(now.year, 3, 8, 10, tzinfo=timezone.utc), datetime(now.year, 11, 1, 9, tzinfo=timezone.utc)
+    begins, ends = (d + timedelta(days=(6 - d.weekday()) % 7) for d in (march, november))
+    return now.astimezone(timezone(timedelta(hours=-7 if begins <= now < ends else -8)))
+
+
 def quota_day() -> str:
     """Gemini's free-tier daily limits reset at midnight Pacific time."""
-    return datetime.now(timezone(timedelta(hours=-8))).strftime("%Y-%m-%d")
+    return pacific(datetime.now(timezone.utc)).strftime("%Y-%m-%d")
 
 
 REST_S = 60.0          # how long a key turned away for asking too fast rests, when Google doesn't say

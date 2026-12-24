@@ -52,6 +52,7 @@ overlap_words = 40
 # Transcripts are cut into windows of at most this many seconds / words.
 transcript_window_s = 120
 transcript_words = 220
+transcript_overlap_lines = 0   # lines each passage repeats from the one before; 1 and 2 found no more (scripts/search_accuracy.py)
 
 [embedding]
 # Multilingual, so Arabic questions find English text and the other way round.
@@ -73,7 +74,7 @@ final_k = 6                # passages the answer is written from (one-step)
 # A cross-encoder reads question and passage together; slower, much more accurate.
 enabled = true
 model = "BAAI/bge-reranker-v2-m3"
-max_length = 512
+max_length = 1024          # question and passage together; at 512 the end of most transcript passages was cut off
 batch_size = 8
 
 [router]
@@ -101,23 +102,24 @@ history_turns = 3          # earlier questions and answers shown to the model
 [llm.gemini]
 # "Stronger model" under Advanced in the chat: these write the answer, tried in order, and the
 # usual models answer when they're out of quota (a free key has little or no Pro).
-strong_models = ["gemini-pro-latest", "gemini-2.5-pro"]
+strong_models = ["gemini-pro-latest", "gemini-3.8-flash"]
 
 # Flash-Lite: the free tier allows far more calls a day than Flash (reported
 # ~500 vs ~20, per Google Cloud project, not per key), which a whole party
 # asking questions needs. "-latest" follows Google's current Flash-Lite.
 # scribe correct keeps its own model and its own count.
 model = "gemini-flash-lite-latest"
-# When it's overloaded ("503 ... high demand") even after two retries, these
-# answer instead, in order; then Ollama. Each has its own daily count.
-fallback_models = ["gemini-flash-latest", "gemini-2.5-flash"]
+# When it's overloaded ("503 ... high demand") or its keys are resting, these answer
+# instead, in order, at once in the chat; then Ollama. Each has its own daily count.
+# Google retires models: https://aistudio.google.com/docs/deprecations
+fallback_models = ["gemini-flash-latest", "gemini-3.8-flash"]
 daily_limit = 500          # calls per key per day; see your real limit at aistudio.google.com/rate-limit
-# thinking_budget = 0      # uncomment to switch off thinking on 2.5 models: faster answers
+# thinking_budget = 0      # uncomment to switch off thinking, on models that allow it: faster answers
 
 [llm.ollama]
 model = "qwen3:4b"
 url = "http://localhost:11434"
-# think = false            # qwen3 thinks before answering unless this is false
+think = false              # qwen3 thinks before it answers unless this is false: slower, a little more careful
 
 [stories]
 # Each character's page shows their timeline and the people in their story, read
@@ -125,7 +127,7 @@ url = "http://localhost:11434"
 # one call per character, the whole story at once, these models tried in order.
 # The full Flash thinks harder than the chat's Flash-Lite and is on the free tier.
 # With a paid Gemini key, put "gemini-pro-latest" first for the strongest reading.
-models = ["gemini-flash-latest", "gemini-2.5-flash"]
+models = ["gemini-flash-latest", "gemini-3.8-flash"]
 
 [server]
 host = "127.0.0.1"

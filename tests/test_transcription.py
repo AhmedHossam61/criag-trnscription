@@ -2,15 +2,16 @@
 
 import json
 from dataclasses import asdict
+from types import SimpleNamespace
 
 import numpy as np
 
-from craig_transcriber.transcription.backends import Backend
+from craig_transcriber.transcription.backends import Backend, QwenCleoBackend
 from craig_transcriber.transcription.filters import drop_stock_phrases, has_ngram_loop, screen
 from craig_transcriber.transcription.language import label_script
 from craig_transcriber.transcription.models import Chunk, Segment
 from craig_transcriber.transcription.outputs import fmt_timestamp
-from craig_transcriber.transcription.pipeline import load_done, make_batches, run_batches
+from craig_transcriber.transcription.pipeline import failed_clips, load_done, make_batches, run_batches
 from craig_transcriber.transcription.speakers import is_skipped, load_speaker_map, map_speaker
 
 
@@ -57,6 +58,55 @@ def test_a_whole_last_line_missing_its_newline_gets_one(tmp_path):
     jsonl.write_bytes(jsonl.read_bytes().rstrip(b"\n"))
     run_batches(Says(), [[second]], silence, jsonl, [])
     assert set(load_done(jsonl)) == {"1:0", "1:1"} and not (tmp_path / "segments.jsonl.broken").exists()
+
+
+class Fails(Backend):
+    """A stand-in model that can't do the clips named, whatever the batch."""
+    def __init__(self, bad):
+        super().__init__()
+        self.bad = bad
+
+    def transcribe_batch(self, audio, max_new_tokens):
+        if any(int(a[0]) in self.bad for a in audio):
+            raise RuntimeError("CUDA out of memory")
+        return [("نتحرك للقلعة الصبح", "ar")] * len(audio)
+
+
+def test_a_clip_that_fails_is_listed_tried_again_and_given_up_after_three_runs(tmp_path):
+    jsonl = tmp_path / "segments.jsonl"
+    chunks = [Chunk(track_index=1, speaker="Kael", chunk_id=i, start_s=i * 10.0, end_s=i * 10.0 + 5) for i in range(4)]
+    audio = lambda batch: [np.full(16000, c.chunk_id, dtype=np.float32) for c in batch]  # noqa: E731
+
+    def again(bad):
+        todo = [c for c in chunks if c.key not in load_done(jsonl)]
+        return run_batches(Fails(bad), [todo], audio, jsonl, [])
+
+    assert again({1, 2}) == 2
+    assert {k: v["tries"] for k, v in failed_clips(tmp_path).items()} == {"1:1": 1, "1:2": 1}
+    assert again({2}) == 1 and list(failed_clips(tmp_path)) == ["1:2"]          # one came through
+    assert failed_clips(tmp_path)["1:2"] == {"speaker": "Kael", "start_s": 20.0, "end_s": 25.0, "tries": 2}
+    again({2})
+    assert failed_clips(tmp_path) == {} and (tmp_path / "failed.json").is_file()  # three runs: it holds nothing back
+    again(set())
+    assert not (tmp_path / "failed.json").exists() and len(load_done(jsonl)) == 4
+
+
+def test_the_speech_model_is_given_the_names_when_asked(tmp_path, monkeypatch):
+    from craig_transcriber.cli import craig as craig_cli
+    (tmp_path / "glossary.txt").write_text(
+        "## Campaign names\nHelios, a god\nthe cult -- they serve him\n## Other spellings\nHareedy / Haridy / هريدي\n", encoding="utf-8")
+    monkeypatch.setattr(craig_cli, "CONFIG_DIR", tmp_path)
+    args = SimpleNamespace(hotwords=None, names=None)
+    assert craig_cli.hotwords_from(args) is None
+    assert craig_cli.hotwords_from(SimpleNamespace(hotwords=None, names=30)) == "Hareedy, Helios"   # misheard ones first
+    assert craig_cli.hotwords_from(SimpleNamespace(hotwords=None, names=1)) == "Hareedy"
+
+    asked = []
+    for hotwords, context in ((None, ""), ("Hareedy, Helios", "Hareedy, Helios")):
+        backend = QwenCleoBackend(hotwords=hotwords)
+        backend.model = SimpleNamespace(transcribe=lambda audio, context, language: asked.append(context) or [])
+        backend.transcribe_batch([np.zeros(10, dtype=np.float32)], 50)
+        assert asked[-1] == context
 
 
 def test_real_repetition_is_kept_and_loops_dropped():

@@ -58,12 +58,14 @@ def install(app: FastAPI, site: Site) -> None:
     @app.get("/api/status")
     def status(request: Request):
         user = request.state.user
+        others = {n for n in site.presence.now() if n != user.name} if user and can(request, "see_online") else set()
         return engine.status() | {"warmup_error": state["warmup_error"],
                                   "upload_types": sorted(DOCUMENT_TYPES), "emblem": emblem_url, "banner": banner_url,
                                   "dm": dm_art() if user and user.role == "dm" else None,
                                   "login": auth.enabled,
                                   "user": {"name": user.name, "admin": user.admin, "role": user.role,
                                            "character": user.character or None, "email": user.email} if user else None,
+                                  "here": len(others),       # how many others are on the site now
                                   "tasks": {"open": tasks.open_for(user.name) if user else 0},
                                   "questions": usage.mine(user.name, can(request, "ask_more")) if user else None,
                                   "can": [k for k in PRIVILEGES if can(request, k)],

@@ -125,6 +125,10 @@ PRIVILEGES = {
                               "A Stronger model switch under Advanced in the chat: the answer is written by Gemini Pro "
                               "(rag.toml [llm.gemini] strong_models), which thinks harder and is slower, and has less free "
                               "quota; when it's used up, the usual model answers.", ("dm", "editor", "member")),
+    "see_online": Privilege("People", "See who's on the site",
+                            "Who has the site open now, in the menu at the top right: whether they're using it, and "
+                            "which part of it (NPCs, Chat, ...), never what they ask or which plan they read. Whoever "
+                            "can't see the guild's plans isn't told that someone is on them.", ()),
     "see_plans": Privilege("Plans", "See the guild's plans",
                            "Read the guild's plans and take part in them. The chats never read them.",
                            ("editor", "member")),

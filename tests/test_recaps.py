@@ -123,3 +123,14 @@ def test_a_recording_moved_to_another_session_has_its_recap_written_again(tmp_pa
     store.edit("a", {"happened": "Only Klifra."}, "Rica")
     assert [s["key"] for s in plan_recaps(store, apart)] == ["b"] and moved(store.get("a"), apart)
     assert not moved(store.get("a"), both)
+
+
+def test_a_recap_is_written_again_when_its_lines_changed(tmp_path):
+    store, llm = Recaps(tmp_path / "recaps"), Writer()
+    before, after = [session("a", 4)], [session("a", 4, lines=("We reach Danafor.",))]
+    store.save(write_recap(llm, story_sessions(before)[0], party="VAKT"))
+    assert plan_recaps(store, before, changed=True) == []
+    assert plan_recaps(store, after) == []                                 # `scribe recaps` asks for it: changed=True
+    assert [s["key"] for s in plan_recaps(store, after, changed=True)] == ["a"]
+    store.edit("a", {"happened": "The party reached Danafor."}, "Rica")    # the DM's own words are left alone
+    assert plan_recaps(store, after, changed=True) == []

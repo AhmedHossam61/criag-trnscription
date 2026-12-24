@@ -419,16 +419,74 @@ def merge_same_voice(turns: list[Turn], matched: dict[str, dict]) -> list[Turn]:
 def display_names(speakers: dict[str, dict], user_map: dict[str, str] | None) -> dict[str, str]:
     """
     label -> name shown in the transcript. A --speaker-map entry wins (keyed
-    by SPEAKER_00 or by the auto name), then the voice match, then "Speaker N".
+    by SPEAKER_00 or by the auto name), then the name a --speaker-map gave it in
+    an earlier run (choose_names), then the voice match, then "Speaker N".
     """
     names = {}
     for label, meta in speakers.items():
         auto = meta.get("name") or f"Speaker {int(label.split('_')[-1]) + 1}"
-        chosen = auto
-        if user_map:
-            chosen = user_map.get(label.lower()) or user_map.get(auto.lower()) or auto
-        names[label] = chosen
+        given = user_map.get(label.lower()) or user_map.get(auto.lower()) if user_map else None
+        names[label] = given or meta.get("chosen") or auto
     return names
+
+
+def choose_names(speakers: dict[str, dict], user_map: dict[str, str] | None,
+                 before: dict[str, dict] | None = None) -> dict[str, dict]:
+    """The speakers with the names given by hand kept on them ("chosen"), those of `before` too: so a later
+    run, or `scribe correct`, which gets no --speaker-map, doesn't put the automatic names back."""
+    for label, meta in (before or {}).items():
+        if meta.get("chosen") and label in speakers:
+            speakers[label].setdefault("chosen", meta["chosen"])
+    if user_map:
+        automatic = display_names({lab: {**m, "chosen": None} for lab, m in speakers.items()}, None)
+        for label, meta in speakers.items():
+            given = user_map.get(label.lower()) or user_map.get(automatic[label].lower())
+            if given:
+                meta["chosen"] = given
+    return speakers
+
+
+AUDIO_FILE = "audio.json"         # where the recording is on this PC, for `scribe update` to correct with
+SET_ASIDE = ("diarization.json", "speakers.json", "speaker_samples", "segments.jsonl", "segments.jsonl.broken",
+             "failed.json", "corrections.json", "corrections.json.redo", "corrections.players.json", "llm_progress.json",
+             "llm_progress.json.redo", "transcript.json", "transcript.srt", "transcript.txt",
+             "transcript-uncorrected.txt", "dropped.txt")
+
+
+def limit_of(outdir: Path) -> str | None:
+    """The --limit a folder's speakers were told apart with ("300"); "" for the whole recording; None when
+    they haven't been yet."""
+    path = outdir / "diarization.json"
+    if not path.is_file():
+        return None
+    saved = json.loads(path.read_text(encoding="utf-8"))
+    if "limit_s" in saved:
+        return "" if saved["limit_s"] is None else f"{saved['limit_s']:g}"
+    marker = outdir / "recording.json"         # made before it was kept there
+    return json.loads(marker.read_text(encoding="utf-8")).get("Limit s", "") if marker.is_file() else ""
+
+
+def set_trial_aside(outdir: Path, limit_s: float | None) -> Path | None:
+    """
+    A trial of the first minutes (--limit) and the whole recording can't share a folder: who speaks when was
+    worked out from other audio, so the rest of the recording would be left out. Going on from a trial, its
+    files are moved to trial-<seconds>s/ inside the folder; a trial over a longer transcript is refused.
+    """
+    was, now = limit_of(outdir), "" if limit_s is None else f"{limit_s:g}"
+    if was is None or was == now:
+        return None
+    if was == "" or (now and float(now) < float(was)):
+        sys.exit(f"error: {outdir} holds {'the whole recording' if was == '' else f'its first {was} s'}, and this run "
+                 f"does the first {now} s only. Use a different -o directory for a trial.")
+    aside = outdir / f"trial-{was}s"
+    n = 2
+    while aside.exists():
+        aside, n = outdir / f"trial-{was}s-{n}", n + 1
+    aside.mkdir()
+    for name in SET_ASIDE:
+        if (outdir / name).exists():
+            (outdir / name).rename(aside / name)
+    return aside
 
 
 def write_samples(pcm: np.memmap, turns: list[Turn], outdir: Path, seconds: float = 12.0) -> None:
@@ -498,7 +556,7 @@ def turns_to_chunks(pcm: np.memmap, turns: list[Turn], min_gap_s: float) -> list
 # Output folder bookkeeping
 # ---------------------------------------------------------------------------
 
-def check_source(outdir: Path, info: dict[str, str]) -> None:
+def same_source(outdir: Path, info: dict[str, str]) -> None:
     """Refuse to mix two recordings, or two chunkings, in one output folder."""
     marker = outdir / "recording.json"
     if marker.exists():
@@ -509,9 +567,18 @@ def check_source(outdir: Path, info: dict[str, str]) -> None:
                     f"error: {outdir} was made with {key} = {saved[key]}, but this run has "
                     f"{info[key]}. Use a different -o directory."
                 )
-        info.update({k: v for k, v in saved.items() if k not in info})
     elif (outdir / "segments.jsonl").exists():
         sys.exit(f"error: {outdir} has a segments.jsonl from an unknown recording. Use a different -o.")
+
+
+def check_source(outdir: Path, info: dict[str, str]) -> None:
+    """The recording's details kept in its folder (same_source first): what was there stays, but for the
+    --limit of an earlier run."""
+    same_source(outdir, info)
+    marker = outdir / "recording.json"
+    if marker.exists():
+        saved = json.loads(marker.read_text(encoding="utf-8"))
+        info.update({k: v for k, v in saved.items() if k not in info and k != "Limit s"})
     marker.write_text(json.dumps(info, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
