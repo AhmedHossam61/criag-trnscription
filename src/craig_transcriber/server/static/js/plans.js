@@ -715,7 +715,7 @@ async function fillIdeas(box, data, redraw) {
   d.poll();                     // still asking from before they left the page
 }
 
-function questionsLeft(d) {
+function ideaCost(d) {
   return d.left === null ? "One of your questions today (you have no limit)."
     : d.left > 0 ? `Uses 1 of your ${plural(d.left, "question")} left today.` : "You've no questions left today.";
 }
@@ -761,7 +761,7 @@ function askBox(d, data, again, draw) {
   return el("div", { class: "ask-box" },
     el("label", { class: "field" }, el("span", { class: "ask-label", text: "Ask for a plan" }), text),
     el("div", { class: "goal-row" }, who, go, count),
-    el("p", { class: "form-hint", text: v.ready === "ok" ? `${questionsLeft(d)} Only you see what you ask; Gemini reads it, with the `
+    el("p", { class: "form-hint", text: v.ready === "ok" ? `${ideaCost(d)} Only you see what you ask; Gemini reads it, with the `
       + "recaps, settled facts and NPC, place and item pages about it, and the plan you make may repeat it." : v.why_not }),
     note);
 }
@@ -808,7 +808,7 @@ function ideaKind(kind, label, d, data, again, redraw, mode = "suggest") {
   return el("div", { class: "idea-kind" + (mode === "ask" ? " asked" : "") },
     el("div", { class: "idea-kind-head" }, el("h4", { text: label }),
       ask ? el("div", { class: "form-actions" }, ask,
-        el("span", { class: "form-hint", text: v.ready === "ok" ? questionsLeft(d) : v.why_not }), note) : note),
+        el("span", { class: "form-hint", text: v.ready === "ok" ? ideaCost(d) : v.why_not }), note) : note),
     mode === "ask" && goal ? el("p", { class: "goal-quote", dir: "auto" }, `“${goal}”`, reuse ? " " : null, reuse) : null,
     v.stale && v.made && !v.asking ? el("p", { class: "note waiting", text: mode === "ask"
       ? "The campaign has moved on since you asked: ask again for fresh ones."

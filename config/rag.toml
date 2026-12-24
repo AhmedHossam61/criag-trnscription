@@ -164,6 +164,11 @@ local_arabic_model = "mohammedaly22/VoiceTut-TTS"   # phrases with Arabic letter
 local_python = ".venv-voice/Scripts/python.exe"
 local_steps = 48                   # 16 is faster, more is cleaner
 local_idle = 300                   # seconds without a phrase before it lets go of the GPU
+# Chatterbox, a second free model to compare with: once scripts\setup_chatterbox.cmd
+# has run, Say it on a Voices page can choose it. English only; it takes turns
+# with the first on the GPU.
+chatterbox_model = "ResembleAI/chatterbox"
+chatterbox_python = ".venv-chatterbox/Scripts/python.exe"
 #
 # ElevenLabs: the keys go in .env as ELEVEN_API_KEY_<character>
 # (ELEVEN_API_KEY_vaelor, ELEVEN_API_KEY_vaelor_2; ELEVEN_API_KEY_dm for the

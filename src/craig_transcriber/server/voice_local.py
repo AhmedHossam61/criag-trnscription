@@ -8,6 +8,11 @@ model on the GPU at a time; the site lets it go after a few idle minutes, so the
 GPU is free again. To the site it is one more key (server/voice_clone.py), "this
 PC", tried first or last ([voices] local in config/rag.toml).
 
+Chatterbox is a second one (scripts/setup_chatterbox.cmd, .venv-chatterbox), to
+compare: never tried in turn, it says a phrase only when chosen for it. It
+says English only, from the same sample, and takes turns with the first on
+the GPU.
+
 It learns a voice from one sample, not all of them: the newest one whose words
 are typed in (What it says), 2 to 20 seconds long; 5 to 10 is best. One without a
 mood comes first: that's how they usually sound. ffmpeg turns that sample into
@@ -127,15 +132,23 @@ class LocalVoice:
     label = "this PC"
     fingerprint = "this-pc"             # a voice made here lives in data/art/_local/, whichever model speaks
     per_line = True                     # each line may be said from another sample: the one in its mood
+    choice = ""                         # "chatterbox": says a phrase only when chosen for it, never in turn
+    english_only = False
 
     def __init__(self, python: Path, model: str, folder: Path, steps: int = 32, idle: float = 300,
-                 timeout: float = 300, env: dict | None = None, arabic_model: str = ""):
+                 timeout: float = 300, env: dict | None = None, arabic_model: str = "", label: str = "",
+                 choice: str = "", english_only: bool = False, shares: LocalVoice | None = None):
         self.python, self.model, self.folder = Path(python), model, Path(folder)
         self.arabic_model = arabic_model or model
         self.steps, self.idle, self.timeout = steps, idle, timeout
         self.env = env or {}            # tests bring a fake model
         self.log = self.folder / "worker.log"
-        self._lock = threading.Lock()   # one phrase at a time: the GPU holds one model
+        self.label = label or self.label
+        self.choice, self.english_only = choice, english_only
+        # One phrase at a time, and one worker, among the models that `shares` the GPU with this one
+        self._gpu = shares._gpu if shares else {"lock": threading.Lock(), "voices": []}
+        self._gpu["voices"].append(self)
+        self._lock = self._gpu["lock"]
         self._proc: subprocess.Popen | None = None
         self._answers: queue.Queue | None = None
         self._idle_timer: threading.Timer | None = None
@@ -273,6 +286,9 @@ class LocalVoice:
     def _start(self) -> queue.Queue:
         if self._running():
             return self._answers
+        for other in self._gpu["voices"]:      # the other model makes way on the GPU
+            if other is not self:
+                other.stop()
         self.folder.mkdir(parents=True, exist_ok=True)
         english, arabic = self.models()
         command = [str(self.python), str(WORKER), "--model", english, "--arabic-model", arabic, "--steps",

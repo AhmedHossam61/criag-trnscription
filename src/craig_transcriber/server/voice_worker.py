@@ -4,7 +4,9 @@ The voice on this PC, which server/voice_local.py starts: OmniVoice for English
 Arabic letters (--arabic-model). One is on the GPU at a time: the other loads
 when a phrase needs it. It runs with .venv-voice's Python
 (scripts/setup_voice.cmd), never the site's, so it imports nothing from this
-project.
+project. With .venv-chatterbox's (scripts/setup_chatterbox.cmd) and
+--model ResembleAI/chatterbox, it is Chatterbox instead: English only, the
+second model a phrase can be said with, to compare.
 
 One request per line on stdin, one answer per line on stdout, both JSON:
     {"parts": [[words, pause, ref_audio, ref_text], ...], "ref_audio", "ref_text", "out"}
@@ -76,6 +78,20 @@ def load(model: str, steps: int):
             said = language(" ".join(words for words, *_ in parts))
             joined(out, [(tts.synthesize(words, ref_audio=audio, ref_text=heard, num_step=steps, language=said), pause)
                          for words, pause, audio, heard in each(parts, ref_audio, ref_text)], tts.sampling_rate)
+        return speak, device
+
+    if "chatterbox" in model.lower():
+        # Chatterbox learns from the sample's sound alone, and has no [laughter] or [sigh]: they're left out
+        from chatterbox.tts import ChatterboxTTS
+
+        tts = ChatterboxTTS.from_pretrained(device=device)
+
+        def speak(parts, ref_audio, ref_text, out):
+            pieces = []
+            for words, pause, audio, _ in each(parts, ref_audio, ref_text):
+                words = " ".join(re.sub(r"\[[^\[\]]*\]", " ", words).split())
+                pieces.append((tts.generate(words, audio_prompt_path=audio) if words else [], pause))
+            joined(out, pieces, tts.sr)
         return speak, device
 
     from omnivoice import OmniVoice
@@ -156,7 +172,8 @@ def serve(args) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="The voice on this PC, for the lore site's voice clones.")
-    parser.add_argument("--model", default=DEFAULT_MODEL, help="a Hugging Face repo in OmniVoice's format")
+    parser.add_argument("--model", default=DEFAULT_MODEL, help="a Hugging Face repo in OmniVoice's format, or "
+                                                                  "ResembleAI/chatterbox")
     parser.add_argument("--arabic-model", default="", help="the one for phrases with Arabic letters (else --model)")
     parser.add_argument("--steps", type=int, default=32, help="diffusion steps: fewer is faster, more is cleaner")
     parser.add_argument("--stuck", type=float, default=180, help="seconds into a phrase before the log shows where it is")

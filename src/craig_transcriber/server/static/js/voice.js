@@ -306,16 +306,23 @@ function drawArt(a, note = null) {
       const like = localFirst && voiced.length > 1 ? el("select", { class: "art-like" },
         el("option", { value: "" }, "As each [mood] in it says, else as usual"),
         voiced.map((s) => el("option", { value: s.id }, `${s.mood || "No mood"}: “${clip(s.text.replace(/\[[^\[\]\n]*\]/g, "").trim(), 44)}”`))) : null;
+      // Or a second model on this PC, to compare: the same line, said by each
+      const choices = a.choices || [];
+      const by = choices.length ? el("select", { class: "art-like" },
+        el("option", { value: "" }, a.keys[0] || "The usual voice"),
+        choices.map((c) => el("option", { value: c.id }, c.label))) : null;
+      const byHint = by ? el("p", { class: "form-hint", text: `To compare: say the same line with each, and every phrase below says which said it.${choices.some((c) => c.english_only) ? ` ${choices.filter((c) => c.english_only).map((c) => c.label).join(", ")} says English only, and leaves [laughs] and [sighs] out.` : ""}` }) : null;
       const form = el("form", { class: "art-say" }, el("label", { class: "field" }, el("span", { text: "Say something" }), text),
         tags, like ? el("label", { class: "field art-like-field" }, el("span", { text: "Say it like" }), like) : null,
+        by ? el("label", { class: "field art-like-field" }, el("span", { text: "Said by" }), by) : null, byHint,
         el("div", { class: "art-buttons" }, go, count));
       form.addEventListener("submit", async (e) => {
         e.preventDefault();
         if (!text.value.trim()) return text.focus();
         go.disabled = true;
         go.textContent = "Saying it…";
-        if (localFirst) tell("This PC is saying it. After a few quiet minutes the first phrase takes longer: the model is waking up.");
-        const ok = await act(() => api(`${base}/say`, jsonBody("POST", { text: text.value, sample: like ? like.value : "" })), (next) => {
+        if (localFirst || (by && by.value)) tell("This PC is saying it. After a few quiet minutes the first phrase takes longer: the model is waking up.");
+        const ok = await act(() => api(`${base}/say`, jsonBody("POST", { text: text.value, sample: like ? like.value : "", model: by ? by.value : "" })), (next) => {
           requestAnimationFrame(() => { const hear = $(`[data-art="${next.said}"] .voice-btn`); if (hear) hear.click(); });
           return { text: [next.switched, "Said, and kept below: hear it again, download it or greet with it."].filter(Boolean).join(" ") };
         }, false);

@@ -66,6 +66,9 @@ class VoicesConfig:
     local_python: str = ".venv-voice/Scripts/python.exe"
     local_steps: int = 32                    # diffusion steps: 16 is faster, more is cleaner
     local_idle: int = 300                    # seconds without a phrase before it lets go of the GPU
+    # A second model on this PC, to compare: a phrase is said with it only when chosen (scripts/setup_chatterbox.cmd)
+    chatterbox_model: str = "ResembleAI/chatterbox"
+    chatterbox_python: str = ".venv-chatterbox/Scripts/python.exe"
 
 
 @dataclass

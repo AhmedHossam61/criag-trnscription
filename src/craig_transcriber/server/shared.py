@@ -460,6 +460,7 @@ class LineChange(BaseModel):
 class SayRequest(BaseModel):
     text: str
     sample: str = ""                          # the sample to say it from (this PC); "" for the one in its [mood]
+    model: str = ""                           # "chatterbox": the second model on this PC says it, to compare
 
 
 class SoundChanges(BaseModel):

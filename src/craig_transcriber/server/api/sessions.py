@@ -90,7 +90,8 @@ def install(app: FastAPI, site: Site) -> None:
         """The DM's voice on this PC, which is free; an ElevenLabs key is never spent on a recap."""
         if not art.clone_made("dm"):
             raise HTTPException(422, "The DM's voice isn't made yet: the DM makes it on their Voices page.")
-        accounts = [a for a in make_voice(["dm"]) if not isinstance(a, ElevenLabs)]
+        here = [a for a in make_voice(["dm"]) if not isinstance(a, ElevenLabs)]
+        accounts = [a for a in here if not getattr(a, "choice", "")] or here     # Chatterbox only if it's all there is
         if not accounts:
             raise HTTPException(422, "The DM's voice reads the recaps on this PC, and it isn't set up here: whoever "
                                      "runs the site runs scripts\\setup_voice.cmd (free).")

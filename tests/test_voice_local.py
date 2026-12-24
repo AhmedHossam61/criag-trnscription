@@ -86,6 +86,22 @@ class OmniVoice:
                         + "\\n")
         return [[0.1] * 12000]
 '''
+FAKE_CHATTERBOX = '''
+import json, os
+
+
+class ChatterboxTTS:
+    sr = 24000
+
+    @classmethod
+    def from_pretrained(cls, device=None):
+        return cls()
+
+    def generate(self, text, audio_prompt_path=None):
+        with open(os.environ["FAKE_CALLS"], "a", encoding="utf-8") as calls:
+            calls.write(json.dumps({"text": text, "ref_audio": audio_prompt_path, "model": "Chatterbox"}) + "\\n")
+        return [[0.1] * 12000]
+'''
 
 
 @pytest.fixture
@@ -95,6 +111,9 @@ def fake(tmp_path):
     (lib / "torch.py").write_text(FAKE_TORCH, encoding="utf-8")
     (lib / "voicetut_tts.py").write_text(FAKE_VOICETUT, encoding="utf-8")
     (lib / "omnivoice.py").write_text(FAKE_OMNIVOICE, encoding="utf-8")
+    (lib / "chatterbox").mkdir()
+    (lib / "chatterbox" / "__init__.py").write_text("", encoding="utf-8")
+    (lib / "chatterbox" / "tts.py").write_text(FAKE_CHATTERBOX, encoding="utf-8")
     calls = tmp_path / "calls.jsonl"
     return {"PYTHONPATH": str(lib), "FAKE_CALLS": str(calls)}, calls
 
@@ -242,15 +261,15 @@ def test_english_and_arabic_take_turns_on_the_gpu(tmp_path, fake):
 def test_the_setup_check(tmp_path, fake):
     env, calls = fake
     out = tmp_path / "check.wav"
-    for model in ("k2-fsa/OmniVoice", "mohammedaly22/VoiceTut-TTS"):
+    for model in ("k2-fsa/OmniVoice", "mohammedaly22/VoiceTut-TTS", "ResembleAI/chatterbox"):
         out.unlink(missing_ok=True)
         done = subprocess.run([sys.executable, voice_worker.__file__, "--check", "--model", model, "--out", str(out)],
                               env=os.environ | env, capture_output=True, text=True, timeout=60)
         assert done.returncode == 0, done.stderr
         assert out.is_file() and "Said a line" in done.stdout and "No GPU" in done.stdout
     said = [json.loads(line) for line in calls.read_text(encoding="utf-8").splitlines()]
-    assert [(c["model"], c["language"], c["ref_audio"]) for c in said] == [
-        ("OmniVoice", "en", None), ("VoiceTut", "arz", None)]       # no sample: its own voice, in its language
+    assert [(c["model"], c.get("language"), c["ref_audio"]) for c in said] == [
+        ("OmniVoice", "en", None), ("VoiceTut", "arz", None), ("Chatterbox", None, None)]   # no sample: its own voice
 
 
 def test_this_pc_on_the_site(engine, tmp_path, fake):  # noqa: F811
@@ -323,3 +342,57 @@ def test_a_line_in_a_mood_is_said_from_its_sample(engine, tmp_path, fake):  # no
         assert r.status_code == 422 and "long.wav is 25 s" in r.json()["detail"]
     finally:
         pc.stop()
+
+
+def chatterbox(tmp_path, env, shares):
+    return LocalVoice(sys.executable, "ResembleAI/chatterbox", tmp_path / "_local", env=env, label="this PC · Chatterbox",
+                      choice="chatterbox", english_only=True, shares=shares)
+
+
+def test_chatterbox_takes_turns_with_the_first_model_on_the_gpu(tmp_path, fake):
+    env, calls = fake
+    pc = this_pc(tmp_path, env)
+    cb = chatterbox(tmp_path, env, pc)
+    try:
+        made = pc.clone("VAKT · Kael", [tone(tmp_path / "s.wav", 3)], notes=[{"name": "s.wav", "text": "words"}])
+        pc.say(made["voice_id"], "one")
+        first = pc._proc
+        # the same voice, from the same sample; the first model's worker goes before Chatterbox's starts
+        assert cb.say(made["voice_id"], "Ha [laughs] two [pause] three")[:3] == b"ID3"
+        assert first.poll() is not None and pc._proc is None and cb._proc is not None
+        said = [json.loads(line) for line in calls.read_text(encoding="utf-8").splitlines()[-2:]]
+        assert [(c["model"], c["text"]) for c in said] == [("Chatterbox", "Ha two"), ("Chatterbox", "three")]
+        assert said[0]["ref_audio"] == str(tmp_path / "_local" / f"{made['voice_id']}.wav")
+        pc.say(made["voice_id"], "four")
+        assert cb._proc is None and pc._proc is not None
+        assert pc._lock is cb._lock                       # one phrase at a time between them
+    finally:
+        pc.stop()
+        cb.stop()
+
+
+def test_chatterbox_is_said_with_only_when_chosen(engine, tmp_path, fake):  # noqa: F811
+    env, calls = fake
+    pc = this_pc(tmp_path, env)
+    cb = chatterbox(tmp_path, env, pc)
+    abdo = client(engine, "Abdo", pc, cb)
+    try:
+        page = abdo.get("/api/art/arnok").json()
+        assert page["keys"] == ["this PC"]                 # never tried in turn
+        assert page["choices"] == [{"id": "chatterbox", "label": "this PC · Chatterbox", "english_only": True}]
+        page = abdo.post("/api/art/arnok/voices", files=[("files", ("hail.wav", tone(tmp_path / "hail.wav", 4).read_bytes(),
+                                                                     "audio/wav"))]).json()
+        abdo.put(f"/api/art/arnok/items/{page['samples'][0]['id']}", json={"text": "Hail, friends"})
+        assert abdo.post("/api/art/arnok/clone").json()["clone"]["key"] == "this PC"
+        said = abdo.post("/api/art/arnok/say", json={"text": "Roll for initiative"}).json()["phrases"][0]
+        assert said["key"] == "this PC"
+        said = abdo.post("/api/art/arnok/say", json={"text": "Roll for initiative", "model": "chatterbox"}).json()
+        assert said["phrases"][0]["key"] == "this PC · Chatterbox" and not said.get("switched")
+        assert json.loads(calls.read_text(encoding="utf-8").splitlines()[-1])["model"] == "Chatterbox"
+        r = abdo.post("/api/art/arnok/say", json={"text": "يلا يا Kael", "model": "chatterbox"})
+        assert r.status_code == 422 and "English only" in r.json()["detail"]
+    finally:
+        pc.stop()
+        cb.stop()
+    r = client(engine, "Abdo", pc).post("/api/art/arnok/say", json={"text": "Hi", "model": "chatterbox"})
+    assert r.status_code == 422 and "setup_chatterbox.cmd" in r.json()["detail"]

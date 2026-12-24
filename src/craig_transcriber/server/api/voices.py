@@ -4,6 +4,7 @@ the sound settings with the chat's answers read aloud.
 """
 from __future__ import annotations
 
+import re
 import threading
 import time
 
@@ -34,16 +35,26 @@ def install(app: FastAPI, site: Site) -> None:
                               steps=config.voices.local_steps, idle=config.voices.local_idle,
                               arabic_model=config.voices.local_arabic_model)
                    if local_python and voice_maker is None else None)
+    # The second model on this PC, to compare: it says a phrase only when chosen for it
+    chatterbox_python = config.path(config.voices.chatterbox_python) if config.voices.chatterbox_python else None
+    chatterbox = (LocalVoice(chatterbox_python, config.voices.chatterbox_model, art.dir / "_local",
+                             idle=config.voices.local_idle, label="this PC · Chatterbox", choice="chatterbox",
+                             english_only=True, shares=local_voice)
+                  if local_voice and chatterbox_python else None)
 
     def voice_makers(names: list[str]) -> list:
         """
         What can make and speak a voice, in the order to try them: the ElevenLabs keys
-        (theirs, everyone's, then the others'), and this PC first or last.
+        (theirs, everyone's, then the others'), and this PC first or last. Chatterbox
+        comes after them all, only for when it's chosen.
         """
         keys = [ElevenLabs(key, config.voices.model, label=label) for label, key in find_keys(names)]
-        if local_voice is None or config.voices.local == "off" or not local_voice.ready():
+        if local_voice is None or config.voices.local == "off":
             return keys
-        return [local_voice, *keys] if config.voices.local == "first" else [*keys, local_voice]
+        chosen = [chatterbox] if chatterbox and chatterbox.ready() else []
+        if not local_voice.ready():
+            return [*keys, *chosen]
+        return ([local_voice, *keys] if config.voices.local == "first" else [*keys, local_voice]) + chosen
 
     make_voice = voice_maker or voice_makers      # tests bring their own
     cloning, cloning_lock = set(), threading.Lock()   # whose voice is being made now
@@ -73,8 +84,19 @@ def install(app: FastAPI, site: Site) -> None:
     def env_name(o: dict) -> str:
         return "ELEVEN_API_KEY_" + o["key"].replace("-", "_")
 
-    def voice_for(o: dict) -> list:
+    def in_turn(accounts: list) -> list:
+        """The ones tried in turn: not those that only say a phrase when chosen (unless nothing else can)."""
+        return [a for a in accounts if not getattr(a, "choice", "")] or accounts
+
+    def voice_for(o: dict, choice: str = "") -> list:
         accounts = make_voice(o["names"])
+        if choice:
+            chosen = [a for a in accounts if getattr(a, "choice", "") == choice]
+            if not chosen:
+                raise HTTPException(422, f"{choice.title()} isn't set up here: whoever runs the site runs "
+                                         f"scripts\\setup_{choice}.cmd (free).")
+            return chosen
+        accounts = in_turn(accounts)
         if not accounts:
             raise HTTPException(422, f"Nothing can make {o['name']}'s voice yet: whoever runs the site sets up "
                                      "the voice on this PC (scripts\\setup_voice.cmd, free), or adds "
@@ -90,6 +112,7 @@ def install(app: FastAPI, site: Site) -> None:
         """Everything on their Picture and voice page; `extra` names what was just put up or said."""
         key = o["key"]
         view = art.view(key)
+        accounts = make_voice(o["names"])
         for item in (*view["pictures"], *view["samples"], *view["phrases"], *view["lines"], *view["deleted"]):
             path = art.path(key, item)
             item["url"] = f"/api/art/{key}/items/{item['id']}?v={image_version(path)}" if path.is_file() else None
@@ -100,7 +123,9 @@ def install(app: FastAPI, site: Site) -> None:
                          for k in ("picture", "voice")},
             "original_video": bool(o["picture"] and o["picture"].suffix.lower() in VIDEO_TYPES),
             "types": {k: ART_TYPES[k] for k in ("picture", "sample")}, "max_mb": config.server.max_upload_mb,
-            "keys": [a.label for a in make_voice(o["names"])], "clone_key": env_name(o),
+            "keys": [a.label for a in in_turn(accounts)], "clone_key": env_name(o),
+            "choices": [{"id": a.choice, "label": a.label, "english_only": bool(getattr(a, "english_only", False))}
+                        for a in accounts if getattr(a, "choice", "") and a not in in_turn(accounts)],
             "local": {"label": LocalVoice.label, "ready": bool(local_voice and local_voice.ready()),
                       "setup": "scripts\\setup_voice.cmd", "shortest": SHORTEST, "longest": LONGEST},
             "cloning": key in cloning, "max_phrase": config.voices.max_phrase,
@@ -220,7 +245,10 @@ def install(app: FastAPI, site: Site) -> None:
             raise HTTPException(422, "Write what they should say.")
         if len(text) > config.voices.max_phrase:
             raise HTTPException(422, f"At most {config.voices.max_phrase} characters at a time.")
-        accounts = voice_for(o)
+        accounts = voice_for(o, req.model)
+        if any(getattr(a, "english_only", False) for a in accounts) and re.search(r"[\u0600-\u06ff]", text):
+            raise HTTPException(422, f"{accounts[0].label} says English only: say a line with Arabic letters "
+                                     "with the usual voice.")
         spoken = engine.glossary.current.spoken(text)
         item, skipped = art_call(lambda: art.say(o["key"], accounts, text, who(request), f"{party} · {o['name']}",
                                                  sample=req.sample, spoken=spoken))
