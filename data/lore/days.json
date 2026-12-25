@@ -74,33 +74,6 @@
    "days": 1
   },
   {
-   "session": "QSNx84W0HKep",
-   "session_title": "Session 19 (2026-12-05)",
-   "at": 763.764,
-   "clock": "00:12:43",
-   "what": "The party wakes up from a long rest in the temple after the strange events of the previous night.",
-   "quote": "الليل عدى وكأنه كان حلم طويل ... حبايبنا الحلوين بيصحوا او ما نقدرش نقول بيصحوا بيفوقوا من التجربة الغريبه اللي مروا بيها",
-   "days": 1
-  },
-  {
-   "session": "QSNx84W0HKep",
-   "session_title": "Session 19 (2026-12-05)",
-   "at": 6801.703,
-   "clock": "01:53:21",
-   "what": "The party finishes their rest and prepares for the next day, with characters planning their actions and looking towards the morning.",
-   "quote": "او technically المفروض يوصل مع اشراقة اليوم يعني مع الصباح اليوم التاني",
-   "days": 1
-  },
-  {
-   "session": "QSNx84W0HKep",
-   "session_title": "Session 19 (2026-12-05)",
-   "at": 7620.439,
-   "clock": "02:07:00",
-   "what": "The party member Kael eats some rations at the beginning of the day and then heads out.",
-   "quote": "خلاص غالبا هاكل حبه راس كافطار عادي يعني في بدايه اليوم كده",
-   "days": 1
-  },
-  {
    "session": "notes-1",
    "session_title": "Session 1",
    "at": null,
@@ -139,24 +112,6 @@
    "days": 1
   },
   {
-   "session": "v3owGZBtlLQA",
-   "session_title": "Session 18, part 1 (2026-11-21)",
-   "at": 1873.32,
-   "clock": "00:31:13",
-   "what": "The party sets up camp for the night during their journey to Danafor and spars around the campfire.",
-   "quote": "it's getting dark for the first day you will probably set camp",
-   "days": 1
-  },
-  {
-   "session": "v3owGZBtlLQA",
-   "session_title": "Session 18, part 1 (2026-11-21)",
-   "at": 5624.404,
-   "clock": "01:33:44",
-   "what": "The party finishes their training and long rest, and the next day they arrive in Danafor around the evening to do some shopping.",
-   "quote": "أنا هكونسيدر اليوم خلص بعد الshopping spree اللي أنتوا عملتوها دي",
-   "days": 1
-  },
-  {
    "session": "AqliOggnsXbo",
    "session_title": "Session 12, part 2 (2026-08-29)",
    "at": 2013.179,
@@ -168,10 +123,37 @@
   {
    "session": "v3owGZBtlLQA",
    "session_title": "Session 18, part 1 (2026-11-21)",
+   "at": 1873.32,
+   "clock": "00:31:13",
+   "what": "The party sets up camp for the night during their journey to Danafor.",
+   "quote": "it's it's getting dark for the first day you will probably set camp",
+   "days": 1
+  },
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 18, part 1 (2026-11-21)",
+   "at": 5624.404,
+   "clock": "01:33:44",
+   "what": "The Dungeon Master considers the day over after the party's shopping spree in Danafor.",
+   "quote": "أنا هكونسيدر اليوم خلص بعد الshopping spree اللي أنتوا عملتوها دي",
+   "days": 1
+  },
+  {
+   "session": "v3owGZBtlLQA",
+   "session_title": "Session 18, part 1 (2026-11-21)",
    "at": 11895.243,
    "clock": "03:18:15",
-   "what": "The party sleeps the night in the ancient temple.",
+   "what": "The party takes a long rest for the night at the Temple of Dawn.",
    "quote": "الـ long rest على الرجالة. كله يرجع الـ spell slots بتاعته",
+   "days": 1
+  },
+  {
+   "session": "QSNx84W0HKep",
+   "session_title": "Session 19 (2026-12-05)",
+   "at": 6683.444,
+   "clock": "01:51:23",
+   "what": "The party takes a long rest at the inn in Danafor.",
+   "quote": "I don't worry it was meant to be a short session anyways the point is in the time I will take it into my hand I have to authorize a long rest I guess",
    "days": 1
   }
  ],
