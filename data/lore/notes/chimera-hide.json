@@ -1,0 +1,28 @@
+{
+ "note": "chimera-hide",
+ "topic": "Item",
+ "title": "chimera hide",
+ "text": "40 pounds of hide obtained from skinning the chimera.",
+ "aliases": [
+  "الكيميرا hide"
+ ],
+ "kind": "treasure",
+ "got": "found",
+ "seen": [
+  {
+   "session": "XWKU8oiPrIhf",
+   "session_title": "Session 21, part 1 (2026-12-26)",
+   "at": 8291.243,
+   "clock": "02:18:11",
+   "what": "Kael skins the chimera with help, yielding 40 pounds of hide which Vaelor plans to use for a new mantle.",
+   "quote": "40 pounds of chimera hide",
+   "looks": "chimera hide",
+   "detail": 1,
+   "holder": "Vaelor",
+   "got": "found"
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-27"
+}

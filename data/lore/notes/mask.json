@@ -1,0 +1,40 @@
+{
+ "note": "mask",
+ "topic": "Item",
+ "title": "mask",
+ "text": "The mask worn by the Hollow One, which emanates an ominous aura, controls Riven through the Dealer, and can be used for spells like Obey.",
+ "aliases": [
+  "الماسك"
+ ],
+ "kind": "wondrous item",
+ "got": "found",
+ "seen": [
+  {
+   "session": "XWKU8oiPrIhf",
+   "session_title": "Session 21, part 1 (2026-12-26)",
+   "at": 18388.159,
+   "clock": "05:06:28",
+   "what": "Arnok unmasks the Hollow One using a natural 20, revealing Lord Riven Blackthorne underneath, and Thalion later tries to steal the mask with his invisible Mage Hand to put it in the bag of holding.",
+   "quote": "I want to unmask the Hollow One",
+   "looks": "has an ominous aura still emanating out of it",
+   "detail": 2,
+   "holder": "Thalion",
+   "got": "found"
+  },
+  {
+   "session": "XWKU8oiPrIhf",
+   "session_title": "Session 21, part 1 (2026-12-26)",
+   "at": 18937.639,
+   "clock": "05:15:37",
+   "what": "The party discusses what to do with the mask, and it goes into the bag of holding.",
+   "quote": "الماسك بيروح الـ bag of holding",
+   "looks": "",
+   "detail": 1,
+   "holder": "the party",
+   "got": "found"
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-27"
+}

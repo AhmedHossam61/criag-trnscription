@@ -2,7 +2,9 @@
  "npc": "dorasy",
  "id": "dorasy",
  "name": "Dorasy",
- "aliases": [],
+ "aliases": [
+  "دروسي"
+ ],
  "summary": "A woman in the village who knows everything and served as a model for all the other waitresses.",
  "details": "",
  "seen": [
@@ -17,6 +19,17 @@
    "looks": "She was like a model for all the other waitresses.",
    "detail": 1,
    "who": "A woman in the village who knows everything and served as a model for all the other waitresses."
+  },
+  {
+   "session": "XWKU8oiPrIhf",
+   "session_title": "Session 21, part 1 (2026-12-26)",
+   "at": 21370.724,
+   "clock": "05:56:10",
+   "what": "She goes upstairs with Lars, and Arnok tries to flirt with her and make her laugh.",
+   "quote": "دروسي وبيطلعوا هما الاتنين فوق يعني في الدور اللي فوق",
+   "looks": "",
+   "detail": 1,
+   "who": "A woman who knows everything in the village, a model for all the other waitresses, going upstairs with Lars."
   }
  ],
  "found": true,

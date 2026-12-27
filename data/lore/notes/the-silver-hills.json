@@ -56,6 +56,39 @@
    "been": true
   },
   {
+   "session": "XWKU8oiPrIhf",
+   "session_title": "Session 21, part 1 (2026-12-26)",
+   "at": 3285.045,
+   "clock": "00:54:45",
+   "what": "The party meets Xerx in his office here and takes on a mission to hunt a dangerous creature living on a nearby hill.",
+   "quote": "أمان السيلفر السيلفر هيلز",
+   "looks": "It has a bustling market with a weapon smith and Silver Chuck's shop, an eastern district with a cabaret, and an office on the second floor.",
+   "detail": 2,
+   "been": true
+  },
+  {
+   "session": "XWKU8oiPrIhf",
+   "session_title": "Session 21, part 1 (2026-12-26)",
+   "at": 4277.463,
+   "clock": "01:11:17",
+   "what": "The party can see the Silver Hills at the horizon from the footing of the hill where they arrive.",
+   "quote": "you can actually see the Silver Hills",
+   "looks": "",
+   "detail": 1,
+   "been": false
+  },
+  {
+   "session": "XWKU8oiPrIhf",
+   "session_title": "Session 21, part 1 (2026-12-26)",
+   "at": 19426.123,
+   "clock": "05:23:46",
+   "what": "The party discusses whether the town around them is ruined and in chaos.",
+   "quote": "الـ Silver Hills",
+   "looks": "ruined buildings and chaotic surroundings",
+   "detail": 2,
+   "been": true
+  },
+  {
    "session": "notes-20",
    "session_title": "Session 20",
    "at": null,

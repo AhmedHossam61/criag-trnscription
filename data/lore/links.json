@@ -414,6 +414,14 @@
      "clock": "00:11:27",
      "what": "Vaelor belongs to the cult of Dharak.",
      "quote": "الـ cult بتاع Dark"
+    },
+    {
+     "session": "XWKU8oiPrIhf",
+     "session_title": "Session 21, part 1 (2026-12-26)",
+     "at": 0.283,
+     "clock": "00:00:00",
+     "what": "Vaelor is the disciple of Dharak.",
+     "quote": ""
     }
    ],
    "found": true,
@@ -1653,6 +1661,22 @@
      "clock": "02:40:08",
      "what": "Thalion borrows Kael's owl familiar Gaffar.",
      "quote": "وآخد وأستلف منك بس الـ owl اللي معاك لمدة نص يوم"
+    },
+    {
+     "session": "XWKU8oiPrIhf",
+     "session_title": "Session 21, part 1 (2026-12-26)",
+     "at": 5649.419,
+     "clock": "01:34:09",
+     "what": "Thalion refers to his owl familiar (Gaffar) giving him help during the combat.",
+     "quote": "الغراب بتاعي بس بيديني Help"
+    },
+    {
+     "session": "XWKU8oiPrIhf",
+     "session_title": "Session 21, part 1 (2026-12-26)",
+     "at": 10096.179,
+     "clock": "02:48:16",
+     "what": "Thalion owns his owl familiar Gaffar.",
+     "quote": ""
     }
    ],
    "found": true,
@@ -1975,6 +1999,290 @@
    "kept": "",
    "by": "",
    "added": "2026-12-25"
+  },
+  {
+   "id": "k-f71deda1",
+   "from": "pc:kael",
+   "to": "npc:silver-chuck",
+   "says": "owns",
+   "seen": [
+    {
+     "session": "XWKU8oiPrIhf",
+     "session_title": "Session 21, part 1 (2026-12-26)",
+     "at": 0.283,
+     "clock": "00:00:00",
+     "what": "Kael talks about Silver Chuck's shop and items.",
+     "quote": ""
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-27"
+  },
+  {
+   "id": "k-1e718803",
+   "from": "pc:thalion",
+   "to": "pc:hasaneen",
+   "says": "is a friend of",
+   "seen": [
+    {
+     "session": "XWKU8oiPrIhf",
+     "session_title": "Session 21, part 1 (2026-12-26)",
+     "at": 2797.044,
+     "clock": "00:46:37",
+     "what": "Thalion refers to Hasaneen as a respectable kobold companion.",
+     "quote": "kobold موجود معانا في الـ party"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-27"
+  },
+  {
+   "id": "k-48a4bc2a",
+   "from": "npc:kai",
+   "to": "npc:zerx",
+   "says": "leads",
+   "seen": [
+    {
+     "session": "XWKU8oiPrIhf",
+     "session_title": "Session 21, part 1 (2026-12-26)",
+     "at": 657.159,
+     "clock": "00:10:57",
+     "what": "Zerx is described as Kai's right-hand man.",
+     "quote": "زيركس ده تقدر تسميه دراع اليمين بتاع كاي"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-27"
+  },
+  {
+   "id": "k-a857ba27",
+   "from": "npc:zerx",
+   "to": "place:the-silver-hills",
+   "says": "rules",
+   "seen": [
+    {
+     "session": "XWKU8oiPrIhf",
+     "session_title": "Session 21, part 1 (2026-12-26)",
+     "at": 744.309,
+     "clock": "00:12:24",
+     "what": "Zerx has an office and operates in the Silver Hills / cabaret area.",
+     "quote": "المكتب بتاع أو الـ main office بتاع زيركس exists"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-27"
+  },
+  {
+   "id": "k-888c33e0",
+   "from": "pc:thalion",
+   "to": "item:vorpal-scimitar",
+   "says": "carries",
+   "seen": [
+    {
+     "session": "XWKU8oiPrIhf",
+     "session_title": "Session 21, part 1 (2026-12-26)",
+     "at": 6318.703,
+     "clock": "01:45:18",
+     "what": "Thalion uses his Vorpal Scimitar to hit the beast in combat.",
+     "quote": "أنا بشغل Sneak Attack عشان Arnok قريب منه، وبدي له my first hit with Vorpal Scimitar"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-27"
+  },
+  {
+   "id": "k-4169ce97",
+   "from": "pc:kael",
+   "to": "item:chimera-eggs",
+   "says": "carries",
+   "seen": [
+    {
+     "session": "XWKU8oiPrIhf",
+     "session_title": "Session 21, part 1 (2026-12-26)",
+     "at": 8059.123,
+     "clock": "02:14:19",
+     "what": "Kael takes one of the three small eggs from the chimera nest.",
+     "quote": "أنا هاخد بيضة من التلات بيضات عامةً"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-27"
+  },
+  {
+   "id": "k-5dd67522",
+   "from": "pc:thalion",
+   "to": "npc:gaffar",
+   "says": "is a friend of",
+   "seen": [
+    {
+     "session": "XWKU8oiPrIhf",
+     "session_title": "Session 21, part 1 (2026-12-26)",
+     "at": 7332.323,
+     "clock": "02:02:12",
+     "what": "Thalion has his owl familiar Gaffar scout ahead for the party.",
+     "quote": ""
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-27"
+  },
+  {
+   "id": "k-87dac14f",
+   "from": "pc:riven",
+   "to": "npc:elwyn",
+   "says": "is the brother of",
+   "seen": [
+    {
+     "session": "XWKU8oiPrIhf",
+     "session_title": "Session 21, part 1 (2026-12-26)",
+     "at": 10096.179,
+     "clock": "02:48:16",
+     "what": "Riven is the brother of Elwyn.",
+     "quote": ""
+    },
+    {
+     "session": "XWKU8oiPrIhf",
+     "session_title": "Session 21, part 1 (2026-12-26)",
+     "at": 13256.324,
+     "clock": "03:40:56",
+     "what": "The Hollow One mentions Elwyn while screaming, and the party identifies her as Riven's sister.",
+     "quote": "he was screaming the name of someone called Elwyn"
+    },
+    {
+     "session": "qSd5HTq76TiO",
+     "session_title": "Session 21, part 2 (2026-12-26)",
+     "at": 0.359,
+     "clock": "00:00:00",
+     "what": "Elwyn is Riven's sister whom he is looking for.",
+     "quote": ""
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-27"
+  },
+  {
+   "id": "k-819d71fb",
+   "from": "pc:riven",
+   "to": "npc:the-hollow-one",
+   "says": "is",
+   "seen": [
+    {
+     "session": "XWKU8oiPrIhf",
+     "session_title": "Session 21, part 1 (2026-12-26)",
+     "at": 18524.499,
+     "clock": "05:08:44",
+     "what": "The transcript reveals that the Hollow One is actually Lord Riven Blackthorne controlled through a mask.",
+     "quote": "the mask the mask the mask is taking off the face of the Hollow One to reveal the face of your old companion the Lord Riven Blackthorne"
+    },
+    {
+     "session": "qSd5HTq76TiO",
+     "session_title": "Session 21, part 2 (2026-12-26)",
+     "at": 0.359,
+     "clock": "00:00:00",
+     "what": "Riven was the Hollow One controlled through a mask by the Dealer.",
+     "quote": ""
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-27"
+  },
+  {
+   "id": "k-51a2b4b0",
+   "from": "pc:riven",
+   "to": "npc:dealer",
+   "says": "is controlled by",
+   "seen": [
+    {
+     "session": "XWKU8oiPrIhf",
+     "session_title": "Session 21, part 1 (2026-12-26)",
+     "at": 19187.104,
+     "clock": "05:19:47",
+     "what": "Riven states that The Dealer controlled him using a mask.",
+     "quote": "في شخص اسمه الديلر هو اللي كان بيتحكم فيا"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-27"
+  },
+  {
+   "id": "k-072d928e",
+   "from": "pc:thalion",
+   "to": "npc:dealer",
+   "says": "is an enemy of",
+   "seen": [
+    {
+     "session": "XWKU8oiPrIhf",
+     "session_title": "Session 21, part 1 (2026-12-26)",
+     "at": 19192.323,
+     "clock": "05:19:52",
+     "what": "Thalion met The Dealer at Ge'eady's tavern.",
+     "quote": "ده يا جدعان اللي أنا قابلته عند Ge'eady"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-27"
+  },
+  {
+   "id": "k-074faf23",
+   "from": "npc:dorothy",
+   "to": "npc:zerx",
+   "says": "is a friend of",
+   "seen": [
+    {
+     "session": "XWKU8oiPrIhf",
+     "session_title": "Session 21, part 1 (2026-12-26)",
+     "at": 19967.899,
+     "clock": "05:32:47",
+     "what": "Dorothy is by Zerx's side.",
+     "quote": "زيركس بينزل بينزل من على من على السلم بينزل وراه ضروفي ضروفي"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-27"
+  },
+  {
+   "id": "k-e7064752",
+   "from": "npc:lars",
+   "to": "place:the-silver-hills",
+   "says": "comes from",
+   "seen": [
+    {
+     "session": "XWKU8oiPrIhf",
+     "session_title": "Session 21, part 1 (2026-12-26)",
+     "at": 21272.403,
+     "clock": "05:54:32",
+     "what": "Kael mentions Lars brought them to the Silver Hills.",
+     "quote": "لارس كلنا شفناه لارس اللي جابنا هنا اصلا"
+    }
+   ],
+   "found": true,
+   "kept": "",
+   "by": "",
+   "added": "2026-12-27"
   }
  ],
  "not_links": [

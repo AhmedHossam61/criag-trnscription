@@ -3,7 +3,9 @@
  "id": "dorothy",
  "name": "Dorothy",
  "aliases": [
-  "دورتي"
+  "دورتي",
+  "دورثي",
+  "ضروفي"
  ],
  "summary": "A high-ranking, extravagant waitress and dancer at the Silver Drop who serves the most important patrons and is a role model for the other staff.",
  "details": "",
@@ -18,6 +20,28 @@
    "looks": "She is objectively a ten out of ten, wearing clothes way more extravagant than the other waitresses.",
    "detail": 2,
    "who": "A high-ranking, extravagant waitress and dancer at the Silver Drop who serves the most important patrons and is a role model for the other staff."
+  },
+  {
+   "session": "XWKU8oiPrIhf",
+   "session_title": "Session 21, part 1 (2026-12-26)",
+   "at": 9061.98,
+   "clock": "02:31:01",
+   "what": "She is standing near the door of Zerx's office as the party goes upstairs.",
+   "quote": "Dorothy is standing جنب الباب أو قريب من الباب بتاع مكتب زيركس",
+   "looks": "",
+   "detail": 1,
+   "who": "A woman working at the cabaret."
+  },
+  {
+   "session": "XWKU8oiPrIhf",
+   "session_title": "Session 21, part 1 (2026-12-26)",
+   "at": 19967.899,
+   "clock": "05:32:47",
+   "what": "She comes downstairs with Zerx, looks at the party after the fight, and glances at Zerx during negotiations.",
+   "quote": "زيركس بينزل بينزل من على من على السلم بينزل وراه ضروفي ضروفي",
+   "looks": "",
+   "detail": 1,
+   "who": "A woman standing with Zerx in the tavern, considered very attractive by the party."
   }
  ],
  "found": true,

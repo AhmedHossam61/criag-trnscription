@@ -11,15 +11,6 @@
  "kind": "city",
  "seen": [
   {
-   "session": "undated-session",
-   "session_title": "Session undated-session",
-   "at": 6198.824,
-   "clock": "01:43:18",
-   "been": false,
-   "what": "Arnok suggests the party's next destination should be Solenia to find expert mages and understand magical echo shards.",
-   "quote": "فتفتكر ان كونجيتنا الجاية ان احنا نروح سولينيا بما ان فيها خبر السحر اللي هناك"
-  },
-  {
    "session": "2026-06-27",
    "session_title": "Session 2026-06-27",
    "at": 3.0,
@@ -27,6 +18,15 @@
    "been": false,
    "what": "Mentioned in the campaign glossary.",
    "quote": "Solenia"
+  },
+  {
+   "session": "undated-session",
+   "session_title": "Session undated-session",
+   "at": 6198.824,
+   "clock": "01:43:18",
+   "been": false,
+   "what": "Arnok suggests the party's next destination should be Solenia to find expert mages and understand magical echo shards.",
+   "quote": "فتفتكر ان كونجيتنا الجاية ان احنا نروح سولينيا بما ان فيها خبر السحر اللي هناك"
   },
   {
    "session": "5oTKajQzwGEm",
@@ -114,6 +114,17 @@
    "looks": "Guardians and scholars at the gates nod and let visitors pass.",
    "detail": 1,
    "been": true
+  },
+  {
+   "session": "XWKU8oiPrIhf",
+   "session_title": "Session 21, part 1 (2026-12-26)",
+   "at": 20159.184,
+   "clock": "05:35:59",
+   "what": "Arnok mentions Solenia when asked where they found Raddish.",
+   "quote": "سولينيا",
+   "looks": "",
+   "detail": 1,
+   "been": false
   }
  ],
  "found": false,

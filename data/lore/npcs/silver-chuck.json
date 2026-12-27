@@ -2,7 +2,9 @@
  "npc": "silver-chuck",
  "id": "silver-chuck",
  "name": "Silver Chuck",
- "aliases": [],
+ "aliases": [
+  "silver shock"
+ ],
  "summary": "A crafter called crazy who stays in his lab making things.",
  "details": "",
  "seen": [
@@ -17,6 +19,28 @@
    "looks": "",
    "detail": 1,
    "who": "A crafter called crazy who stays in his lab making things."
+  },
+  {
+   "session": "XWKU8oiPrIhf",
+   "session_title": "Session 21, part 1 (2026-12-26)",
+   "at": 34.439,
+   "clock": "00:00:34",
+   "what": "He is mentioned by the party regarding his shop's inventory, and a deal is made allowing Kael to visit his workshop if they survive the monster hunt.",
+   "quote": "المتجر بتاع Silver Chuck",
+   "looks": "",
+   "detail": 1,
+   "who": "An eccentric inventor and crafter in the market whose shop and workshop contain various magical items and gear like the Staff of Frost."
+  },
+  {
+   "session": "XWKU8oiPrIhf",
+   "session_title": "Session 21, part 1 (2026-12-26)",
+   "at": 21487.179,
+   "clock": "05:58:07",
+   "what": "He is mentioned by the DM as someone who could offer skincare advice, and Kael expresses a desire to meet him in his lab.",
+   "quote": "silver shock ممكن يعملك حاجه كويسه",
+   "looks": "",
+   "detail": 1,
+   "who": "A crazy man who stays in his lab making things, recommended by the DM for a skincare tip."
   }
  ],
  "found": true,

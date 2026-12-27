@@ -1,0 +1,26 @@
+{
+ "note": "teleportation-circle-scroll",
+ "topic": "Item",
+ "title": "teleportation circle scroll",
+ "text": "A 7th-level spell scroll given to the party by Lars to transport them near the hill where the creature lives.",
+ "aliases": [],
+ "kind": "scroll",
+ "got": "found",
+ "seen": [
+  {
+   "session": "XWKU8oiPrIhf",
+   "session_title": "Session 21, part 1 (2026-12-26)",
+   "at": 3646.984,
+   "clock": "01:00:46",
+   "what": "Lars pulls it from his robe and throws it to the party; Thalion catches it and hands it to Kael.",
+   "quote": "إحنا في آخر مرة قدرنا إن إحنا نرسم نرسم سيركل في مكان قريب من التلة اللي عايش عندها الوحش، فاعتقد ده هيوفر عليكم رحلتكم",
+   "looks": "A scroll pulled from Lars's robe.",
+   "detail": 2,
+   "holder": "Kael",
+   "got": "found"
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-27"
+}

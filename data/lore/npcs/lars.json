@@ -41,6 +41,28 @@
    "looks": "",
    "detail": 1,
    "who": "A representative or trader associated with the Silver Daggers who guides the party through a portal to Silver Hills."
+  },
+  {
+   "session": "XWKU8oiPrIhf",
+   "session_title": "Session 21, part 1 (2026-12-26)",
+   "at": 273.819,
+   "clock": "00:04:33",
+   "what": "He approaches the party in the market, guides them back to the cabaret, leads them up to Zerx's office, and hands Kael a teleportation circle scroll to reach the beast's location.",
+   "quote": "بتقابلوا لارس",
+   "looks": "",
+   "detail": 1,
+   "who": "An associate and third-in-command under Kai, who previously tricked the party and now guides them through the market and up to Zerx's office."
+  },
+  {
+   "session": "XWKU8oiPrIhf",
+   "session_title": "Session 21, part 1 (2026-12-26)",
+   "at": 21370.724,
+   "clock": "05:56:10",
+   "what": "He is mentioned as coming over later to provide a place for the party to sleep.",
+   "quote": "لارس هيجي على هنا ويفروا لكم مكان تباتوا فيه",
+   "looks": "",
+   "detail": 1,
+   "who": "A trader who tricked the party and delivered them to the Silver Dagger, and will provide a place for them to sleep."
   }
  ],
  "found": true,

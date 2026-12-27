@@ -1,0 +1,26 @@
+{
+ "note": "gloves-of-thievery",
+ "topic": "Item",
+ "title": "gloves of thievery",
+ "text": "Gloves found in Silver Chuck's shop that Kael tells Thalion to check out.",
+ "aliases": [],
+ "kind": "gloves",
+ "got": "",
+ "seen": [
+  {
+   "session": "XWKU8oiPrIhf",
+   "session_title": "Session 21, part 1 (2026-12-26)",
+   "at": 164.164,
+   "clock": "00:02:44",
+   "what": "Kael mentions them to Thalion to look at in the journal.",
+   "quote": "في gloves هنا هيعجبك",
+   "looks": "",
+   "detail": 1,
+   "holder": "the party",
+   "got": ""
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-27"
+}

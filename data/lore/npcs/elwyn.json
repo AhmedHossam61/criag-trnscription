@@ -1,0 +1,24 @@
+{
+ "npc": "elwyn",
+ "id": "elwyn",
+ "name": "Elwyn",
+ "aliases": [],
+ "summary": "Lord Riven Blackthorne's sister.",
+ "details": "",
+ "seen": [
+  {
+   "session": "XWKU8oiPrIhf",
+   "session_title": "Session 21, part 1 (2026-12-26)",
+   "at": 13256.324,
+   "clock": "03:40:56",
+   "what": "She is mentioned by the Hollow One and remembered by the party during the combat.",
+   "quote": "he was screaming the name of someone called Elwyn",
+   "looks": "",
+   "detail": 1,
+   "who": "Lord Riven Blackthorne's sister."
+  }
+ ],
+ "found": true,
+ "added": "2026-12-27",
+ "title": "NPC: Elwyn"
+}

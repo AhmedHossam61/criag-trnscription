@@ -36,6 +36,15 @@
    "been": false
   },
   {
+   "session": "2026-06-27",
+   "session_title": "Session 2026-06-27",
+   "at": 3.0,
+   "clock": "00:00:03",
+   "been": false,
+   "what": "Mentioned in the campaign glossary and backstory.",
+   "quote": "Klifra"
+  },
+  {
    "session": "undated-session",
    "session_title": "Session undated-session",
    "at": 2659.239,
@@ -61,15 +70,6 @@
    "been": true,
    "what": "Thalion meets Lafayette at the village gate, and they go to the tavern for an evening together.",
    "quote": "في قرية كليفره"
-  },
-  {
-   "session": "2026-06-27",
-   "session_title": "Session 2026-06-27",
-   "at": 3.0,
-   "clock": "00:00:03",
-   "been": false,
-   "what": "Mentioned in the campaign glossary and backstory.",
-   "quote": "Klifra"
   },
   {
    "session": "AqliOggnsXbo",
@@ -107,6 +107,17 @@
    "clock": "02:08:03",
    "what": "Thalion tells Hareedy to direct anyone with job requests or problems to their base here.",
    "quote": "قرية كليفرا في البيت بتاع جعيدي صاحب البار اللي هناك",
+   "looks": "",
+   "detail": 1,
+   "been": false
+  },
+  {
+   "session": "XWKU8oiPrIhf",
+   "session_title": "Session 21, part 1 (2026-12-26)",
+   "at": 14974.483,
+   "clock": "04:09:34",
+   "what": "The Dungeon Master asks Arnok why the mask on the Hollow One is the same mask as the person Thalion met in Klifra.",
+   "quote": "طب ليه الماسك اللي على وشه لو هو فعلا Black Gister ليه الماسك اللي على وشه هو نفس الماسك بتاع الشخص اللي ثاليون قابله في كليفرا؟",
    "looks": "",
    "detail": 1,
    "been": false

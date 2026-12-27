@@ -1,0 +1,28 @@
+{
+ "note": "chimera-eggs",
+ "topic": "Item",
+ "title": "chimera eggs",
+ "text": "Three small eggs found in the chimera's nest.",
+ "aliases": [
+  "البيض"
+ ],
+ "kind": "treasure",
+ "got": "found",
+ "seen": [
+  {
+   "session": "XWKU8oiPrIhf",
+   "session_title": "Session 21, part 1 (2026-12-26)",
+   "at": 8016.563,
+   "clock": "02:13:36",
+   "what": "Kael finds three small eggs in the nest and takes one, hoping it might hatch.",
+   "quote": "فيه تلات بيضات صغيرين",
+   "looks": "تلات بيضات صغيرين",
+   "detail": 1,
+   "holder": "Kael",
+   "got": "found"
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-27"
+}

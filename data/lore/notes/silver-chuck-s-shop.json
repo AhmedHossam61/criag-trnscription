@@ -3,7 +3,9 @@
  "topic": "Place",
  "title": "Silver Chuck's shop",
  "text": "A peculiar shop in the north of the village selling items made by Silver Chuck, including a cloak of invisibility.",
- "aliases": [],
+ "aliases": [
+  "المختبر بتاعه"
+ ],
  "kind": "shop",
  "seen": [
   {
@@ -28,6 +30,17 @@
    "looks": "Two people who look alike greet customers and show off items from Silver Chuck's stock.",
    "detail": 2,
    "been": true
+  },
+  {
+   "session": "XWKU8oiPrIhf",
+   "session_title": "Session 21, part 1 (2026-12-26)",
+   "at": 21502.459,
+   "clock": "05:58:22",
+   "what": "Kael discusses wanting to visit it, and the Dungeon Master notes that Silver Chuck is likely busy working inside his lab at this time.",
+   "quote": "هو هيكون مشغول في في المختبر بتاعه",
+   "looks": "",
+   "detail": 1,
+   "been": false
   },
   {
    "session": "notes-20",

@@ -10,7 +10,8 @@
   "نافور",
   "تنافور",
   "دانافور",
-  "بنفرط"
+  "بنفرط",
+  "الدمور"
  ],
  "kind": "kingdom",
  "seen": [
@@ -51,42 +52,6 @@
    "been": true
   },
   {
-   "session": "undated-session",
-   "session_title": "Session undated-session",
-   "at": 1440.304,
-   "clock": "00:24:00",
-   "been": true,
-   "what": "The Dungeon Master shifts the scene back here, showing Hasaneen and others resting after eating.",
-   "quote": "انا هشوف السين على دنفور تاني"
-  },
-  {
-   "session": "undated-session",
-   "session_title": "Session undated-session",
-   "at": 4955.079,
-   "clock": "01:22:35",
-   "been": true,
-   "what": "Vaelor and the party talk about traveling toward Danafor and meeting Jenkins and Aurelias.",
-   "quote": "المملكة بتاعة الدوّتور"
-  },
-  {
-   "session": "undated-session",
-   "session_title": "Session undated-session",
-   "at": 5988.803,
-   "clock": "01:39:48",
-   "been": true,
-   "what": "The party is in Danafor, visiting the house of Avarol Holdings and talking with Aurelias about disappearances and the village's dark history.",
-   "quote": "واكتشفوا ان هو كان بيستخدم دنفور كده تمام كان لان هو يستخبى فيه"
-  },
-  {
-   "session": "undated-session",
-   "session_title": "Session undated-session",
-   "at": 19110.559,
-   "clock": "05:18:30",
-   "been": true,
-   "what": "The Dungeon Master shifts the scene back to Danafor, where Kael works on crafting an amulet and the party prepares for the evening.",
-   "quote": "انا محتاج اشيف السين باك تو دنور"
-  },
-  {
    "session": "2026-06-27",
    "session_title": "Session 2026-06-27",
    "at": 3.0,
@@ -121,6 +86,42 @@
    "been": true,
    "what": "The DM mentions they will be back in the continent/region of Danafor in less than half a day.",
    "quote": "نص يوم عشان نبقى تاني في قارة دنافور"
+  },
+  {
+   "session": "undated-session",
+   "session_title": "Session undated-session",
+   "at": 1440.304,
+   "clock": "00:24:00",
+   "been": true,
+   "what": "The Dungeon Master shifts the scene back here, showing Hasaneen and others resting after eating.",
+   "quote": "انا هشوف السين على دنفور تاني"
+  },
+  {
+   "session": "undated-session",
+   "session_title": "Session undated-session",
+   "at": 4955.079,
+   "clock": "01:22:35",
+   "been": true,
+   "what": "Vaelor and the party talk about traveling toward Danafor and meeting Jenkins and Aurelias.",
+   "quote": "المملكة بتاعة الدوّتور"
+  },
+  {
+   "session": "undated-session",
+   "session_title": "Session undated-session",
+   "at": 5988.803,
+   "clock": "01:39:48",
+   "been": true,
+   "what": "The party is in Danafor, visiting the house of Avarol Holdings and talking with Aurelias about disappearances and the village's dark history.",
+   "quote": "واكتشفوا ان هو كان بيستخدم دنفور كده تمام كان لان هو يستخبى فيه"
+  },
+  {
+   "session": "undated-session",
+   "session_title": "Session undated-session",
+   "at": 19110.559,
+   "clock": "05:18:30",
+   "been": true,
+   "what": "The Dungeon Master shifts the scene back to Danafor, where Kael works on crafting an amulet and the party prepares for the evening.",
+   "quote": "انا محتاج اشيف السين باك تو دنور"
   },
   {
    "session": "AqliOggnsXbo",
@@ -227,6 +228,17 @@
    "looks": "There are multiple carriages being prepared by groups of workers in the back of the shop.",
    "detail": 2,
    "been": true
+  },
+  {
+   "session": "XWKU8oiPrIhf",
+   "session_title": "Session 21, part 1 (2026-12-26)",
+   "at": 19192.323,
+   "clock": "05:19:52",
+   "what": "Thalion and Riven discuss that the Dealer and the cultists are from Danafor (transcribed as Damour).",
+   "quote": "مملكة الدمور",
+   "looks": "",
+   "detail": 1,
+   "been": false
   }
  ],
  "found": true,

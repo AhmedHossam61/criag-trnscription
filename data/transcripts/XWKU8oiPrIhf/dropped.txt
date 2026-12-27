@@ -1,21 +1,54 @@
+[00:02:49.423] Dungeon Master (llm-no-speech): سيدي
+[00:02:54.999] Thalion (llm-no-speech): مش عارف
+[00:02:55.884] Kael (llm-no-speech): مش عارف
 [00:03:22.019] Arnok (boilerplate-hallucination): انا بحبك انت بحبني
+[00:06:40.423] Dungeon Master (llm-no-speech): اه
+[00:09:52.863] Vaelor (llm-no-speech): انا مبسوط
+[00:11:38.843] Dungeon Master (llm-no-speech): هو
+[00:26:34.483] Thalion (llm-no-speech): انا مش عارف اعمل ايه
+[00:26:42.464] Thalion (llm-no-speech): أكيد
+[00:29:24.343] Vaelor (llm-no-speech): ما انا
+[00:29:53.264] Vaelor (llm-no-speech): بص لي
 [00:31:43.644] Thalion (boilerplate-hallucination): بصوا يا جماعة، احنا بنعمل project جديد، وانا بقى بعمل presentation عشان نطلعه في الـ meeting اللي جاية، وانا بقى بعمل presentation عشان نطلعه في الـ meeting اللي جاية، وانا بقى بعمل presentation عشان نطلعه في الـ meeting اللي جاية، وانا بقى بعمل presentation عشان نطلعه في الـ meeting اللي جاية، وانا بقى بعمل presentation عشان نطلعه في الـ meeting اللي جاية، وانا بقى بعمل presentation عشان نطلعه في الـ meeting اللي جاية، وانا بقى
 [00:51:48.345] Vaelor (boilerplate-hallucination): انا بحبك انت بحبني انت بحبني انت بحبني انت بحبني انت بحبني انت بحب
 [00:52:55.519] Vaelor (ngram-loop): طيب let me see لا لا لا لا لا لا انا عارف ده ايه بالظبط بس let me see كفيلر بقى للديم do i do filler red about this creature somewhere
+[00:54:17.559] Vaelor (llm-no-speech): مش ده سلبي نستي
 [01:00:26.523] Kael (ngram-loop): انا لسه انا لسه انا لسه
 [01:08:08.585] Thalion (boilerplate-hallucination): انا بحبك انت بحبني انت بحب
 [01:10:42.439] Vaelor (token-loop): fight fight fight fight fight fight fight fight fight fight fight
 [01:13:50.819] Vaelor (token-loop): I'm so fucking cold, I'm so fucking cold, I'm so fucking cold, I'm so fucking cold, I'm so fucking cold, I'm so fucking cold, I'm so fucking cold, I'm so fucking cold, I'm so fucking cold, I'm so fucking cold, I'm so fucking cold, I'm so fucking cold, I'm so fucking cold, I'm so fucking cold, I'm so fucking cold, I'm so fucking cold, I'm so fucking cold, I'm so fucking cold, I'm so fucking cold, I'm so fucking cold, I'm so fucking cold, I'm so fucking cold, I'm so fucking cold, I'm so fucking cold, I'm so fucking cold, I'm so fucking cold, I'm so fucking cold, I'm so fucking cold, I'm so fucking
 [01:25:59.003] Kael (ngram-loop): اه ده ده ده ده ده ده
+[01:30:06.983] Kael (llm-no-speech): مش فاهمش
 [01:47:12.824] Thalion (token-loop): I'm a little bit nervous, okay, I'm a little bit nervous, okay, I'm a little bit nervous, okay, I'm a little bit nervous, okay, I'm a little bit nervous, okay, I'm a little bit nervous, okay, I'm a little bit nervous, okay, I'm a little bit nervous, okay, I'm a little bit nervous, okay, I'm a little bit nervous, okay, I'm a little bit nervous, okay, I'm a little bit nervous, okay, I'm a little bit nervous, okay, I'm a little bit nervous, okay, I'm a little bit nervous, okay, I
 [01:50:34.504] Kael (ngram-loop): لاحظه بس لحظه بس لحظه بس لحظه بس لحظه كنت بشغل قبل بس وبعدين بتقول لي بقى
+[02:01:31.583] Kael (llm-no-speech): ايه ده
+[02:09:27.063] Thalion (llm-no-speech): يا جدعان يا جدعان
+[02:09:49.264] Kael (llm-no-speech): همم
+[02:11:08.343] Kael (llm-no-speech): انا مش عارف اعمل ايه
+[02:11:40.143] Kael (llm-no-speech): همم
 [02:11:53.024] Dungeon Master (ngram-loop): try me, try me, try me, try me
+[02:12:15.683] Kael (llm-no-speech): امم
+[02:15:26.739] Vaelor (llm-no-speech): انا
+[02:17:36.504] Kael (llm-no-speech): يا جدعان
 [02:18:22.699] Vaelor (ngram-loop): انا بكتب انا بكتب انا بكتب
+[02:18:45.804] Kael (llm-no-speech): ده
+[02:19:05.643] Kael (llm-no-speech): اوكي اوكي اوكي اوكي
+[02:19:55.419] Vaelor (llm-no-speech): ايه ده
+[02:19:56.243] Kael (llm-no-speech): ايه ده انت بتعمله
+[02:20:06.844] Dungeon Master (llm-no-speech): بجد
 [02:23:54.283] Kael (boilerplate-hallucination): بصراحة انا مش عارف اعمل ايه
+[02:28:25.964] Vaelor (llm-no-speech): امم
+[02:29:14.043] Kael (llm-no-speech): يا ابني
+[02:29:17.503] Vaelor (llm-no-speech): بصوا يا جماعة بس ما تسيبوا
+[02:32:07.759] Arnok (llm-no-speech): تكرتام تكرتام
+[02:32:10.323] Kael (llm-no-speech): ده د
+[02:34:50.243] The Hollow One (llm-no-speech): مش مش
 [02:37:06.119] Thalion (boilerplate-hallucination): انا بحبك انت بحبني انت
 [02:43:41.863] Kael (boilerplate-hallucination): انا بحبك انت بحبني انت بحبني انت بحبني انت بحبني انت بحبني انت بحب
 [02:44:41.724] Vaelor (ngram-loop): انا بقى اني انا فين شايف المنظر ده يا جدعان يا جدعان يا جدعان يا جدعان يا جدعان يا جدعان انا هجرجر كرسي واقعد العب والله
 [02:46:22.803] Kael (boilerplate-hallucination): انا بحبك انت بحبني انت بحبني انت بحبني انت بحبني انت بحبني انت بحب
+[02:48:36.119] Vaelor (llm-no-speech): مش عارف
+[02:52:25.843] Kael (llm-no-speech): بصوا انا بحبك
 [02:52:31.419] Vaelor (boilerplate-hallucination): بصراحة انا مش عارف اعمل ايه
 [02:52:52.159] Vaelor (ngram-loop): انا بحبك بس انا بحبك بس انا بحبك بس انا بحبك بس انا بحبك بس
 [02:52:54.519] Vaelor (boilerplate-hallucination): انا بحبك انت بحبني انت بحبني انت بحبني انت بحبني انت بحبني انت بحبني انت بحبني انت بحبني انت بحبني انت بحبني انت بحبني انت ب
@@ -23,6 +56,8 @@
 [02:56:18.479] Arnok (ngram-loop): I'm enjoying, I'm enjoying, I'm enjoying, I'm enjoying, I'm enjoying
 [02:56:46.524] Thalion (boilerplate-hallucination): يا جماعة احنا بنعمل project جديد في الـ web design
 [02:57:56.123] Kael (boilerplate-hallucination): انا بحبك انت بحبني
+[02:59:47.683] The Hollow One (llm-no-speech): يا جماعة، أنا بجد بعمل project جديد، وانا بفكر في الـ design و الـ UI و الـ UX و الـ branding و الـ marketing و الـ social media و الـ content و الـ sales و الـ customer service و الـ support و
+[02:59:59.144] Kael (llm-no-speech): هو
 [03:06:02.999] Dungeon Master (ngram-loop): هي سيفت هي سيفت هي سيفت
 [03:08:30.904] Dungeon Master (ngram-loop): Yes 7 7 7 7 7 7 هو بجد عمل سكة ودي دي just do a 6 7 joke احنا قاعدين
 [03:10:05.523] Kael (ngram-loop): اه ده ده ده ده ده ده
@@ -44,30 +79,97 @@
 [03:53:46.219] Vaelor (ngram-loop): لا لا لا لا لا لا انت اخر واحد تتكلم
 [03:54:13.744] Arnok (ngram-loop): الا امتى الا امتى الا امتى الا امتى
 [03:59:40.479] Thalion (boilerplate-hallucination): انا رانا ايكوニック
+[04:04:51.644] Thalion (llm-no-speech): يا جدعان
 [04:05:30.003] Thalion (boilerplate-hallucination): بصراحة أنا مش عارف إيه اللي بيحصل ده
+[04:07:00.259] Vaelor (llm-no-speech): انا
+[04:07:10.183] Kael (llm-no-speech): مش عارفش
 [04:08:23.843] Kael (boilerplate-hallucination): انا بحبك انت بحبني انت بحبني انت بحبني انت بحبني انت بحبني انت بحبني ا
+[04:09:58.144] Kael (llm-no-speech): فم
+[04:13:07.739] Dungeon Master (llm-no-speech): ايه
 [04:14:21.399] Arnok (boilerplate-hallucination): بصراحة أنا مش متأكد إن أنا بحبك أو مش بحبك
+[04:15:43.819] Dungeon Master (llm-no-speech): اه ا
 [04:17:13.484] Dungeon Master (boilerplate-hallucination): بصراحة أنا مش متأكد إن أنا بحبك
 [04:17:56.119] Vaelor (ngram-loop): دي ارزاق دي ارزاق دي ارزاق
+[04:21:34.784] Dungeon Master (llm-no-speech): انا امم
+[04:21:45.324] Kael (llm-no-speech): بجد
+[04:24:02.023] Vaelor (llm-no-speech): يا
+[04:24:31.599] Vaelor (llm-no-speech): مش عارف
+[04:24:36.624] Arnok (llm-no-speech): هممهمهم
+[04:24:59.603] Vaelor (llm-no-speech): اه ده
 [04:25:03.583] Vaelor (ngram-loop): nice one nice one nice one
+[04:25:11.846] Arnok (llm-no-speech): صح
+[04:26:37.283] Kael (llm-no-speech): لا انت عمه
+[04:26:59.804] Dungeon Master (llm-no-speech): That's it, that's it
+[04:27:00.843] Kael (llm-no-speech): أه يا ريت ترد بس تبقى تستنى حاجة
+[04:28:15.899] Dungeon Master (llm-no-speech): ايه ده
 [04:29:59.443] Vaelor (token-loop): أهلاً، أهلاً، أهلاً، أهلاً، أهلاً، أهلاً، أهلاً، أهلاً، أهلاً، أهلاً، أهلاً، أهلاً، أهلاً، أهلاً
+[04:30:15.508] The Hollow One (llm-no-speech): اه
+[04:32:05.423] Kael (llm-no-speech): اه
+[04:32:13.764] Vaelor (llm-no-speech): زي
 [04:32:21.804] Thalion (boilerplate-hallucination): انا بحبك انت بحبني انت ب
+[04:33:22.584] Kael (llm-no-speech): ايه ده
+[04:34:48.139] Vaelor (llm-no-speech): انا
+[04:34:55.983] Kael (llm-no-speech): ايه ده
+[04:36:16.384] Arnok (llm-no-speech): ايه
 [04:38:46.079] Vaelor (token-loop): بجد يا نجدة يا نجدة يا نجدة يا نجدة يا نجدة يا نجدة يا نجدة يا نجدة يا نجدة يا نجدة يا نجدة يا نجدة يا نجدة يا نجدة يا نجدة يا نجدة يا نجدة يا نجدة يا نجدة
+[04:39:15.264] Thalion (llm-no-speech): اه
+[04:40:27.619] Thalion (llm-no-speech): ايه يا جدعان
+[04:40:41.799] Vaelor (llm-no-speech): اه
+[04:41:29.523] Dungeon Master (llm-no-speech): الكاكا الكاكا تشتري
+[04:41:35.139] Arnok (llm-no-speech): امم
+[04:41:52.244] Arnok (llm-no-speech): والتنمين
+[04:41:53.679] Thalion (llm-no-speech): بصراحة انا مش عارف اعمل ايه ده
+[04:43:30.445] The Hollow One (llm-no-speech): ايه
 [04:45:45.544] Dungeon Master (ngram-loop): الكرسي اللي جنبك، الكرسي اللي جنبك، روح على الكرسي اللي جنبك تاني
+[04:46:09.425] The Hollow One (llm-no-speech): امم
+[04:47:37.064] Thalion (llm-no-speech): ما
+[04:49:41.743] Arnok (llm-no-speech): بص انا بحبك
+[04:50:35.664] Arnok (llm-no-speech): طب بس
+[04:52:28.499] Arnok (llm-no-speech): يا جدعان يا جدعان
+[04:52:29.103] Kael (llm-no-speech): ايه ايه
+[04:52:37.044] Dungeon Master (llm-no-speech): ايه ده
 [04:53:55.004] Dungeon Master (ngram-loop): مش من نفسه مش من نفسه مش من نفسه مش من نفسه ملكته والله العظيم من نفسه ملكته وربنا من نفسه ملكته يعني والله العظيم من نفسه ملكته يا ابني استنى
+[04:54:01.064] Arnok (llm-no-speech): اه
+[04:55:28.563] Arnok (llm-no-speech): بصراحة
 [04:57:01.844] Dungeon Master (boilerplate-hallucination): انا بحب اعمل ازاي اعمل
+[04:59:18.719] Dungeon Master (llm-no-speech): ايه ده
 [05:01:40.676] The Hollow One (ngram-loop): I get I get I get 14
+[05:02:13.963] Kael (llm-no-speech): مش فاهمش
+[05:02:37.183] Kael (llm-no-speech): انا بحبك
+[05:02:40.324] The Hollow One (llm-no-speech): كده كده
+[05:03:59.525] The Hollow One (llm-no-speech): هي
 [05:04:24.404] Thalion (ngram-loop): يلا ارنوك يلا ارنوك يلا ارنوك يلا ارنوك انت عامل بيتي يا ابني المره
+[05:04:38.983] Kael (llm-no-speech): بصوا
 [05:05:03.323] Kael (boilerplate-hallucination): انا بحبك انت بحبني انت بحبني انت بحبني انت بحبني انت بحبني انت بحب
 [05:08:08.103] Kael (boilerplate-hallucination): انا بحبك انت بحبني انت بحبني انت بحبني انت بحبني انت بحبني انت بحبني
 [05:08:12.583] Kael (boilerplate-hallucination): انا بحبك انت بحبني انت بحبني انت بحبني انت بحبني انت بحبني انت بحبني انت بحبني انت
 [05:09:33.823] Kael (boilerplate-hallucination): بصراحة أنا مش متأكد إن أنا بحبك أو مش بحبك
+[05:09:42.623] Arnok (llm-no-speech): أباه بس
+[05:11:50.543] Arnok (llm-no-speech): يا انا
 [05:12:31.863] Thalion (ngram-loop): كسرته كسرته يا يا قبل يا ريكا قبل ما يكسروا قبل ما يكسروا قبل ما يكسروا قبل ما يكسروا الماسك انا ال mesh hand digital ده من هت slide off hand الماسك من ايده
+[05:16:27.363] Kael (llm-no-speech): انا بحبك
+[05:19:14.023] Dungeon Master (llm-no-speech): أنا بحب أعمل في الـ design بتاع الـ website بتاعي، وسأعمله بـ HTML و CSS و JavaScript، وأعمله بـ React و Redux
 [05:21:31.103] Kael (boilerplate-hallucination): انا بحبك انت بحبني انت بحبني انت بحبني انت بحبني انت بحبني انت بحبني
+[05:21:45.384] Arnok (llm-no-speech): بتاع ده انا بره التاردوه اربار مكنت بالتركله
+[05:21:48.763] Kael (llm-no-speech): اه
 [05:22:05.879] Arnok (boilerplate-hallucination): بصراحة أنا مش متأكد إن أنا بحبك أو مش بحبك
+[05:23:50.619] Arnok (llm-no-speech): يلا نجيب
 [05:23:52.183] Kael (boilerplate-hallucination): يا جدعان انا بحبك انت بحبني انت بحبني انت بحبني انت بحبني انت بحبني انت بحبني انت بحبني انت بحبني انت بحبني انت بحبني انت بحبني ا
+[05:24:18.544] Arnok (llm-no-speech): ده
+[05:24:18.744] Dungeon Master (llm-no-speech): ايه ده
+[05:25:42.503] Arnok (llm-no-speech): مش عارف اعمل ايه
+[05:25:52.823] Kael (llm-no-speech): ايه ده
+[05:26:23.143] Kael (llm-no-speech): ايه
 [05:28:35.219] Riven (ngram-loop): لا لا لا لا لا لا لا لا ده ما حصلش بس انا رجعت بعدها لما الدنيا ماشية
 [05:34:00.319] Arnok (ngram-loop): لا ما تقلقش ما تقلقش ما تقلقش
+[05:41:19.283] Arnok (llm-no-speech): اكفلوا سلة درفل
+[05:41:25.044] Arnok (llm-no-speech): اهلا يا ربيع اهلا
+[05:41:26.039] Riven (llm-no-speech): ده سنه دي
 [05:41:42.964] Thalion (boilerplate-hallucination): انا بحبك يا حبيبي
+[05:41:56.039] Vaelor (llm-no-speech): أهلاً يا عم
+[05:46:15.403] Dungeon Master (llm-no-speech): بيسمار
 [05:50:45.719] Riven (token-loop): nice nice nice nice nice nice
+[05:51:48.283] Kael (llm-no-speech): بلا
 [05:55:40.739] Thalion (boilerplate-hallucination): يا جماعة احنا بنعمل project جديد في الـ web design وانا بعمله
+[05:56:44.383] Kael (llm-no-speech): خرازه
+[05:59:12.479] Riven (llm-no-speech): اه لا

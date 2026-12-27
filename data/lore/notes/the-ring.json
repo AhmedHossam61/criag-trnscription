@@ -1,0 +1,26 @@
+{
+ "note": "the-ring",
+ "topic": "Item",
+ "title": "the ring",
+ "text": "A primordial vestige inherited from Lord Riven Blackthorne's family that has awakened and is now equipped by him, radiating a similar aura to Ronald Raddish's mantle.",
+ "aliases": [],
+ "kind": "ring",
+ "got": "found",
+ "seen": [
+  {
+   "session": "qSd5HTq76TiO",
+   "session_title": "Session 21, part 2 (2026-12-26)",
+   "at": 292.183,
+   "clock": "00:04:52",
+   "what": "Riven has it equipped and awakened, radiating power like the primordial vestiges.",
+   "quote": "الخاتم اللي في صباع اللي كان لابسه اللورد ريفن بلاكثورن اللي هو ورثه عن عيلته... has awakened and he now has it equipped",
+   "looks": "a ring worn on the finger",
+   "detail": 2,
+   "holder": "Riven",
+   "got": "found"
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-27"
+}

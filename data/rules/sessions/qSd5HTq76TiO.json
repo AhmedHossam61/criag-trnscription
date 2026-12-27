@@ -1,0 +1,29 @@
+{
+ "title": "Rules from Session 21, part 2 (2026-12-26)",
+ "session": "qSd5HTq76TiO",
+ "session_title": "Session 21, part 2 (2026-12-26)",
+ "date": "2026-12-26",
+ "transcript_sha256": "31a7eece57ee39a0d044ae3f0a62eb602a22e6e4a8deb8f5f4efa9933ebf6eff",
+ "batch_words": 6000,
+ "batches_done": 1,
+ "batches_total": 1,
+ "missed": [],
+ "model": "gemini-flash-lite-latest (1960 calls left today)",
+ "extracted": "2026-12-27 17:52",
+ "rules": [
+  {
+   "id": "s-86e952f8",
+   "page": "sessions",
+   "kind": "ruling",
+   "title": "Natural 20s do not grant unlimited effects",
+   "text": "Rolling a natural 20 on a check, such as a History check, does not allow a player to demand unreasonable information unrelated to the context, and a natural 20 on an action cannot be stockpiled or carried over to future actions if the moment has passed.",
+   "category": "Checks & saves",
+   "session": "qSd5HTq76TiO",
+   "session_title": "Session 21, part 2 (2026-12-26)",
+   "at": 1451.474,
+   "clock": "00:24:11",
+   "speaker": "Dungeon Master",
+   "quote": "لما أنت المفروض تـ roll ناتشورال 20 المفروض أقولك مثلاً إيه اللي حصل في في دولة كذا من سنتين فاتوا؟ أكيد لا be reasonable"
+  }
+ ]
+}

@@ -1,0 +1,59 @@
+{
+ "npc": "the-hollow-one",
+ "id": "the-hollow-one",
+ "name": "The Hollow One",
+ "aliases": [
+  "هولو وان"
+ ],
+ "summary": "A masked man in black with a deck of cards who meets the party and plays cards with them.",
+ "details": "",
+ "seen": [
+  {
+   "session": "XWKU8oiPrIhf",
+   "session_title": "Session 21, part 1 (2026-12-26)",
+   "at": 7883.063,
+   "clock": "02:11:23",
+   "what": "He argues with Zerx in his office, gives Thalion a card game, and then vanishes into three illusory images right before combat starts.",
+   "quote": "Hollow one if you think I'm scared of you try sleeping beside Arnok at night",
+   "looks": "A hooded figure wearing a mask.",
+   "detail": 2,
+   "who": "A masked man in black with a deck of cards who meets the party and plays cards with them."
+  },
+  {
+   "session": "XWKU8oiPrIhf",
+   "session_title": "Session 21, part 1 (2026-12-26)",
+   "at": 10146.404,
+   "clock": "02:49:06",
+   "what": "He fights the party, manipulates their fate with cards, casts spells like Hunger of Hadar and Shield, and trades taunts with the players.",
+   "quote": "In a battle where you all stake your souls",
+   "looks": "Masked man in black with a deck of cards.",
+   "detail": 2,
+   "who": "A masked man in black with a deck of cards who controls people through masks and fights the party in a card-themed encounter."
+  },
+  {
+   "session": "XWKU8oiPrIhf",
+   "session_title": "Session 21, part 1 (2026-12-26)",
+   "at": 13040.139,
+   "clock": "03:37:20",
+   "what": "He fights the party, takes damage from Arnok, cracks his mask, disconnects due to technical issues, and forces the party into a tense confrontation while controlling Riven's fate.",
+   "quote": "Okay, the Hollow One failed the saving throw, he will take the full 26 points of damage",
+   "looks": "Wears a mask on his face.",
+   "detail": 2,
+   "who": "An enigmatic and powerful masked foe who is fighting the party, holds Lord Riven Blackthorne's body under his control, and taunts the party about their secrets."
+  },
+  {
+   "session": "XWKU8oiPrIhf",
+   "session_title": "Session 21, part 1 (2026-12-26)",
+   "at": 16196.245,
+   "clock": "04:29:56",
+   "what": "He fights the party, uses abilities like Obey and telepathy, quizzes the party about their secrets, unmasks to reveal Riven underneath, and engages in tactical combat.",
+   "quote": "هو ده الـ stack",
+   "looks": "Wears a face mask and emits an ominous aura.",
+   "detail": 2,
+   "who": "A mysterious masked entity and antagonist who interacts with the party, controls cards, and manipulates minds."
+  }
+ ],
+ "found": true,
+ "added": "2026-12-27",
+ "title": "NPC: The Hollow One"
+}

@@ -1,0 +1,28 @@
+{
+ "note": "dragon-teeth",
+ "topic": "Item",
+ "title": "dragon teeth",
+ "text": "Fangs taken from the dragon head of the chimera.",
+ "aliases": [
+  "سنان التنين"
+ ],
+ "kind": "treasure",
+ "got": "found",
+ "seen": [
+  {
+   "session": "XWKU8oiPrIhf",
+   "session_title": "Session 21, part 1 (2026-12-26)",
+   "at": 8644.259,
+   "clock": "02:24:04",
+   "what": "Arnok manages to extract two fangs from the dragon's mouth after failed attempts by others.",
+   "quote": "نابين من نابين من أنياب التنين",
+   "looks": "نابين من نابين من أنياب التنين",
+   "detail": 1,
+   "holder": "the party",
+   "got": "found"
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-27"
+}

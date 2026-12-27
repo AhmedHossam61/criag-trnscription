@@ -1,0 +1,26 @@
+{
+ "note": "oil",
+ "topic": "Item",
+ "title": "oil",
+ "text": "A flask of oil that can be thrown on a target to make them oiled and vulnerable to fire damage.",
+ "aliases": [],
+ "kind": "wondrous item",
+ "got": "found",
+ "seen": [
+  {
+   "session": "XWKU8oiPrIhf",
+   "session_title": "Session 21, part 1 (2026-12-26)",
+   "at": 4477.283,
+   "clock": "01:14:37",
+   "what": "Kael uses Catapult to throw a flask of oil at the chimera, oiling it up.",
+   "quote": "أنا هطلع هطلع الأول بتاعي على على كتفي وأحط اتنين oil في ساك وأديها له",
+   "looks": "",
+   "detail": 1,
+   "holder": "the chimera",
+   "got": "found"
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-27"
+}

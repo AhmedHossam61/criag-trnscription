@@ -1,0 +1,26 @@
+{
+ "note": "enchanted-chain-shirt",
+ "topic": "Item",
+ "title": "Enchanted Chain Shirt",
+ "text": "An enchanted chain shirt that imposes a minus two penalty on a creature's weapon attack rolls upon a failed strength saving throw after a melee attack.",
+ "aliases": [],
+ "kind": "armour",
+ "got": "",
+ "seen": [
+  {
+   "session": "XWKU8oiPrIhf",
+   "session_title": "Session 21, part 1 (2026-12-26)",
+   "at": 17079.963,
+   "clock": "04:44:39",
+   "what": "Thalion mentions activating it to try to apply a debuff against an attack.",
+   "quote": "هفعل الـ Enchanted Chain Shirt, on a failed save, a creature receives a minus 2 to their weapon attack rolls",
+   "looks": "",
+   "detail": 1,
+   "holder": "Thalion",
+   "got": ""
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-27"
+}

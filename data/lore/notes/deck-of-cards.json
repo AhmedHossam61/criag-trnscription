@@ -1,0 +1,26 @@
+{
+ "note": "deck-of-cards",
+ "topic": "Item",
+ "title": "deck of cards",
+ "text": "A magical or mystical deck of cards carried by the Hollow One used for playing high-stakes games involving souls.",
+ "aliases": [],
+ "kind": "wondrous item",
+ "got": "",
+ "seen": [
+  {
+   "session": "XWKU8oiPrIhf",
+   "session_title": "Session 21, part 1 (2026-12-26)",
+   "at": 9641.884,
+   "clock": "02:40:41",
+   "what": "The Hollow One holds the deck of cards in his hand while challenging Thalion and the party to a game.",
+   "quote": "you notice ان the man in black has a deck of cards في ايده",
+   "looks": "a deck of cards",
+   "detail": 1,
+   "holder": "The Hollow One",
+   "got": ""
+  }
+ ],
+ "found": true,
+ "by": "",
+ "added": "2026-12-27"
+}

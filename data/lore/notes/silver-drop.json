@@ -4,7 +4,8 @@
  "title": "Silver Drop",
  "text": "A popular cabaret and entertainment venue located in Silver Hills, featuring music, performers, and a bar.",
  "aliases": [
-  "الكباريه"
+  "الكباريه",
+  "cabaret"
  ],
  "kind": "cabaret",
  "seen": [
@@ -39,6 +40,17 @@
    "what": "The party hangs out here, flirts with waitresses like Rose and Dorothy, talks with Tulip the bartender, and watches Dorothy's dance performance.",
    "quote": "إحنا في كباريه دلوقتي عموما يعني هواوي لتر اللي في كباريه",
    "looks": "It features a stage with changing lighting and music, a bar counter where drinks are served, and a dining area.",
+   "detail": 3,
+   "been": true
+  },
+  {
+   "session": "XWKU8oiPrIhf",
+   "session_title": "Session 21, part 1 (2026-12-26)",
+   "at": 8734.283,
+   "clock": "02:25:34",
+   "what": "The party arrives at the cabaret, heads up to the upper floor near Xerx's office, encounters Dorothy, and runs into the Hollow One playing cards and creating mirror images before combat.",
+   "quote": "because زي ما قلتلك ده مش ملهى ليلي حضرتك ده it's a place of performance it's a piece of art وإنتوا teleportedوا للـ للمكان أصلاً بتاع الكيميرا",
+   "looks": "The place has a lower floor and an upper floor, with a map showing its layout. Inside the cabaret, the number of people is unusually low, and there is a sense of an ominous presence.",
    "detail": 3,
    "been": true
   },
