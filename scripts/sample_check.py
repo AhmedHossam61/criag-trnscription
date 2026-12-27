@@ -26,7 +26,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "data" / "experiments" / "gemini-check"
 LENGTH = 300
-PLAYERS = ("Dungeon Master", "Kael", "Vaelor", "Arnok", "Thalion")
+PLAYERS = ("Dungeon Master", "Kael", "Vaelor", "Arnok", "Thalion", "Riven")
 
 HEAD = """# Transcription check: a 5-minute sample
 

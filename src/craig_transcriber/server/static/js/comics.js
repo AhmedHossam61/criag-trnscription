@@ -12,6 +12,10 @@ const loadComics = once(async () => {
 });
 
 function takeComics(r) { state.comics = r.comics; state.comicsMax = r.max_mb || 50; }
+// The ones to show off: a draft is only on the Comics page, for those who make them
+const finishedComics = () => (state.comics || []).filter((m) => !m.draft);
+// (a site not restarted since writer.js came has neither the page nor the privilege)
+const canWrite = () => Boolean(window.renderWriter && can("write_comics"));
 
 // A comic's details, for the add form and the change box.
 function comicFields(m = {}) {
@@ -92,8 +96,9 @@ function comicAddBox() {
       items.length ? el("p", { class: "muted small", text: "In this order: drag a page, or use ← and →. A PDF's own pages keep their order." }) : "");
   });
   const said = el("span", { class: "form-note", role: "status" });
-  const go = el("button", { class: "btn btn-primary", type: "button" }, "Add the comic");
-  go.addEventListener("click", async () => {
+  const write = canWrite() ? el("button", { class: "btn btn-primary", type: "button" }, "Write on the pages") : null;
+  const go = el("button", { class: write ? "btn" : "btn btn-primary", type: "button" }, write ? "Add it as it is" : "Add the comic");
+  const put = async (draft) => {
     const v = fields.values();
     if (!v.title) { said.textContent = "Give it a title first."; fields.title.focus(); return; }
     if (!items.length) { said.textContent = "Choose its pages first: pictures, or one PDF."; return; }
@@ -103,19 +108,25 @@ function comicAddBox() {
     for (const [k, val] of Object.entries(v)) if (k !== "characters") form.append(k, val);
     for (const name of v.characters) form.append("characters", name);
     for (const it of items) form.append("files", it.file, it.file.name);
+    if (draft) form.append("draft", "true");
     go.disabled = true;
+    if (write) write.disabled = true;
     said.textContent = `Putting up ${plural(items.length, "file")}…`;
     try {
       const r = await api("/api/comics", { method: "POST", body: form });
       takeComics(r);
       renderPartyList();
-      navigate(`comics/${r.id}`);
-    } catch (e) { said.textContent = `Not added: ${e.message}`; go.disabled = false; }
-  });
-  return el("details", { class: "map-add comic-add" }, el("summary", {}, "Add a comic"),
+      fields.remove();             // it's on the site now, so leaving the page asks nothing
+      navigate(draft ? `comics/${r.id}/write/1` : `comics/${r.id}`);
+    } catch (e) { said.textContent = `Not added: ${e.message}`; go.disabled = false; if (write) write.disabled = false; }
+  };
+  go.addEventListener("click", () => put(false));
+  if (write) write.addEventListener("click", () => put(true));
+  return el("details", { class: "map-add comic-add", id: "comic-add" }, el("summary", {}, write ? "Make a comic" : "Add a comic"),
     el("div", { class: "map-add-body" }, fields,
       el("label", { class: "field field-wide" }, el("span", { text: "Pages" }), file), order,
-      el("div", { class: "form-actions" }, go, said)),
+      write ? el("p", { class: "muted small", text: "Pictures with no words yet? Write on the pages: you put the speech bubbles on yourself, and it stays a draft until you show it to everyone. Pictures that already have their words: Add it as it is." }) : null,
+      el("div", { class: "form-actions" }, write, go, said)),
     el("p", { class: "muted small", text: "Pictures (PNG, JPEG or WebP), one per page, or a PDF: the site takes each page's picture out of it. It goes in assets\\comics, in a folder of its own." }));
 }
 
@@ -148,6 +159,7 @@ function comicEditBox(m) {
       takeComics(r);
       renderPartyList();
       state.comicNote = "Saved.";
+      fields.remove();
       if (r.id === m.id) renderComic(m.id); else navigate(`comics/${r.id}`);
     } catch (e) { said.textContent = `Not saved: ${e.message}`; save.disabled = false; }
   });
@@ -155,6 +167,7 @@ function comicEditBox(m) {
     try {
       takeComics(await api(`/api/comics/${m.id}`, { method: "DELETE" }));
       renderPartyList();
+      fields.remove();
       navigate("comics");
     } catch (e) { said.textContent = `Not deleted: ${e.message}`; }
   });
@@ -178,29 +191,38 @@ function castChips(comic, linked = true) {
 function renderComics() {
   $("#chat-title").textContent = "Comics";
   document.title = `Comics · ${partyName()} Lore`;
-  const comics = state.comics || [];
-  const grid = el("div", { class: "comic-grid" }, comics.map((m) => el("a", { class: "comic-card", href: `#comics/${m.id}` },
+  const comics = finishedComics(), drafts = (state.comics || []).filter((m) => m.draft);
+  const cards = (list) => el("div", { class: "comic-grid" }, list.map((m) => el("a", { class: "comic-card", href: `#comics/${m.id}` },
     el("img", { class: "comic-cover", src: sizedImage(m.pages[0], 800), alt: "", loading: "lazy" }),
     el("div", { class: "cc-body" },
       el("h3", { text: m.title }),
       el("div", { class: "cc-meta", text: [plural(m.pages.length, "page"), m.date].filter(Boolean).join(" · ") }),
       m.summary ? el("p", { dir: "auto", text: m.summary }) : null,
       m.characters.length ? el("div", { class: "cast-row" }, castChips(m, false)) : null))));
+  const add = can("comics") ? comicAddBox() : null;
   $("#profile").replaceChildren(el("div", { class: "profile-inner" },
     el("header", { class: "page-head" },
       el("div", { class: "eyebrow", text: partyName() }),
       el("h2", { text: "Comics" }),
-      el("p", { class: "muted", text: "The party's adventures, drawn." })),
+      el("p", { class: "muted", text: "The party's adventures, drawn." }),
+      add && canWrite() ? el("div", { class: "form-actions" }, el("button", { class: "btn btn-primary", type: "button", onclick: () => {
+        add.open = true;
+        add.scrollIntoView({ behavior: calm() ? "auto" : "smooth", block: "start" });
+        $("input", add).focus({ preventScroll: true });
+      } }, "Make a comic")) : null),
     state.comicsError ? el("p", { class: "note error", text: state.comicsError }) : null,
-    comics.length ? grid : el("p", { class: "muted note",
+    drafts.length ? el("section", { class: "comic-drafts" }, el("h3", { text: "Not finished yet" }),
+      el("p", { class: "muted small", text: "Only those who make comics see these, until they're shown to everyone." }), cards(drafts)) : null,
+    comics.length ? cards(comics) : drafts.length ? null : el("p", { class: "muted note",
       text: can("comics") ? "No comics yet. Add one below, or put each comic's pages in a folder of its own, assets/comics/<title>/, named 01, 02, 03 … so they read in order."
         : "No comics yet." }),
-    can("comics") ? comicAddBox() : null));
+    add));
   $("#appearances").replaceChildren(el("p", { class: "cards-empty", text: "Open a comic to see its pages here." }));
 }
 
 function renderComic(id) {
-  const comics = state.comics || [];
+  // the drafts aren't in the ← → of the finished ones
+  const drafted = (state.comics || []).find((m) => m.id === id && m.draft), comics = drafted ? [drafted] : finishedComics();
   const i = comics.findIndex((m) => m.id === id);
   if (i < 0) {
     $("#chat-title").textContent = "Comics";
@@ -215,7 +237,17 @@ function renderComic(id) {
   document.title = `${m.title} · ${partyName()} Lore`;
   const pages = m.pages.map((src, n) => el("figure", { class: "comic-page", id: `page-${n + 1}` },
     el("a", { href: src, target: "_blank", rel: "noopener", title: "Open full size" },
-      el("img", { src, alt: `${m.title}, page ${n + 1}`, loading: n < 2 ? "eager" : "lazy" }))));
+      el("img", { src, alt: `${m.title}, page ${n + 1}`, loading: n < 2 ? "eager" : "lazy" })),
+    canWrite() && m.pages.length > 1 ? el("a", { class: "page-write", href: `#comics/${m.id}/write/${n + 1}` }, "Write on this page") : null));
+  const show = m.draft && can("comics") ? el("button", { class: "btn btn-primary", type: "button", onclick: async () => {
+    show.disabled = true;
+    try {
+      takeComics(await api(`/api/comics/${m.id}`, jsonBody("PUT", { draft: false })));
+      state.comicNote = "Everyone sees it now.";
+      renderPartyList();
+      renderComic(m.id);
+    } catch (e) { show.disabled = false; show.after(el("span", { class: "form-note error", text: `Not shown yet: ${e.message}` })); }
+  } }, "Show it to everyone") : null;
   const step = (j, label) => (comics[j] ? el("a", { class: "btn", href: `#comics/${comics[j].id}` }, `${label} ${comics[j].title}`) : el("span"));
   const note = state.comicNote;
   state.comicNote = null;
@@ -227,6 +259,9 @@ function renderComic(id) {
       m.summary ? el("p", { class: "summary", dir: "auto", text: m.summary }) : null,
       m.characters.length ? el("div", { class: "cast-row" }, castChips(m)) : null),
     note ? el("p", { class: "note ok", role: "status", text: note }) : null,
+    m.draft ? el("p", { class: "note waiting", text: "A draft: only those who make comics see it." }) : null,
+    canWrite() || show ? el("div", { class: "form-actions" }, show,
+      canWrite() ? el("a", { class: "btn", href: `#comics/${m.id}/write/1` }, "Write on the pages") : null) : null,
     can("comics") ? comicEditBox(m) : null,
     el("div", { class: "comic-pages" }, pages),
     el("nav", { class: "comic-nav" }, step(i - 1, "←"), step(i + 1, "→"))));

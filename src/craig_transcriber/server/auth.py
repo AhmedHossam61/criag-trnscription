@@ -28,6 +28,8 @@ import tomllib
 from dataclasses import dataclass
 from pathlib import Path
 
+from ..files import swap_in
+
 ROLES = ("admin", "dm", "editor", "member")
 SECRET_ENV = "SCRIBE_SESSION_SECRET"
 _SCRYPT = {"n": 2 ** 14, "r": 8, "p": 1}
@@ -116,7 +118,7 @@ def save_users(path: Path, users: list[User]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".tmp")        # written whole, then swapped in: cut short, nobody could sign in
     tmp.write_text("\n".join(lines), encoding="utf-8")
-    tmp.replace(path)
+    swap_in(tmp, path)
 
 
 _EMAIL = re.compile(r"[^@\s<>,;\"']+@[^@\s<>,;\"']+\.[A-Za-z]{2,}")

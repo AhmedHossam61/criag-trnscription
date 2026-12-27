@@ -12,6 +12,7 @@
 Kael (player ahmedhoss61)
 Vaelor (player seifeldien) -- older transcripts write "Vaylor"; sometimes transcribed "velor"; said فيلور ("أقطعك يا فيلور" was misheard as "اقطع الكيفيدور" / "اقطع ال video")
 Thalion (player hazemonsif, also hazemmic)
+Riven (player venom6469) -- Lord Riven Blackthorne, a fallen noble with a mysterious black ring; written ريفن / ريفين in Arabic, called "اللورد" or "البلاك ثورن"; often misheard as لو دريفن / الورد ريفين / البلاك سورن / بلاكس هورن / بلاكفورد
 Arnok (player abdoo_) -- written أرنوك in Arabic; often misheard as ارضك / الارض / قرنق / ارنق
 Dungeon Master / DM (geniusgamerm) -- narrates and voices NPCs; sometimes speaks in a Sa'idi accent for a character
 
@@ -22,6 +23,7 @@ Ronald Raddish the Third -- called Ronald Raddish or Raddish, said "Ronald Radis
 ## Nicknames (keep them as said)
 Arnok's player is called "Noob" (نوب, e.g. "يا نوب") -- "نوب بيلفت الكول" was misheard as "دبي لفت الكل"
 Thalion's player is Hazem (حازم) -- "عامل لحازم ميوت" (muted Hazem) gets misheard as "حزم ميتة" / "عزم ميتة" / "حزن من ده"
+Riven's player is called Sayed (سيد, e.g. "يا سيد")
 Vaelor's player (seifeldien) is called "Modmen" (مدمن, e.g. "يا مدمن", "عايز ايه يا مدمن") -- misheard as "أدمون"
 
 ## Campaign names (NPCs, places, factions, items)
@@ -33,7 +35,6 @@ the cult
 Arthur, the cruiser captain
 Elena the bartender from the cruiser bar
 vergil, the tiefling from the cruiser 
-lord riven blackthorne, one of the previous party members, carrier of a mysterious black ring, a fallen noble still clinging to his non-existent noble status
 village of Klifra, the first village where the party started their adventure.
 Ge'eady جعيدي the owner of the tavern in Klifra, also the current landlord for the party
 Clark the mayor of Klifra
@@ -72,7 +73,6 @@ Lafayette, The woman that Thalion Dated in Klifra
 starsh, The man that owns the tavern in Klifra, the one that prepared a room for thalion for the Date with Lafayette
 Gil, The one that the party met in sweet gallows and told them to give him a some gems from the watchtower
 Jenkins, an old man living in Danafor, father of Aurelias and Malachar
-Lord Riven, a previous party member and fallen noble carrying a mysterious black ring, who enters the scene later during the fight
 Gaffar, Thalion's owl familiar who scouts ahead for the party
 Warden, an enemy construct or creature that has a crystal shield and glowing core, fought by the party
 Weasel, a creature or being that Thalion can communicate with telepathically and give orders to
@@ -83,6 +83,9 @@ Tiamat, a known entity or deity in Dungeons & Dragons lore
 Zhema, a companion or person present with Kael in the ship's library and who notices Elena leaving the ship very fast
 Kai (كاي), a mysterious figure who works by proxy; gave Hareedy a Vorpal Scimitar and is said to lead bandits in the north
 Zerx, the one under Kai in the command order
+The Hollow One, the masked man in black with a deck of cards the party fought in Session 21: Riven's body, controlled through a mask by the Dealer -- misheard as "the whole one" / "Hulwan" / "Holowan" / "حلوان" / "هولوان"
+The Dealer (الديلر), a masked card dealer tied to the cult, who controls people through masks; Thalion played cards with him at Ge'eady's tavern -- misheard as "الديلير" / "the killer"
+Elwyn (إلوين), Riven's sister, whom he is looking for -- misheard as "الوين" / "اروين" / "ايرين"
 Lars (لارس), the trader who tricked the party and delivered them to the Silver Dagger -- misheard as "الدرس" / "ام درس" / "الارس" / "colors"
 The Silver Dagger / the Silver Daggers -- Lars delivered the party to it; it is the Silver Hills now
 Silver Drop, the bar (cabaret, كباريه) the party went to
@@ -127,6 +130,9 @@ The TrueLight Bearers / The True Light Bearers
 Kai / كاي
 Lars / لارس
 Silver Chuck / Chuck / تشاك
+The Hollow One / Hollow One / الهولو وان / هولو وان
+The Dealer / الديلر / الديلير / ديالر
+Elwyn / إلوين / الوين
 
 ## Game terms the players say in English
 religion check (and other checks: perception check, insight check, ...)

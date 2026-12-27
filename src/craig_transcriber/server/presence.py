@@ -16,12 +16,13 @@ data/presence.json (not in git), so it's still known after a restart:
 from __future__ import annotations
 
 import json
-import os
 import re
 import threading
 import time
 from dataclasses import dataclass
 from pathlib import Path
+
+from ..files import swap_in
 
 GONE_S = 100          # browsers let a page in the background speak only once a minute
 USING_S = 120         # in front, and touched this recently: they're using it
@@ -71,7 +72,7 @@ class Presence:
             self.path.parent.mkdir(parents=True, exist_ok=True)
             tmp = self.path.with_suffix(".tmp")
             tmp.write_text(json.dumps(self._last, ensure_ascii=False, indent=1), encoding="utf-8")
-            os.replace(tmp, self.path)
+            swap_in(tmp, self.path)
             self._saved = dict(self._last)
         except OSError:                            # a full disk must not stop anyone's page
             pass

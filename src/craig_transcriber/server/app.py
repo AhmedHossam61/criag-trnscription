@@ -114,7 +114,9 @@ them), and the helpers that need no app in shared.py.
     POST   /api/npcs/find         find the NPCs in new sessions (LLM);  GET: how far it has got
     GET    /api/comics            the comics in assets/comics;  /api/comics/{id}/pages/{n}
     POST   /api/comics            a new comic: title, summary, date, characters and files (pictures or a PDF)
-    PUT    /api/comics/{id}       {title, summary, date, characters, order};  DELETE;  POST .../pages: more pages
+    PUT    /api/comics/{id}       {title, summary, date, characters, order, draft};  DELETE;  POST .../pages: more pages
+    GET    /api/comics/{id}/words   the bubbles on each page, and its picture without them;  /api/comics/{id}/clean/{n}
+    POST   /api/comics/{id}/pages/{n}/words   words (the items), rev, picture: the page with them drawn on it
     GET    /api/levels            the party's classes and levels, and the level-ups;  POST /api/levels/read {redo}: from the sheets
     POST   /api/levels/up         {session, choices}: everyone up one;  POST /api/levels/undo/{id};  PUT /api/levels/{character}
     GET    /api/settled           each session's settled facts and its notes' comparisons (settle.py)

@@ -282,7 +282,7 @@ function levelBlock(c) {
       const ch = h.changes.find((y) => y.character === c.id);
       return el("li", {}, el("span", { text: `Level ${ch.level}` }), ` · ${ch.class} ${ch.class_level}${ch.subclass ? ` (${ch.subclass})` : ""} · `,
         el("a", { href: `#sessions/${encodeURIComponent(h.session)}`, text: sessionLabel(h.session) }));
-    })) : null);
+    })) : "");
   draw();
   return box;
 }

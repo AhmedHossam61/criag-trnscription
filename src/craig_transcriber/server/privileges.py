@@ -74,6 +74,10 @@ PRIVILEGES = {
     "comics": Privilege("Chronicle", "Add comics",
                         "Add comics from pictures or a PDF, change their title, date, summary and characters, "
                         "put their pages in order, and delete them.", ("dm",)),
+    "write_comics": Privilege("Chronicle", "Write on the comics",
+                              "Put speech bubbles, narration and sound effects on a comic's pages, and change or take "
+                              "off the ones there. The picture without them is always kept. Pages come from whoever "
+                              "has Add comics.", ("dm", "editor", "member")),
     "settle": Privilege("Chronicle", "Settle session notes",
                         "Have a note added for a session compared with its recap, other notes and transcript, and "
                         "settle each point: add what's new, and say which is right where they disagree (or write "

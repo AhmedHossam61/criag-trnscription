@@ -87,7 +87,7 @@ function wireSearch() {
 
 /* ---------------------------------------------------------------- routing */
 
-// The address bar holds the page: "" is Home, #chat, #companions, #comics, #comics/<id>, #rules,
+// The address bar holds the page: "" is Home, #chat, #companions, #comics, #comics/<id>[/write/<n>], #rules,
 // #rules/sessions, #rules/book/<id>[/<n>], #npcs, #npcs/<id>, #places, #items, #maps, #maps/<id>[/<pin>], #connections[/<kind:id>],
 // #lore, #sessions, #library, #glossary, #plans[/<id>],
 // #suggestions, #people, #privileges, #art/<who>, #voice[/<who>], or #<character>.
@@ -96,7 +96,7 @@ function applyView() {
   // the question box stays under the sessions, where clicking one fills it in
   $("#thread").hidden = !chat; $("#composer").hidden = !chat && !home && v.kind !== "sessions"; $("#profile").hidden = chat;
   // Home and the shelf of books have nothing for the side panel
-  const bare = home || ["people", "privileges", "suggestions", "tasks", "npcs", "places", "items", "maps", "map", "connections", "recaps", "lore", "plans", "library", "glossary", "sessions", "art", "voice"].includes(v.kind) || (v.kind === "rules" && v.page === "books");
+  const bare = home || ["people", "privileges", "suggestions", "tasks", "npcs", "places", "items", "maps", "map", "connections", "recaps", "lore", "plans", "library", "glossary", "sessions", "art", "voice", "write"].includes(v.kind) || (v.kind === "rules" && v.page === "books");
   app.classList.toggle("bare", bare);
   $("#open-catalog").hidden = bare;
   if (bare) closePanels();
@@ -200,7 +200,8 @@ async function route() {
     : hash === "glossary" ? { kind: "glossary" }
     : hash === "companions" ? { kind: "companions" }
     : hash === "comics" ? { kind: "comics" }
-    : hash.startsWith("comics/") ? { kind: "comic", id: hash.slice(7) }
+    : /^comics\/[^/]+\/write(\/|$)/.test(hash) && window.renderWriter ? { kind: "write", id: hash.split("/")[1], n: hash.split("/")[3] }
+    : hash.startsWith("comics/") ? { kind: "comic", id: hash.split("/")[1] }
     : hash === "rules" || hash === "rules/books" ? { kind: "rules", page: "books" }
     : hash === "rules/sessions" ? { kind: "rules", page: "sessions" }
     : hash.startsWith("rules/book/") ? bookView(hash.slice(11))
@@ -240,9 +241,10 @@ async function route() {
   $("#profile").scrollTop = 0;
   await loadParty();
   if (state.view.kind === "art" || state.view.kind === "voice") return renderArt(state.view.id);
-  if (state.view.kind === "comics" || state.view.kind === "comic") {
+  if (["comics", "comic", "write"].includes(state.view.kind)) {
     await loadComics();
-    if (state.view.kind === "comics") renderComics(); else renderComic(state.view.id);
+    if (state.view.kind === "write") await renderWriter(state.view.id, state.view.n);
+    else if (state.view.kind === "comics") renderComics(); else renderComic(state.view.id);
     return;
   }
   if (state.view.kind === "npcs") return renderNpcs();

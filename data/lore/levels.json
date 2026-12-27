@@ -52,6 +52,18 @@
    "by": "Ahmed",
    "updated": "2026-12-01",
    "from": "site"
+  },
+  "riven": {
+   "classes": [
+    {
+     "name": "Warlock",
+     "subclass": "",
+     "level": 5
+    }
+   ],
+   "by": "the sessions (by Claude)",
+   "updated": "2026-12-27",
+   "from": "site"
   }
  },
  "history": [

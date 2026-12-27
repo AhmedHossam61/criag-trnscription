@@ -5,6 +5,7 @@ Usage:
     scribe update --dry-run          # what it would do, and how many LLM calls: nothing runs
     scribe update                    # bring everything up to date
     scribe update data/recordings/craig-XYZ.sesx.zip --session 20   # that recording, numbered 20
+    scribe update PART1.sesx.zip PART2.sesx.zip --session 21        # one evening in two recordings
     scribe update --skip correct     # leave a step out (may be repeated: --skip rules --skip stories)
 
 The steps, in order, each doing only what's new:
@@ -53,8 +54,11 @@ TITLES = {"transcribe": "Transcribe new recordings", "correct": "Correct them wi
 CRAIG_ZIP = re.compile(r"craig-([A-Za-z0-9]+)-.*\.zip$", re.IGNORECASE)
 
 
-def recording_id(path: Path) -> str:
-    """A Craig zip's recording id: from its name, else from the info.txt inside it."""
+def craig_id(path: Path) -> str | None:
+    """
+    A Craig zip's recording id: from its name (craig-ID-key.sesx.zip), else from the info.txt
+    inside it, since Craig also names its downloads by the key alone. None: not a Craig zip.
+    """
     m = CRAIG_ZIP.match(path.name)
     if m:
         return m.group(1)
@@ -67,7 +71,12 @@ def recording_id(path: Path) -> str:
     except (OSError, zipfile.BadZipFile):
         pass
     m = re.match(r"Recording\s+(\S+)", first)
-    return m.group(1) if m else path.name.split(".")[0]
+    return m.group(1) if m else None
+
+
+def recording_id(path: Path) -> str:
+    """The folder a Craig zip is transcribed into: its recording id, else its file name."""
+    return craig_id(path) or path.name.split(".")[0]
 
 
 def server_running(config) -> bool:
@@ -212,7 +221,8 @@ def update(args) -> int:
     transcripts = config.path(config.sources.transcripts)
     recordings = config.root / "data" / "recordings"
 
-    zips = {recording_id(p): p for p in sorted(recordings.glob("*.zip")) if CRAIG_ZIP.match(p.name)}
+    zips = {rid: p for p in sorted(recordings.glob("*.zip")) if (rid := craig_id(p))}
+    named: set[str] = set()       # the recordings given by name: --session numbers these
     for given in args.recordings:
         if given.suffix.lower() != ".zip":
             sys.exit(f"error: {given} isn't a Craig zip. For a phone recording, run scribe phone first "
@@ -220,10 +230,13 @@ def update(args) -> int:
         if not given.is_file():
             sys.exit(f"error: {given} not found")
         zips[recording_id(given)] = given
+        named.add(recording_id(given))
     new = [(rid, z) for rid, z in zips.items() if not (transcripts / rid / "transcript.json").is_file()]
-    if args.session is not None and len(new) != 1:
+    numbered = {rid for rid, _ in new if rid in named or not named} if args.session is not None else set()
+    if args.session is not None and (not numbered or (not named and len(new) != 1)):
         sys.exit("error: --session numbers the one new recording, but there "
-                 + (f"are {len(new)}: give the zip too, as in scribe update ZIP --session N" if new
+                 + (f"are {len(new)}: give the zip too, as in scribe update ZIP --session N "
+                    "(both zips, when they are two parts of one session)" if new and not named
                     else "is none: number a session on the site's Sessions page instead"))
 
     def craig_sessions() -> list[tuple[Path, Path]]:
@@ -265,7 +278,7 @@ def update(args) -> int:
                 print(f"{z.name} -> {outdir}")
                 if args.dry_run:
                     continue
-                argv = [str(z), "-o", str(outdir)] + (["--session", str(args.session)] if args.session is not None else [])
+                argv = [str(z), "-o", str(outdir)] + (["--session", str(args.session)] if rid in numbered else [])
                 if not run(craig_cli.main, argv):
                     print("\nTranscribing stopped, so nothing after it runs. Fix what it says, then run "
                           "scribe update again: it carries on where it stopped.", file=sys.stderr)
@@ -389,7 +402,7 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("recordings", nargs="*", type=Path,
                         help="Craig zips to transcribe (default: the new ones in data/recordings)")
     parser.add_argument("--session", type=int, default=None,
-                        help="the campaign's session number, for the one new recording")
+                        help="the campaign's session number, for the one new recording, or for the zips given")
     parser.add_argument("--skip", action="append", metavar="STEP", help=f"leave a step out: {', '.join(STEPS)}")
     parser.add_argument("--dry-run", action="store_true", help="say what it would do, without doing it")
     parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG,

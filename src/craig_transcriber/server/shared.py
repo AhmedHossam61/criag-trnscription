@@ -6,9 +6,10 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from typing import Literal
 
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 STATIC = Path(__file__).with_name("static")
@@ -253,6 +254,32 @@ class ComicChange(BaseModel):
     date: str | None = None
     characters: list[str] | None = None
     order: list[int] | None = None   # the pages kept, by their numbers now, in the order wanted
+    draft: bool | None = None        # still being made; false shows it to everyone
+
+
+class ComicItem(BaseModel):
+    """One bubble, box or sound effect on a comic's page. Lengths are in thousandths of the page's width."""
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+
+    id: str = Field(max_length=20)
+    kind: Literal["speech", "thought", "shout", "whisper", "caption", "sound"]
+    text: str = Field("", max_length=600)
+    x: float = Field(ge=-1000, le=50000)        # its middle
+    y: float = Field(ge=-1000, le=50000)
+    w: float = Field(ge=0, le=5000)
+    h: float = Field(ge=0, le=50000)
+    auto: bool = True                           # as big as its words need; false once sized by hand
+    tail: tuple[float, float] | None = None     # where its tail points
+    tail_set: bool = False                      # pointed by hand: it stays there when the bubble moves
+    font: Literal["comic", "hand", "story", "old", "loud"] = "comic"
+    size: float = Field(34, ge=8, le=400)
+    tilt: float = Field(0, ge=-180, le=180)
+    ink: str = Field("#141214", pattern=r"^#[0-9a-fA-F]{6}$")
+    fill: str = Field("#f4f0e6", pattern=r"^#[0-9a-fA-F]{6}$")
+
+
+class ComicWords(BaseModel):
+    items: list[ComicItem] = Field(max_length=80)
 
 
 class MapPlace(BaseModel):

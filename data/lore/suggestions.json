@@ -733,6 +733,38 @@
    "decided": "2026-12-06 16:50",
    "reply": "",
    "seen": true
+  },
+  {
+   "id": "s-a84e5ea8",
+   "kind": "character",
+   "target": "riven",
+   "target_name": "Riven",
+   "fields": {
+    "summary": "Lord Riven Blackthorne is a Warlock and the fallen lord of House Blackthorne, a noble family killed by the Cult of Valthoraak. He still carries himself as the noble he was born, and wears the black ring he inherited from them.\n\nHe travelled with VAKT from the Atlantic Titan to the watchtower near Sweet Gallows (Sessions 1 to 8), then walked away on his own and disappeared. In Session 21 the party found him again without knowing it: the Hollow One, the masked man they fought in Silver Hills, was Riven's body with the Dealer in control of it. Arnok tore the mask off his face, and Riven is back with the party.",
+    "personality": "Proud, sharp-tongued and suspicious. He introduces himself by his title, is quick to call himself the leader, and says what he thinks of people to their face.\n\nUnder the pride he chooses mercy. When Vaelor brought the man who had attacked him to his knees (Session 1), Riven spared his life. At the watchtower he wanted to save the cursed man rather than kill him (Session 7).\n\nHe is loyal to those who stood by him: he backed Thalion in the argument over the hidden letter and refused to let Chris hold the jewels (Session 8). Since the mask he trusts very little around him, and asks the party to be open with one another so nobody can turn them against each other again.",
+    "backstory": "House Blackthorne: Riven's noble family was killed by the Cult of Valthoraak, after someone gave the cult the family's secret. Alfonse von Asteria told him so (Session 5), and that an old Blackthorne relic is tied to it. Riven had known nothing of the secret or of the relic. Of the family, only he and his sister Elwyn may be left, and he doesn't know where she is.\n\nWith VAKT: He was drinking with Thalion at the bar of the Atlantic Titan when they met the others. The captain nearly killed him there, and he joined the end of the first fight in the woods (Session 1). In Danafor he and Thalion found Hareedy's shop, looking for answers (Session 3). In the watchtower he read minds with Detect Thoughts, split the chest mimic in half with his longsword, and destroyed the Warden with an Eldritch Blast through its crystal shield (Session 7).\n\nThe mask: After Session 8 he left alone, and met Gil to hand over the jewels. The next thing he knew, there was a mask on his face and someone else was moving his body. The Dealer spoke with his voice and used his powers, while Riven watched from inside, unable to do anything. Only in the last week or two did a strange strength let him call out.\n\nFreed: In Silver Hills the Dealer used him, as the Hollow One, to make the party stake their souls on a game of cards and to turn them against each other with their own secrets. In the middle of the fight he cried out his sister's name, and Arnok recognised it. Arnok then pulled the mask from his face, and he fell unconscious. He woke up himself again (Session 21).",
+    "goals": "Find his sister, Elwyn.\n\nWin back House Blackthorne's name and realm.\n\nFind the Dealer, who has put the same mask on dozens of others.\n\nStill open: what secret his family was killed for, who gave it to the cult, and whether his ring is the old Blackthorne relic.",
+    "bonds": "Elwyn: his sister, who he believes is still alive. Her name is what broke through the mask.\n\nThalion: with him since the bar on the ship. They explored Danafor together, and Riven stood up for him in Session 8.\n\nArnok: remembered his sister's name and tore the mask off.\n\nVaelor: saved his life on the Atlantic Titan, and reminded the Hollow One of the mercy Riven showed that day.\n\nKael: looking for a kingdom he lost, as Riven is for his. The Dealer taunted him with his old name and with Sylvie.\n\nAlfonse von Asteria: the only person met so far who knew of House Blackthorne.\n\nGil: the last person he remembers meeting before the mask.\n\nThe Dealer: the one who controlled him.\n\nThe Cult of Valthoraak: his family's killers.",
+    "notes": "The black ring: he inherited it from his family. After Session 21 the DM told the party it has awakened: it is one of the primordial vestiges, the remnants of dead gods, and gives off the same aura as the mantle Ronald Raddish wore.\n\nIn a fight: a Warlock with a longsword. Seen so far: Eldritch Blast, Hex, Shield, Mage Hand, Minor Illusion, Detect Thoughts and Phantasmal Force from Riven himself; Mirror Image and Hunger of Hadar while the Dealer was using his powers.\n\nWhat he saw from inside the mask: everything the Dealer knew about the party. Dozens of others wear the same mask. Someone who can take anyone's shape stands beside the Dealer. Something dark struck the Dealer when he entered Ronald Raddish's mind. Zerx hates the Dealer.\n\nAfter he woke he said he couldn't even hold a sword yet.\n\nStill to be written by his player: his looks, his patron, and the rest of his story."
+   },
+   "before": {
+    "summary": "",
+    "personality": "",
+    "backstory": "",
+    "goals": "",
+    "bonds": "",
+    "notes": ""
+   },
+   "source": "Sessions 1, 3, 5, 7, 8 and 21",
+   "by": "the sessions (by Claude)",
+   "created": "2026-12-27 15:22",
+   "status": "accepted",
+   "change": "h-81fe36da",
+   "new": false,
+   "decided_by": "the sessions (by Claude)",
+   "decided": "2026-12-27 15:22",
+   "reply": "",
+   "seen": true
   }
  ]
 }

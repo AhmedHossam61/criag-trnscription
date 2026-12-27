@@ -27,6 +27,7 @@ from pathlib import Path
 import numpy as np
 import soundfile as sf
 
+from ..files import swap_in
 from ..transcription.audio import close_pcm, open_pcm, write_wav
 from ..transcription.craig import discover_tracks, extract_archive, read_recording_info
 from ..transcription.models import Segment
@@ -54,7 +55,7 @@ def progress_file(outdir: Path) -> Path:
 def save_json(path: Path, data) -> None:
     tmp = path.with_suffix(".tmp")
     tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
-    tmp.replace(path)  # never leave a half-written file if killed mid-save
+    swap_in(tmp, path)  # never leave a half-written file if killed mid-save
 
 
 # ---------------------------------------------------------------------------
@@ -163,10 +164,15 @@ def decode_span(path: Path, seek_s: float, length_s: float, dest: Path) -> Path:
     return dest
 
 
+class CutShort(RuntimeError):
+    """Gemini stopped before its answer was whole: mostly it thought for so long that no room was left to write it."""
+
+
 def ask_gemini(client, model: str, system: str, prompt: str, audio: Path | None,
-               clips: list[tuple[str, bytes]] | None = None) -> tuple[list[dict], str]:
+               clips: list[tuple[str, bytes]] | None = None, think_less: bool = False) -> tuple[list[dict], str]:
     """The lines to change, and the model that really answered (Google gives a retired model's calls to another).
-    `clips`: each line's text, then its own audio, after the prompt (a Craig window)."""
+    `clips`: each line's text, then its own audio, after the prompt (a Craig window).
+    `think_less`: thinking counts as part of the answer's length, so less of it leaves room for a long one."""
     from google.genai import types
 
     from ..llm.gemini import answered_by
@@ -210,12 +216,17 @@ def ask_gemini(client, model: str, system: str, prompt: str, audio: Path | None,
             response_schema=schema,
             temperature=0.2,
             safety_settings=safety,
+            thinking_config=types.ThinkingConfig(thinking_level=types.ThinkingLevel.LOW) if think_less else None,
         ),
     )
+    candidates = getattr(response, "candidates", None)
+    reason = candidates[0].finish_reason if candidates else "no candidates"
     if not response.text:
-        reason = response.candidates[0].finish_reason if response.candidates else "no candidates"
-        raise RuntimeError(f"empty response ({reason})")
-    fixes = json.loads(response.text)
+        raise CutShort(f"empty response ({reason})")
+    try:
+        fixes = json.loads(response.text)
+    except json.JSONDecodeError as exc:
+        raise CutShort(f"the answer stopped after {len(response.text):,} characters ({reason}; {exc})") from exc
     if not isinstance(fixes, list):
         raise RuntimeError("response is not a JSON array")
     return [f for f in fixes if isinstance(f, dict)], answered_by(response)

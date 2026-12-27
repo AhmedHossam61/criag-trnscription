@@ -2,6 +2,7 @@
 
 import json
 import shutil
+import zipfile
 
 import pytest
 
@@ -147,3 +148,34 @@ def test_skipping_steps_and_asking_for_the_wrong_thing(steps, archive, capsys):
     assert "scribe phone first" in run(str(archive.root / "session.m4a"))
     (archive.root / "data" / "recordings" / "craig-NEW2-key.sesx.zip").write_bytes(b"zip")
     assert "there are 2" in run("--session", "21")                           # which one would be 21?
+
+
+def craig_zip(path, recording: str) -> None:
+    """A zip as Craig makes it: info.txt says which recording it is."""
+    with zipfile.ZipFile(path, "w") as z:
+        z.writestr("Extract before opening!.txt", "")
+        z.writestr("info.txt", f"Recording {recording}\n\nGuild:\t\tVAKT (1)\n")
+
+
+def test_craig_zips_named_by_their_key_alone_are_found(steps, archive, capsys):
+    recordings = archive.root / "data" / "recordings"
+    (recordings / "craig-NEW1-key.sesx.zip").unlink()
+    craig_zip(recordings / "ys2wgC9BT_cMXYJtx-79Qf.sesx.zip", "NEW1")
+    craig_zip(recordings / "holiday pictures.zip", "")                       # no recording inside: left alone
+    assert update_cli.craig_id(recordings / "ys2wgC9BT_cMXYJtx-79Qf.sesx.zip") == "NEW1"
+    assert run("--dry-run") == 0
+    out = capsys.readouterr().out
+    assert "ys2wgC9BT_cMXYJtx-79Qf.sesx.zip" in out and "After transcribing: NEW1." in out and "holiday" not in out
+
+
+def test_one_session_in_two_recordings_is_numbered_in_one_go(steps, archive, monkeypatch, capsys):
+    recordings = archive.root / "data" / "recordings"
+    parts = [recordings / "ys2w.sesx.zip", recordings / "iSI3.sesx.zip"]
+    for path, recording in zip(parts, ("PARTone", "PARTtwo")):
+        craig_zip(path, recording)
+    monkeypatch.setattr(craig_cli, "main", lambda argv: steps.append(("craig", list(argv))))
+    assert "there are 3" in run("--session", "21")                           # not said which ones
+    run(*map(str, parts), "--session", "21", "--skip", ",".join(s for s in update_cli.STEPS if s != "transcribe"))
+    numbers = {argv[2].replace("\\", "/").rsplit("/", 1)[-1]: argv[3:] for name, argv in steps if name == "craig"}
+    assert numbers == {"NEW1": [], "PARTone": ["--session", "21"], "PARTtwo": ["--session", "21"]}
+    assert "is none" in run(str(recordings / "craig-ABC123-key.sesx.zip"), "--session", "21")   # transcribed already

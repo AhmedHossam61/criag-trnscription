@@ -8,7 +8,7 @@ import pytest
 
 from craig_transcriber.cli import correct
 from craig_transcriber.correction import corrector
-from craig_transcriber.correction.corrector import (AudioSource, ask_gemini, borrowed, build_prompt, load_json,
+from craig_transcriber.correction.corrector import (AudioSource, CutShort, ask_gemini, borrowed, build_prompt, load_json,
                                                     save_json)
 from craig_transcriber.transcription.models import Segment
 
@@ -218,6 +218,30 @@ def test_google_busy_once_is_tried_again(tmp_path, monkeypatch, capsys):
     out.joinpath("llm_progress.json").unlink()
     run(tmp_path, monkeypatch, Gemini([RuntimeError("bad answer"), []]), "--redo")
     assert waited == [30] and correct.windows_left(out) == 1
+
+
+def test_an_answer_cut_short_is_asked_for_again(tmp_path, monkeypatch, capsys):
+    """Session 21: seven of twelve windows came back empty, cut off in the middle, or not at all."""
+    cut = Gemini([None])
+    cut.generate_content = lambda **_: SimpleNamespace(text='[{"id": 1, "text": "ha', candidates=[SimpleNamespace(finish_reason="STOP")])
+    with pytest.raises(CutShort, match="stopped after 22 characters .STOP"):
+        ask_gemini(cut, "m", "sys", "prompt", None)
+
+    out = transcript(tmp_path)
+    waited = []
+    monkeypatch.setattr(correct.time, "sleep", waited.append)
+    gemini, thinking = Gemini([CutShort("the answer stopped"), TimeoutError("timed out"), [], []]), []
+    answer = gemini.generate_content
+    gemini.generate_content = lambda **kw: thinking.append(kw["config"].thinking_config) or answer(**kw)
+    run(tmp_path, monkeypatch, gemini)
+    assert waited == [] and correct.windows_left(out) == 0
+    assert "trying again with less thinking" in capsys.readouterr().out
+    # the rest of that window with less thinking; the next window as usual, unless asked for
+    assert [bool(t) for t in thinking] == [False, True, True, False] and thinking[1].thinking_level == "LOW"
+    thinking.clear()
+    gemini.answers = [[], []]
+    run(tmp_path, monkeypatch, gemini, "--redo", "--think-less")
+    assert all(thinking) and len(thinking) == 2
 
 
 def test_a_correction_that_is_another_lines_words_is_turned_away():

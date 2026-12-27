@@ -19,6 +19,7 @@ import time
 import zipfile
 from pathlib import Path, PurePosixPath
 
+from ..files import swap_in
 from ..rag.maps import STORE as MAPS_STORE
 
 # the lore's one-file-each things: the folder in a backup, and what the page calls one
@@ -111,7 +112,7 @@ class Restore:
         path.parent.mkdir(parents=True, exist_ok=True)
         tmp = path.with_name(path.name + ".restoring")
         tmp.write_bytes(data)
-        tmp.replace(path)
+        swap_in(tmp, path)
 
     def bring_back(self, name: str, thing: str) -> dict:
         """One thing from the backup, as it was then. Returns {title, kept}: where today's is kept, if any."""

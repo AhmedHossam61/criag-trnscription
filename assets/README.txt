@@ -10,7 +10,7 @@ VAKT_ Twilight Guardians Assemble.png
     in it is `banner_x` / `banner_y` in config/party.toml.
 
 One folder per character, named after them (Kael, Vaelor, Thalion, Arnok,
-Hasaneen, Ronald Raddish; a nickname like "Raddish" works too):
+Riven, Hasaneen, Ronald Raddish; a nickname like "Raddish" works too):
     portrait.png    shown on their page and in the party list. Without a file
                     called portrait, the folder's first image is used.
                     .png .jpg .webp all work; square-ish images crop best.

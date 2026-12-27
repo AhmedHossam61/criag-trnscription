@@ -120,7 +120,7 @@ function census() {
   if (companions().length) parts.push(plural(companions().length, "companion"));
   const books = state.rules ? state.rules.books.filter((b) => !b.house).length : 0;
   if (books) parts.push(plural(books, "rulebook"));
-  if (state.comics && state.comics.length) parts.push(plural(state.comics.length, "comic"));
+  if (finishedComics().length) parts.push(plural(finishedComics().length, "comic"));
   return parts.length ? `${listOf(parts)}.` : "Nothing is in the archive yet.";
 }
 
@@ -381,7 +381,7 @@ function questionsRoom() {
 }
 
 function comicsRoom() {
-  const comics = state.comics || [];
+  const comics = finishedComics();
   if (!comics.length) return null;
   return room("Comics", comics.length > 3 ? el("a", { class: "room-link", href: "#comics" }, `All ${comics.length} comics`) : null,
     el("ul", { class: "covers" }, comics.slice(0, 3).map((m) => el("li", {}, el("a", { href: `#comics/${m.id}` },

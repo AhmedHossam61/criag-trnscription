@@ -1,0 +1,6 @@
+[00:02:25.743] Kael (llm-no-speech): مش فاهم
+[00:03:30.039] Vaelor (ngram-loop): انا بحبك بس انا بحبك بس انا بحبك بس انا بحبك بس انا بحبك بس انا بحبك بس ا
+[00:04:14.043] Vaelor (boilerplate-hallucination): طب انا بحب اعمل ايه في ال
+[00:18:47.203] Kael (boilerplate-hallucination): بصراحة أنا مش متأكد إن أنا بحبك
+[00:20:42.119] Thalion (boilerplate-hallucination): انا بحبك انت بحبني ا
+[00:24:06.223] Arnok (ngram-loop): I remember no I remember I remember ده

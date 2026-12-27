@@ -19,8 +19,13 @@ hazemonsif    = Thalion
 hazemmic*     = Thalion
 # Old name in transcripts made before the spelling was fixed (scribe import)
 vaylor        = Vaelor
-# Lord Riven Blackthorne's player; he left the party after the first sessions
-venom*        = Lord Riven
+# Lord Riven Blackthorne's player: with the party in Sessions 1-8, back since Session 21 (2026-12-26)
+venom*        = Riven
+# The same player's other account, in Session 21 only: someone else was controlling Riven's body,
+# so what it says isn't Riven speaking
+thehollowone* = The Hollow One
+# Old name in transcripts made before he came back
+lord riven    = Riven
 
 # Bots / non-speech tracks
 # Craig appends a numeric discriminator to Discord usernames
@@ -30,12 +35,16 @@ megadon*      = SKIP
 megadoon*     = SKIP
 jockie*       = SKIP
 jockie_music* = SKIP
+D_D_sound_control* = SKIP
 # Joined the channel but not part of the game
 seifmonster*  = SKIP
 saif_ahmad1*  = SKIP
 eezz_01*      = SKIP
 ahmedraafat*  = SKIP
 gasora*       = SKIP
+# Watched Session 21's stream and talked over it, out of the game
+mostafaa_*    = SKIP
+abcydd*       = SKIP
 # bodaa: 0 min of speech in the sample -- probably a player who didn't talk.
 # Not skipping (costs zero GPU time either way). Add a real-name mapping
 # once you know who they are, e.g.:  bodaa* = Some Character

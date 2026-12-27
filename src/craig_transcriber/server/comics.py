@@ -6,16 +6,25 @@ The party's comics: one folder each in assets/comics, pages read in name order
     summary = "What happens in it."
     date = "2026-11-24"
     characters = ["Kael", "Arnok"]   # names or aliases from config/party.toml
+    draft = true                     # still being made: only those who make comics see it
 
 Those with "Add comics" make, change and delete them on the Comics page: the
 site writes the folder and its comic.toml, numbers the pages 01, 02, ... in
 the order chosen, and takes the pictures out of a PDF. A deleted comic's
 folder moves to assets/comics/deleted; a page taken out of one, to the
 comic's own deleted folder.
+
+A page can be written on (static/js/writer.js): the browser draws the bubbles
+on the picture, and that picture becomes the page, so everything that shows a
+page shows its words. The words and the clean picture stay in the comic's
+"words" folder, so they can be changed or taken off later: words/<print>.json,
+named after the page it goes with (a hash of its bytes), not its number, so
+the words follow a page that is moved, or taken out and brought back.
 """
 
 from __future__ import annotations
 
+import hashlib
 import io
 import json
 import os
@@ -30,8 +39,9 @@ from pathlib import Path
 from ..rag.party import Character, slug
 
 PAGE_TYPES = (".png", ".jpg", ".jpeg", ".webp")
-SETTINGS = {"title", "summary", "date", "characters"}
+SETTINGS = {"title", "summary", "date", "characters", "draft"}
 DELETED = "deleted"
+WORDS = "words"
 NO_PICTURE = ("Page {n} of the PDF has no picture in it, only drawn text and shapes. Turning those into pictures "
               "needs another free package (PyMuPDF), or save the pages as pictures and add those instead.")
 
@@ -50,6 +60,13 @@ class Comic:
     summary: str = ""
     date: str = ""
     characters: list[str] = field(default_factory=list)
+    draft: bool = False
+
+    def said(self) -> str:
+        """Every word written on its pages on the site, in order (for the search)."""
+        if not (self.folder / WORDS).is_dir():
+            return ""
+        return "\n".join(i.get("text", "") for p in self.pages for i in page_words(self, p)["items"] if i.get("text"))
 
 
 def load_comics(root: Path | None) -> list[Comic]:
@@ -78,7 +95,8 @@ def load_comics(root: Path | None) -> list[Comic]:
         while any(c.id == comic_id for c in comics):
             comic_id += "-2"
         comics.append(Comic(comic_id, title, folder, pages, str(info.get("summary", "")),
-                            str(info.get("date", "")), [str(n) for n in info.get("characters", [])]))
+                            str(info.get("date", "")), [str(n) for n in info.get("characters", [])],
+                            info.get("draft") is True))
     return sorted(comics, key=lambda c: (c.date or "9999", natural_key(c.folder)))
 
 
@@ -105,7 +123,7 @@ def _date(text) -> str:
     return text
 
 
-def write_settings(folder: Path, title: str, summary: str = "", date: str = "", characters=()) -> None:
+def write_settings(folder: Path, title: str, summary: str = "", date: str = "", characters=(), draft: bool = False) -> None:
     """The comic's comic.toml. TOML reads JSON's strings and lists, so json.dumps writes them."""
     lines = [f"title = {json.dumps(_line(title, 120), ensure_ascii=False)}"]
     if summary := " ".join(str(summary or "").split())[:2000]:
@@ -114,6 +132,8 @@ def write_settings(folder: Path, title: str, summary: str = "", date: str = "", 
         lines.append(f"date = {json.dumps(date)}")
     if names := [_line(n, 80) for n in characters if _line(n, 80)]:
         lines.append(f"characters = {json.dumps(names, ensure_ascii=False)}")
+    if draft:
+        lines.append("draft = true")
     tmp = folder / "comic.toml.tmp"       # written whole, then swapped in
     tmp.write_text("\n".join(lines) + "\n", encoding="utf-8")
     tmp.replace(folder / "comic.toml")
@@ -188,7 +208,7 @@ def _number(folder: Path, pages: list) -> None:
 
 
 def add_comic(root: Path, title: str, uploads: list[tuple[str, bytes]], *, summary: str = "", date: str = "",
-              characters=()) -> str:
+              characters=(), draft: bool = False) -> str:
     """A new comic from pictures (in this order) or a PDF. Returns its folder's name."""
     title = _line(title, 120)
     if not title:
@@ -208,7 +228,7 @@ def add_comic(root: Path, title: str, uploads: list[tuple[str, bytes]], *, summa
     folder.mkdir()
     try:
         _number(folder, pages)
-        write_settings(folder, title, summary, date, characters)
+        write_settings(folder, title, summary, date, characters, draft)
     except Exception:
         shutil.rmtree(folder, ignore_errors=True)
         raise
@@ -218,12 +238,13 @@ def add_comic(root: Path, title: str, uploads: list[tuple[str, bytes]], *, summa
 def change_comic(comic: Comic, *, fields: dict | None = None, order: list[int] | None = None,
                  uploads: list[tuple[str, bytes]] = ()) -> None:
     """
-    fields: title, summary, date, characters (those given). order: the pages kept, by their numbers
+    fields: title, summary, date, characters, draft (those given). order: the pages kept, by their numbers
     now (1 is the first), in the order wanted; a page left out goes to the comic's own deleted folder.
     uploads: more pages, after those.
     """
     if fields:
-        now = {"title": comic.title, "summary": comic.summary, "date": comic.date, "characters": comic.characters}
+        now = {"title": comic.title, "summary": comic.summary, "date": comic.date, "characters": comic.characters,
+               "draft": comic.draft}
         now |= {k: v for k, v in fields.items() if k in SETTINGS and v is not None}
         if not _line(now["title"], 120):
             raise ValueError("a comic needs a title")
@@ -243,7 +264,7 @@ def change_comic(comic: Comic, *, fields: dict | None = None, order: list[int] |
                 p.rename(bin_ / f"{time.strftime('%Y%m%d-%H%M%S')}-{secrets.token_hex(2)}-{p.name}")
         _number(comic.folder, [comic.pages[n - 1] for n in keep] + new)
     if fields:
-        write_settings(comic.folder, now["title"], now["summary"], now["date"], now["characters"])
+        write_settings(comic.folder, now["title"], now["summary"], now["date"], now["characters"], now["draft"])
 
 
 def delete_comic(root: Path, comic: Comic) -> Path:
@@ -255,3 +276,148 @@ def delete_comic(root: Path, comic: Comic) -> Path:
         target = bin_ / f"{comic.folder.name} {secrets.token_hex(3)}"
     shutil.move(str(comic.folder), target)
     return target
+
+
+# -- writing on the pages -------------------------------------------------------------
+
+class Rewritten(Exception):
+    """The page isn't the one they opened: someone else has written on it since."""
+
+
+DRAWN = {"JPEG": ".jpg", "PNG": ".png", "WEBP": ".webp"}
+_prints: dict[str, tuple[int, int, str]] = {}
+
+
+def _print(content: bytes) -> str:
+    return hashlib.sha1(content).hexdigest()[:20]
+
+
+def page_print(page: Path) -> str:
+    """A hash of the page's bytes, worked out again only when the file changes."""
+    st = page.stat()
+    known = _prints.get(str(page))
+    if known is None or known[:2] != (st.st_mtime_ns, st.st_size):
+        known = _prints[str(page)] = (st.st_mtime_ns, st.st_size, _print(page.read_bytes()))
+    return known[2]
+
+
+def page_words(comic: Comic, page: Path) -> dict:
+    """What's written on a page: its items, who wrote them last and when, the page's print (`rev`), and the
+    picture without them (the page itself, when nothing is, or when its clean picture is gone)."""
+    rev = page_print(page)
+    found = {"rev": rev, "items": [], "by": "", "at": "", "clean": page}
+    kept = comic.folder / WORDS / f"{rev}.json"
+    if not kept.is_file():
+        return found
+    try:
+        data = json.loads(kept.read_text(encoding="utf-8"))
+        clean = kept.parent / Path(data["picture"]).name
+        if clean.is_file() and isinstance(data["items"], list):
+            found |= {"items": data["items"], "by": data.get("by", ""), "at": data.get("at", ""), "clean": clean}
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+    return found
+
+
+def _drawn_on(clean: Path, picture: bytes) -> str:
+    """The suffix for the picture with the words drawn on it. ValueError when it isn't that page's picture."""
+    try:
+        from PIL import Image, ImageOps
+    except ImportError:
+        return ".jpg"
+    try:
+        with Image.open(io.BytesIO(picture)) as im:
+            im.load()
+            kind, (w, h) = im.format, im.size
+        with Image.open(clean) as im:
+            was_w, was_h = ImageOps.exif_transpose(im).size
+    except Exception as exc:        # Pillow raises many kinds on a broken file
+        raise ValueError("the page with its words didn't arrive whole; save it again") from exc
+    if kind not in DRAWN or abs(w * was_h - h * was_w) > 0.02 * w * was_h:
+        raise ValueError("that isn't this page's picture; open the page again")
+    return DRAWN[kind]
+
+
+def _when_free(change, tries: int = 20) -> None:
+    """Windows won't replace a file while it's being sent to someone's browser: wait for it, up to 6 seconds."""
+    for left in range(tries - 1, -1, -1):
+        try:
+            return change()
+        except PermissionError as exc:
+            if not left:
+                raise ValueError("someone is opening this page right now; save it again in a moment") from exc
+            time.sleep(0.3)
+
+
+def write_page(comic: Comic, number: int, items: list[dict], picture: bytes | None, *, rev: str, by: str = "") -> None:
+    """
+    `items` written on a page (1 is the first), and `picture`, the page with them drawn on it, in its place.
+    No items: the clean picture is the page again. `rev`: the page's print when they opened it.
+    """
+    page = comic.pages[number - 1]
+    now = page_words(comic, page)
+    if rev != now["rev"]:
+        raise Rewritten
+    folder, clean, made = comic.folder / WORDS, now["clean"], None
+    if items:
+        if not picture:
+            raise ValueError("the page with its words didn't arrive; save it again")
+        suffix, content = _drawn_on(clean, picture), picture
+        if _print(content) == rev:
+            return
+        folder.mkdir(exist_ok=True)
+        if clean == page:
+            clean = folder / f"{rev}{page.suffix.lower()}"
+            shutil.copy2(page, clean)
+        made = folder / f"{_print(content)}.json"
+        tmp = made.with_suffix(".tmp")
+        tmp.write_text(json.dumps({"picture": clean.name, "by": by, "at": time.strftime("%Y-%m-%dT%H:%M:%S"),
+                                   "items": items}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        tmp.replace(made)
+    elif clean == page:
+        return                      # nothing was written on it
+    else:
+        suffix, content = clean.suffix, clean.read_bytes()
+
+    target = page.with_suffix(suffix)
+    if target != page and target.exists():      # 01.png beside a page 01.jpg of its own
+        target = page.with_name(f"{page.stem} (words){suffix}")
+    drawn = comic.folder / f".write-{secrets.token_hex(4)}.tmp"
+    drawn.write_bytes(content)
+    try:
+        if target == page:
+            _when_free(lambda: drawn.replace(page))
+        else:
+            _when_free(page.unlink)
+            drawn.replace(target)
+    except ValueError:
+        drawn.unlink(missing_ok=True)
+        if made:
+            made.unlink(missing_ok=True)
+        raise
+    _tidy_words(comic, rev, all_off=not items)
+
+
+def _tidy_words(comic: Comic, old: str, all_off: bool) -> None:
+    """The words just replaced go (kept in words/deleted when they were all taken off), and so do clean
+    pictures no words need. Those of a page taken out of the comic stay, for the day it's put back."""
+    folder, kept = comic.folder / WORDS, comic.folder / WORDS / f"{old}.json"
+    pages = [p for p in comic.folder.iterdir() if p.is_file() and p.suffix.lower() in PAGE_TYPES and not p.name.startswith(".")]
+    if kept.is_file() and old not in {page_print(p) for p in pages}:
+        if all_off:
+            (folder / DELETED).mkdir(exist_ok=True)
+            kept.replace(folder / DELETED / f"{time.strftime('%Y%m%d-%H%M%S')}-{kept.name}")
+        else:
+            kept.unlink()
+    used = set()
+    for path in folder.glob("*.json"):
+        try:
+            used.add(json.loads(path.read_text(encoding="utf-8"))["picture"])
+        except (OSError, ValueError, KeyError, TypeError):
+            return                  # one that can't be read: leave every picture where it is
+    for path in folder.iterdir():
+        if path.suffix.lower() in PAGE_TYPES and path.name not in used:
+            try:
+                path.unlink()
+            except PermissionError:     # still being sent to a browser: the next save takes it
+                pass

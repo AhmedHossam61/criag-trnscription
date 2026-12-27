@@ -1,5 +1,5 @@
 # VAKT's roster. The lore site makes a page for every character listed here:
-# the four of you under "Party", the companions on their own page.
+# the five of you under "Party", the companions on their own page.
 #
 #   name       what everyone calls them; their page address is made from it (#kael)
 #   role       "main" (a player's character) or "companion"
@@ -70,6 +70,18 @@ sheet = ""
 aliases = ["أرنوك", "Noob", "نوب"]
 banner_x = 44
 banner_y = 40
+
+[[character]]
+name = "Riven"
+full_name = "Lord Riven Blackthorne"
+role = "main"
+player = "venom6469"
+title = "Fallen lord of House Blackthorne"
+sheet = ""
+# He left after Session 8 and came back in Session 21, first with someone else in control of his body
+# (Discord account thehollowone0808, "The Hollow One" in the transcript). "البلاك سورن" and "اللورد" are what
+# the table calls him; "اللورد" alone and "Raven" stay out: Vaelor is called اللورد too, and Thalion has a raven.
+aliases = ["ريفن", "ريفين", "Lord Riven", "Lord Raven", "Riven Blackthorne", "Riven Blackthorn", "Lord Riven Blackthorn", "Lord Blackthorne", "اللورد ريفين بلاكفورد", "لورد ريفين", "الورد ريفين", "بلاك ثورن", "بلاكثورن", "بلاك سورن"]
 
 # ---- companions ------------------------------------------------------------
 

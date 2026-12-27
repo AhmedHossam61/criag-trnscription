@@ -1301,6 +1301,88 @@ a.eyebrow:hover { text-decoration: underline; }
   font: 500 0.7rem/1.6 var(--font-mono); background: rgb(0 0 0 / .6); color: #fff;
 }
 .avatar.cover { border-radius: 4px; object-position: top; }
+.comic-drafts { display: flex; flex-direction: column; gap: 8px; padding-bottom: 20px; border-bottom: 1px solid var(--rule); }
+.comic-drafts p { margin: 0; }
+a.btn { color: inherit; text-decoration: none; }
+.page-write { display: inline-block; margin-top: 6px; color: var(--accent); font-size: var(--step--1); text-decoration: none; }
+.page-write:hover { text-decoration: underline; }
+
+/* ---- writing on a comic's page (js/writer.js) --------------------------- */
+.profile-inner.writer { max-width: 78rem; gap: 10px; margin-top: -12px; }
+.writer .page-head { gap: 2px; }
+.writer .page-head h2 { font-size: var(--step-3); }
+.w-body { display: flex; flex-direction: column; gap: 10px; }
+.w-strip { display: flex; gap: 8px; overflow-x: auto; padding: 2px; }
+.w-strip .comic-thumb { flex: 0 0 50px; height: 62px; }
+.w-strip .comic-thumb img { height: 100%; aspect-ratio: auto; }
+.w-strip .comic-thumb[aria-current] { outline: 2px solid var(--accent); }
+.w-strip .w-more { flex-basis: 74px; color: var(--ink-2); font: 500 0.75rem/1.3 var(--font-ui); border-style: dashed; }
+.w-bar {
+  position: sticky; top: -32px; z-index: 6; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px;
+  padding: 8px 0; background: var(--paper); border-bottom: 1px solid var(--rule);
+}
+.w-adds, .w-acts { display: flex; align-items: center; gap: 6px; }
+.w-adds { flex-wrap: wrap; }
+.w-adds svg { display: block; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+.w-acts .icon-only { min-width: 2.25rem; font-size: var(--step-1); line-height: 1; }
+.w-acts .form-note { min-width: 7.5rem; }
+.w-work { display: grid; grid-template-columns: minmax(0, 1fr) 19rem; gap: 20px; align-items: start; }
+/* the whole page on the screen at once; Larger fills the width */
+.w-stage {
+  position: relative; margin-inline: auto; aspect-ratio: var(--w) / var(--h);
+  width: min(100%, max(20rem, (100dvh - 230px) * var(--w) / var(--h)));
+  box-shadow: 0 0 0 1px var(--rule), 0 8px 24px rgb(0 0 0 / .18);
+}
+.larger .w-stage { width: 100%; }
+.w-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.w-layer { position: absolute; inset: 0; overflow: hidden; }
+/* what's pressed and dragged lies over what's drawn: see-through, with an outline when it's picked */
+.w-item, .w-handle { position: absolute; padding: 0; border: 0; background: none; touch-action: none; }
+.w-item { cursor: grab; border-radius: 4px; }
+.w-item.round { border-radius: 48%; }
+.w-item:hover { outline: 1.5px dashed var(--mark); outline-offset: 3px; }
+.w-item.on { outline: 2px solid var(--mark); outline-offset: 3px; cursor: move; }
+.w-stage { --mark: #3d7bff; }
+.w-handle { width: 20px; height: 20px; transform: translate(-50%, -50%); background: #fff; border: 3px solid var(--mark); box-shadow: 0 1px 4px rgb(0 0 0 / .5); }
+.w-handle::before { content: ""; position: absolute; inset: -14px; }        /* a finger's reach around it */
+.w-size { border-radius: 50%; cursor: nwse-resize; }
+.w-tail { border-radius: 50% 50% 50% 0; cursor: crosshair; }
+.w-panel {
+  position: sticky; top: 34px; display: flex; flex-direction: column; gap: 12px; padding: 14px;
+  background: var(--surface); border: 1px solid var(--rule); border-radius: 10px;
+}
+.w-panel h3 { font-size: var(--step-0); }
+.w-panel p { margin: 0; }
+.w-panel .w-words textarea { min-height: 4.6em; }
+.w-panel .form-actions .btn { padding: 5px 9px; }
+.w-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; align-items: end; }
+.w-how[open] { display: flex; flex-direction: column; gap: 12px; }
+.w-how summary { cursor: pointer; color: var(--ink-2); font-size: var(--step--1); font-weight: 600; width: fit-content; }
+.w-how > * + * { margin-top: 12px; }
+.w-pair input[type="range"] { width: 100%; accent-color: var(--accent); padding: 0; }
+.w-looks { display: flex; flex-wrap: wrap; gap: 6px; }
+.w-looks button { width: 38px; height: 32px; border: 1px solid var(--rule); border-radius: 6px; cursor: pointer; font: 700 0.85rem/1 var(--font-read); }
+.w-looks button[aria-pressed="true"] { outline: 2px solid var(--accent); outline-offset: 1px; }
+.w-colour { display: flex; align-items: center; gap: 8px; font-size: var(--step--1); color: var(--ink-2); }
+.w-colour input { width: 38px; height: 30px; padding: 2px; border: 1px solid var(--rule); border-radius: 6px; background: var(--sunken); cursor: pointer; }
+.w-panel .check-chip { display: flex; align-items: center; gap: 8px; font-size: var(--step--1); cursor: pointer; }
+.w-panel .check-chip:has(input:checked) { background: none; }
+.w-clash { padding: 10px 14px; border: 1px solid var(--ember); border-radius: 10px; background: var(--surface); display: flex; flex-direction: column; gap: 8px; }
+.w-clash p { margin: 0; }
+.w-lost .link-btn { margin: 0; font-size: inherit; }
+@media (max-width: 900px) {
+  .w-work { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .w-stage { width: 100%; }
+  .w-big { display: none; }
+  .w-adds { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; padding-bottom: 2px; }
+  .w-adds .btn { flex: none; }
+  .w-bar { position: static; }
+  /* the words stay in reach at the foot of the screen, and the page in sight above them */
+  .w-panel { top: auto; bottom: -48px; z-index: 5; gap: 8px; padding: 10px 12px; max-height: 52dvh; overflow-y: auto; box-shadow: 0 -6px 24px rgb(0 0 0 / .25); }
+  .w-panel.empty { position: static; box-shadow: none; }
+  .w-panel .w-words > span { display: none; }
+  .w-panel .w-words textarea { min-height: 0; height: 3.6em; }
+}
 
 /* ---- rules ------------------------------------------------------------- */
 .rules-tabs { display: flex; gap: 4px; margin-top: 10px; border-bottom: 1px solid var(--rule); flex-wrap: wrap; }

@@ -41,7 +41,7 @@ import time
 from pathlib import Path
 
 from ..correction.corrector import (
-    PROGRESS_FILE, REDO, AudioSource, ask_gemini, borrowed, build_prompt, load_json, progress_file, rewrite, save_json,
+    PROGRESS_FILE, REDO, AudioSource, CutShort, ask_gemini, borrowed, build_prompt, load_json, progress_file, rewrite, save_json,
     speaker_names,
 )
 from ..correction.prompts import SYSTEM_AUDIO, SYSTEM_LINES, SYSTEM_TEXT
@@ -141,6 +141,9 @@ def main(argv: list[str] | None = None) -> None:
                         help="minutes of session per call (default 30 with audio, 60 without)")
     parser.add_argument("--model", default=os.environ.get("GEMINI_MODEL", DEFAULT_MODEL),
                         help=f"Gemini model (default {DEFAULT_MODEL}, or $GEMINI_MODEL)")
+    parser.add_argument("--think-less", action="store_true",
+                        help="ask for less thinking from the start, for a model whose answers come back cut off "
+                             "(a window that was cut off is always tried again this way)")
     parser.add_argument("--api-key", default=None,
                         help="default: $GEMINI_API_KEY, then GEMINI_API, GEMINI_API_2, ... in .env")
     parser.add_argument("--daily-limit", type=int, default=20, metavar="N",
@@ -292,6 +295,7 @@ def main(argv: list[str] | None = None) -> None:
             label = f"{fmt_timestamp(start, comma=False)[:-4]}-{fmt_timestamp(end, comma=False)[:-4]}"
             fixes = None
             busy = 0                                       # times Google was busy for this window
+            think_less = args.think_less
             while fixes is None:
                 picked = pool.current()
                 if picked is None and (rest := pool.wait_s()) is not None:
@@ -309,16 +313,21 @@ def main(argv: list[str] | None = None) -> None:
                 try:
                     fixes, model = ask_gemini(client, args.model,
                                               SYSTEM_LINES if own_mics else SYSTEM_AUDIO if use_audio else SYSTEM_TEXT,
-                                              prompt, audio, clips)
+                                              prompt, audio, clips, think_less)
                 except Exception as exc:  # noqa: BLE001 -- keep what's done, report, move on
                     if is_quota_error(exc):
                         print(f"{key_label} was turned away (quota); trying the next key.")
                         pool.mark_exhausted(key_label, exc)
                         continue
                     print(f"failed.\n    {type(exc).__name__}: {str(exc)[:600]}")
-                    if is_transient(exc) and busy < len(BUSY_WAITS_S):
-                        print(f"    Google is busy; trying again in {BUSY_WAITS_S[busy]} s.")
-                        time.sleep(BUSY_WAITS_S[busy])
+                    unfinished = isinstance(exc, CutShort) or "Timeout" in type(exc).__name__
+                    if (unfinished or is_transient(exc)) and busy < len(BUSY_WAITS_S):
+                        if unfinished:                      # it thought for too long: waiting wouldn't help
+                            think_less = True
+                            print("    The answer did not come whole; trying again with less thinking.")
+                        else:
+                            print(f"    Google is busy; trying again in {BUSY_WAITS_S[busy]} s.")
+                            time.sleep(BUSY_WAITS_S[busy])
                         busy += 1
                         continue
                     code = getattr(exc, "code", None)

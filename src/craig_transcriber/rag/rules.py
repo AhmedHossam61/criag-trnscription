@@ -27,6 +27,7 @@ import time
 from pathlib import Path
 from typing import Callable
 
+from ..files import read_text, swap_in
 from ..llm.base import LLMUnavailable
 from ..transcription.filters import normalize_arabic
 from . import prompts
@@ -69,7 +70,7 @@ class BrokenFile(ValueError):
 
 def _parse(path: Path) -> dict:
     try:
-        data = json.loads(path.read_text(encoding="utf-8"))
+        data = json.loads(read_text(path))
     except json.JSONDecodeError as exc:
         BROKEN[str(path)] = f"line {exc.lineno}, column {exc.colno}: {exc.msg}"
         return {}
@@ -87,7 +88,7 @@ def _write_json(path: Path, data: dict) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".tmp")
     tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
-    tmp.replace(path)
+    swap_in(tmp, path)
 
 
 def _read_json(path: Path) -> dict:

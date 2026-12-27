@@ -243,8 +243,9 @@ document.addEventListener("beforeinput", firstTouch);      // (a window without 
 
 function unsaved(root = $("#profile")) {
   if (!root) return false;
+  if (window.writerUnsaved && writerUnsaved()) return true;       // a comic's page, which knows what it saved itself
   return [...root.querySelectorAll("textarea, input, [contenteditable]")].some((x) =>
-    typedFrom.has(x) && (x.isContentEditable ? x.textContent : x.value).trim() !== typedFrom.get(x).trim());
+    typedFrom.has(x) && !x.closest("[data-own-save]") && (x.isContentEditable ? x.textContent : x.value).trim() !== typedFrom.get(x).trim());
 }
 
 const xIcon = () => el("span", { html: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>' });
@@ -404,8 +405,8 @@ function renderWelcome() {
         mains().map((c) => el("a", { href: `#${c.id}` }, avatar(c, "sm"), c.name)),
         companions().length ? el("a", { href: "#companions", class: "comp" },
           el("span", { class: "avatar-stack" }, companions().slice(0, 3).map((c) => avatar(c, "xs"))), "Companions") : null,
-        state.comics && state.comics.length ? el("a", { href: "#comics", class: "comp" },
-          el("img", { class: "avatar xs cover", src: sizedImage(state.comics[0].pages[0], 96), alt: "", loading: "lazy" }), "Comics") : null)));
+        finishedComics().length ? el("a", { href: "#comics", class: "comp" },
+          el("img", { class: "avatar xs cover", src: sizedImage(finishedComics()[0].pages[0], 96), alt: "", loading: "lazy" }), "Comics") : null)));
   }
   return box;
 }
@@ -682,7 +683,7 @@ function navKey(v) {
   if (v.kind === "npc") return "#npcs";
   if (v.kind === "map") return "#maps";
   if (v.kind === "recaps") return "#sessions";
-  if (v.kind === "comic") return "#comics";
+  if (v.kind === "comic" || v.kind === "write") return "#comics";
   if (v.kind === "book") return `#rules/book/${v.id}`;
   if (v.kind === "rules") return v.page === "sessions" ? "#rules/sessions" : "#rules";
   return `#${v.kind}`;

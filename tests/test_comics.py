@@ -1,4 +1,5 @@
 import io
+import json
 
 import pytest
 from fastapi.testclient import TestClient
@@ -8,7 +9,8 @@ from pypdf import PdfWriter
 from craig_transcriber.rag.engine import RagEngine
 from craig_transcriber.server.app import create_app
 from craig_transcriber.server.auth import User, hash_password, save_users
-from craig_transcriber.server.comics import DELETED, add_comic, change_comic, delete_comic, load_comics
+from craig_transcriber.server.comics import (DELETED, WORDS, Rewritten, _when_free, add_comic, change_comic, delete_comic,
+                                             load_comics, page_words, write_page)
 
 from conftest import FakeEmbedder, FakeLLM, FakeReranker
 
@@ -145,3 +147,123 @@ def test_the_dm_adds_comics_and_players_read_them(archive):
     assert len(more["comics"][0]["pages"]) == 3
     assert seif.delete("/api/comics/three-minutes").status_code == 403
     assert rica.delete("/api/comics/three-minutes").json()["comics"] == []
+
+
+# -- writing on the pages ---------------------------------------------------------------
+
+def bubble(text="It isn't even lit.", **more) -> dict:
+    return {"id": "a1", "kind": "speech", "text": text, "x": 400, "y": 300, "w": 260, "h": 120} | more
+
+
+def test_words_on_a_page_can_be_changed_and_taken_off(tmp_path):
+    root = tmp_path / "comics"
+    add_comic(root, "Two Minutes", [("a.png", picture(RED)), ("b.png", picture(GREEN))])
+    comic = load_comics(root)[0]
+    clean = comic.pages[0].read_bytes()
+    first = page_words(comic, comic.pages[0])
+    assert first["items"] == [] and first["clean"] == comic.pages[0]
+
+    write_page(comic, 1, [bubble()], picture(BLUE, "JPEG"), rev=first["rev"], by="Seif")
+    comic = load_comics(root)[0]
+    assert [p.name for p in comic.pages] == ["01.jpg", "02.png"]                 # the drawn page in its place
+    now = page_words(comic, comic.pages[0])
+    assert now["items"][0]["text"] == "It isn't even lit." and now["by"] == "Seif"
+    assert now["clean"].read_bytes() == clean and comic.said() == "It isn't even lit."
+
+    with pytest.raises(Rewritten):                                                # opened before Seif's words
+        write_page(comic, 1, [bubble("Mine")], picture(GREEN, "JPEG"), rev=first["rev"], by="Rica")
+    write_page(comic, 1, [bubble("It's lit.")], picture(GREEN, "JPEG"), rev=now["rev"], by="Rica")
+    comic = load_comics(root)[0]
+    assert comic.said() == "It's lit."
+    assert len(list((comic.folder / WORDS).glob("*"))) == 2                       # one set of words, one clean picture
+
+    # the words follow the page when the pages are put in another order, and a page taken out keeps its own
+    change_comic(comic, order=[2, 1])
+    comic = load_comics(root)[0]
+    assert [bool(page_words(comic, p)["items"]) for p in comic.pages] == [False, True]
+
+    write_page(comic, 2, [], None, rev=page_words(comic, comic.pages[1])["rev"])
+    comic = load_comics(root)[0]
+    assert comic.pages[1].read_bytes() == clean and comic.pages[1].name == "02.png" and comic.said() == ""
+    assert [d.name for d in (comic.folder / WORDS).iterdir()] == [DELETED]        # the words, kept aside
+
+
+def test_a_picture_that_isnt_the_page_is_refused(tmp_path):
+    root = tmp_path / "comics"
+    add_comic(root, "Two Minutes", [("a.png", picture(RED))])
+    comic = load_comics(root)[0]
+    rev, before = page_words(comic, comic.pages[0])["rev"], comic.pages[0].read_bytes()
+    wide = io.BytesIO()
+    Image.new("RGB", (200, 80)).save(wide, "JPEG")
+    for bad in (wide.getvalue(), b"not a picture", None):
+        with pytest.raises(ValueError):
+            write_page(comic, 1, [bubble()], bad, rev=rev)
+    assert comic.pages[0].read_bytes() == before and not (comic.folder / WORDS).exists()
+
+
+def test_a_page_being_sent_to_someone_is_waited_for(tmp_path, monkeypatch):
+    monkeypatch.setattr("craig_transcriber.server.comics.time.sleep", lambda s: None)
+    calls = []
+
+    def busy(times):
+        def change():
+            calls.append(1)
+            if len(calls) <= times:
+                raise PermissionError("in use")
+        return change
+    _when_free(busy(3))
+    assert len(calls) == 4
+    calls.clear()
+    with pytest.raises(ValueError, match="opening this page"):
+        _when_free(busy(99))
+
+
+def test_drafts_and_writing_on_the_site(archive):
+    (archive.root / "config").mkdir(exist_ok=True)
+    save_users(archive.root / "config" / "users.toml", [User(n, role, hash_password("a-long-password")) for n, role in
+                                                        (("Ahmed", "admin"), ("Rica", "dm"), ("Seif", "member"))])
+    engine = RagEngine(archive, embedder=FakeEmbedder(), reranker=FakeReranker(), llm=FakeLLM())
+    app = create_app(engine, warm_up=False)
+
+    def client(name):
+        c = TestClient(app)
+        c.post("/login", data={"name": name, "password": "a-long-password"})
+        return c
+
+    ahmed, rica, seif = client("Ahmed"), client("Rica"), client("Seif")
+    made = rica.post("/api/comics", data={"title": "Two Minutes", "draft": "true"},
+                     files=[("files", ("1.png", picture(RED), "image/png"))]).json()
+    assert made["comics"][0]["draft"] is True
+
+    # players write on the comics too, until an admin turns it off
+    [page] = seif.get("/api/comics/two-minutes/words").json()["pages"]
+    assert seif.get(page["clean"]).content == picture(RED)
+
+    def write(who, items, rev, drawn=picture(BLUE, "JPEG")):
+        return who.post("/api/comics/two-minutes/pages/1/words", data={"words": json.dumps({"items": items}), "rev": rev},
+                        files={"picture": ("page.jpg", drawn, "image/jpeg")})
+
+    saved = write(seif, [bubble("Wait two minutes.", tail=[300, 500])], page["rev"]).json()
+    assert saved["page"]["by"] == "Seif" and saved["page"]["items"][0]["tail"] == [300, 500]
+    assert seif.get(saved["comics"][0]["pages"][0]).content == picture(BLUE, "JPEG")
+    assert seif.get(saved["page"]["clean"]).content == picture(RED)
+    assert write(rica, [bubble("Mine")], page["rev"]).status_code == 409
+    for wrong in (bubble(kind="shape"), bubble(ink="red"), bubble(x="NaN"), bubble(extra=1), bubble("x" * 601)):
+        assert write(rica, [wrong], saved["page"]["rev"]).status_code == 422
+
+    # a draft isn't news, and those who don't make comics don't see it
+    def comics_news(who):
+        return [g for g in who.get("/api/news").json()["groups"] if g["kind"] == "comics"]
+    for key in ("comics", "write_comics"):
+        ahmed.put("/api/privileges", json={"role": "member", "privilege": key, "on": False})
+    assert seif.get("/api/comics").json()["comics"] == [] and seif.get("/api/comics/two-minutes/pages/1").status_code == 404
+    assert seif.get("/api/comics/two-minutes/words").status_code == 403
+    assert write(seif, [bubble()], saved["page"]["rev"]).status_code == 403
+    assert not seif.get("/api/search", params={"q": "wait minutes"}).json()["groups"]
+    comics_news(seif)
+    [group] = rica.get("/api/search", params={"q": "wait minutes"}).json()["groups"]
+    assert group["kind"] == "comic" and "Wait two minutes" in group["items"][0]["sub"]      # found by a bubble's words
+
+    assert rica.put("/api/comics/two-minutes", json={"draft": False}).json()["comics"][0]["draft"] is False
+    assert [c["title"] for c in seif.get("/api/comics").json()["comics"]] == ["Two Minutes"]
+    assert comics_news(seif)                                                               # new to Seif from now on

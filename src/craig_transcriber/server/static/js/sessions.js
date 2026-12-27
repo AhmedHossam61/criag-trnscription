@@ -54,7 +54,8 @@ function sessionCard(d, top) {
   const key = sessionKey(d), when = sessionWhen(d), parts = d.parts || [d];
   const card = el("article", { class: "session-card" + (d.number ? "" : " unnumbered"), id: `session-${key}` });
   const characters = state.party ? state.party.characters : [], npcs = state.npcs ? state.npcs.npcs : [];
-  // a player who left the party is an NPC now (Lord Riven): their seat opens their page
+  // someone at the table who isn't in the party (a player who left, a villain with a voice of their own):
+  // their seat opens their NPC page
   const table = d.speakers.map((name) => {
     const c = characters.find((x) => sameName(x.name, name)), n = !c && npcs.find((x) => sameName(x.name, name));
     return c ? el("a", { class: "seat", href: `#${c.id}` }, avatar(c, "sm"), el("span", { text: c.name }))

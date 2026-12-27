@@ -14,10 +14,11 @@ The first visit has nothing new: everything is.
 from __future__ import annotations
 
 import json
-import os
 import threading
 import time
 from pathlib import Path
+
+from ..files import swap_in
 
 VISIT_GAP = 2 * 60 * 60          # seconds away before the next look starts a new visit
 KINDS = ("sessions", "npcs", "places", "items", "comics", "levels", "changes")
@@ -42,7 +43,7 @@ class Visits:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         tmp = self.path.with_suffix(".tmp")
         tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
-        os.replace(tmp, self.path)
+        swap_in(tmp, self.path)
 
     def last(self) -> dict[str, float]:
         """When each login last looked at Home."""

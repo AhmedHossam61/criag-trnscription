@@ -45,7 +45,7 @@ def install(app: FastAPI, site: Site) -> None:
             "items": [{"id": k, "title": n.get("title", ""), "sub": n.get("kind", ""), "href": "#items",
                        "query": n.get("title", "")} for k, n in items.items()],
             "comics": [{"id": c.id, "title": c.title, "sub": c.summary or c.date, "href": f"#comics/{c.id}"}
-                       for c in reversed(_comics())],
+                       for c in reversed(_comics()) if not c.draft],
             "levels": [{"id": h["id"], "title": ", ".join(f"{names.get(x['character'], x['character'])} to level {x['level']}"
                                                        for x in h["changes"]),
                         "sub": f"After {order.get(h['session'], (0, h['session']))[1]}" if h.get("session") else "",
@@ -80,7 +80,8 @@ def install(app: FastAPI, site: Site) -> None:
         except ValueError:
             characters = []
         try:
-            comics = load_comics(config.path(config.party.comics))
+            drafts = site.makes_comics(request)
+            comics = [c for c in load_comics(config.path(config.party.comics)) if drafts or not c.draft]
         except ValueError:
             comics = []
         gloss = engine.glossary.path

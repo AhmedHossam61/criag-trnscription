@@ -94,8 +94,11 @@ def search(query: str, *, characters=(), titles: dict | None = None, npcs=(), no
 
     found = []
     for c in comics:
-        if s := _score(terms, c.title, c.summary, " ".join(c.characters)):
-            found.append((s, {"title": c.title, "sub": c.summary or c.date, "href": f"#comics/{c.id}"}))
+        said = c.said()
+        if s := _score(terms, c.title, c.summary, " ".join(c.characters), said):
+            told = _score(terms, c.title, c.summary, " ".join(c.characters))      # or only in its bubbles
+            found.append((s, {"title": c.title, "sub": (c.summary or c.date) if told else _about(terms, said),
+                              "href": f"#comics/{c.id}"}))
     groups.append(_group("comic", "Comics", found))
 
     found = []

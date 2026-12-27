@@ -27,6 +27,7 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from ..files import swap_in
 from ..transcription.filters import normalize_arabic
 from .party import add_spellings
 
@@ -172,7 +173,7 @@ def _write_lines(path: Path, lines: list[str], nl: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".tmp")
     tmp.write_bytes(nl.join(lines).encode("utf-8"))
-    tmp.replace(path)
+    swap_in(tmp, path)
 
 
 def _section(lines: list[str], wanted) -> tuple[int, int] | None:

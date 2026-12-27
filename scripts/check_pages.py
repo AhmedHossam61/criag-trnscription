@@ -8,7 +8,7 @@ the page, or a page wider than the screen.
     .venv-qwencleo\\Scripts\\python scripts\\check_pages.py --show       # with the browser on screen
 
 Then a few flows, pressing what a player presses: typing on Home while it redraws itself, leaving a
-page with something typed and not saved, and Back with a phone's menu sheet open.
+page with something typed and not saved, writing on a comic's page, and Back with a phone's menu sheet open.
 
 Run it before a change goes in. It works on a copy of config/, assets/ and the data the pages read,
 in a folder of its own, with the tests' stand-in models and no logins (so every page is open, as for
@@ -42,9 +42,9 @@ COPY = ("config", "assets", "data/lore", "data/Maps", "data/plans", "data/rules"
         "data/index", "data/sound.json", "data/visits.json")
 WIDTHS = {"computer": (1280, 800), "phone": (390, 844)}
 # the pages, as the address bar holds them (js/main.js applyView); "{x}" is the first one there is
-PAGES = ["", "chat", "companions", "comics", "comics/{comic}", "rules", "rules/sessions", "rules/book/{book}",
+PAGES = ["", "chat", "companions", "comics", "comics/{comic}", "comics/{comic}/write/1", "rules", "rules/sessions", "rules/book/{book}",
          "npcs", "npcs/{npc}", "places", "items", "maps", "maps/{map}", "connections", "lore", "sessions", "library", "glossary", "plans",
-         "tasks", "suggestions", "people", "privileges", "{character}", "art/{character}", "art/dm",
+         "tasks", "suggestions", "people", "privileges", "{character}", "{newest}", "art/{character}", "art/dm",
          "voice", "voice/{character}", "voice/dm"]
 SETTLE_S, MOST_S = 0.7, 15.0
 
@@ -123,6 +123,10 @@ def pages(base: str, only: list[str]) -> list[str]:
     ids = {"comic": first("/api/comics", "comics"), "npc": first("/api/npcs", "npcs"),
            "map": first("/api/maps", "maps"), "book": first("/api/rules", "books"),
            "character": first("/api/party", "characters")}
+    try:        # and the player character added last, who has the least on their page
+        ids["newest"] = [c["id"] for c in get(base + "/api/party").get("characters") or [] if c.get("role") == "main"][-1]
+    except (OSError, IndexError):
+        ids["newest"] = None
     out = []
     for page in PAGES:
         if only and not any(page == o or page.startswith(o + "/") for o in only):
@@ -168,7 +172,7 @@ class Tab:
 
 # on the page, once it has settled: whatever scrolls the page sideways (the page itself, or a panel as
 # wide as it: a small box that scrolls, like a code block, is meant to), what sticks out, and error boxes
-LOOK = """(() => {
+LOOK = r"""(() => {
   const w = innerWidth, name = (e) => e.tagName.toLowerCase() + (e.id ? "#" + e.id : "")
     + [...e.classList].slice(0, 2).map((c) => "." + c).join("");
   const pages = [document.scrollingElement, ...[...document.querySelectorAll("body *")].filter((e) => {
@@ -190,7 +194,13 @@ LOOK = """(() => {
     return `${p === document.scrollingElement ? "the page" : name(p)} is ${p.scrollWidth}px wide on ${p.clientWidth}px`
       + (out.length ? ` (${out.map((e) => `${name(e)} reaches ${Math.round(e.getBoundingClientRect().right)}px`).join("; ")})` : "");
   });
-  return { wide, boxes: [...document.querySelectorAll(".error-box")].filter((e) => e.offsetParent).map((e) => e.textContent.trim().slice(0, 160)) };
+  // a missing piece put on the page as the word for nothing
+  const bare = [], words = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  while (words.nextNode()) {
+    const t = words.currentNode, e = t.parentElement;
+    if (/^\s*(null|undefined|NaN|\[object \w+\])\s*$/.test(t.data) && e.offsetParent && !e.closest("script, style, textarea")) bare.push(`"${t.data.trim()}" in ${name(e)}`);
+  }
+  return { wide, bare: bare.slice(0, 5), boxes: [...document.querySelectorAll(".error-box")].filter((e) => e.offsetParent).map((e) => e.textContent.trim().slice(0, 160)) };
 })()"""
 
 
@@ -223,6 +233,7 @@ async def check(base: str, browser: str, show: bool, todo: list[str], flows: boo
                     look = await tab.value(LOOK) or {}
                     found += [f"wider than the screen: {x}" for x in look.get("wide", [])]
                     found += [f"error on the page: {b}" for b in look.get("boxes", [])]
+                    found += [f"a missing piece shows as {b}" for b in look.get("bare", [])]
                     problems += [(label, width_name, f) for f in found]
                     print(f"  {width_name:8} {label:22} {'ok' if not found else f'{len(found)} problem(s)'}", flush=True)
             if flows:
@@ -273,6 +284,24 @@ FLOWS = [
       [...document.querySelectorAll("#leave-bar button")].find((b) => b.textContent === "Leave it").click();
       await wait(600);
       return location.hash === "#npcs" && !document.querySelector("#leave-bar") ? "" : "Leave it didn't go";"""),
+    ("writing on a comic's page", "computer", "comics", TYPE + """
+      const comic = (state.comics || [])[0];
+      if (!comic) return "skipped: no comics";
+      location.hash = `comics/${comic.id}/write/1`;
+      for (let n = 0; n < 50 && !document.querySelector(".w-adds"); n++) await wait(100);
+      const add = document.querySelector(".w-adds [data-kind=speech]");
+      if (!add) return "the page to write on didn't open";
+      add.click();
+      await wait(200);
+      type(document.querySelector(".w-words textarea"), "Two minutes.");
+      if (!unsaved()) return "a new bubble doesn't count as unsaved";
+      if (!(await writer.save())) return `not saved: ${document.querySelector(".w-acts .form-note").textContent}`;
+      const { pages } = await api(`/api/comics/${comic.id}/words`);
+      if (!pages[0].items.some((i) => i.text === "Two minutes.")) return "the words didn't reach the site";
+      if (pages[0].clean.split("?")[1] === state.comics[0].pages[0].split("?")[1]) return "the page isn't drawn again with its words";
+      location.hash = "npcs";
+      await wait(500);
+      return document.querySelector("#leave-bar") ? "asked about leaving after it was saved" : "";"""),
     ("Back with a menu sheet open", "phone", "npcs", """
       const wait = (ms) => new Promise((r) => setTimeout(r, ms));
       const menu = document.querySelector("#masthead details.nav-group");

@@ -162,14 +162,14 @@ function renderSheet(c) {
   const setup = (text) => (state.canEdit ? el("details", { class: "setup-hint" }, el("summary", {}, "How to add it"), el("p", { class: "muted small", text })) : null);
   const tools = c.can_replace_sheet ? sheetUpload(c, section) : null;
   if (!c.sheet) {
-    section.append(el("p", { class: "muted note", text: "Character sheet unavailable." }), tools, tools ? null : setup(c.role === "main"
+    section.append(el("p", { class: "muted note", text: "Character sheet unavailable." }), tools || setup(c.role === "main"
       ? `Put ${c.name}'s PDF in data/documents/characters, then set sheet = "data/documents/characters/${c.name}.pdf" for them in config/party.toml.`
-      : `Notes about ${c.name} can go in data/documents/lore; set sheet in config/party.toml to show one here.`));
+      : `Notes about ${c.name} can go in data/documents/lore; set sheet in config/party.toml to show one here.`) || "");
     return section;
   }
   if (c.sheet.error) {
-    section.append(el("p", { class: "muted note", text: "The character sheet can't be shown right now." }), tools,
-      setup(`${c.sheet.path} can't be read: ${c.sheet.error}`));
+    section.append(el("p", { class: "muted note", text: "The character sheet can't be shown right now." }),
+      ...[tools, setup(`${c.sheet.path} can't be read: ${c.sheet.error}`)].filter(Boolean));
     return section;
   }
   const pages = c.sheet.sections, running = runningLines(pages);

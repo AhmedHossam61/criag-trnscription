@@ -140,8 +140,8 @@ def test_admins_set_what_each_role_may_do(engine, archive):
         roles = {r["key"]: r["can"] for r in view["roles"]}
         assert list(roles) == ["admin", "dm", "editor", "member"] and len(roles["admin"]) == len(view["privileges"])
         assert "rules" in roles["dm"] and "library" not in roles["dm"] and "see_plans" not in roles["dm"] and "suggest_plans" not in roles["dm"] and "categorize_plans" not in roles["dm"]
-        assert "glossary" in roles["editor"] and "art" not in roles["editor"] and roles["member"] == ["conversations", "listen", "strong_model", "see_plans", "suggest_plans", "categorize_plans"]
-        assert seif.get("/api/status").json()["can"] == ["conversations", "listen", "strong_model", "see_plans", "suggest_plans", "categorize_plans"]
+        assert "glossary" in roles["editor"] and "art" not in roles["editor"] and roles["member"] == ["write_comics", "conversations", "listen", "strong_model", "see_plans", "suggest_plans", "categorize_plans"]
+        assert seif.get("/api/status").json()["can"] == ["write_comics", "conversations", "listen", "strong_model", "see_plans", "suggest_plans", "categorize_plans"]
         assert "rules" in rica.get("/api/status").json()["can"]
 
         # a switch counts from the next click, and is kept beside users.toml
@@ -150,7 +150,7 @@ def test_admins_set_what_each_role_may_do(engine, archive):
         assert seif.put("/api/privileges", json=turn).status_code == 403
         r = admin.put("/api/privileges", json=turn).json()
         assert next(x for x in r["roles"] if x["key"] == "member") == {
-            "key": "member", "about": "A player: reads, asks and suggests.", "can": ["rules", "conversations", "listen", "strong_model", "see_plans", "suggest_plans", "categorize_plans"],
+            "key": "member", "about": "A player: reads, asks and suggests.", "can": ["write_comics", "rules", "conversations", "listen", "strong_model", "see_plans", "suggest_plans", "categorize_plans"],
             "changed": True}
         assert seif.get("/api/rules").json()["can_edit"]
         assert json.loads(saved.read_text(encoding="utf-8")) == {"member": {"on": ["rules"]}}   # what differs

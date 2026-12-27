@@ -663,7 +663,7 @@
   },
   {
    "id": "k-b2bf5f4e",
-   "from": "npc:lord-riven",
+   "from": "pc:riven",
    "to": "npc:warden",
    "says": "killed",
    "seen": [
@@ -1041,27 +1041,6 @@
      "clock": "01:38:55",
      "what": "Abo-el Wafa works as a front desk man for Hareedy.",
      "quote": ""
-    }
-   ],
-   "found": true,
-   "kept": "",
-   "by": "",
-   "added": "2026-12-05"
-  },
-  {
-   "id": "k-4b06b43d",
-   "from": "npc:lord-riven",
-   "to": "place:danafor",
-   "says": "lives in",
-   "seen": [
-    {
-     "session": "notes-3",
-     "session_title": "Session 3",
-     "at": null,
-     "clock": "",
-     "notes": "Session 3",
-     "what": "Lord Riven arrives to Village of Danafor late after about half a day of travel.",
-     "quote": "Arnok, Kael Veyron, Vaelor Duskryn, Thalion, and Lord Riven Blackthorn arrive to Village of Danafor late after about half a day of travel."
     }
    ],
    "found": true,
@@ -1998,5 +1977,13 @@
    "added": "2026-12-25"
   }
  ],
- "not_links": []
+ "not_links": [
+  {
+   "from": "pc:riven",
+   "to": "place:danafor",
+   "says": "lives in",
+   "date": "2026-12-27",
+   "by": "Claude"
+  }
+ ]
 }

@@ -22,6 +22,8 @@ import json
 import re
 from pathlib import Path
 
+from .files import swap_in
+
 SESSION_KEY = "Session"
 DATE_KEY = "Session date"
 TIME_KEY = "Session time"
@@ -228,7 +230,7 @@ def _rewrite_header(path: Path, number: int | None) -> None:
         body = body[1:]
     tmp = path.with_suffix(".tmp")        # written whole, then swapped in: the transcript is never cut short
     tmp.write_text("\n".join(header + body), encoding="utf-8")
-    tmp.replace(path)
+    swap_in(tmp, path)
 
 
 def set_session_number(folder: Path, number: int | None) -> dict:
