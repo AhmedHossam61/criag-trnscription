@@ -977,6 +977,7 @@ What you choose is **Settled** on the session's card, with who settled it. The c
 | The same NPC is listed twice (e.g. Arabic and English spellings) | Open one, choose the other under **For the DM and admins**, press **Merge** twice. |
 | A player character is listed as an NPC ("Goliath" for Arnok) | Give the character a title with their race (D.13). Then open the entry, choose the character under **One of the party**, and press **Merge** twice. |
 | Answers miss something you know is there | `scribe rag search "..."` to see what retrieval finds. Try the other mode (One-step / Multi-step), or name the thing exactly as it's written. |
+| Answers take long to start | Google is usually the slow part: its free plan answers in 1 second or in 8, by how busy it is. A multi-step question waits for it up to three times; **One-step** (under **Advanced**) waits once. The site gives planning and the second look `wait_s` seconds each (`[multistep]` in `rag.toml`) and asks again when an answer hasn't started after `patience_s` (`[llm]`). |
 | Friends get "This site has no logins yet" | Add logins (D.11, step 1). The site refuses tunnel traffic until there is one. |
 | The site keeps sending you back to "Sign in" | The login expired (`session_days` in `rag.toml`), the password was changed, or cookies are blocked for the site. |
 | Locked out after wrong passwords | Wait 15 minutes, or reset it: `scribe users passwd NAME`. |

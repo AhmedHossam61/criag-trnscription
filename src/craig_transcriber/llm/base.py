@@ -5,8 +5,10 @@ back to the next provider when one is out of quota or not running.
 
 from __future__ import annotations
 
+import queue
 import threading
-from typing import Iterator
+import time
+from typing import Callable, Iterator
 
 
 class LLMUnavailable(RuntimeError):
@@ -25,8 +27,61 @@ class Restart(str):
 RESTART = Restart("")
 
 
+def soonest(ask: Callable[[], Iterator[str]], patience_s: float) -> Iterator[str]:
+    """
+    ask()'s pieces. Google now and then takes minutes over a call that takes a second when asked again: with no
+    word after `patience_s`, it's asked once more beside the first, and whichever starts first gives the answer.
+    Neither one starting in three times that is LLMUnavailable, for the next model.
+    """
+    said: queue.SimpleQueue = queue.SimpleQueue()      # (which try, its piece; an exception; None at its end)
+    winner: int | None = None
+    over = False
+
+    def run(n: int) -> None:
+        try:
+            for piece in ask():
+                if over or winner not in (None, n):
+                    return
+                said.put((n, piece))
+            said.put((n, None))
+        except Exception as exc:  # noqa: BLE001 -- raised again below, where the answer is read
+            said.put((n, exc))
+
+    def start(n: int) -> None:
+        threading.Thread(target=run, args=(n,), daemon=True).start()
+
+    began, tries, failed = time.monotonic(), 1, 0
+    start(0)
+    try:
+        while True:
+            left = None if winner is not None else began + patience_s * (1 if tries == 1 else 3) - time.monotonic()
+            try:
+                n, piece = said.get(timeout=None if left is None else max(0.0, left))
+            except queue.Empty:
+                if tries == 2:
+                    raise LLMUnavailable(f"no answer in {patience_s * 3:.0f} s") from None
+                tries = 2
+                start(1)
+                continue
+            if winner is None:
+                if isinstance(piece, Exception) and failed + 1 < tries:
+                    failed += 1                        # the other one may still answer
+                    continue
+                winner = n
+            if n != winner:
+                continue
+            if piece is None:
+                return
+            if isinstance(piece, Exception):
+                raise piece
+            yield piece
+    finally:
+        over = True
+
+
 class LLMProvider:
     name = "base"
+    ask_again = False       # whether a second call beside a silent one helps (soonest); not for a model on this PC
 
     def describe(self) -> str:
         """Short label for the UI, e.g. 'gemini-2.5-flash (37 calls left today)'."""
@@ -77,10 +132,12 @@ class ProviderChain(LLMProvider):
     """
     name = "chain"
 
-    def __init__(self, providers: list[LLMProvider]):
+    def __init__(self, providers: list[LLMProvider], patience_s: float | None = None):
+        """`patience_s`: how long a streamed answer may take to start before it's asked for again (soonest)."""
         if not providers:
             raise ValueError("no LLM providers configured")
         self.providers = providers
+        self.patience_s = patience_s
         self._local = threading.local()     # per thread: requests answered at once don't mix their models
 
     @property
@@ -135,8 +192,11 @@ class ProviderChain(LLMProvider):
             errors = []
             for provider in self.providers:
                 started = False
+
+                def ask(provider=provider) -> Iterator[str]:
+                    return provider.stream(system, prompt, temperature=temperature)
                 try:
-                    for piece in provider.stream(system, prompt, temperature=temperature):
+                    for piece in soonest(ask, self.patience_s) if self.patience_s and provider.ask_again else ask():
                         if not started:
                             stream.used = self.last_used = provider.describe()
                             started = True

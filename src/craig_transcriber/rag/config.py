@@ -120,6 +120,7 @@ class MultistepConfig:
     max_hops: int = 2
     per_query_k: int = 4
     max_context: int = 10
+    wait_s: float = 4.0        # for the plan, and for the look at what's missing: then the answer goes on without
 
 
 @dataclass
@@ -144,6 +145,7 @@ class LLMConfig:
     providers: list[str] = field(default_factory=lambda: ["gemini", "ollama"])
     temperature: float = 0.2
     history_turns: int = 3
+    patience_s: float = 8.0    # an answer that hasn't started by then is asked for once more, beside the first; 0: never
     gemini: GeminiConfig = field(default_factory=GeminiConfig)
     ollama: OllamaConfig = field(default_factory=OllamaConfig)
 

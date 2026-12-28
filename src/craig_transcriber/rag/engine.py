@@ -21,7 +21,7 @@ import json
 import re
 import threading
 import time
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import Future
 from typing import Callable, Iterator
 
 from ..llm.base import RESTART, LLMProvider, LLMUnavailable, ProviderChain
@@ -55,7 +55,7 @@ def build_llm(config: RagConfig) -> LLMProvider:
             providers.append(OllamaProvider(o.model, o.url, o.think))
         else:
             raise ValueError(f"unknown LLM provider '{name}' in rag.toml (gemini or ollama)")
-    return ProviderChain(providers)
+    return ProviderChain(providers, config.llm.patience_s)
 
 
 def build_strong_llm(config: RagConfig, usual: LLMProvider) -> LLMProvider:
@@ -126,6 +126,19 @@ def heuristic_split(question: str, limit: int) -> list[str]:
     parts = re.split(r"\?|\band (?:also |then )?(?=what|who|how|why|when|where|which)|،| وكمان ", question)
     parts = [p.strip(" ,.;") for p in parts if len(p.strip().split()) >= 2]
     return parts[:limit] or [question]
+
+
+def in_background(fn: Callable, *args) -> Future:
+    """fn(*args) on a thread nobody has to wait for (a pool waits for its own when it closes, and Python for the pool's)."""
+    out: Future = Future()
+
+    def run() -> None:
+        try:
+            out.set_result(fn(*args))
+        except Exception as exc:  # noqa: BLE001 -- raised where the result is read
+            out.set_exception(exc)
+    threading.Thread(target=run, daemon=True).start()
+    return out
 
 
 class RagEngine:
@@ -491,12 +504,17 @@ class RagEngine:
     def _multi_step(self, query: str, query_vec, retriever: Retriever, scope: str = "story"):
         """`query`: the question as it can be searched alone (search_query), which the planner reads too."""
         ms = self.config.multistep
-        # the question itself is searched while the model thinks how to split it
-        with ThreadPoolExecutor(max_workers=1) as thinking:
-            planned = thinking.submit(self._plan, query, scope)
-            per_query: list[list[Hit]] = [retriever.search(query, ms.per_query_k, query_vec, scope)]
-            subqueries, planner = planned.result()
-        queries = list({q.lower(): q for q in reversed(subqueries) if q.lower() != query.lower()}.values())[::-1]
+        # the question itself is searched while the model thinks how to split it. Google can take minutes over
+        # either of the model's two parts here, and both only help the search: neither gets longer than wait_s
+        asked, planned = time.monotonic(), in_background(self._plan, query, scope)
+        own = retriever.search(query, max(ms.per_query_k, self.config.retrieval.final_k), query_vec, scope)
+        try:
+            subqueries, planner = planned.result(timeout=max(0.0, asked + ms.wait_s - time.monotonic()))
+        except TimeoutError:
+            subqueries, planner = heuristic_split(query, ms.max_subqueries), "rules"
+        bare = lambda q: q.lower().strip(" ?؟!.,;")           # noqa: E731 -- the question without its "?" is the same search
+        queries = list({bare(q): q for q in reversed(subqueries) if bare(q) != bare(query)}.values())[::-1]
+        per_query: list[list[Hit]] = [own[:ms.per_query_k] if queries else own]     # not split: as much as one-step finds
         yield {"type": "plan", "hop": 1, "queries": [query, *queries], "planner": planner}
 
         tried: list[str] = [query]
@@ -505,7 +523,10 @@ class RagEngine:
             tried += queries
             if hop == ms.max_hops or planner != "llm":
                 break
-            queries = self._follow_up(query, tried, per_query, scope)
+            try:
+                queries = in_background(self._follow_up, query, tried, per_query, scope).result(timeout=ms.wait_s)
+            except TimeoutError:
+                break
             if not queries:
                 break
             yield {"type": "plan", "hop": hop + 1, "queries": queries, "planner": "llm"}

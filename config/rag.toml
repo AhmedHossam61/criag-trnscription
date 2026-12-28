@@ -92,6 +92,7 @@ max_subqueries = 4         # sub-questions the planner may split a question into
 max_hops = 2               # 2 = one follow-up search if the first round left gaps
 per_query_k = 4            # passages kept per sub-question
 max_context = 10           # passages the final answer is written from
+wait_s = 4                 # seconds Gemini gets to plan, and to say what's missing: then the answer goes on without
 
 [llm]
 # Tried in order; the next one takes over when one is out of quota or not running.
@@ -99,6 +100,7 @@ max_context = 10           # passages the final answer is written from
 providers = ["gemini", "ollama"]
 temperature = 0.2
 history_turns = 3          # earlier questions and answers shown to the model
+patience_s = 8             # an answer Gemini hasn't started by then is asked for once more, and the first to start is used
 
 [llm.gemini]
 # "Stronger model" under Advanced in the chat: these write the answer, tried in order, and the

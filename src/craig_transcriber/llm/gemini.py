@@ -71,6 +71,7 @@ def safety_off():
 class GeminiProvider(LLMProvider):
     name = "gemini"
     hurry = False
+    ask_again = True
 
     def __init__(self, model: str = DEFAULT_MODEL, daily_limit: int = 20,
                  thinking_budget: int | None = None, hurry: bool = False):
