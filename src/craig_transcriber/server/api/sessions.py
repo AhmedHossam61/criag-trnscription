@@ -4,6 +4,7 @@ Sessions: their recaps, settling their notes, numbering and naming them, and the
 from __future__ import annotations
 
 import contextlib
+import functools
 import io
 import json
 import math
@@ -325,6 +326,7 @@ def install(app: FastAPI, site: Site) -> None:
         path = default_speaker_map()
         names = load_speaker_map(path) if path else {}
 
+        @functools.cache        # asked for every line of every session, and there are only a few speakers
         def shown(label: str) -> str | None:
             to = map_speaker(label, names) if label else None
             return None if is_skipped(to) else to or label or None
