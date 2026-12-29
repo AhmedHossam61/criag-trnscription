@@ -12,7 +12,10 @@ names the limit, so a key out for the day rests until the quota day turns, and
 one asked too fast rests as long as Google says (a minute when it doesn't).
 
 .env is read again for every call, so a key added or taken out while the site runs counts from the
-next one. A key Google doesn't accept (mistyped, deleted) is passed over, and named.
+next one. What Google says of its limits is kept with the counts: that a key is out for the day, so the
+next command doesn't take it for a fresh one, and how many calls a day it gives a model, which is what
+"calls left" goes by from then on (daily_limit is only a guess, and differs from model to model).
+A key Google doesn't accept (mistyped, deleted) is passed over, and named.
 """
 
 from __future__ import annotations
@@ -50,6 +53,12 @@ def quota_day() -> str:
 
 REST_S = 60.0          # how long a key turned away for asking too fast rests, when Google doesn't say
 _RETRY = re.compile(r"retry[_ ]?delay\W*(\d+(?:\.\d+)?)s", re.IGNORECASE)
+
+
+def daily_quota(refusal: object) -> int | None:
+    """The calls a day Google says it gives, from its refusal for the day; None when it doesn't say."""
+    found = re.search(r"quota_?value\W*(\d+)", str(refusal), re.IGNORECASE) or re.search(r"\blimit: (\d+)", str(refusal))
+    return int(found.group(1)) if found else None
 
 
 def is_bad_key(exc: object) -> bool:
@@ -167,27 +176,40 @@ class KeyPool:
         """For when no key may be used today."""
         if all(k in self.refused and self._rest(k) for _, k in self.live()):
             return "Google doesn't accept any of the Gemini keys in .env"
-        return "daily call limit reached on every Gemini key"
+        said = self.google_limit()
+        return "daily call limit reached on every Gemini key" + (
+            f" (Google gives this model {said} a day, for all the keys of one Google project together)" if said is not None else "")
 
     def _slot(self, key: str) -> str:
         return f"{fingerprint(key)}/{self.model}"
 
-    def _usage(self) -> dict[str, int]:
+    def _file(self) -> dict:
         try:
-            usage = json.loads(self.usage_file.read_text(encoding="utf-8"))
+            data = json.loads(self.usage_file.read_text(encoding="utf-8"))
         except (FileNotFoundError, json.JSONDecodeError):
-            usage = {}
-        day = usage.get(quota_day(), {})
+            data = {}
+        return data if isinstance(data, dict) else {}
+
+    def _usage(self) -> dict[str, int]:
+        day = self._file().get(quota_day(), {})
         return day if isinstance(day, dict) else {}  # older format counted all keys together
+
+    def google_limit(self) -> int | None:
+        """The calls a day Google last said it gives this model, or None: it never turned a key away for the day."""
+        limits = self._file().get("limits")
+        return limits.get(self.model) if isinstance(limits, dict) else None
 
     def _rest(self, key: str) -> float:
         """Seconds until Google takes this key again: 0 when it may be tried now, inf when out for the day."""
+        if self._usage().get(f"out/{self._slot(key)}"):
+            return math.inf
         day, until = self.resting.get(key, ("", 0.0))
         return max(0.0, until - time.time()) if day == quota_day() else 0.0
 
     def left_today(self) -> int:
-        usage = self._usage()
-        return sum(max(0, self.daily_limit - usage.get(self._slot(k), 0))
+        usage, said = self._usage(), self.google_limit()
+        limit = self.daily_limit if said is None else min(said, self.daily_limit)
+        return sum(max(0, limit - usage.get(self._slot(k), 0))
                    for _, k in self.live() if self._rest(k) != math.inf)
 
     def wait_s(self) -> float | None:
@@ -200,11 +222,12 @@ class KeyPool:
     def report(self) -> list[dict]:
         """For the health panel: each key's calls today, and whether Google is turning it away
         (resting_s: seconds to go, None out for the day; refused: the name in .env of one it doesn't accept)."""
-        usage = self._usage()
+        usage, said = self._usage(), self.google_limit()
+        limit = self.daily_limit if said is None else min(said, self.daily_limit)
         out = []
         for i, key in self.live():
             rest = self._rest(key)
-            out.append({"key": f"key {i}", "used": usage.get(self._slot(key), 0), "limit": self.daily_limit,
+            out.append({"key": f"key {i}", "used": usage.get(self._slot(key), 0), "limit": limit,
                         "resting_s": None if rest == math.inf else math.ceil(rest)}
                        | ({"refused": key_name(key)} if rest and key in self.refused else {}))
         return out
@@ -233,13 +256,18 @@ class KeyPool:
 
     def count_call(self, label: str) -> None:
         slot = self._slot(self.keys[int(label.split()[1]) - 1])
+        self._keep(lambda usage, limits: usage.update({slot: usage.get(slot, 0) + 1}))
+
+    def _keep(self, change: Callable[[dict, dict], None]) -> None:
+        """Change today's counts and Google's limits in the file every program shares."""
         with _COUNTING:
-            usage = self._usage()
-            usage[slot] = usage.get(slot, 0) + 1
+            usage, limits = self._usage(), self._file().get("limits")
+            limits = limits if isinstance(limits, dict) else {}
+            change(usage, limits)
             self.usage_file.parent.mkdir(parents=True, exist_ok=True)
             # Older days are dropped on every write. Written whole, then swapped in: read halfway, the count was 0.
             tmp = self.usage_file.with_name(f"{self.usage_file.name}.{os.getpid()}.tmp")
-            tmp.write_text(json.dumps({quota_day(): usage}), encoding="utf-8")
+            tmp.write_text(json.dumps({quota_day(): usage} | ({"limits": limits} if limits else {})), encoding="utf-8")
             for attempt in range(5):
                 try:
                     tmp.replace(self.usage_file)
@@ -256,5 +284,20 @@ class KeyPool:
         if is_bad_key(refusal):
             self.refused.add(key)
             print(f"Google doesn't accept the Gemini key {key_name(key)}: using the others. Check it in .env.", file=sys.stderr)
-        else:
-            self.refused.discard(key)
+            return
+        self.refused.discard(key)
+        if rest_for(refusal) == math.inf:
+            said, slot = daily_quota(refusal), self._slot(key)
+
+            def out(usage, limits):
+                usage[f"out/{slot}"] = 1
+                if said is not None:
+                    limits[self.model] = said
+            self._keep(out)
+
+    def works(self, label: str) -> None:
+        """Google took this key after all (scribe keys): whatever was held against it goes."""
+        key = self.keys[int(label.split()[1]) - 1]
+        self.resting.pop(key, None)
+        self.refused.discard(key)
+        self._keep(lambda usage, limits: usage.pop(f"out/{self._slot(key)}", None))

@@ -18,6 +18,7 @@
     scribe recaps    a "Previously on..." for each session, for the site's Home
     scribe details   each session in detail (deals, items, places, NPCs, clues), for the summaries to download
     scribe knowledge what each session brings: findings, questions and changes, to answer and approve on the site
+    scribe keys      try every Gemini key, and say what Google answers for each
     scribe serve     start the chat UI at http://127.0.0.1:8000
     scribe users     who can sign in to the site (needed before sharing it)
 
@@ -46,6 +47,7 @@ COMMANDS = {
     "recaps": "craig_transcriber.cli.recaps",
     "details": "craig_transcriber.cli.details",
     "knowledge": "craig_transcriber.cli.knowledge",
+    "keys": "craig_transcriber.cli.keys",
     "serve": "craig_transcriber.cli.serve",
     "users": "craig_transcriber.cli.users",
 }

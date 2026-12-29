@@ -174,3 +174,49 @@ def test_keys_added_to_env_count_at_once_and_a_wrong_one_is_passed_over(tmp_path
     env.write_text("GEMINI_API=typo\n", encoding="utf-8")
     with pytest.raises(LLMUnavailable, match="doesn't accept any"):
         provider.complete("s", "p")
+
+
+def test_what_google_says_of_its_limit_is_remembered_by_the_next_program(tmp_path, monkeypatch):
+    clock = Clock(monkeypatch)
+    refusal = PER_DAY.replace("-FreeTier'", "-FreeTier', 'quotaValue': '5'")
+    assert keys.daily_quota(refusal) == 5 and keys.daily_quota(PER_MINUTE) is None
+    first = pool_of(tmp_path, "a", "b", "c")
+    assert first.left_today() == 60                                          # the guess: 20 each
+    first.count_call("key 2")
+    first.mark_exhausted("key 1", refusal)
+    second = pool_of(tmp_path, "a", "b", "c")                                 # the next command
+    assert second.left_today() == 4 + 5 and second.current() == ("key 2", "b")
+    assert [r["limit"] for r in second.report()] == [5, 5, 5] and second.report()[0]["resting_s"] is None
+    for label in ("key 2", "key 3"):
+        second.mark_exhausted(label, refusal)
+    assert first.left_today() == 0 and "gives this model 5 a day" in first.why_none()
+    second.works("key 2")
+    assert pool_of(tmp_path, "a", "b", "c").current() == ("key 2", "b")
+    clock.day = "2026-12-05"                                                 # the limit is known the next day too
+    assert pool_of(tmp_path, "a", "b", "c").left_today() == 15
+
+
+def test_scribe_keys_says_what_google_answers_for_each(tmp_path, monkeypatch, capsys):
+    from craig_transcriber.cli import keys as cli
+    Clock(monkeypatch)
+    env = tmp_path / ".env"
+    env.write_text("GEMINI_API=good\nGEMINI_API_2=spent\nGEMINI_API_3=typo\n", encoding="utf-8")
+    monkeypatch.setattr(keys, "ENV_FILE", env)
+    for name in ("GEMINI_API_KEY", "GOOGLE_API_KEY"):
+        monkeypatch.delenv(name, raising=False)
+    asked = []
+
+    def client(key):
+        class Models:
+            def generate_content(self, **kw):
+                asked.append(key)
+                if key != "good":
+                    raise RuntimeError(PER_DAY if key == "spent" else "400 API_KEY_INVALID")
+        return type("C", (), {"models": Models()})()
+    monkeypatch.setattr(cli, "KeyPool", lambda *a: keys.KeyPool(*a, make_client=client, usage_file=tmp_path / "usage.json"))
+    cli.main(["--model", "m", "--dry-run"])
+    assert not asked and "3 tiny call(s)" in capsys.readouterr().out
+    cli.main(["--model", "m"])
+    out = capsys.readouterr().out
+    assert "GEMINI_API: works" in out and "GEMINI_API_2: out for today" in out and "GEMINI_API_3: NOT ACCEPTED" in out
+    assert "1 of 3 answer now" in out and "good" not in out and "typo" not in out
