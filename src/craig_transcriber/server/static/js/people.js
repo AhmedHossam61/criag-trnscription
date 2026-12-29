@@ -111,7 +111,7 @@ function healthSection() {
       if (!m.keys.length) { rows.push(row("bad", m.model, "No Gemini key: put GEMINI_API=… in .env.")); continue; }
       const left = m.keys.reduce((n, k) => n + (k.resting_s === null ? 0 : Math.max(0, k.limit - k.used)), 0);
       const keys = m.keys.map((k) => `${k.key}: ${k.used} of ${k.limit} used`
-        + (k.resting_s === null ? ", out for today" : k.resting_s ? `, resting ${k.resting_s} s (asked too fast)` : "")).join(" · ");
+        + (k.refused ? `, not accepted by Google: check ${k.refused} in .env` : k.resting_s === null ? ", out for today" : k.resting_s ? `, resting ${k.resting_s} s (asked too fast)` : "")).join(" · ");
       rows.push(row(!left ? "bad" : left < 5 ? "warn" : "", m.model, `${left} AI calls left today`, `${keys}. Google's new day starts at ${newDay}.`));
     }
     const b = h.backup;

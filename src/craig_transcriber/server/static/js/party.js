@@ -56,6 +56,7 @@ function renderPartyList() {
   // what happened at the table, and the world it happened in
   $("#chronicle-list").replaceChildren(
     navRow("#sessions", "Sessions", !sessions ? "" : sessions.length ? plural(chronicle(sessions).length, "session") : "none yet"),
+    ...(mayKnow() ? [navRow("#knowledge", "Knowledge", "what the AI found, asks and proposes")] : []),
     navRow("#comics", "Comics", !comics ? "" : comics.length ? plural(comics.length, "comic") : "none yet"));
   $("#world-list").replaceChildren(
     navRow("#npcs", "NPCs", !npcs ? "" : !npcs.length ? "none yet" : `${plural(npcs.length, "NPC")}${starred ? `, ${starred} starred by you` : ""}`),

@@ -243,6 +243,22 @@ class Settled:
             return point
         return self._compare(key, cid, change)
 
+    def add_fact(self, key: str, title: str, number: int | None, text: str, topic: str, by: str, source: str) -> str:
+        """A fact that came from no compare (the Knowledge page's, once someone approved it). Returns its id;
+        one there already, word for word, isn't added twice."""
+        with self._lock:
+            data = self.get(key) | {"title": title, "number": number}
+            text = _line(text, 600)
+            if not text:
+                raise ValueError("a fact needs its text")
+            if had := next((f for f in data["facts"] if text_hash(f["text"]) == text_hash(text)), None):
+                return had["id"]
+            fact = {"id": "f" + secrets.token_hex(4), "text": text, "point": "", "note": source, "topic": _line(topic, 120),
+                    "choice": "own", "by": by, "date": time.strftime("%Y-%m-%d")}
+            data["facts"].append(fact)
+            self._save(data)
+            return fact["id"]
+
     def remove_fact(self, key: str, fid: str) -> None:
         """A settled fact taken back: its point, if it came from one, is open again."""
         with self._lock:

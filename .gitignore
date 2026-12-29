@@ -235,6 +235,8 @@ config/users.toml
 data/.session_secret
 # The players' plans: kept from the DM, so not in a repository they may read
 data/plans/
+# What the AI asks and proposes about each session: some of it is about those plans
+data/knowledge/
 # Pictures and voices put up on the lore site: the voice samples are the players' own
 data/art/
 # The nightly backups of the site (server/backup.py): they hold the logins and the players' plans

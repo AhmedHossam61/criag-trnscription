@@ -19,13 +19,16 @@ import threading
 import time
 from pathlib import Path
 
+from ..llm.base import Busy
 from . import prompts
 from .documents import fmt_clock
 from .reading import ask_twice, evidence, numbered_lines, redo_path
 from .recaps import told
 from .rules import _read_json, _write_json
 
-PIECE = 60_000           # characters of transcript in one call
+PIECE = 30_000           # characters of transcript in one call: with more, the AI skips over things and Google times out
+WAITS = (30, 90, 180)    # seconds before a busy Google is asked again; then the piece is left for the next run
+GIVE_UP = 3              # pieces in a row left like that: Google is down, and the run stops
 KINDS = ("scene", "fight", "deal", "promise", "item", "place", "npc", "lore", "reward")
 
 
@@ -54,10 +57,25 @@ def clean_entry(raw: dict, batch: list[dict]) -> dict | None:
             "at": said["at"], "clock": fmt_clock(said["at"]), "quote": said["quote"]} | ({} if said["sure"] else {"unsure": True})
 
 
+def patient(llm, system: str, prompt: str, schema: dict, waiting=None, temperature: float = 0.2) -> str:
+    """Ask, and when Google is busy, wait and ask again (WAITS); Busy when it still is."""
+    for wait in (*WAITS, None):
+        try:
+            return llm.complete(system, prompt, schema=schema, temperature=temperature)
+        except Busy:
+            if wait is None:
+                raise
+            if waiting:
+                waiting(wait)
+            time.sleep(wait)
+    raise AssertionError("unreachable")
+
+
 class Details:
     def __init__(self, folder: Path):
         self.dir = folder
         self._lock = threading.RLock()
+        self._left = 0           # pieces in a row a busy Google left unread
 
     def path(self, recording: str) -> Path:
         if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,80}", recording or ""):
@@ -101,18 +119,29 @@ class Details:
         todo = [n for n in range(len(batches)) if str(n) not in data["parts"]]
         return {"session": session, "path": path, "data": data, "batches": batches, "todo": todo, "replaces": replaces} if todo else None
 
-    def read(self, llm, plan: dict, *, party: str = "", roster: str = "", glossary: str = "", progress=None) -> list[int]:
-        """Read what's left of one recording, each piece kept as it comes. The pieces whose answer couldn't be
-        read, twice (from 1), are tried again by the next run. LLMUnavailable goes through."""
+    def read(self, llm, plan: dict, *, party: str = "", roster: str = "", glossary: str = "", progress=None,
+             waiting=None) -> list[int]:
+        """Read what's left of one recording, each piece kept as it comes. Returns the pieces (from 1) not in
+        yet, whose answer couldn't be read, twice, or that Google was too busy for: the next run tries them again.
+        LLMUnavailable goes through; `waiting(seconds)` is told of each wait for a busy Google."""
         system = prompts.for_party(prompts.DETAILS_SYSTEM, party, roster, glossary)
         data, path, batches = plan["data"], plan["path"], plan["batches"]
-        before = set(data["missed"])
+        before, left = set(data["missed"]), []
         for n in plan["todo"]:
             if progress:
                 progress(n + 1, len(batches))
             known = [f"{e['kind']}: {e['title']}" for e in data["parts"].get(str(n - 1), [])][-40:]
             prompt = prompts.details_prompt(plan["session"]["title"], n + 1, len(batches), known, numbered_lines(batches[n]))
-            found = ask_twice(lambda p=prompt: llm.complete(system, p, schema=prompts.DETAILS_SCHEMA, temperature=0.2), "details")
+            try:
+                found = ask_twice(lambda p=prompt: self._ask(llm, system, p, waiting), "details")
+            except Busy:
+                self._left += 1
+                if self._left >= GIVE_UP:
+                    self._left = 0
+                    raise
+                left.append(n)
+                continue
+            self._left = 0
             if found is None:
                 data["missed"] = sorted({*data["missed"], n})
             else:
@@ -127,4 +156,8 @@ class Details:
         if plan["replaces"] and all(str(n) in data["parts"] or n in before for n in range(len(batches))):
             with self._lock:
                 redo_path(path).replace(path)
-        return [n + 1 for n in data["missed"]]
+        return [n + 1 for n in sorted({*data["missed"], *left})]
+
+    @staticmethod
+    def _ask(llm, system: str, prompt: str, waiting) -> str:
+        return patient(llm, system, prompt, prompts.DETAILS_SCHEMA, waiting)

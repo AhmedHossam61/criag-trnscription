@@ -6,7 +6,7 @@ from urllib.parse import unquote
 import pytest
 from fastapi.testclient import TestClient
 
-from craig_transcriber.llm.base import LLMUnavailable
+from craig_transcriber.llm.base import Busy, LLMProvider, LLMUnavailable, ProviderChain
 from craig_transcriber.rag import details as details_mod
 from craig_transcriber.rag.details import Details
 from craig_transcriber.rag.engine import RagEngine
@@ -151,3 +151,36 @@ def test_the_details_are_in_the_summary(archive):
     r = c.post("/api/sessions/delete", json={"recordings": ["ABC123", "DEF456"]}).json()
     assert "data/lore/details/ABC123.json" in r["moved"]
     assert c.get("/api/summaries/detailed").json() == {"recordings": []}
+
+
+def test_a_busy_google_is_waited_for_and_then_the_piece_is_left_for_the_next_run(tmp_path, monkeypatch):
+    slept = []
+    monkeypatch.setattr(details_mod, "PIECE", 30)
+    monkeypatch.setattr(details_mod.time, "sleep", slept.append)
+
+    class Model(LLMProvider):
+        """Busy for the calls numbered in `busy`."""
+        def __init__(self, busy):
+            self.busy, self.n, self.reader = busy, 0, Reader()
+
+        def complete(self, *args, **more):
+            self.n += 1
+            if self.n in self.busy:
+                raise Busy("503")
+            return self.reader.complete(*args, **more)
+
+    class Out(LLMProvider):
+        def complete(self, *args, **more):
+            raise LLMUnavailable("out of calls")
+
+    store, session = Details(tmp_path), lines("One long line.", "Two long line.", "Three long line.")
+    # the first piece: busy twice, then in. The second: busy every time, left. The third is read all the same
+    chain = ProviderChain([Model({1, 2, 4, 5, 6, 7}), Out()])          # one busy among them is worth the wait
+    assert store.read(chain, store.plan(session)) == [2]
+    assert slept == [30, 90, 30, 90, 180] and store.plan(session)["todo"] == [1]
+    slept.clear()
+    with pytest.raises(LLMUnavailable):                                 # out of calls: no waiting helps
+        store.read(ProviderChain([Out()]), store.plan(session))
+    assert slept == []
+    with pytest.raises(Busy):                                           # down for good: it stops
+        store.read(Model(range(99)), store.plan(session | {"id": "DEF456"}))

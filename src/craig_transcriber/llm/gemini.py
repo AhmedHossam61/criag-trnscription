@@ -7,8 +7,8 @@ import re
 import time
 from typing import Iterator
 
-from .base import LLMProvider, LLMUnavailable, SearchRefused
-from .keys import KeyPool, api_keys
+from .base import Busy, LLMProvider, LLMUnavailable, SearchRefused
+from .keys import KeyPool, api_keys, is_bad_key
 
 # What `scribe correct` asks: it hears audio and is on the free tier. A model Google retires goes on answering under its
 # old name with another one (gemini-2.5-flash with a Lite one, since 1 December 2026), so the corrections keep the name
@@ -80,9 +80,10 @@ class GeminiProvider(LLMProvider):
         self.model = model
         self.hurry = hurry
         self.thinking_budget = thinking_budget
-        self.pool = KeyPool(api_keys(), daily_limit, model)
+        self.pool = KeyPool(api_keys, daily_limit, model)
 
     def describe(self) -> str:
+        self.pool.refresh()
         if not self.pool.keys:
             return f"{self.model} (no API key)"
         return f"{self.model} ({self.pool.left_today()} calls left today)"
@@ -101,6 +102,7 @@ class GeminiProvider(LLMProvider):
 
     def _client(self, wait: bool = False):
         """A key that may be used now. With `wait`, a short rest (every key asked too fast) is waited out."""
+        self.pool.refresh()
         if not self.pool.keys:
             raise LLMUnavailable("no Gemini API key (set GEMINI_API in .env)")
         picked = self.pool.current()
@@ -112,7 +114,7 @@ class GeminiProvider(LLMProvider):
         if picked is None:
             if rest is not None:
                 raise LLMUnavailable(f"Google's per-minute limit: every Gemini key is resting; try again in {math.ceil(rest)} s")
-            raise LLMUnavailable("daily call limit reached on every Gemini key")
+            raise LLMUnavailable(self.pool.why_none())
         return picked
 
     def complete(self, system: str, prompt: str, *, schema: dict | None = None,
@@ -136,6 +138,7 @@ class GeminiProvider(LLMProvider):
         from google.genai import types
         config = self._config(system, None, temperature)
         config.tools = [types.Tool(google_search=types.GoogleSearch())]
+        self.pool.refresh()
         if not self.pool.keys:
             raise LLMUnavailable("no Gemini API key (set GEMINI_API in .env)")
         waits, refused = list(RETRY_DELAYS), 0
@@ -146,6 +149,9 @@ class GeminiProvider(LLMProvider):
                 except Exception as exc:  # noqa: BLE001 -- SDK raises many types
                     if is_quota_error(exc):
                         refused += 1
+                        break
+                    if is_bad_key(exc):
+                        self.pool.mark_exhausted(label, exc)
                         break
                     self.pool.count_call(label)
                     if is_transient(exc) and waits:
@@ -189,14 +195,14 @@ class GeminiProvider(LLMProvider):
             try:
                 response = client.models.generate_content(model=self.model, contents=contents, config=config)
             except Exception as exc:  # noqa: BLE001 -- SDK raises many types
-                if is_quota_error(exc):
+                if is_quota_error(exc) or is_bad_key(exc):
                     self.pool.mark_exhausted(label, exc)
                     turned_away += 1
                     continue
                 if is_transient(exc) and waits:
                     time.sleep(waits.pop(0))
                     continue
-                raise LLMUnavailable(f"{type(exc).__name__}: {str(exc)[:300]}") from exc
+                raise (Busy if is_transient(exc) else LLMUnavailable)(f"{type(exc).__name__}: {str(exc)[:300]}") from exc
             if not response.text:
                 reason = response.candidates[0].finish_reason if response.candidates else "no candidates"
                 raise LLMUnavailable(f"empty response ({reason})")
@@ -218,7 +224,7 @@ class GeminiProvider(LLMProvider):
                         yield chunk.text
                 return
             except Exception as exc:  # noqa: BLE001
-                if is_quota_error(exc) and not started:
+                if (is_quota_error(exc) or is_bad_key(exc)) and not started:
                     self.pool.mark_exhausted(label, exc)
                     continue
                 if is_transient(exc) and not started and waits:

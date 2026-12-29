@@ -3,6 +3,7 @@ A nightly backup of everything the site changes, as one zip in data/backups:
 
     config/            logins, privileges, the glossary, the roster and the settings
     data/lore/         notes, places, NPCs, what the players wrote, their stories
+    data/knowledge/    what the AI found in each session, asked and proposed (the Knowledge page)
     data/plans/        the guild's plans and everyone's own
     data/tasks/        the tasks given to the players, and their replies
     data/rules/        house rules, and the rulings found in the sessions
@@ -35,7 +36,7 @@ import zipfile
 from datetime import datetime, timedelta
 from pathlib import Path
 
-INCLUDE = ("config", "data/lore", "data/plans", "data/tasks", "data/rules", "data/art", "data/documents", "data/transcripts",
+INCLUDE = ("config", "data/lore", "data/knowledge", "data/plans", "data/tasks", "data/rules", "data/art", "data/documents", "data/transcripts",
            "data/Maps", "data/sound.json", "data/visits.json", "data/usage.json", "data/voices.npz", "assets/comics",
            "data/.deleted")
 # Already squeezed: stored as they are, which is as small and much quicker

@@ -89,14 +89,14 @@ function wireSearch() {
 
 // The address bar holds the page: "" is Home, #chat, #companions, #comics, #comics/<id>[/write/<n>], #rules,
 // #rules/sessions, #rules/book/<id>[/<n>], #npcs, #npcs/<id>, #places, #items, #maps, #maps/<id>[/<pin>], #connections[/<kind:id>],
-// #lore, #sessions, #library, #glossary, #plans[/<id>],
+// #lore, #sessions, #knowledge[/<session>], #library, #glossary, #plans[/<id>],
 // #suggestions, #people, #privileges, #art/<who>, #voice[/<who>], or #<character>.
 function applyView() {
   const v = state.view, chat = v.kind === "chat", home = v.kind === "home";
   // the question box stays under the sessions, where clicking one fills it in
   $("#thread").hidden = !chat; $("#composer").hidden = !chat && !home && v.kind !== "sessions"; $("#profile").hidden = chat;
   // Home and the shelf of books have nothing for the side panel
-  const bare = home || ["people", "privileges", "suggestions", "tasks", "npcs", "places", "items", "maps", "map", "connections", "recaps", "lore", "plans", "library", "glossary", "sessions", "art", "voice", "write"].includes(v.kind) || (v.kind === "rules" && v.page === "books");
+  const bare = home || ["people", "privileges", "suggestions", "tasks", "npcs", "places", "items", "maps", "map", "connections", "recaps", "knowledge", "lore", "plans", "library", "glossary", "sessions", "art", "voice", "write"].includes(v.kind) || (v.kind === "rules" && v.page === "books");
   app.classList.toggle("bare", bare);
   $("#open-catalog").hidden = bare;
   if (bare) closePanels();
@@ -196,6 +196,7 @@ async function route() {
     : hash.startsWith("maps/") ? { kind: "map", id: hash.split("/")[1], pin: hash.split("/")[2] || null }
     : hash === "sessions" ? { kind: "sessions" }
     : hash.startsWith("sessions/") ? { kind: "sessions", id: hash.slice(9) }
+    : hash === "knowledge" || hash.startsWith("knowledge/") ? { kind: "knowledge", id: hash.slice(10) || null }
     : hash === "library" ? { kind: "library" }
     : hash === "glossary" ? { kind: "glossary" }
     : hash === "companions" ? { kind: "companions" }
@@ -228,6 +229,7 @@ async function route() {
   if (state.view.kind === "library") { $("#profile").scrollTop = 0; renderLibrary(); return; }
   if (state.view.kind === "glossary") { $("#profile").scrollTop = 0; renderGlossary(); return; }
   if (state.view.kind === "sessions") { $("#profile").scrollTop = 0; renderSessions(); return; }
+  if (state.view.kind === "knowledge") { $("#profile").scrollTop = 0; renderKnowledge(); return; }
   if (state.view.kind === "rules" || state.view.kind === "book") {
     if (before.kind !== state.view.kind || before.page !== state.view.page) { state.ruleQuery = ""; state.ruleCategory = ""; state.ruleSession = ""; }
     if (state.nextRuleSession) { state.ruleSession = state.nextRuleSession; state.nextRuleSession = ""; }   // from a session's rulings
@@ -320,6 +322,7 @@ async function refreshStatus() {
     if (window.hereCount) { hereCount(s); if (firstLoad) sayHere(); }
     $("#plans-link").title = [plans.waiting ? `${plural(plans.waiting, "change")} waiting for you` : "",
       plans.news ? `${plural(plans.news, "plan")} with something new` : ""].filter(Boolean).join(", ") || "The guild's plans, and yours";
+    if (firstLoad) renderPartyList();        // the pages only some roles have
     if (firstLoad || files !== s.documents || glossed !== s.glossary) renderRulesList();   // the Library's and Glossary's counts
     const mine = JSON.stringify([s.user, lore, plans]);
     if (state.mine !== undefined && (state.mine !== mine || state.homeLater) && state.view.kind === "home") fillHome();

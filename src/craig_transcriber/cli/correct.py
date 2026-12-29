@@ -46,7 +46,7 @@ from ..correction.corrector import (
 )
 from ..correction.prompts import SYSTEM_AUDIO, SYSTEM_LINES, SYSTEM_TEXT
 from ..llm.gemini import DEFAULT_MODEL, is_quota_error, is_transient, make_client, swapped
-from ..llm.keys import KeyPool, api_keys, require_keys
+from ..llm.keys import KeyPool, api_keys, is_bad_key, require_keys
 from ..paths import CONFIG_DIR
 from ..transcription.environment import require_ffmpeg
 from ..transcription.filters import refresh_drops, too_long
@@ -238,7 +238,7 @@ def main(argv: list[str] | None = None) -> None:
     # each window to do: all its lines, and those Gemini hasn't seen
     pending = [(w, lines, new) for w, lines in windows if (new := not_corrected(progress, w, lines))]
 
-    pool = KeyPool(api_keys(args.api_key), args.daily_limit, args.model, make_client)
+    pool = KeyPool(lambda: api_keys(args.api_key), args.daily_limit, args.model, make_client)
     print(f"{len(kept)} lines in {len(windows)} window(s) of {window_s / 60:g} min "
           f"({mode}, model {args.model}); {len(pending)} still to do, "
           f"{len(pool.keys)} API key(s) with {pool.left_today()} call(s) left today.")
@@ -317,6 +317,10 @@ def main(argv: list[str] | None = None) -> None:
                 except Exception as exc:  # noqa: BLE001 -- keep what's done, report, move on
                     if is_quota_error(exc):
                         print(f"{key_label} was turned away (quota); trying the next key.")
+                        pool.mark_exhausted(key_label, exc)
+                        continue
+                    if is_bad_key(exc):
+                        print(f"{key_label} isn't accepted; trying the next key.")
                         pool.mark_exhausted(key_label, exc)
                         continue
                     print(f"failed.\n    {type(exc).__name__}: {str(exc)[:600]}")

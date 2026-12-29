@@ -31,7 +31,7 @@ MAX_TABS = 12         # of one person's; the quietest goes first
 
 PAGES = {"": "Home", "home": "Home", "chat": "Chat", "companions": "Companions", "comics": "Comics", "rules": "Rules",
          "npcs": "NPCs", "places": "Places", "items": "Items", "maps": "Maps", "connections": "Connections",
-         "lore": "Lore notes", "sessions": "Sessions", "recaps": "Recaps", "library": "Library", "glossary": "Glossary",
+         "lore": "Lore notes", "sessions": "Sessions", "recaps": "Recaps", "knowledge": "Knowledge", "library": "Library", "glossary": "Glossary",
          "plans": "Plans", "tasks": "Tasks", "suggestions": "Suggestions", "people": "People",
          "privileges": "Privileges", "art": "Pictures and voices", "voice": "Voices"}
 

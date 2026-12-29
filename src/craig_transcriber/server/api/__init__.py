@@ -11,7 +11,7 @@ from importlib import import_module
 # in the order they install: where two routes could take the same address, the first one does
 PARTS = (
     "party", "comics", "voices", "sessions", "summaries", "admin", "library", "rules", "news", "glossary", "origins",
-    "lore", "tasks", "plans", "maps", "npcs", "links", "chat", "here", "shell",
+    "lore", "tasks", "plans", "knowledge", "maps", "npcs", "links", "chat", "here", "shell",
 )
 
 

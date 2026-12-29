@@ -10,6 +10,9 @@ Google also turns a key away for a while when it's asked too often in a minute,
 with the same "too many requests" as when its day's calls are gone. Its refusal
 names the limit, so a key out for the day rests until the quota day turns, and
 one asked too fast rests as long as Google says (a minute when it doesn't).
+
+.env is read again for every call, so a key added or taken out while the site runs counts from the
+next one. A key Google doesn't accept (mistyped, deleted) is passed over, and named.
 """
 
 from __future__ import annotations
@@ -49,11 +52,17 @@ REST_S = 60.0          # how long a key turned away for asking too fast rests, w
 _RETRY = re.compile(r"retry[_ ]?delay\W*(\d+(?:\.\d+)?)s", re.IGNORECASE)
 
 
+def is_bad_key(exc: object) -> bool:
+    """Google doesn't accept the key itself (mistyped, deleted, expired, blocked): another one may do."""
+    return getattr(exc, "code", None) in (401, 403) or any(
+        s in str(exc) for s in ("API_KEY_INVALID", "API key not valid", "API key expired", "PERMISSION_DENIED", "UNAUTHENTICATED"))
+
+
 def rest_for(refusal: object) -> float:
     """How long a key Google turned away should rest: until the quota day turns (inf) when its day's
-    calls are gone ("...PerDay..." in the refusal), else as long as Google asks, or REST_S."""
+    calls are gone ("...PerDay..." in the refusal) or it isn't accepted, else as long as Google asks, or REST_S."""
     text = str(refusal)
-    if re.search(r"per\s*day", text, re.IGNORECASE):
+    if is_bad_key(refusal) or re.search(r"per\s*day", text, re.IGNORECASE):
         return math.inf
     asked = _RETRY.search(text)
     return min(max(float(asked.group(1)), 1.0), 15 * 60.0) if asked else REST_S
@@ -78,6 +87,16 @@ def read_dotenv(path: Path) -> dict[str, str]:
     return values
 
 
+def _in_order(name: str) -> list:
+    """GEMINI_API_10 after GEMINI_API_9."""
+    return [(1, int(t), "") if t.isdigit() else (0, 0, t) for t in re.split(r"(\d+)", name.upper()) if t]
+
+
+def key_name(key: str) -> str:
+    """What .env calls a key, to say which one is wrong without showing it."""
+    return next((n for n, v in read_dotenv(ENV_FILE).items() if v == key), "a key not from .env")
+
+
 def api_keys(cli_key: str | None = None) -> list[str]:
     """
     Every Gemini key available, in the order to use them: --api-key, then
@@ -87,7 +106,7 @@ def api_keys(cli_key: str | None = None) -> list[str]:
     """
     found = [cli_key, os.environ.get("GEMINI_API_KEY"), os.environ.get("GOOGLE_API_KEY")]
     dotenv = read_dotenv(ENV_FILE)
-    found += [dotenv[name] for name in sorted(dotenv) if name.upper().startswith("GEMINI_API")]
+    found += [dotenv[name] for name in sorted(dotenv, key=_in_order) if name.upper().startswith("GEMINI_API")]
     keys: list[str] = []
     for key in found:
         if key and key not in keys:
@@ -105,12 +124,17 @@ def require_keys(cli_key: str | None = None) -> list[str]:
 
 
 class KeyPool:
-    """Hands out the next key that still has calls left today for one model."""
+    """Hands out the next key that still has calls left today for one model. `keys`: a list, or a function
+    giving the keys as they are now (api_keys), asked before each call."""
 
-    def __init__(self, keys: list[str], daily_limit: int, model: str,
+    def __init__(self, keys: list[str] | Callable[[], list[str]], daily_limit: int, model: str,
                  make_client: Callable[[str], object] | None = None,
                  usage_file: Path = GEMINI_USAGE_FILE):
-        self.keys = keys
+        self._source = keys if callable(keys) else None
+        self._reading = threading.Lock()
+        self.keys: list[str] = [] if self._source else keys    # only ever added to: "key 3" stays the third
+        self.gone: set[str] = set()                            # taken out of .env since
+        self.refused: set[str] = set()                         # Google doesn't accept them
         self.daily_limit = daily_limit
         self.model = model
         self.usage_file = usage_file
@@ -119,6 +143,31 @@ class KeyPool:
         if make_client is None:
             from .gemini import make_client
         self.make_client = make_client
+        self.refresh()
+
+    def refresh(self) -> None:
+        """The keys as .env has them now. Unreadable or without any (being saved this moment), it's left as it was."""
+        if self._source is None:
+            return
+        with self._reading:
+            try:
+                now = self._source()
+            except (OSError, UnicodeDecodeError):
+                return
+            if now:
+                self.keys += [k for k in now if k not in self.keys]
+                self.gone = set(self.keys) - set(now)
+
+    def live(self) -> list[tuple[int, str]]:
+        """(its number, the key) for each key in use now."""
+        self.refresh()
+        return [(i, k) for i, k in enumerate(self.keys, 1) if k not in self.gone]
+
+    def why_none(self) -> str:
+        """For when no key may be used today."""
+        if all(k in self.refused and self._rest(k) for _, k in self.live()):
+            return "Google doesn't accept any of the Gemini keys in .env"
+        return "daily call limit reached on every Gemini key"
 
     def _slot(self, key: str) -> str:
         return f"{fingerprint(key)}/{self.model}"
@@ -139,46 +188,47 @@ class KeyPool:
     def left_today(self) -> int:
         usage = self._usage()
         return sum(max(0, self.daily_limit - usage.get(self._slot(k), 0))
-                   for k in self.keys if self._rest(k) != math.inf)
+                   for _, k in self.live() if self._rest(k) != math.inf)
 
     def wait_s(self) -> float | None:
         """When no key may be tried now: seconds until one may, or None when they're all out for the day."""
         usage = self._usage()
-        waits = [self._rest(k) for k in self.keys if usage.get(self._slot(k), 0) < self.daily_limit]
+        waits = [self._rest(k) for _, k in self.live() if usage.get(self._slot(k), 0) < self.daily_limit]
         soonest = min(waits, default=math.inf)
         return None if soonest == math.inf else soonest
 
     def report(self) -> list[dict]:
         """For the health panel: each key's calls today, and whether Google is turning it away
-        (resting_s: seconds to go, None out for the day)."""
+        (resting_s: seconds to go, None out for the day; refused: the name in .env of one it doesn't accept)."""
         usage = self._usage()
         out = []
-        for i, key in enumerate(self.keys):
+        for i, key in self.live():
             rest = self._rest(key)
-            out.append({"key": f"key {i + 1}", "used": usage.get(self._slot(key), 0), "limit": self.daily_limit,
-                        "resting_s": None if rest == math.inf else math.ceil(rest)})
+            out.append({"key": f"key {i}", "used": usage.get(self._slot(key), 0), "limit": self.daily_limit,
+                        "resting_s": None if rest == math.inf else math.ceil(rest)}
+                       | ({"refused": key_name(key)} if rest and key in self.refused else {}))
         return out
 
     def current(self) -> tuple[str, object] | None:
         usage = self._usage()
-        for i, key in enumerate(self.keys):
+        for i, key in self.live():
             if self._rest(key) or usage.get(self._slot(key), 0) >= self.daily_limit:
                 continue
             if key not in self.clients:
                 self.clients[key] = self.make_client(key)
-            return f"key {i + 1}", self.clients[key]
+            return f"key {i}", self.clients[key]
         return None
 
     def usable(self) -> list[tuple[str, object]]:
         """Every key that may be tried now, in order, each with its client."""
         usage = self._usage()
         out = []
-        for i, key in enumerate(self.keys):
+        for i, key in self.live():
             if self._rest(key) or usage.get(self._slot(key), 0) >= self.daily_limit:
                 continue
             if key not in self.clients:
                 self.clients[key] = self.make_client(key)
-            out.append((f"key {i + 1}", self.clients[key]))
+            out.append((f"key {i}", self.clients[key]))
         return out
 
     def count_call(self, label: str) -> None:
@@ -201,4 +251,10 @@ class KeyPool:
 
     def mark_exhausted(self, label: str, refusal: object = "") -> None:
         """Google turned this key away (`refusal`: its error): it rests for the day, or for a while (rest_for)."""
-        self.resting[self.keys[int(label.split()[1]) - 1]] = (quota_day(), time.time() + rest_for(refusal))
+        key = self.keys[int(label.split()[1]) - 1]
+        self.resting[key] = (quota_day(), time.time() + rest_for(refusal))
+        if is_bad_key(refusal):
+            self.refused.add(key)
+            print(f"Google doesn't accept the Gemini key {key_name(key)}: using the others. Check it in .env.", file=sys.stderr)
+        else:
+            self.refused.discard(key)

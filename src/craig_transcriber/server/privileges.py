@@ -82,6 +82,11 @@ PRIVILEGES = {
                         "Have a note added for a session compared with its recap, other notes and transcript, and "
                         "settle each point: add what's new, and say which is right where they disagree (or write "
                         "what really happened). The chats trust what's settled over the transcripts.", ("dm", "editor")),
+    "knowledge": Privilege("Chronicle", "Manage the campaign's knowledge",
+                           "The Knowledge page: have the AI read a whole session, answer what it asks, and approve, change or "
+                           "reject what it would record. What's approved goes in under the approver's own privileges (Review "
+                           "suggestions, Settle session notes, the plans'). What it says about the guild's plans is shown only to "
+                           "who may see those, never to the DM.", ("dm", "editor")),
     "sessions": Privilege("Chronicle", "Number and name the sessions",
                           "Set a session's number, date, time and name, and change the text of its notes.",
                           ("dm", "editor")),

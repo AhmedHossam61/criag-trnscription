@@ -8,6 +8,7 @@ import pytest
 
 from craig_transcriber.cli import correct as correct_cli
 from craig_transcriber.cli import craig as craig_cli
+from craig_transcriber.cli import knowledge as knowledge_cli
 from craig_transcriber.cli import levels as levels_cli
 from craig_transcriber.cli import npcs as npcs_cli
 from craig_transcriber.cli import places as places_cli
@@ -53,7 +54,8 @@ def steps(archive, monkeypatch):
     monkeypatch.setattr(correct_cli, "main", recorder("correct", correct))
     monkeypatch.setattr(correct_cli, "windows_left", lambda d: left[d.name])
     for module, name in ((rules_cli, "rules"), (npcs_cli, "npcs"), (places_cli, "places"),
-                         (recaps_cli, "recaps"), (details_cli, "details"), (stories_cli, "stories"), (levels_cli, "levels"), (rag_cli, "rag")):
+                         (recaps_cli, "recaps"), (details_cli, "details"), (stories_cli, "stories"), (levels_cli, "levels"),
+                         (knowledge_cli, "knowledge"), (rag_cli, "rag")):
         monkeypatch.setattr(module, "main", recorder(name))
     return calls
 
@@ -68,7 +70,7 @@ def test_a_dry_run_runs_nothing(steps, capsys):
     assert run("--dry-run") == 0
     out = capsys.readouterr().out
     assert "craig-NEW1-key.sesx.zip" in out and "After transcribing: NEW1." in out
-    assert [name for name, _ in steps] == ["correct", "rules", "npcs", "places", "recaps", "details", "stories", "levels"]   # no craig, no index
+    assert [name for name, _ in steps] == ["correct", "rules", "npcs", "places", "recaps", "details", "stories", "levels", "knowledge"]   # no craig, no index
     assert all("--dry-run" in argv for _, argv in steps)
     correct = dict(steps)["correct"]
     assert correct[:4] == ["-o", str(update_cli.Path(correct[1])), "--audio", correct[3]]
@@ -79,7 +81,7 @@ def test_everything_in_order_holding_back_what_isnt_corrected(steps, capsys):
     assert run("--session", "20") == 0
     out = capsys.readouterr().out
     names = [name for name, _ in steps]
-    assert names == ["craig", "correct", "correct", "rules", "npcs", "places", "recaps", "details", "stories", "levels", "rag"]
+    assert names == ["craig", "correct", "correct", "rules", "npcs", "places", "recaps", "details", "stories", "levels", "knowledge", "rag"]
     craig = steps[0][1]
     assert craig[0].endswith("craig-NEW1-key.sesx.zip") and craig[1:3] == ["-o", craig[2]] and craig[-2:] == ["--session", "20"]
     assert {argv[1].rsplit("\\", 1)[-1].rsplit("/", 1)[-1] for name, argv in steps if name == "correct"} == {"ABC123", "NEW1"}
@@ -88,6 +90,7 @@ def test_everything_in_order_holding_back_what_isnt_corrected(steps, capsys):
     assert rules[-4:] == ["extract", "--no-index", "--session", "ABC123"] and "--dry-run" not in rules
     assert dict(steps)["places"][-4:] == ["find", "--no-index", "--session", "ABC123"]
     assert dict(steps)["recaps"][-3:] == ["write", "--session", "ABC123"]
+    assert dict(steps)["knowledge"][-3:] == ["read", "--hold", "NEW1"]
     assert dict(steps)["rag"][-1] == "ingest"
     assert "Not finished: NEW1" in out and "Still to do: correcting NEW1 (3 windows)" in out
 
@@ -141,7 +144,7 @@ def test_a_phone_recording_is_corrected_when_its_file_is_found(steps, archive, c
 
 def test_skipping_steps_and_asking_for_the_wrong_thing(steps, archive, capsys):
     assert run("--skip", "transcribe,correct", "--skip", "stories") == 0
-    assert [name for name, _ in steps] == ["rules", "npcs", "places", "recaps", "details", "levels", "rag"]
+    assert [name for name, _ in steps] == ["rules", "npcs", "places", "recaps", "details", "levels", "knowledge", "rag"]
     assert "--session" not in dict(steps)["rules"]                           # nothing held back
     assert "Still to do: finding the rules" in capsys.readouterr().out       # the recorders found nothing
 

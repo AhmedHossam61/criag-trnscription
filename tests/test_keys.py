@@ -131,3 +131,46 @@ def test_the_chat_waits_for_no_key_and_leaves_a_busy_model_for_the_next(tmp_path
     # a reading in the background asks the busy one again
     patient = provider("patient", [Busy("overloaded"), "worth the wait"], True)
     assert patient.complete("s", "p") == "worth the wait" and clock.now > started
+
+
+def test_keys_added_to_env_count_at_once_and_a_wrong_one_is_passed_over(tmp_path, monkeypatch, capsys):
+    env = tmp_path / ".env"
+    monkeypatch.setattr(keys, "ENV_FILE", env)
+    for name in ("GEMINI_API_KEY", "GOOGLE_API_KEY"):
+        monkeypatch.delenv(name, raising=False)
+    env.write_text("GEMINI_API_10=j\nGEMINI_API_2=b\nGEMINI_API=a\n", encoding="utf-8")
+    assert keys.api_keys() == ["a", "b", "j"]                                # 10 after 2
+
+    class Wrong(Exception):
+        code = 400
+
+    asked = []
+
+    def client(key):
+        class Models:
+            def generate_content(self, **kw):
+                asked.append(key)
+                if key in ("a", "typo"):
+                    raise Wrong("400 INVALID_ARGUMENT. API key not valid. 'reason': 'API_KEY_INVALID'")
+                return type("R", (), {"text": key, "candidates": []})()
+        return type("C", (), {"models": Models()})()
+
+    monkeypatch.setattr(gemini.GeminiProvider, "_config", lambda *a: None)
+    provider = gemini.GeminiProvider.__new__(gemini.GeminiProvider)
+    provider.model, provider.thinking_budget = "m", None
+    pool = provider.pool = keys.KeyPool(keys.api_keys, 20, "m", make_client=client, usage_file=tmp_path / "usage.json")
+    assert provider.complete("s", "p") == "b" and asked == ["a", "b"]        # not stopped by the wrong key
+    assert provider.complete("s", "p") == "b" and asked == ["a", "b", "b"]   # nor asked with it again
+    assert "GEMINI_API:" in capsys.readouterr().err and pool.report()[0]["refused"] == "GEMINI_API"
+
+    env.write_text("GEMINI_API=fixed\nGEMINI_API_2=b\nGEMINI_API_3=c\n", encoding="utf-8")       # no restart
+    assert pool.left_today() == 58 and [r["key"] for r in pool.report()] == ["key 2", "key 4", "key 5"]
+    pool.count_call("key 3")                                                 # a call begun with the one taken out
+    for label in ("key 2", "key 4"):
+        pool.mark_exhausted(label, PER_DAY)
+    assert provider.complete("s", "p") == "c"
+    env.write_text("", encoding="utf-8")                                     # being saved: what was known stands
+    assert provider.complete("s", "p") == "c"
+    env.write_text("GEMINI_API=typo\n", encoding="utf-8")
+    with pytest.raises(LLMUnavailable, match="doesn't accept any"):
+        provider.complete("s", "p")

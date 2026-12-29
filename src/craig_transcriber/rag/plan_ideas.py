@@ -9,9 +9,11 @@ What it may read is built first, as numbered evidence records, and nothing else 
   for them (only the facts: never the comparisons or the notes they came from);
 - plans by status, for continuity: a done plan's title, steps and what came of it (written when it
   was marked done, or else the recap of the first session after it, said to be only what happened
-  next); a dropped plan's title, so it isn't offered again. Never a plan underway or an idea, its
-  comments, votes or who does a step. The guild's ideas read done and dropped guild plans; one's own
-  read only their own personal ones (a personal plan can be shared with the DM, a guild plan never);
+  next); a plan underway (or an idea with a step ticked): its title and steps; a dropped plan's
+  title, so it isn't offered again. Steps go in the plan's order, each with whether it's ticked.
+  Never an idea nobody began, nor any plan's comments, votes or who does a step. The guild's ideas
+  read guild plans; one's own read only their own personal ones (a personal plan can be shared with
+  the DM, a guild plan never);
 - for a character: leads found without the AI, where their story (rag/stories.py) meets the
   campaign: someone from it who is an NPC now, a place from it that's on the map, an open thread
   that names them. A personal idea must start from one of them.
@@ -42,12 +44,12 @@ OBJECTIVES = ("investigate", "find", "reach", "recover", "protect", "confront", 
 CATEGORIES = {"story": "Story & lore", "growth": "Guild growth", "job": "Side job", "personal": "Personal"}
 RECENT = 3                  # sessions whose recaps are read
 MAX_FACTS = 12
-MAX_DONE, MAX_DROPPED = 8, 12
+MAX_UNDERWAY, MAX_DONE, MAX_DROPPED = 8, 8, 12
 MAX_LEADS = 5
 MAX_IDEAS = 3
 MAX_GOAL = 300              # letters in a goal
 MAX_FOUND = 6               # records found for a goal
-PREMISES = {"guild": ("open", "recap", "fact", "done"), "me": ("lead",), "ask": ("goal",)}
+PREMISES = {"guild": ("open", "recap", "fact", "underway", "done"), "me": ("lead",), "ask": ("goal",)}
 
 
 def _norm(name: str) -> str:
@@ -101,12 +103,15 @@ def _matcher(entities: list[dict]):
 
 def plan_history(plans: list[dict], kind: str, me: str, sessions: list[dict], recaps: dict[str, dict]) -> list[dict]:
     """
-    The done and dropped plans an idea of this kind may read, newest first, as allowlisted dicts:
+    The plans underway, done and dropped an idea of this kind may read, newest first, as allowlisted dicts:
     guild ideas, the guild's; one's own, only those they wrote and kept to themselves (or shared).
     `sessions`: story sessions in the order played, each with its "date"; `recaps` by session key.
     """
+    def begun(p: dict) -> bool:            # still an idea, but a step of it is ticked
+        return p.get("status") == "idea" and any(s.get("done") for s in p.get("steps", []))
+
     def ours(p: dict) -> bool:
-        if p.get("deleted") or p.get("status") not in ("done", "dropped"):
+        if p.get("deleted") or not (p.get("status") in ("underway", "done", "dropped") or begun(p)):
             return False
         return p["guild"] if kind == "guild" else (not p["guild"] and p["by"].lower() == me.lower())
 
@@ -115,7 +120,11 @@ def plan_history(plans: list[dict], kind: str, me: str, sessions: list[dict], re
         if p["status"] == "dropped":
             out.append({"id": p["id"], "status": "dropped", "title": p["title"]})
             continue
-        h = {"id": p["id"], "status": "done", "title": p["title"], "steps": [s["text"] for s in p.get("steps", [])][:12],
+        steps = [{"text": s["text"], "done": bool(s.get("done"))} for s in p.get("steps", [])]
+        if p["status"] != "done":
+            out.append({"id": p["id"], "status": "underway", "title": p["title"], "steps": steps})
+            continue
+        h = {"id": p["id"], "status": "done", "title": p["title"], "steps": steps,
              "outcome": _cut(p.get("outcome"), 600), "after": None}
         if not h["outcome"] and p.get("status_since"):
             # what happened next: the first session played after the day it was marked done, if it has a recap
@@ -125,9 +134,31 @@ def plan_history(plans: list[dict], kind: str, me: str, sessions: list[dict], re
             if r and r.get("happened"):
                 h["after"] = {"session": nxt["key"], "title": nxt["title"], "text": _cut(r["happened"], 500)}
         out.append(h)
+    underway = [h for h in out if h["status"] == "underway"][:MAX_UNDERWAY]
     done = [h for h in out if h["status"] == "done"][:MAX_DONE]
     dropped = [h for h in out if h["status"] == "dropped"][:MAX_DROPPED]
-    return done + dropped
+    return underway + done + dropped
+
+
+def steps_line(steps: list[dict], underway: bool, limit: int) -> str:
+    """
+    Every step in the plan's order, each marked: [done], then in a plan underway [next] (the first one
+    not ticked) and [to do], in a finished one [not ticked]. A finished plan with nothing ticked has no
+    marks: nobody ticked as they went, which says nothing. Too long, each step is shortened, none left
+    out. No numbers: an idea may write a number its records give (clean_ideas).
+    """
+    marks, waiting = [], False
+    for s in steps:
+        marks.append("[done] " if s["done"] else "[not ticked] " if not underway else "[to do] " if waiting else "[next] ")
+        waiting = waiting or not s["done"]
+    if not underway and not any(s["done"] for s in steps):
+        marks = [""] * len(steps)
+    room = 300
+    while True:
+        line = " → ".join(m + _cut(s["text"], room) for m, s in zip(marks, steps))
+        if len(line) <= limit or room <= 40:
+            return line
+        room -= 20
 
 
 # -- leads: where a character's story meets the campaign, found without the AI --------------------
@@ -245,9 +276,16 @@ def evidence(kind: str, *, recaps: list[tuple[dict, dict]], facts: dict[str, lis
             out.append({"kind": "dropped", "ref": f"plan:{h['id']}", "label": "A plan we dropped",
                         "text": _cut(h["title"], 120), "link": f"#plans/{h['id']}"})
             continue
+        if h["status"] == "underway":
+            told = (". Steps, in order: " + steps_line(h["steps"], True, 1800)) if h["steps"] else ". No steps written"
+            if h["steps"] and all(s["done"] for s in h["steps"]):
+                told += ". Every step is done; the plan isn't marked done yet"
+            out.append({"kind": "underway", "ref": f"plan:{h['id']}", "label": "A plan underway",
+                        "text": _cut(h["title"], 120) + told, "link": f"#plans/{h['id']}"})
+            continue
         came = (f". What came of it: {h['outcome']}" if h["outcome"] else
                 f". What happened next ({h['after']['title']}; not said to be because of it): {h['after']['text']}" if h["after"] else "")
-        text = _cut(h["title"] + (". Steps: " + "; ".join(h["steps"]) if h["steps"] else ""), 1300 - len(came)) + came
+        text = _cut(h["title"], 120) + (". Steps, in order: " + steps_line(h["steps"], False, 1150 - len(came)) if h["steps"] else "") + came
         out.append({"kind": "done", "ref": f"plan:{h['id']}", "label": "A plan we carried out",
                     "text": text, "link": f"#plans/{h['id']}"})
     if goal is not None and pool:

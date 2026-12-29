@@ -43,7 +43,7 @@ COPY = ("config", "assets", "data/lore", "data/Maps", "data/plans", "data/rules"
 WIDTHS = {"computer": (1280, 800), "phone": (390, 844)}
 # the pages, as the address bar holds them (js/main.js applyView); "{x}" is the first one there is
 PAGES = ["", "chat", "companions", "comics", "comics/{comic}", "comics/{comic}/write/1", "rules", "rules/sessions", "rules/book/{book}",
-         "npcs", "npcs/{npc}", "places", "items", "maps", "maps/{map}", "connections", "lore", "sessions", "recaps", "library", "glossary", "plans",
+         "npcs", "npcs/{npc}", "places", "items", "maps", "maps/{map}", "connections", "lore", "sessions", "recaps", "knowledge", "knowledge/{session}", "library", "glossary", "plans",
          "tasks", "suggestions", "people", "privileges", "{character}", "{newest}", "art/{character}", "art/dm",
          "voice", "voice/{character}", "voice/dm"]
 SETTLE_S, MOST_S = 0.7, 15.0
@@ -90,10 +90,42 @@ def start_site(root: Path, port: int) -> None:
     config = load_config(root / "config" / "rag.toml")
     config.root, config.index_dir = root, root / "data" / "index"
     config.server.backups = ""                                    # no backup of the copy
-    engine = RagEngine(config, embedder=FakeEmbedder(), reranker=FakeReranker(), llm=FakeLLM())
+    engine = RagEngine(config, embedder=FakeEmbedder(1024), reranker=FakeReranker(), llm=FakeLLM())
+    seed_knowledge(engine)
     server = uvicorn.Server(uvicorn.Config(create_app(engine, warm_up=False), host="127.0.0.1", port=port,
                                            log_level="error"))
     threading.Thread(target=server.run, daemon=True).start()
+
+
+def seed_knowledge(engine) -> None:
+    """The newest session read by a stand-in, so the Knowledge page has questions and changes to show (in the copy)."""
+    from craig_transcriber.rag import knowledge as kn
+    from test_knowledge import KnowLLM, finding, plan_change, proposal, question
+
+    shutil.rmtree(engine.config.root / "data" / "knowledge", ignore_errors=True)
+    sessions, npcs = kn.sessions_to_read(engine.lore), engine.lore.npcs()
+    if not sessions:
+        return
+    who = next((n for n in npcs if n.get("summary")), None)
+    name, says = (who["name"], who["summary"]) if who else ("Nobody", "")
+    llm, words = KnowLLM(), "CHECK-FINDING"
+    llm.read = lambda prompt, again: [] if again or "part 1 of" not in prompt else [
+        finding("npc", name, f"{words} one.", line=1, quote=""), finding("npc", "Checkmate Zed", f"{words} two.", line=2, quote="", certainty="rumor", known_by=["Kael"]),
+        finding("progress", "Checking", f"{words} three.", line=3, quote=""), finding("npc", "Yara Check", f"{words} four.", line=1, quote="")]
+
+    def sort(prompt):
+        if f"{words} two" not in prompt:
+            return {}
+        change = [{"field": "summary", "text": "Not what the page says.", "old": says}]
+        clash = [proposal(prompt, f"{words} one", record=f"R{n}", name=name, changes=change) for n in range(1, 4)] if f"{words} one" in prompt else []
+        return {"questions": [question(prompt, f"{words} two", ask="Who is CHECK-QUESTION?")],
+                "proposals": [proposal(prompt, f"{words} two", name="Checkmate Zed"), proposal(prompt, f"{words} four", name="Yara Check"), *clash[:3]]}
+    llm.sort = sort
+    llm.plans = lambda prompt: {"proposals": [plan_change(prompt, f"{words} three", "new", title="CHECK-PLAN", text="A plan.", category="growth",
+                                                          steps=[{"text": "First " + "w" * 90, "who": "Kael"}])]} if f"{words} three" in prompt else {}
+    store = kn.Knowledge(engine.config.root / "data" / "knowledge")
+    store.begin(sessions[-1])
+    store.run(llm, sessions[-1], engine.lore)
 
 
 def get(url: str):
@@ -122,6 +154,7 @@ def pages(base: str, only: list[str]) -> list[str]:
         return items[0][field] if items and isinstance(items[0], dict) else None
     ids = {"comic": first("/api/comics", "comics"), "npc": first("/api/npcs", "npcs"),
            "map": first("/api/maps", "maps"), "book": first("/api/rules", "books"),
+           "session": first("/api/knowledge", "sessions", "session"),
            "character": first("/api/party", "characters")}
     try:        # and the player character added last, who has the least on their page
         ids["newest"] = [c["id"] for c in get(base + "/api/party").get("characters") or [] if c.get("role") == "main"][-1]
@@ -317,6 +350,110 @@ FLOWS = [
       const r = await fetch(link.href), text = await r.text();
       if (!r.ok || !r.headers.get("content-disposition").includes(".txt")) return `the file didn't come: ${r.status}`;
       return text.includes("SUMMARY OF") ? "" : "the file isn't the summaries";"""),
+    ("a new line in a plan's step", "computer", "plans", TYPE + """
+      const open = [...document.querySelectorAll("#profile button")].find((b) => /^new personal plan/i.test(b.textContent.trim()));
+      if (!open) return "skipped: no button for a new plan";
+      open.click();
+      await wait(300);
+      const form = document.querySelector(".plan-form");
+      if (!form) return "the form didn't open";
+      type(form.querySelector("[name=title]"), "Two-line step");
+      form.querySelector(".step-add").click();
+      const step = form.querySelector(".step-input");
+      const press = (shiftKey) => step.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", shiftKey, bubbles: true, cancelable: true }));
+      type(step, "One line");
+      const one = step.offsetHeight;
+      if (!press(true)) return "Shift+Enter is kept from the step";
+      type(step, "One line\nand another");
+      if (step.value.split("\n").length !== 2 || step.offsetHeight <= one) return "the step doesn't hold two lines";
+      press(false);
+      await wait(1000);
+      const card = [...document.querySelectorAll(".plan-card")].find((c) => c.querySelector(".plan-title").textContent === "Two-line step");
+      if (!card) return "Enter didn't save the plan";
+      return card.querySelector(".step-text").innerText.includes("\n") ? "" : "the saved step lost its line break";"""),
+    ("Plans keeps the guild's out of sight", "computer", "plans", TYPE + """
+      const tab = () => (document.querySelector(".plan-tab.on") || {}).id;
+      if (!tab()) return "skipped: no tabs";
+      if (tab() !== "plan-tab-mine") return `it opened on ${tab()}`;
+      const button = (text) => [...document.querySelectorAll("#profile button")].find((b) => b.textContent.trim() === text);
+      button("New personal plan").click();
+      await wait(300);
+      type(document.querySelector(".plan-form [name=title]"), "Mine to keep");
+      document.querySelector(".plan-form").requestSubmit();
+      await wait(1000);
+      if (tab() !== "plan-tab-mine") return `a personal plan saved opened ${tab()}`;
+      const card = () => [...document.querySelectorAll(".plan-card")].find((c) => c.querySelector(".plan-title").textContent === "Mine to keep");
+      if (!card()) return "the plan saved isn't on Mine";
+      [...card().querySelectorAll("button")].find((b) => b.textContent === "Change it").click();
+      await wait(300);
+      const status = card().querySelector("[name=status]");
+      status.value = "done"; status.dispatchEvent(new Event("change", { bubbles: true }));
+      card().querySelector(".plan-form").requestSubmit();
+      await wait(1000);
+      if (tab() !== "plan-tab-mine") return `a plan marked done opened ${tab()}`;
+      if (!card() || !card().classList.contains("done")) return "the plan isn't done, on Mine";
+      button("New guild plan").click();
+      await wait(300);
+      type(document.querySelector(".plan-form [name=title]"), "GUILD-SECRET");
+      document.querySelector(".plan-form").requestSubmit();
+      await wait(1000);
+      if (tab() !== "plan-tab-mine") return `a guild plan posted opened ${tab()}`;
+      const real = api;                                            // a player's change waiting for the admin
+      api = async (url, o) => {
+        const d = await real(url, o);
+        if (url === "/api/plans" && !o) d.plans.find((p) => p.title === "GUILD-SECRET").waiting = [{ id: "c", by: "Seif", created: "2026-01-01 10:00",
+          fields: { title: "GUILD-SECRET two" }, before: { title: "GUILD-SECRET" }, why: "", stale: [] }];
+        return d;
+      };
+      await renderPlans();
+      const said = document.querySelector("#profile").textContent;
+      if (said.includes("GUILD-SECRET")) return "a guild plan shows on Mine";
+      if (!said.includes("1 change waiting for you")) return "nothing says a change waits";
+      document.querySelector("#plan-tab-guild").click();
+      await wait(600);
+      if (!document.querySelector("#profile").textContent.includes("GUILD-SECRET two")) return "the change waiting isn't on Guild";
+      location.hash = "npcs";
+      await wait(700);
+      location.hash = "plans";
+      await wait(1000);
+      if (tab() !== "plan-tab-mine") return `opened again, it's on ${tab()}`;
+      location.hash = "";
+      await wait(1500);
+      const home = document.querySelector("#rooms");
+      if (!home || !home.children.length) return "Home didn't open";
+      return /GUILD-SECRET|Mine to keep|Guild plans/.test(home.textContent) ? "Home shows plans" : "";"""),
+    ("answering and approving on Knowledge", "computer", "knowledge", TYPE + """
+      const link = document.querySelector(".know-row .btn[href]");
+      if (!link) return "skipped: no sessions";
+      if (!document.querySelector("#chronicle-list a[href='#knowledge']")) return "it isn't in the menu";
+      link.click();
+      await wait(900);
+      const card = (text, cls) => [...document.querySelectorAll(cls)].find((c) => c.textContent.includes(text));
+      const press = async (c, text) => { [...c.querySelectorAll("button")].find((b) => b.textContent.startsWith(text)).click(); await wait(700); };
+      const ask = card("CHECK-QUESTION", ".know-question"), zed = () => card("Checkmate Zed", ".know-proposal"), yara = () => card("Yara Check", ".know-proposal");
+      if (!ask || !zed() || !yara()) return "the question or the changes aren't there";
+      if (![...zed().querySelectorAll("button")].find((b) => b.textContent === "Approve").disabled) return "it can be approved with its question open";
+      type(ask.querySelector("textarea"), "half an answer");
+      await press(yara(), "Change it");
+      type(yara().querySelector("textarea"), "Changed by hand.");
+      yara().querySelector("form").requestSubmit();
+      await wait(800);
+      if (!yara().textContent.includes("Changed by hand.")) return "the change wasn't kept";
+      if (card("CHECK-QUESTION", ".know-question").querySelector("textarea").value !== "half an answer") return "the answer being written went";
+      await press(card("CHECK-QUESTION", ".know-question"), "Answer");
+      if (!document.querySelector(".know-again")) return "it doesn't offer to look again";
+      if ([...document.querySelectorAll(".know-question")].some((c) => c.offsetParent && c.textContent.includes("CHECK-QUESTION") && c.querySelector("textarea"))) return "the answered question is still asked";
+      await press(yara(), "Approve");
+      await press(card("CHECK-PLAN", ".know-proposal"), "Approve");
+      if (!/2 changes approved/.test(document.querySelector(".know-apply").textContent)) return "two aren't approved";
+      const has = async () => (await api("/api/npcs")).npcs.some((n) => n.name === "Yara Check");
+      if (await has()) return "it went in before the button";
+      document.querySelector(".know-apply button").click();
+      for (let n = 0; n < 100 && !/put in[.]/.test(document.querySelector("#profile").textContent); n++) await wait(100);
+      if (!/2 changes put in[.]/.test(document.querySelector("#profile").textContent)) return "it doesn't say what went in";
+      if (!(await has())) return "the approved NPC didn't go in";
+      if ((await api("/api/npcs")).npcs.some((n) => n.name === "Checkmate Zed")) return "one nobody approved went in";
+      return (await api("/api/plans")).plans.some((p) => p.title === "CHECK-PLAN") ? "" : "the plan didn't go in";"""),
     ("Back with a menu sheet open", "phone", "npcs", """
       const wait = (ms) => new Promise((r) => setTimeout(r, ms));
       const menu = document.querySelector("#masthead details.nav-group");

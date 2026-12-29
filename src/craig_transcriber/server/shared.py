@@ -16,7 +16,7 @@ STATIC = Path(__file__).with_name("static")
 EMBLEM_TYPES = (".png", ".svg", ".webp", ".jpg", ".jpeg")
 COOKIE = "lore_session"
 LOW_DISK = 2 * 1024 ** 3     # the health panel warns below this much free space (a session's recordings are near 1 GB)
-STORES = ("data/lore", "data/Maps", "data/plans", "data/tasks", "data/rules")   # checked for broken files on the health panel
+STORES = ("data/lore", "data/Maps", "data/knowledge", "data/plans", "data/tasks", "data/rules")   # checked for broken files on the health panel
 SAFETY_HEADERS = {           # on every response (safety_headers)
     "X-Frame-Options": "SAMEORIGIN",
     "X-Content-Type-Options": "nosniff",
@@ -396,6 +396,18 @@ class IdeaDismiss(BaseModel):
     kind: str
     mode: str = "suggest"                  # or "ask": an idea for a goal they asked
     undo: bool = False
+
+
+class KnowledgeAnswer(BaseModel):
+    do: str                                # confirm, answer, reject, unknown, skip, reopen (rag/knowledge.DOINGS)
+    text: str = Field("", max_length=2000)
+    choice: int | None = None              # which interpretation, for "confirm"
+
+
+class KnowledgeEdit(BaseModel):
+    fields: dict[str, str] | None = None   # a lore change, as it should read once it's in
+    plan: dict | None = None               # a plan's: title, text, category, status, steps
+    guild: bool | None = None              # a new plan: the guild's, or only the approver's
 
 
 class IdeaPost(BaseModel):

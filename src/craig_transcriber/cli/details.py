@@ -9,7 +9,8 @@ Usage:
     scribe details read --redo         # read them again from the start
     scribe details list                # what was read from each, by kind
 
-Every piece is saved as it comes: when the day's quota runs out, run it again and it carries on.
+When Google is busy (503, 504) it waits and asks again, for up to 5 minutes, then leaves that
+piece for the next run and goes on. Every piece is saved as it comes: when the day's quota runs out, run it again and it carries on.
 The models are those under [stories] in rag.toml.
 """
 
@@ -57,14 +58,15 @@ def cmd_read(args) -> None:
         print(f"\n{title} ...", flush=True)
         try:
             missed = lore.details.read(llm, p, party=config.party.name, roster=roster, glossary=glossary,
-                                       progress=lambda n, of: print(f"  part {n} of {of}", flush=True))
+                                       progress=lambda n, of: print(f"  part {n} of {of}", flush=True),
+                                       waiting=lambda s: print(f"    Google is busy: trying again in {s} s", flush=True))
         except LLMUnavailable as exc:
             print(f"error: {exc}", file=sys.stderr)
             print("Stopped: no model could answer. What was read so far is saved; run it again to go on.", file=sys.stderr)
             sys.exit(1)
         if missed:
             unread = True
-            print(f"  The answer for part {', '.join(map(str, missed))} couldn't be read: run it again, and only that is read.")
+            print(f"  Not in yet: part {', '.join(map(str, missed))} (Google was too busy, or its answer couldn't be read). Run it again, and only that is read.")
         else:
             print(f"  {len(lore.details.entries(p['session']['id']))} details")
     if unread:

@@ -24,6 +24,8 @@ The steps, in order, each doing only what's new:
                 in full, for the summaries to download               (scribe details read)
     stories     the characters' stories not read yet, or changed          (scribe stories read)
     levels      the class and level of a character without one yet       (scribe levels read)
+    knowledge   the newest session (or those since the last one read), read in full for
+                what to ask you and propose on the Knowledge page       (scribe knowledge read)
     index       new or changed files and all of the above, for the chats  (scribe rag ingest)
 
 Run it again any time: what's done is skipped. When the daily Gemini quota runs
@@ -48,11 +50,12 @@ from pathlib import Path
 
 from ..rag.config import DEFAULT_CONFIG, load_config
 
-STEPS = ("transcribe", "correct", "rules", "npcs", "places", "items", "links", "recaps", "details", "stories", "levels", "index")
+STEPS = ("transcribe", "correct", "rules", "npcs", "places", "items", "links", "recaps", "details", "stories", "levels",
+         "knowledge", "index")
 TITLES = {"transcribe": "Transcribe new recordings", "correct": "Correct them with Gemini",
           "rules": "Find the rules in the sessions", "npcs": "Find the NPCs", "places": "Find the places", "items": "Find the items",
           "links": "Find the links between them", "recaps": "Write the recaps", "details": "Read the sessions in detail",
-          "stories": "Read the characters' stories", "levels": "Read the classes and levels", "index": "Index it all for the chats"}
+          "stories": "Read the characters' stories", "levels": "Read the classes and levels", "knowledge": "Read the new session for the Knowledge page", "index": "Index it all for the chats"}
 CRAIG_ZIP = re.compile(r"craig-([A-Za-z0-9]+)-.*\.zip$", re.IGNORECASE)
 
 
@@ -202,6 +205,7 @@ def correct_args(outdir: Path, audio: Path) -> list[str]:
 def update(args) -> int:
     from . import correct as correct_cli
     from . import details as details_cli
+    from . import knowledge as knowledge_cli
     from . import levels as levels_cli
     from . import craig as craig_cli
     from . import npcs as npcs_cli
@@ -384,6 +388,11 @@ def update(args) -> int:
         elif step == "levels":     # once each: after that they go up on the site, by milestones
             if not run(levels_cli.main, conf + ["read", *dry]):
                 trouble.append("reading the levels")
+
+        elif step == "knowledge":
+            hold = [x for name in held for x in ("--hold", name)]
+            if not run(knowledge_cli.main, conf + ["read", *hold, *dry]):
+                trouble.append("reading the session for the Knowledge page")
 
         elif step == "index":
             if args.dry_run:

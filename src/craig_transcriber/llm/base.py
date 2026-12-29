@@ -15,6 +15,10 @@ class LLMUnavailable(RuntimeError):
     """The provider can't answer right now (no key, quota used up, server down)."""
 
 
+class Busy(LLMUnavailable):
+    """The provider is overloaded or too slow just now (not out of quota): worth asking again in a while."""
+
+
 class SearchRefused(LLMUnavailable):
     """Web search was turned away (a free Gemini plan may have little or none of it) though the model
     may still answer plainly, from what it knows."""
@@ -153,7 +157,7 @@ class ProviderChain(LLMProvider):
 
     def complete(self, system: str, prompt: str, *, schema: dict | None = None,
                  temperature: float = 0.2, images: list[tuple[bytes, str]] | None = None) -> str:
-        errors = []
+        errors, busy = [], False
         extra = {"images": images} if images else {}
         for provider in self.providers:
             try:
@@ -161,8 +165,9 @@ class ProviderChain(LLMProvider):
                 self.last_used = provider.describe()
                 return text
             except LLMUnavailable as exc:
+                busy = busy or isinstance(exc, Busy)
                 errors.append(f"{getattr(provider, 'model', provider.name)}: {exc}")
-        raise LLMUnavailable("; ".join(errors))
+        raise (Busy if busy else LLMUnavailable)("; ".join(errors))
 
     def quick(self, system: str, prompt: str, *, schema: dict | None = None, temperature: float = 0.2) -> str:
         errors = []

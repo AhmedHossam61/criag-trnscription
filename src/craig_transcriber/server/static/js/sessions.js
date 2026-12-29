@@ -81,6 +81,7 @@ function sessionCard(d, top) {
     read.textContent = reader.hidden ? "Read the transcript" : "Hide the transcript";
   } }, "Read the transcript") : null;
   const actions = el("div", { class: "form-actions session-actions" }, ask, read, summaryButton(key),
+    mayKnow() ? el("a", { class: "btn", href: `#knowledge/${encodeURIComponent(key)}`, title: "What the AI found in it, asks, and would record", text: "Knowledge" }) : null,
     !d.indexed ? el("span", { class: "muted small", text: state.canEdit ? "Not in the archive yet: re-index it in the Library." : "The chats can't search it yet." }) : null,
     state.canNumber && d.kind === "recording"
       ? el("button", { class: "btn", type: "button", onclick: () => card.replaceChildren(sessionForm(d, top, () => card.replaceWith(sessionCard(d, top)))) },

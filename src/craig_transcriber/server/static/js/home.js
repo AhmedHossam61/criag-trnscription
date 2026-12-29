@@ -58,6 +58,7 @@ function renderHome() {
   Promise.allSettled([loadParty(), loadComics(), loadRules(), loadSessions(), loadNpcs(), loadLore(), loadLevels(), loadRecaps(), loadNews()]).then(fillHome);
 }
 
+// No plans here: Home is what anyone beside the screen sees, the DM too.
 function fillHome() {
   const rooms = $("#rooms");
   if (state.view.kind !== "home" || !rooms) return;
@@ -66,8 +67,7 @@ function fillHome() {
   state.homeLater = false;
   $("#census").textContent = census();
   bannerFigures();
-  if (planOpen() && !state.plansAsked) { state.plansAsked = true; loadPlans().then(fillHome, () => {}); }
-  rooms.replaceChildren(...[newsRoom(), recapRoom(), partyRoom(), levelsRoom(), youRoom(), plansRoom(), sessionsRoom(), npcRoom(), rulesRoom(), loreRoom(), questionsRoom(),
+  rooms.replaceChildren(...[newsRoom(), recapRoom(), partyRoom(), levelsRoom(), youRoom(), sessionsRoom(), npcRoom(), rulesRoom(), loreRoom(), questionsRoom(),
     comicsRoom(), libraryRoom()].filter(Boolean));
 }
 

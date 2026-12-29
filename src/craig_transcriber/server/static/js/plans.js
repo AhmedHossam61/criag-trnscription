@@ -20,9 +20,11 @@ const categoryLabel = (data, k) => (k ? (data.categories || {})[k] || k : "Unsor
 const inCategory = (p, k) => !k || k === "all" || (k === "none" ? !p.category : p.category === k);
 
 // A plan just saved stays in sight: on its tab, open on the board, and a category chip that would hide it lets go.
-function revealPlan(p) {
+// Saving never opens the Guild tab (the DM may be looking at the screen): only its tab or a link to a guild plan does.
+function revealPlan(p, linked = false) {
   if (!inCategory(p, state.planCategory)) state.planCategory = "all";
-  state.planTab = planTabOf(p);
+  const tab = planTabOf(p);
+  if (tab !== "guild" || linked) state.planTab = tab;
   state.planFocus = p.id;
 }
 
@@ -47,7 +49,7 @@ function seenBy(p, data) {
 // The page in tabs: the guild's plans, yours, those shared with you, and the AI's ideas. What waits
 // for an admin stays above them, the deleted and the answered below. On a computer, the guild's
 // plans and yours can be a board: a column for each status, a plan moved by dragging it.
-const PLAN_TABS = [["guild", "Guild"], ["mine", "Mine"], ["shared", "Shared"], ["ideas", "AI ideas"]];
+const PLAN_TABS = [["mine", "Mine"], ["guild", "Guild"], ["shared", "Shared"], ["ideas", "AI ideas"]];
 const BOARD_COLUMNS = ["idea", "underway", "done"];
 const boardFits = window.matchMedia("(min-width: 900px)");
 boardFits.addEventListener("change", () => { if (state.view && state.view.kind === "plans" && planView() === "board") renderPlans(); });
@@ -63,7 +65,8 @@ function setPlanView(v) {
   try { localStorage.setItem("plans-view", v); } catch { /* kept for this visit only */ }
 }
 
-const planTabOf = (p) => (p.guild ? "guild" : p.mine ? "mine" : "shared");
+// (what saving a plan answers doesn't say it's `mine`: whose it is does)
+const planTabOf = (p) => (p.guild ? "guild" : p.mine || (state.plans && sameName(p.by, state.plans.me)) ? "mine" : "shared");
 
 async function renderPlans(first = false) {
   pageTitle("Plans");
@@ -78,7 +81,9 @@ async function renderPlans(first = false) {
     // what's new since the last visit stays marked while they're here
     state.planNew = new Set(data.plans.filter((p) => p.new).map((p) => p.id));
     if (target && target.guild) state.planFilter = planActive(target) ? "active" : target.status;
-    if (target) { revealPlan(target); state.planFocus = target.id; }
+    // opened on one's own plans every time, wherever they were before: someone else may see the screen
+    state.planTab = "mine";
+    if (target) revealPlan(target, true);
     api("/api/plans/seen", { method: "POST" }).then(refreshStatus).catch(() => {});
   }
   const fresh = state.planNew || new Set();
@@ -90,8 +95,8 @@ async function renderPlans(first = false) {
 
   // which tab: the DM (no player) has only what's shared with them; Shared shows once something is
   const tabs = data.player ? PLAN_TABS.filter(([k]) => k !== "shared" || shared.length) : [];
-  let tab = state.planTab || "guild";
-  if (!tabs.some(([k]) => k === tab)) tab = state.planTab = "guild";
+  let tab = state.planTab || "mine";
+  if (!tabs.some(([k]) => k === tab)) tab = state.planTab = "mine";
   const listed = data.player ? lists[tab] || [] : shared;
   const board = data.player && (tab === "guild" || tab === "mine") && planView() === "board" && boardFits.matches;
 
@@ -181,7 +186,11 @@ async function renderPlans(first = false) {
       el("p", { class: "muted", text: data.player ? "The chats never read plans." : "Plans the players chose to share with you." })),
     takeLoreNote(),
     data.player ? el("div", { class: "plan-new" }, el("div", { class: "form-actions" }, startButton("guild", true), startButton("me")), slot) : null,
-    waiting.length ? section("Changes waiting for you", "", waiting.map(({ c, p }) => changeCard(c, p, data, redraw, true)), "") : null,
+    // what waits is about guild plans: in full on the Guild tab alone, elsewhere only how many
+    !waiting.length ? null : tab === "guild"
+      ? section("Changes waiting for you", "", waiting.map(({ c, p }) => changeCard(c, p, data, redraw, true)), "")
+      : el("p", { class: "note waiting plans-waiting" }, `${plural(waiting.length, "change")} waiting for you. `,
+        el("button", { class: "inline-btn", type: "button", onclick: () => { state.planTab = "guild"; redraw(); } }, "Open the Guild tab")),
     el("div", { class: "plan-tabbed" }, tabBar,
       el("div", { id: "plan-panel", role: tabs.length ? "tabpanel" : null, "aria-labelledby": tabs.length ? `plan-tab-${tab}` : null }, panel)),
     data.deleted.length ? el("details", { class: "sugg-more plans-deleted" },
@@ -191,7 +200,6 @@ async function renderPlans(first = false) {
       el("summary", {}, data.admin ? `Decided changes (${data.answered.length})` : `Your changes, answered (${data.answered.length})`),
       el("div", { class: "rule-list" }, data.answered.map((c) => answeredCard(c, data)))) : null));
   if (tab === "ideas") fillIdeas(panel, data, redraw);
-  if (state.newPlan) { const audience = state.newPlan === "me" ? "me" : "guild"; state.newPlan = false; write(audience); }
   const at = target && document.getElementById(`plan-${target.id}`);
   if (at) { at.classList.add("current"); at.scrollIntoView({ block: "start" }); }
 }
@@ -376,7 +384,7 @@ function planCard(p, data, fresh, redraw) {
     el("div", { class: "plan-votes" }, vote(true, "I'm in", backers.length), vote(false, "I'm against", against.length),
       sides ? el("span", { class: "plan-sides", text: sides }) : null),
     p.waiting.length ? el("div", { class: "plan-waiting" }, p.waiting.map((c) => data.admin
-      ? el("p", { class: "note waiting", text: c.remove ? `${c.by} asks to delete it: that's waiting for you, at the top of the page.`
+      ? el("p", { class: "note waiting", text: c.remove ? `${c.by} asks to delete it: that's waiting for you, above the tabs.`
         : `${c.by}'s change to this is waiting for you, at the top of the page.` })
       : changeCard(c, p, data, redraw, false))) : null,
     el("div", { class: "rule-foot" }, el("span", { class: "rule-meta", text: `${meta.join(", ")}.` }),
@@ -552,7 +560,17 @@ function planForm({ data, plan = null, audience = "guild", idea = null, onCancel
   const people = [...data.people.filter((x) => !x.dm).map((x) => x.name), ...(data.me ? [data.me] : [])];
   const rows = el("ol", { class: "step-rows" });
   const addRow = (st = { text: "", who: "" }) => {
-    const t = el("input", { class: "step-input", dir: "auto", maxlength: 300, value: st.text, placeholder: "A step", "aria-label": "Step" });
+    // a line that grows: Shift+Enter starts a new one in the step, Enter alone sends the form, as in the other fields
+    const t = el("textarea", { class: "step-input", rows: 1, dir: "auto", maxlength: 300, placeholder: "A step", "aria-label": "Step" });
+    t.value = st.text;
+    const grow = () => { t.style.height = "auto"; t.style.height = `${t.scrollHeight + 2}px`; };
+    t.addEventListener("input", grow);
+    t.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" || e.shiftKey || e.isComposing) return;
+      e.preventDefault();
+      if (!send.disabled) form.requestSubmit();
+    });
+    requestAnimationFrame(() => { if (t.isConnected) grow(); });
     const li = el("li", { "data-id": st.id || "" }, t,
       el("input", { class: "step-who-input", dir: "auto", maxlength: 40, value: st.who, list, placeholder: "Who", "aria-label": "Who does it" }),
       el("button", { class: "step-remove", type: "button", title: "Remove this step", "aria-label": "Remove this step", onclick: () => li.remove() }, xIcon()));
@@ -584,12 +602,12 @@ function planForm({ data, plan = null, audience = "guild", idea = null, onCancel
         const r = await api(`/api/plans/ideas/${idea.id}/post`, jsonBody("POST", { kind: audience === "guild" ? "guild" : "me",
           mode: idea.mode || "suggest", title: body.title, text: body.text, steps: body.steps,
           ...(categoryField.hidden ? {} : { category: body.category }) }));
-        state.loreNote = { text: audience === "guild" ? "Posted: every player sees it now, as an idea." : "Saved under Your plans: only you see it." };
+        state.loreNote = { text: audience === "guild" ? "Posted: every player sees it now, as an idea, under Guild." : "Saved under Your plans: only you see it." };
         if (audience === "guild") state.planFilter = "active";
         revealPlan(r.plan);
       } else if (!plan) {
         const r = await api("/api/plans", jsonBody("POST", { ...body, ...share.value() }));
-        state.loreNote = { text: r.plan.guild ? "Posted: every player sees it now." : "Saved under Your plans." };
+        state.loreNote = { text: r.plan.guild ? "Posted: every player sees it now, under Guild." : "Saved under Your plans." };
         if (r.plan.guild) state.planFilter = planActive(r.plan) ? "active" : r.plan.status;
         revealPlan(r.plan);
       } else {
@@ -634,24 +652,6 @@ function planForm({ data, plan = null, audience = "guild", idea = null, onCancel
   }
   requestAnimationFrame(() => title.focus());
   return form;
-}
-
-function plansRoom() {
-  const d = state.plans;
-  if (!d || !planOpen()) return null;
-  const item = (p) => el("li", {}, el("a", { href: `#plans/${p.id}` },
-    el("span", { class: "shelf-title", dir: "auto", text: p.title }),
-    el("span", { class: "shelf-sub", text: [PLAN_STATUS[p.status], planProgress(p)].filter(Boolean).join(" · ") })));
-  if (!d.player) {
-    return d.plans.length ? room("Plans shared with you", el("a", { class: "room-link", href: "#plans" }, "Open"),
-      el("div", { class: "room-body" }, el("ul", { class: "shelf-list" }, d.plans.slice(0, 4).map(item)))) : null;
-  }
-  const guild = d.plans.filter((p) => p.guild), active = guild.filter(planActive);
-  return room("Guild plans", guild.length ? el("a", { class: "room-link", href: "#plans" }, `All ${guild.length}`) : null,
-    el("div", { class: "room-body" },
-      active.length ? el("ul", { class: "shelf-list" }, active.slice(0, 4).map(item))
-        : el("p", { class: "room-empty", text: "Nothing planned yet. Every player sees the guild's plans; the DM never does." }),
-      el("button", { class: "btn", type: "button", onclick: () => { state.newPlan = "guild"; navigate("plans"); } }, "New guild plan")));
 }
 
 /* ------------------------------------------------------------ the AI's ideas */
@@ -701,7 +701,7 @@ async function fillIdeas(box, data, redraw) {
       ...asked.map(([kind]) => ideaKind(kind, kind === "me" ? `You asked, for ${d.ask.me.character || "your character"}` : "You asked, for the guild",
         d, data, again, redraw, "ask")),
       el("h4", { class: "ideas-sub", text: "Or let it suggest, from what's open" }),
-      el("p", { class: "form-hint ideas-what", text: "Gemini reads the last sessions' recaps, the facts the DM settled, the plans you carried out "
+      el("p", { class: "form-hint ideas-what", text: "Gemini reads the last sessions' recaps, the facts the DM settled, the plans underway (their steps in order, and which are ticked), the plans you carried out "
         + "and what came of them, and the titles of dropped ones; for your character, where their story meets the campaign. "
         + "Never a plan underway or an idea, or its comments and votes." }),
       ...IDEA_KINDS.filter(([kind]) => kind === "guild" || d.me.ready !== "no_character")

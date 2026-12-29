@@ -126,6 +126,10 @@ them), and the helpers that need no app in shared.py.
     GET    /api/recaps            every session's "Previously on...", oldest first;  POST /api/recaps/write: the missing ones (LLM)
     PUT    /api/recaps/{session}  {happened, stopped, open};  POST .../voice: the DM's voice reads it;  GET .../audio
     GET    /api/summaries         ?session=&session=&format=md|txt: all that's known of those sessions, in one file;  .../detailed: the recordings read in detail
+    GET    /api/knowledge         each session: whether the AI has read it, what it asks and proposes;  /{s} one of them
+    POST   /api/knowledge/{s}/read   {again}: read the whole session (LLM);  /{s}/sort: sort again with the answers (LLM)
+    POST   /api/knowledge/{s}/questions/{q}  {do, text, choice}: answer, confirm, reject, unknown, skip
+    PUT    /api/knowledge/{s}/proposals/{p}  change it;  POST .../approve, reject or reopen;  POST /{s}/apply: put in what's approved
     GET    /api/news              what's new since your last visit (sessions, NPCs, places, comics, level-ups, changes);  POST .../seen
     GET    /api/rules             the rulebooks, house rules and sessions;  POST adds a rule
     PUT    /api/rules/{id}        edit a rule;  DELETE removes it

@@ -1,0 +1,103 @@
+{
+ "recording": "2026-06-29",
+ "told": "034a475981b81b2b3db505fa329ddcd161e25b2195deef41b99bad5b970e66f4",
+ "piece": 30000,
+ "total": 6,
+ "parts": {
+  "0": [
+   {
+    "kind": "scene",
+    "title": "Vaelor Attempts to Remove the Statues' Swords",
+    "text": "Seeing that the swords of the knight statues raised following their actions in the puzzle room, Vaelor attempts to pull one of the swords free to see if it can be removed. With guidance from Thalion, Vaelor tests the blade with an Athletics check, but the DM rules that the swords remain completely stuck and cannot be dislodged from the statues.",
+    "weight": 1,
+    "at": 272.0,
+    "clock": "00:04:32",
+    "quote": "طبعا عندي سؤال بعدما سيفة رفعت لفوق"
+   },
+   {
+    "kind": "place",
+    "title": "The Second Puzzle Room",
+    "text": "The party moves back into the second puzzle room while leaving Hasaneen waiting behind on the opposite side. The DM describes that this chamber has no books left on its shelves, and the statues of knights along the sides stand in a relaxed stance without any swords in their hands. A faint, dim light can be seen leaking from around the edges of the closed door facing ahead of them.",
+    "weight": 2,
+    "at": 391.0,
+    "clock": "00:06:31",
+    "quote": "بترجعوا القوضة التانية كلكو"
+   },
+   {
+    "kind": "scene",
+    "title": "Thalion Inspects the Closed Door and Finds a Veil",
+    "text": "Thalion attempts to cast Mage Hand through the closed door to manipulate its mechanism from the other side, but the DM indicates an unseen barrier prevents the hand from manifesting beyond the door. Thalion then checks the door directly and finds it unlocked; upon pushing it open, he discovers yet another magical veil blocking the doorway immediately behind it.",
+    "weight": 2,
+    "at": 448.0,
+    "clock": "00:07:28",
+    "quote": "معايا ميج هند انا معايا"
+   },
+   {
+    "kind": "lore",
+    "title": "The Looping Passage Behind the Veil",
+    "text": "Thalion closes his eyes and shifts his senses to his owl familiar, Gaffar, sending him through the barrier veil behind the door. Gaffar passes through with ease, but instead of entering an adjacent corridor or chamber, the passage loops directly back out into the main central chamber that contains the three doors.",
+    "weight": 2,
+    "at": 555.0,
+    "clock": "00:09:15",
+    "quote": "وانت بتعدي الناحية من الفيل او من الحجاز ده"
+   },
+   {
+    "kind": "scene",
+    "title": "Dungeon Tremors and the Sealing of the Chamber",
+    "text": "While the party discusses securing each other with ropes to traverse the chambers, violent tremors shake the room. Realizing the danger, the adventurers hurriedly evacuate through the third door back into the main room. As they cross, the veil behind them vanishes, and the doorway completely seals itself as stone grinds against stone.",
+    "weight": 2,
+    "at": 646.0,
+    "clock": "00:10:46",
+    "quote": "بينما انتوا بتفكروا بدأتوا تحسوا باهتزازات"
+   },
+   {
+    "kind": "place",
+    "title": "The Altar and Murals in the Central Chamber",
+    "text": "In the middle of the main room with the three doors, a stone altar suddenly rises from the floor with an unlit candle sitting upon it. At the same time, the walls on both sides begin to crack open, unveiling scribbles and detailed murals on either side facing the altar.",
+    "weight": 2,
+    "at": 712.0,
+    "clock": "00:11:52",
+    "quote": "وبدأ يظهر قدامكوا في نص القوضة"
+   },
+   {
+    "kind": "lore",
+    "title": "Murals of the Five Shards and Guardians",
+    "text": "Examining the cracked wall murals, Thalion and Riven observe carvings of five figures and five gems, theorizing that they depict the celestial shards and their respective guardians sought by the cult. Kael interprets them as the five core elements: darkness, wind, fire, light, and water. Vaelor attempts to identify any of the figures using his Paladin knowledge, but the DM confirms he cannot recognize any of the five celestial beings.",
+    "weight": 2,
+    "at": 863.0,
+    "clock": "00:14:23",
+    "quote": "دول يا جماعة دول على حسب ما انا اظن دول الشاردز"
+   },
+   {
+    "kind": "item",
+    "title": "The Skeleton Master Key",
+    "text": "Thalion holds a magical master key possessing a flat 5 percent chance to unlock any locked door, which mechanically requires rolling a natural 20 on a d20. Rather than gambling the key on the central door without certainty, Kael and the others resolve to light the altar's candle first to see what mechanism it triggers.",
+    "weight": 1,
+    "at": 1059.0,
+    "clock": "00:17:39",
+    "quote": "اوكي ممكن تيوز الايتم"
+   },
+   {
+    "kind": "scene",
+    "title": "Lighting the Altar Candle",
+    "text": "Thalion approaches the stone altar and uses his tinderbox to ignite the unlit candle. As soon as the flame takes hold, fire rapidly spreads across the entire altar, reducing it to ashes until it completely dissolves into dust. Immediately after, a massive wave of force ripples outward through the chamber directly from the center door, which every member of the party physically feels.",
+    "weight": 3,
+    "at": 1373.0,
+    "clock": "00:22:53",
+    "quote": "بعد ما ولعت الشمعة حازم"
+   },
+   {
+    "kind": "scene",
+    "title": "Opening the Center Door and Gaffar's Scouting",
+    "text": "Following the blast from the dissolved altar, Riven sends a Mage Hand forward to push open the center door, which yields and opens easily. Thalion closes his eyes and commands his owl familiar, Gaffar, to fly inward to scout ahead. Through Gaffar's vision, Thalion sees a flight of stone stairs descending downward into a long hall.",
+    "weight": 3,
+    "at": 1505.0,
+    "clock": "00:25:05",
+    "quote": "هونوز هو لسه هو لسه على هيئته"
+   }
+  ]
+ },
+ "missed": [],
+ "model": "gemini-flash-latest",
+ "written": "2026-12-29 21:27"
+}
