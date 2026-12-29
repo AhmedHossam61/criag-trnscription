@@ -969,6 +969,18 @@ a.seat:hover { color: var(--ink); }
 .recap-list > li + li { border-top: 1px solid var(--rule); padding-top: 22px; }
 .recap-writer { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; margin-top: 12px; }
 
+/* ---- summaries to download ---------------------------------------------------- */
+.summary-panel { padding: 8px 12px; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); }
+.summary-panel > summary { cursor: pointer; font-weight: 600; }
+.summary-panel > * + * { margin-top: 10px; }
+.summary-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: 4px 16px; }
+.summary-list label { display: flex; align-items: center; gap: 8px; padding: 4px 0; cursor: pointer; }
+.summary-list input { flex: none; margin: 0; accent-color: var(--accent); }
+.summary-files { display: inline-flex; flex-wrap: wrap; gap: 8px; }
+a.link-btn { text-decoration: none; }
+a.btn.btn-primary { color: var(--accent-ink); }
+.btn[aria-disabled="true"] { opacity: .55; cursor: default; }
+
 /* ---- levels ------------------------------------------------------------------ */
 .levels-room { display: flex; flex-direction: column; gap: 10px; }
 .party-level { display: flex; align-items: baseline; gap: 10px; margin: 0; color: var(--ink-2); }

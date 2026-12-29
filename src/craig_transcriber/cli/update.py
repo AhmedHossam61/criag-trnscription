@@ -20,6 +20,8 @@ The steps, in order, each doing only what's new:
     links       the links between the party, NPCs, places and items       (scribe links find)
     recaps      a "Previously on..." for each session without one, or
                 whose lines changed since (not one corrected by hand)    (scribe recaps write)
+    details     the deals, items, places, NPCs, clues and loot of each session
+                in full, for the summaries to download               (scribe details read)
     stories     the characters' stories not read yet, or changed          (scribe stories read)
     levels      the class and level of a character without one yet       (scribe levels read)
     index       new or changed files and all of the above, for the chats  (scribe rag ingest)
@@ -46,10 +48,10 @@ from pathlib import Path
 
 from ..rag.config import DEFAULT_CONFIG, load_config
 
-STEPS = ("transcribe", "correct", "rules", "npcs", "places", "items", "links", "recaps", "stories", "levels", "index")
+STEPS = ("transcribe", "correct", "rules", "npcs", "places", "items", "links", "recaps", "details", "stories", "levels", "index")
 TITLES = {"transcribe": "Transcribe new recordings", "correct": "Correct them with Gemini",
           "rules": "Find the rules in the sessions", "npcs": "Find the NPCs", "places": "Find the places", "items": "Find the items",
-          "links": "Find the links between them", "recaps": "Write the recaps",
+          "links": "Find the links between them", "recaps": "Write the recaps", "details": "Read the sessions in detail",
           "stories": "Read the characters' stories", "levels": "Read the classes and levels", "index": "Index it all for the chats"}
 CRAIG_ZIP = re.compile(r"craig-([A-Za-z0-9]+)-.*\.zip$", re.IGNORECASE)
 
@@ -167,7 +169,8 @@ def still_to_do(config, steps: list[str], craig: list[tuple[Path, Path]]) -> lis
                               ("npcs", "NPCs", lambda: calls(plan_npc_search(lore))),
                               ("places", "places", lambda: calls(plan_place_search(lore))),
                               ("items", "items", lambda: calls(plan_item_search(lore))),
-                              ("links", "links", lambda: calls(plan_link_search(lore)))):
+                              ("links", "links", lambda: calls(plan_link_search(lore))),
+                              ("details", "details", lambda: calls(p for s in party.sessions() if (p := lore.details.plan(s))))):
         if step in steps and (n := count()):
             left.append(f"finding the {what} ({n} call{'s' if n > 1 else ''})")
     return left
@@ -198,6 +201,7 @@ def correct_args(outdir: Path, audio: Path) -> list[str]:
 
 def update(args) -> int:
     from . import correct as correct_cli
+    from . import details as details_cli
     from . import levels as levels_cli
     from . import craig as craig_cli
     from . import npcs as npcs_cli
@@ -361,6 +365,17 @@ def update(args) -> int:
                     continue
             if not run(recaps_cli.main, conf + ["write", *only, *dry]):
                 trouble.append("writing the recaps")
+
+        elif step == "details":
+            only = []
+            if held:
+                from ..rag.party import Party
+                only = [x for s in Party(config).sessions() if s["id"] not in held for x in ("--session", s["id"])]
+                if not only:
+                    print("Every session is still being transcribed or corrected: nothing to read yet.")
+                    continue
+            if not run(details_cli.main, conf + ["read", *only, *dry]):
+                trouble.append("reading the sessions in detail")
 
         elif step == "stories":
             if not run(stories_cli.main, conf + ["read", *dry]):

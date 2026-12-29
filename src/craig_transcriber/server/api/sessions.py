@@ -613,7 +613,7 @@ def install(app: FastAPI, site: Site) -> None:
     reset_job: dict = {"running": False, "title": "", "step": "", "done": [], "error": None}
     reset_turn = threading.Lock()        # one reset or delete at a time, from the check to what's taken off
     READ_AGAIN = (("npcs", "the NPCs"), ("places", "the places"), ("items", "the items"), ("links", "the links"),
-                  ("days", "the days"), ("rules", "the rulings"), ("recap", "the recap"))
+                  ("days", "the days"), ("rules", "the rulings"), ("recap", "the recap"), ("details", "the details"))
 
     def _not_while_reading(doing: str) -> None:
         """A reading going on could write into the session while what was found in it is taken off: 409 until it ends."""
@@ -668,6 +668,17 @@ def install(app: FastAPI, site: Site) -> None:
                     _write_recaps(todo)
                     if recap_job["errors"]:          # the writer keeps going past a failure: it isn't done
                         raise RuntimeError(f"{label}: {recap_job['errors'][0]}")
+                elif what == "details":
+                    plans = [p for st in engine.party.sessions() if st["id"] in ids and (p := lore.details.plan(st))]
+                    if not plans:
+                        continue
+                    roster = "\n".join(x for x in (engine.party.describe(lore.titles()),
+                                                   lore.levels.describe(engine.party.characters)) if x)
+                    for p in plans:
+                        if missed := lore.details.read(engine.story_llm, p, party=party, roster=roster,
+                                                       glossary=engine.glossary.current.text):
+                            unread.append(f"{label}: part {', '.join(map(str, missed))} of {p['session']['title']} "
+                                          "couldn't be read; scribe details read tries it again.")
                 else:
                     status = {"npcs": lore.extraction, "places": lore.place_extraction, "items": lore.item_extraction,
                               "links": lore.link_extraction, "days": lore.day_extraction}[what]
@@ -690,7 +701,7 @@ def install(app: FastAPI, site: Site) -> None:
     @app.post("/api/sessions/reset")
     def reset_session(request: Request, req: SessionDelete):
         """A session read again from the start: what was found in it taken off (kept, as a delete keeps it),
-        then its NPCs, places, items, links, days, rulings and recap found anew in the background."""
+        then its NPCs, places, items, links, days, rulings, recap and details found anew in the background."""
         by = require(request, "reset_sessions", "reset sessions")
         with reset_turn:                     # two presses at once: the second finds the first running
             _not_while_reading("resetting")
@@ -723,7 +734,7 @@ def install(app: FastAPI, site: Site) -> None:
         out: dict[str, list[str]] = {}
         full = {s["id"]: s for s in lore.reading_sessions()}
         for what, label in READ_AGAIN:
-            if what in ("rules", "recap"):
+            if what in ("rules", "recap", "details"):
                 continue
             for s in lore.sessions_read(what):
                 if not s["done"] or not s["sha"] or s["id"] not in full or (s["path"] and not s["path"].is_file()):
@@ -735,6 +746,9 @@ def install(app: FastAPI, site: Site) -> None:
                 if s["batches_done"] and s["transcript_sha256"] and s["path"].is_file() \
                         and s["transcript_sha256"] != _hash(s["path"]):
                     out.setdefault(s["id"], []).append("the rulings")
+        for st in engine.party.sessions():
+            if lore.details.stale(st):
+                out.setdefault(st["id"], []).append("the details")
         for st in story_sessions(engine.party.sessions()):
             r = recaps.get(st["key"])
             if r and retold(r, st):
@@ -798,6 +812,8 @@ def install(app: FastAPI, site: Site) -> None:
                                       ("links", plan_link_search), ("days", plan_day_search))}
         each["rules"] = calls(plan_extraction(site.rules, ids, True)) if ids and site.rules.dir else 0
         each["recap"] = 1 if ids else 0                  # one recap for the session, its parts together
+        each["details"] = sum(len(p["todo"]) for st in engine.party.sessions() if st["id"] in ids
+                              if (p := lore.details.plan(st, redo=True)))
         return {"title": title, "calls": sum(each.values()), "each": each}
 
     def _take_off(req: SessionDelete, by: str) -> dict:
@@ -820,6 +836,7 @@ def install(app: FastAPI, site: Site) -> None:
             lore.days.forget_session(k)
         gone = {what: n - len(getattr(lore, what)()) for what, n in pages.items()}
         found = [*(p for k in keys for p in (recaps.dir / f"{k}.json", recaps.dir / f"{k}.mp3", settled.dir / f"{k}.json",
+                                            lore.details.dir / f"{k}.json",
                                             *(lore.dir / folder / f"{k}.json" for folder in FOUND.values()))),
                  *((site.rules.dir / "sessions" / f"{i}.json") for i in ids if site.rules.dir)]
         found += [redo_path(p) for p in found if p.suffix == ".json"]       # and a reading of it again, under way
@@ -836,4 +853,4 @@ def install(app: FastAPI, site: Site) -> None:
                                                        ensure_ascii=False, indent=1), encoding="utf-8")
         return {"deleted": title, "kept": rel(aside), "moved": moved, "pages_gone": gone, "keys": keys, "ids": ids}
 
-    site.keep(_talked_about=_talked_about, compare_note=compare_note, settled=settled)
+    site.keep(_talked_about=_talked_about, compare_note=compare_note, settled=settled, _speaker_names=_speaker_names)

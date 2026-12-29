@@ -16,6 +16,7 @@
     scribe stories   reading each character's story for their timeline and the people in it
     scribe levels    the party's classes and levels, read once from the sheets
     scribe recaps    a "Previously on..." for each session, for the site's Home
+    scribe details   each session in detail (deals, items, places, NPCs, clues), for the summaries to download
     scribe serve     start the chat UI at http://127.0.0.1:8000
     scribe users     who can sign in to the site (needed before sharing it)
 
@@ -42,6 +43,7 @@ COMMANDS = {
     "stories": "craig_transcriber.cli.stories",
     "levels": "craig_transcriber.cli.levels",
     "recaps": "craig_transcriber.cli.recaps",
+    "details": "craig_transcriber.cli.details",
     "serve": "craig_transcriber.cli.serve",
     "users": "craig_transcriber.cli.users",
 }

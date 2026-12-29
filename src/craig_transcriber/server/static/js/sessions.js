@@ -17,9 +17,10 @@ async function renderSessions() {
   loadDays.reset();
   loadReset.reset();
   loadStale.reset();
+  loadDetailed.reset();
   loadFixesWaiting.reset();
   let all;
-  try { [all] = await Promise.all([loadSessions(), loadParty().catch(() => null), loadNpcs().catch(() => null), loadLevels().catch(() => null), loadRecaps().catch(() => null), loadSettled().catch(() => null), loadDays().catch(() => null), loadReset().catch(() => null), loadStale().catch(() => null), loadFixesWaiting().catch(() => null)]); }
+  try { [all] = await Promise.all([loadSessions(), loadParty().catch(() => null), loadNpcs().catch(() => null), loadLevels().catch(() => null), loadRecaps().catch(() => null), loadDetailed().catch(() => null), loadSettled().catch(() => null), loadDays().catch(() => null), loadReset().catch(() => null), loadStale().catch(() => null), loadFixesWaiting().catch(() => null)]); }
   catch (e) { box.replaceChildren(el("div", { class: "profile-inner" }, el("div", { class: "error-box", role: "alert", text: e.message }))); return; }
   if (state.view.kind !== "sessions") return;
   renderPartyList();
@@ -37,6 +38,7 @@ async function renderSessions() {
         : "The campaign so far, newest first." })),
     el("p", { class: "library-note" + (was && was.classList.contains("error") ? " error" : ""), id: "library-note", role: "status", text: was ? was.textContent : "" }),
     settleWaiting(),
+    summaryPanel(entries),
     resetBar(),
     daysBar(),
     entries.length ? el("ol", { class: "chronicle" }, newestFirst(entries).map((d) => el("li", {}, sessionCard(d, top))))
@@ -78,7 +80,7 @@ function sessionCard(d, top) {
     read.setAttribute("aria-expanded", String(!reader.hidden));
     read.textContent = reader.hidden ? "Read the transcript" : "Hide the transcript";
   } }, "Read the transcript") : null;
-  const actions = el("div", { class: "form-actions session-actions" }, ask, read,
+  const actions = el("div", { class: "form-actions session-actions" }, ask, read, summaryButton(key),
     !d.indexed ? el("span", { class: "muted small", text: state.canEdit ? "Not in the archive yet: re-index it in the Library." : "The chats can't search it yet." }) : null,
     state.canNumber && d.kind === "recording"
       ? el("button", { class: "btn", type: "button", onclick: () => card.replaceChildren(sessionForm(d, top, () => card.replaceWith(sessionCard(d, top)))) },

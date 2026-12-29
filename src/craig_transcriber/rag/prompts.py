@@ -754,6 +754,65 @@ def recap_notes_prompt(n: int, total: int, piece: str) -> str:
             f"Leave out the table talk.\n\n{piece}")
 
 
+DETAILS_SYSTEM = """You keep the full record of a Dungeons & Dragons campaign, so that someone who wasn't there \
+can know everything that matters. You get part of a session's transcript: the players speak Egyptian Arabic mixed \
+with English, and each line is "[time] #number Speaker: text". List every important detail in it, in the order it \
+comes. Be complete and exact rather than short: a name, number, price, condition or description left out is lost.
+
+Each detail has a kind:
+- scene: something that happened: where, who was there, what each did and said that mattered, how it came out. One \
+for each scene, 3 to 8 sentences.
+- fight: who fought whom, what the enemy could do, the turning points, who fell, how it ended.
+- deal: any deal, trade, contract, bargain, job or bet, agreed or only offered. Say who it's with, what each side \
+gives and gets, the exact price or reward, every condition, deadline and penalty, and whether it was agreed, \
+refused or left open.
+- promise: a promise, oath, debt, threat, plan or decision someone will have to act on: who, to whom, what, by when.
+- item: an item found, given, bought, sold, used or described. Give the DM's whole description: looks, material, \
+markings, what it does, its bonuses, charges, damage, limits, curse, attunement, price, where it came from, who has it now.
+- place: a place entered or described. Give the DM's whole description: looks, layout, sounds and smells, who is \
+there, dangers, what is hidden or special, how to get in or out.
+- npc: an NPC who matters in this part: who they are, looks and manner, what they want, what they know and told the \
+party, what they can do, how they stand with the party. Not a passer-by.
+- lore: something learned: a secret, clue, prophecy, vision, piece of history, or how something in the world works. \
+Give riddles, letters and prophecies in full.
+- reward: gold, loot, experience, levels or favours won, paid or lost, with the exact amounts and who got them.
+
+For each:
+- line: the number of the line where it starts. quote: a few words of that line, copied exactly.
+- title: a short name for it (the item's, place's or NPC's own name when it's one of those).
+- text: the detail itself, in English, in full sentences. When the DM described something at length, keep all of it: \
+up to 250 words is fine.
+- weight: 3 when the story turns on it or the DM took time over it, 2 when it may matter later, 1 for the rest.
+
+Use the characters' names, never the players' real names, and the glossary's spelling for every name. Leave out \
+table talk: rules questions, jokes about the game, breaks. Write only what the transcript shows: when a word or an \
+amount isn't clear, say it isn't clear instead of guessing. One thing can give two details, a scene and the deal made in it."""
+
+DETAILS_SCHEMA = {
+    "type": "OBJECT",
+    "properties": {
+        "details": {"type": "ARRAY", "items": {
+            "type": "OBJECT",
+            "properties": {
+                "kind": {"type": "STRING", "enum": ["scene", "fight", "deal", "promise", "item", "place", "npc", "lore", "reward"]},
+                "line": {"type": "INTEGER"}, "quote": {"type": "STRING"}, "title": {"type": "STRING"},
+                "text": {"type": "STRING"}, "weight": {"type": "INTEGER"}},
+            "required": ["kind", "line", "quote", "title", "text", "weight"],
+        }},
+    },
+    "required": ["details"],
+}
+
+
+def details_prompt(title: str, n: int, total: int, known: list[str], lines: str) -> str:
+    """known: what the part before this one gave ("deal: the bounty contracts")."""
+    head = f"The session: {title}. This is part {n} of {total} of its transcript.\n\n"
+    if known:
+        head += ("Written down already from the part before it (list one again only for what this part adds, under "
+                 "the same title):\n" + "\n".join(f"- {k}" for k in known) + "\n\n")
+    return f"{head}The transcript:\n{lines}"
+
+
 def levels_prompt(character: str, sheet: str) -> str:
     return f"The character: {character}\n\nTheir sheet:\n{sheet}"
 

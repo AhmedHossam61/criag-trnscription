@@ -125,6 +125,7 @@ them), and the helpers that need no app in shared.py.
     DELETE /api/settled/{s}/facts/{f}  take a settled fact back
     GET    /api/recaps            every session's "Previously on...", oldest first;  POST /api/recaps/write: the missing ones (LLM)
     PUT    /api/recaps/{session}  {happened, stopped, open};  POST .../voice: the DM's voice reads it;  GET .../audio
+    GET    /api/summaries         ?session=&session=&format=md|txt: all that's known of those sessions, in one file;  .../detailed: the recordings read in detail
     GET    /api/news              what's new since your last visit (sessions, NPCs, places, comics, level-ups, changes);  POST .../seen
     GET    /api/rules             the rulebooks, house rules and sessions;  POST adds a rule
     PUT    /api/rules/{id}        edit a rule;  DELETE removes it

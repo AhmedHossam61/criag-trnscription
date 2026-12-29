@@ -1,0 +1,20 @@
+{
+ "happened": "In Silver Hills, VAKT struck a deal with Zerx, Kai's lieutenant, agreeing to slay a chimera in exchange for access to Silver Chuck's workshop. After teleporting to the beast's lair, the party felled the creature, harvested its remains, and returned to the Silver Drop cabaret. There, they were ambushed by the Hollow One, who was soon revealed to be their possessed ally, Lord Riven Blackthorne. During the fierce battle, Ronald Raddish was tragically killed before Arnok ripped away the mask, breaking the Dealer's hold. Riven warned that the Dealer commanded many masked thralls for the Cult of Valthoraak, and Zerx accepted the chimera heads as payment for the destroyed tavern.",
+ "stopped": "VAKT remained inside the Silver Drop cabaret alongside the awakened Riven, waiting for Lars to arrange their lodging for the night so they could rest.",
+ "open": [
+  "Finding a way to resurrect the fallen Ronald Raddish the Third.",
+  "Uncovering the power behind Riven's awakened Primordial Vestige ring.",
+  "Confronting the Dealer, his masked thralls, and the cult's shapeshifter.",
+  "Visiting Silver Chuck's laboratory in the morning."
+ ],
+ "session": "XWKU8oiPrIhf",
+ "parts": [
+  "XWKU8oiPrIhf",
+  "qSd5HTq76TiO"
+ ],
+ "title": "Session 21",
+ "model": "gemini-3.8-flash",
+ "written": "2026-12-29 11:32",
+ "calls": 4,
+ "told": "2700a7a3b090fd97d89d2bc495b02644ad19547b31976506823b4d0d4b4937bb"
+}

@@ -40,6 +40,7 @@ function recapCard(r, { home = false } = {}) {
     el("div", { class: "form-actions recap-actions" },
       sound.get().recaps ? recapPlay(r) : null,
       R && R.can_edit ? el("button", { class: "link-btn", type: "button", onclick: () => card.replaceChildren(recapEditor(r, draw)) }, "Edit") : null,
+      summaryButton(r.session, "link-btn"),
       r.edited_by ? el("span", { class: "muted small", text: `Corrected by ${r.edited_by}` }) : null)].filter(Boolean));
   draw();
   return card;
@@ -140,7 +141,7 @@ async function renderRecaps(id) {
   pageTitle("The story so far");
   const box = $("#profile");
   let R;
-  try { loadRecaps.reset(); R = await loadRecaps(); }
+  try { loadRecaps.reset(); [R] = await Promise.all([loadRecaps(), loadSessions().catch(() => null), loadDetailed().catch(() => null)]); }
   catch (e) { box.replaceChildren(el("div", { class: "profile-inner" }, el("div", { class: "error-box", role: "alert", text: e.message }))); return; }
   if (state.view.kind !== "recaps") return;
   box.replaceChildren(el("div", { class: "profile-inner recaps-page" },
@@ -148,6 +149,7 @@ async function renderRecaps(id) {
       el("div", { class: "eyebrow", text: "Chronicle" }),
       el("h2", { text: "The story so far" }),
       el("p", { class: "muted", text: "Each session's Previously on…, oldest first, written by the AI from the transcript." })),
+    summaryPanel(chronicle()),
     R.recaps.length ? el("ol", { class: "recap-list" }, R.recaps.map((r) => el("li", {}, recapCard(r))))
       : el("p", { class: "muted note", text: "No recaps yet." }),
     R.can_edit ? recapWriter(R) : null));

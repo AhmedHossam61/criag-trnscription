@@ -56,6 +56,7 @@ from .days import Days
 from .levels import Levels
 from .links import Links
 from .maps import Maps
+from .details import Details
 from .recaps import Recaps, story_sessions
 from .routes import Routes
 from .party import add_spellings, slug
@@ -315,6 +316,7 @@ class Lore:
         self.day_extraction: dict = {"running": False}
         self.levels = Levels(self.dir / "levels.json")
         self.recaps = Recaps(self.dir / "recaps")
+        self.details = Details(self.dir / "details")    # each recording in detail, for the summaries (details.py)
 
     # -- files ----------------------------------------------------------------
 

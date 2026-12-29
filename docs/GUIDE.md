@@ -618,6 +618,16 @@ scribe recaps list                # read them all in the terminal
 ```
 Each is written from the whole session (a long one in pieces first), with the recap before it, by the models under `[stories]`. Two recordings of one session make one recap. **Play** has the DM's voice read it. The first press makes the reading on this PC (a minute or so; it needs the DM's voice made on their Voices page, and never spends an ElevenLabs key). After that it's kept, so it plays at once for everyone. It plays only when someone presses play. Those with **Edit the recaps** (the DM, until you change it on Privileges) get **Edit** under it; saved, the next play reads the new text. **The story so far** (on Home, or **Read it all** on a session's card) lists every session's recap, oldest first. A switch under **Sound** hides the play button for you. They're in `data\lore\recaps\`, the text and the reading.
 
+**Download the summaries.** **Download summary**, on a session's card and under each recap, gives that session's whole summary as a file, `.md` or `.txt`: to keep, or to give to ChatGPT or another AI. For several sessions in one file, open **Download summaries** at the top of the Sessions page (or The story so far), tick them (or **All**), choose `.md` or `.txt`, and download. The sessions go in oldest first. Each has its recap, the settled facts, the session in detail (below), what happened moment by moment, its NPCs, places, items and connections, the days, level-ups and rulings, and its notes in full; not the transcript. It's put together from what the site has already, so downloading costs no AI calls. A session without a recap yet is marked **no recap yet** in the list: write it first for a fuller file. Everyone who can open the site can download them.
+
+**The details in them** come from a reading of their own: every scene and fight, the deals with their price, conditions and deadlines, the promises and debts, what the party learned, the items, places and important NPCs as fully as the DM described them, and what was won or paid. A recap is kept short to be read aloud, so it leaves most of this out. `scribe update` reads each new session, or:
+```powershell
+scribe details read --dry-run     # which recordings, how many calls: no LLM call
+scribe details read               # every recording not read yet, or corrected since
+scribe details list               # how much was read from each
+```
+Each piece is saved as it comes, so when the day's quota runs out, run it again and it carries on. A session marked **no details yet** has a shorter summary until then. A session's **Reset** reads them again too. A settled fact still outweighs them: the AI can mishear.
+
 ### D.10 Older or lower-quality transcripts
 - **Only the `transcript.txt` from an earlier run** (lines like `[00:00:06.299] Dungeon Master:`): import it, from wherever it is:
   ```powershell

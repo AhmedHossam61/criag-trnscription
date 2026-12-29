@@ -43,7 +43,7 @@ COPY = ("config", "assets", "data/lore", "data/Maps", "data/plans", "data/rules"
 WIDTHS = {"computer": (1280, 800), "phone": (390, 844)}
 # the pages, as the address bar holds them (js/main.js applyView); "{x}" is the first one there is
 PAGES = ["", "chat", "companions", "comics", "comics/{comic}", "comics/{comic}/write/1", "rules", "rules/sessions", "rules/book/{book}",
-         "npcs", "npcs/{npc}", "places", "items", "maps", "maps/{map}", "connections", "lore", "sessions", "library", "glossary", "plans",
+         "npcs", "npcs/{npc}", "places", "items", "maps", "maps/{map}", "connections", "lore", "sessions", "recaps", "library", "glossary", "plans",
          "tasks", "suggestions", "people", "privileges", "{character}", "{newest}", "art/{character}", "art/dm",
          "voice", "voice/{character}", "voice/dm"]
 SETTLE_S, MOST_S = 0.7, 15.0
@@ -302,6 +302,21 @@ FLOWS = [
       location.hash = "npcs";
       await wait(500);
       return document.querySelector("#leave-bar") ? "asked about leaving after it was saved" : "";"""),
+    ("downloading two sessions in one file", "computer", "sessions", TYPE + """
+      const panel = document.querySelector(".summary-panel");
+      if (!panel) return "skipped: no sessions";
+      panel.open = true;
+      const go = panel.querySelector(".btn-primary"), boxes = [...panel.querySelectorAll("input[type=checkbox]")].slice(0, 2);
+      if (go.hasAttribute("href")) return "there's a download with nothing ticked";
+      boxes.forEach((b) => b.click());
+      panel.querySelector("input[value=txt]").click();
+      await wait(100);
+      await renderSessions();                                      // what a change on the page does
+      const now = document.querySelector(".summary-panel"), link = now.querySelector(".btn-primary");
+      if (!now.open || now.querySelectorAll("input[type=checkbox]:checked").length !== boxes.length) return "the ticks went when the page redrew";
+      const r = await fetch(link.href), text = await r.text();
+      if (!r.ok || !r.headers.get("content-disposition").includes(".txt")) return `the file didn't come: ${r.status}`;
+      return text.includes("SUMMARY OF") ? "" : "the file isn't the summaries";"""),
     ("Back with a menu sheet open", "phone", "npcs", """
       const wait = (ms) => new Promise((r) => setTimeout(r, ms));
       const menu = document.querySelector("#masthead details.nav-group");
