@@ -426,8 +426,14 @@ FLOWS = [
       const link = document.querySelector(".know-row .btn[href]");
       if (!link) return "skipped: no sessions";
       if (!document.querySelector("#chronicle-list a[href='#knowledge']")) return "it isn't in the menu";
-      link.click();
+      const box = document.querySelector(".knowledge input[type=search]"), found = () => document.querySelector(".know-results").textContent;
+      type(box, "check-question");
       await wait(900);
+      if (!found().includes("CHECK-QUESTION") || document.querySelector(".know-rest").offsetParent) return "the search didn't find the question";
+      [...document.querySelectorAll(".know-results a")].find((a) => a.textContent.includes("CHECK-QUESTION")).click();
+      await wait(900);
+      const at = document.querySelector(".know-question .know-ask") && [...document.querySelectorAll(".know-question")].find((c) => c.textContent.includes("CHECK-QUESTION"));
+      if (!at || at.getBoundingClientRect().top > innerHeight || at.getBoundingClientRect().bottom < 0) return "the result didn't lead to its question";
       const card = (text, cls) => [...document.querySelectorAll(cls)].find((c) => c.textContent.includes(text));
       const press = async (c, text) => { [...c.querySelectorAll("button")].find((b) => b.textContent.startsWith(text)).click(); await wait(700); };
       const ask = card("CHECK-QUESTION", ".know-question"), zed = () => card("Checkmate Zed", ".know-proposal"), yara = () => card("Yara Check", ".know-proposal");

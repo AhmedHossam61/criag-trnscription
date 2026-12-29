@@ -14,7 +14,7 @@ from fastapi import FastAPI, HTTPException, Request
 
 from ...llm.base import Busy, LLMUnavailable
 from ...rag import knowledge as kn
-from ...rag.lore import FIELDS, clean_fields
+from ...rag.lore import FIELDS, _norm, clean_fields
 from ...rag.plan_ideas import CATEGORIES
 from ..plans import STATUSES
 from ..shared import KnowledgeAnswer, KnowledgeEdit, sentence
@@ -159,6 +159,54 @@ def install(app: FastAPI, site: Site) -> None:
         may = sees(request)
         return {"sessions": [summary(s, job_of(s["key"]), store.get(s["key"]), may) for s in reversed(kn.sessions_to_read(lore))],
                 "unresolved": unresolved(may)}
+
+    def matcher(q: str):
+        """Whether a text has every word of the search, or the name searched for under another of its spellings
+        (the glossary's, and the pages')."""
+        wanted = _norm(q)
+        words, phrases = wanted.split(), {wanted}
+        for names in [{_norm(n) for n in g} for g in engine.glossary.current.spellings] + [r["names"] for r in kn.records_of(lore)]:
+            if wanted in names:
+                phrases |= {n for n in names if len(n) >= 3}
+
+        def match(*texts: str) -> bool:
+            hay = f" {_norm(' '.join(t for t in texts if t))} "
+            return all(w in hay for w in words) or any(f" {p} " in hay for p in phrases)
+        return match
+
+    @app.get("/api/knowledge/search")
+    def knowledge_search(request: Request, q: str = ""):
+        """Findings, questions with their answers, and changes, in every session read: the newest first. No AI."""
+        allowed(request)
+        if len(_norm(q)) < 2:
+            return {"total": 0, "sessions": []}
+        may, player, match = sees(request), site.viewer(request).player, matcher(q)
+        out, total = [], 0
+        for s in reversed(kn.sessions_to_read(lore)):
+            if not (d := store.get(s["key"])):
+                continue
+            hits = []
+            for x in d.get("questions", []):
+                a = x.get("answer") or {}
+                if may(x) and match(x["ask"], x["why"], x["reading"], (x.get("record") or {}).get("name", ""), a.get("text", ""), *x["options"]):
+                    hits.append({"type": "question", "id": x["id"], "title": x["ask"], "text": a.get("text", ""), "status": x["status"]})
+            for p in d.get("proposals", []):
+                fields = (p.get("fields") or {}) | (p.get("edited") or {})
+                own = fields.get("fields") if p["side"] == "lore" else None
+                text = (" ".join(v for v in own.values() if isinstance(v, str)) if own else fields.get("text") if p["side"] == "lore" and fields.get("text")
+                        else " ".join(c["text"] for c in p["changes"]) if p["side"] == "lore"
+                        else " ".join([(p["step"] or {}).get("text", ""), fields.get("text", ""), *(x["text"] for x in fields.get("steps", []))]))
+                if may(p) and match(p["name"], text):
+                    hits.append({"type": "change", "id": p["id"], "title": p["name"], "text": text.strip(), "status": p["status"], "certainty": p["certainty"]})
+            for f in store.findings(d):
+                if (player or f["kind"] not in kn.PLAN_KINDS) and match(f["subject"], f["text"], *f["names"]):
+                    hits.append({"type": "finding", "id": f["id"], "title": f["subject"], "text": f["text"]} | {
+                        k: f[k] for k in ("kind", "certainty", "said_by", "known_by", "recording", "at", "clock", "note", "unsure") if k in f})
+            total += len(hits)
+            room = 200 - sum(len(x["hits"]) for x in out)
+            if hits and room > 0:
+                out.append({"session": s["key"], "title": s["title"], "hits": hits[:room]})
+        return {"total": total, "sessions": out}
 
     @app.get("/api/knowledge/{key}")
     def knowledge_one(request: Request, key: str):

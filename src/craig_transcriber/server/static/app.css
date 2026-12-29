@@ -2896,6 +2896,9 @@ button.talk-none { padding: 0; text-align: left; text-decoration: underline dott
 .knowledge h4 { margin: 0; }
 .know-sessions { list-style: none; padding: 0; margin: 0; }
 .know-row p, .know-question p, .know-proposal p, .know-apply p, .know-again p { margin: 0; }
+.know-rest, .know-results { display: flex; flex-direction: column; gap: 16px; }
+.know-rest[hidden], .know-results:empty { display: none; }
+.know-results li p { margin: 2px 0 0; }
 .know-ask { font: 600 var(--step-1)/1.35 var(--font-read); overflow-wrap: anywhere; }
 .know-job { margin: 0; color: var(--ember); }
 .know-fold > summary { cursor: pointer; color: var(--ink-2); }

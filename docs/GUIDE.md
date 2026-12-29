@@ -639,6 +639,8 @@ When Google is busy ("503 UNAVAILABLE", "504 DEADLINE_EXCEEDED"), it waits and a
 
 Rumors, beliefs and theories say so in the text, and so does what only some characters know. Text that's already on a page is replaced only after you answered that it's wrong. A plan's step is offered as done only when the session shows it was carried out.
 
+**Search** (the box at the top of the Knowledge page) looks through everything found, asked, answered and proposed in every session read, under any spelling the glossary or the pages list, and says whether each is a fact, a rumor, still open or on the site. It uses no AI calls. The chats don't read this page: they know only what was put in.
+
 Who may use it: admins, and the **Manage the campaign's knowledge** privilege (the DM and editors, until you change it). Everything about the guild's plans on this page is shown only to who may see those plans, so never to the DM; nobody's own plans are read. `scribe update` reads the newest session by itself (`--skip knowledge` leaves it out). Or:
 
 ```

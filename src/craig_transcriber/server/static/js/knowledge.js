@@ -5,7 +5,7 @@
 
 const mayKnow = () => Boolean(state.status && (state.status.can || []).includes("knowledge"));
 // what's typed and which folds are open, kept while the page redraws itself
-const know = { drafts: {}, open: new Set(), timer: null, editing: null, section: "" };
+const know = { drafts: {}, open: new Set(), timer: null, editing: null, section: "", query: "", jump: null, seq: 0 };
 
 const KNOW_STATE = { new: "Not read yet", reading: "Partly read", sorting: "Read, not all sorted", ready: "Read", changed: "Its lines changed since it was read" };
 const KNOW_SURE = { fact: "Fact", belief: "Belief", rumor: "Rumor", theory: "Theory", speculation: "Speculation" };
@@ -63,6 +63,12 @@ function drawKnowledge(data) {
   if (v.kind !== "knowledge") return;
   box.replaceChildren(v.id ? knowSession(data) : knowList(data));
   box.scrollTop = top;
+  const to = v.id && know.jump && [...box.querySelectorAll("[data-id]")].find((x) => x.dataset.id === know.jump);
+  know.jump = null;
+  if (to) {
+    for (let d = to.closest("details"); d; d = d.parentElement.closest("details")) d.open = true;
+    to.scrollIntoView({ block: "center" });
+  }
   clearTimeout(know.timer);
   const running = v.id ? data.job && data.job.running : data.sessions.some((s) => s.job && s.job.running);
   if (running) know.timer = setTimeout(async () => {
@@ -74,6 +80,45 @@ function drawKnowledge(data) {
 }
 
 function drawLater(v) { know.timer = setTimeout(() => { if (state.view === v) (document.activeElement && document.activeElement.closest("#profile textarea, #profile input") ? drawLater(v) : renderKnowledge()); }, 3000); }
+
+/* ------------------------------------------------------------ the search */
+
+const KNOW_STATUS = { open: "Not answered", answered: "Answered", confirmed: "Confirmed", rejected: "Rejected", unknown: "Unknown on purpose",
+  skipped: "Still unresolved", settled: "Settled", pending: "Waiting for review", approved: "Approved, not in yet", applied: "On the site" };
+
+function knowHit(s, h) {
+  const go = el("a", { href: `#knowledge/${encodeURIComponent(s.session)}`, dir: "auto", text: h.title, onclick: () => { know.jump = h.id; know.section = ""; } });
+  const about = h.type === "finding" ? [KNOW_KIND[h.kind], KNOW_SURE[h.certainty] + (h.said_by ? ` (${h.said_by})` : ""), h.known_by.length && `known by ${listOf(h.known_by)}`, h.note || h.clock]
+    : [h.type === "question" ? "Question" : "Change", KNOW_STATUS[h.status], h.certainty && h.certainty !== "fact" && KNOW_SURE[h.certainty]];
+  return el("li", {}, h.type === "finding" ? el("b", { dir: "auto", text: h.title }) : go,
+    el("span", { class: "muted small", text: ` ${about.filter(Boolean).join(" · ")} ` }),
+    h.recording && !h.unsure ? el("button", { class: "link-btn", type: "button", onclick: () => showMoment({ session: h.recording, at: h.at, title: h.text.slice(0, 80) }, null) }, "Show the moment") : null,
+    h.unsure ? el("span", { class: "change-tag warn", text: "Not found in the transcript" }) : null,
+    h.text ? el("p", { dir: "auto", text: h.text }) : null);
+}
+
+// The box, and under it what it finds in place of the sessions (`rest`)
+function knowSearch(rest) {
+  const out = el("div", { class: "know-results", "aria-live": "polite" });
+  const input = el("input", { type: "search", class: "rule-search-input", value: know.query, dir: "auto", "aria-label": "Search what the AI found, asked and proposed",
+    placeholder: "Search every session read: a name, a place, a word…" });
+  let timer;
+  const run = async () => {
+    const q = know.query.trim(), seq = ++know.seq;
+    rest.hidden = q.length >= 2;
+    if (q.length < 2) { out.replaceChildren(); return; }
+    let r;
+    try { r = await api(`/api/knowledge/search?q=${encodeURIComponent(q)}`); }
+    catch (e) { if (seq === know.seq) out.replaceChildren(el("p", { class: "note error", text: e.message })); return; }
+    if (seq !== know.seq) return;
+    const shown = r.sessions.reduce((n, s) => n + s.hits.length, 0);
+    out.replaceChildren(el("p", { class: "muted small", text: r.total ? `${plural(r.total, "result")}${shown < r.total ? `, the newest ${shown} shown` : ""}.` : "Nothing in the sessions read so far." }),
+      ...r.sessions.map((s) => el("section", { class: "know-section" }, el("h4", { dir: "auto", text: s.title }), el("ul", { class: "know-lines" }, s.hits.map((h) => knowHit(s, h))))));
+  };
+  input.addEventListener("input", () => { know.query = input.value; clearTimeout(timer); timer = setTimeout(run, 200); });
+  if (know.query) run();
+  return [input, out];
+}
 
 /* ---------------------------------------------------------- the sessions */
 
@@ -89,13 +134,14 @@ function knowList(data) {
         knowRead(s, renderKnowledge)));
   };
   const open = data.unresolved;
-  return el("div", { class: "profile-inner knowledge" },
-    el("header", { class: "page-head" }, el("div", { class: "eyebrow", text: "Chronicle" }), el("h2", { text: "Knowledge" }),
-      el("p", { class: "muted", text: "The AI reads a whole session, asks about what's unclear or doesn't fit, and proposes what the site should record. You answer and decide: nothing goes in without you." })),
-    takeLoreNote(),
+  const rest = el("div", { class: "know-rest" },
     open.length ? knowFold("unresolved", `Still unresolved (${open.length})`, el("ul", { class: "know-lines" }, open.map((q) => el("li", {},
       el("a", { href: `#knowledge/${encodeURIComponent(q.session)}`, dir: "auto", text: q.ask }), el("span", { class: "muted small", text: ` ${q.title}` }))))) : null,
     data.sessions.length ? el("ol", { class: "rule-list know-sessions" }, data.sessions.map(row)) : el("p", { class: "muted note", text: "No sessions yet." }));
+  return el("div", { class: "profile-inner knowledge" },
+    el("header", { class: "page-head" }, el("div", { class: "eyebrow", text: "Chronicle" }), el("h2", { text: "Knowledge" }),
+      el("p", { class: "muted", text: "The AI reads a whole session, asks about what's unclear or doesn't fit, and proposes what the site should record. You answer and decide: nothing goes in without you." })),
+    takeLoreNote(), data.sessions.some((s) => s.state !== "new") ? knowSearch(rest) : null, rest);
 }
 
 /* ----------------------------------------------------------- one session */

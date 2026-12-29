@@ -171,6 +171,15 @@ def test_the_whole_way_from_the_transcript_to_the_site(site):
     ahmed.post(f"{url}/questions/{left['id']}", json={"do": "skip"})
     assert [q["ask"] for q in ahmed.get("/api/knowledge").json()["unresolved"]] == ["Where does Lord Vane live?"]      # kept for later
 
+    def search(q):
+        return ahmed.get("/api/knowledge/search", params={"q": q}).json()
+    hits = search("rigulus")["sessions"][0]["hits"]                      # another spelling of Regulus, from its page
+    assert {"finding", "change", "question"} == {h["type"] for h in hits} and "Regulus serves the cult now." in [h["text"] for h in hits]
+    answered = search("lord VANE sent him")["sessions"][0]["hits"]
+    assert any(h["type"] == "question" and h["status"] == "answered" for h in answered)
+    assert search("dragonfly") == {"total": 0, "sessions": []} == search("a")
+    assert seif.get("/api/knowledge/search?q=vane").status_code == 403
+
     # one changed and approved, one rejected; only the approved one goes in, with its history
     ahmed.post(f"{url}/proposals/{mirelle['id']}/reject")
     ahmed.put(f"{url}/proposals/{regulus['id']}", json={"fields": {"details": "He serves the cult, for Lord Vane."}})
@@ -220,6 +229,8 @@ def test_the_plans_part_is_the_players_and_a_step_isnt_done_by_talking_about_it(
     assert [s["text"] for s in got["steps"]["fields"]["steps"]] == ["Draw the hall"]         # the other is there already
     assert got["note"]["name"] == "GUILD-SECRET hall"                                        # no second plan of the same name
     assert got["new"]["fields"]["status"] == "idea" and got["new"]["section"] == "personal" and not got["new"]["guild"]
+    find = lambda who, q: [(h["type"], h["title"]) for s in who.get("/api/knowledge/search", params={"q": q}).json()["sessions"] for h in s["hits"]]   # noqa: E731
+    assert {t for t, _ in find(ahmed, "ship")} == {"finding", "question", "change"} and find(rica, "ship") == find(rica, "mason") == []
     url = "/api/knowledge/ABC123"
     assert rica.post(f"{url}/proposals/{got['done']['id']}/approve").status_code == 404
     assert rica.post(f"{url}/questions/{d['questions'][0]['id']}", json={"do": "skip"}).status_code == 404

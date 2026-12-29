@@ -127,6 +127,7 @@ them), and the helpers that need no app in shared.py.
     PUT    /api/recaps/{session}  {happened, stopped, open};  POST .../voice: the DM's voice reads it;  GET .../audio
     GET    /api/summaries         ?session=&session=&format=md|txt: all that's known of those sessions, in one file;  .../detailed: the recordings read in detail
     GET    /api/knowledge         each session: whether the AI has read it, what it asks and proposes;  /{s} one of them
+    GET    /api/knowledge/search?q=  findings, questions and changes of every session read
     POST   /api/knowledge/{s}/read   {again}: read the whole session (LLM);  /{s}/sort: sort again with the answers (LLM)
     POST   /api/knowledge/{s}/questions/{q}  {do, text, choice}: answer, confirm, reject, unknown, skip
     PUT    /api/knowledge/{s}/proposals/{p}  change it;  POST .../approve, reject or reopen;  POST /{s}/apply: put in what's approved
