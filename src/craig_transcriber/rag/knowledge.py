@@ -657,12 +657,12 @@ class Knowledge:
             try:
                 if str(n) not in d["read"]:
                     self._read(llm, key, n, todo[n], system, kp.read_prompt(session["title"], n + 1, len(todo), lines, before=before),
-                               waiting, spelled)
+                               waiting, spelled, once=busy > 0)
                 if n not in self.get(key)["missed"]:
                     first = self.get(key)["read"][str(n)]
                     self._read(llm, key, n, todo[n], system, kp.read_prompt(
                         session["title"], n + 1, len(todo), lines, [f"{f['subject']}: {_text(f['text'], 260)}" for f in first]),
-                        waiting, spelled, again=True)
+                        waiting, spelled, again=True, once=busy > 0)
                 busy = 0
             except Busy:
                 busy += 1
@@ -689,11 +689,11 @@ class Knowledge:
             self.change(key, done)
         return self.get(key)
 
-    def _read(self, llm, key, n, piece, system, prompt, waiting, spelled, again=False) -> None:
+    def _read(self, llm, key, n, piece, system, prompt, waiting, spelled, again=False, once=False) -> None:
         found = None
         for _ in range(2):              # an answer that can't be read is asked once more
             try:
-                found = read_list(patient(llm, system(kp.READ_SYSTEM), prompt, kp.READ_SCHEMA, waiting, 0.2), "findings")
+                found = read_list(patient(llm, system(kp.READ_SYSTEM), prompt, kp.READ_SCHEMA, waiting, 0.2, once), "findings")
                 break
             except Garbled:
                 continue

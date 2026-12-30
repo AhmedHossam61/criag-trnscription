@@ -35,6 +35,7 @@ them), and the helpers that need no app in shared.py.
     POST   /api/me/sign-out-elsewhere: every other sign-in of yours ends;  POST /api/users/{name}/sign-out (admins): all of theirs
     GET    /api/tasks             the tasks given to you, and (Give tasks) all of them;  POST gives one {title, text, link, due, to}
     PUT    /api/tasks/{id}        changes it;  DELETE puts it aside;  POST .../email emails who hasn't done it again
+    PUT    /api/tasks/{id}/hold   {hold}: on hold (not counted, no reminders), or off it
     PUT    /api/tasks/{id}/done   {done, reply}: yours, done (with what you found) or not
     POST   /api/here              {tab, page, hidden, idle}: a page of yours is open;  POST /api/here/left {tab}: closed
     GET    /api/here              who has the site open now, and when each of the others was last here (See who's on the site)

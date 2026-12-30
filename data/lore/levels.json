@@ -6,10 +6,15 @@
      "name": "Wizard",
      "subclass": "Bladesinging",
      "level": 5
+    },
+    {
+     "name": "Artificer",
+     "subclass": "",
+     "level": 1
     }
    ],
    "by": "Ahmed",
-   "updated": "2026-12-01",
+   "updated": "2026-12-30",
    "from": "site"
   },
   "vaelor": {

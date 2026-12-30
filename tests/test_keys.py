@@ -133,6 +133,51 @@ def test_the_chat_waits_for_no_key_and_leaves_a_busy_model_for_the_next(tmp_path
     assert patient.complete("s", "p") == "worth the wait" and clock.now > started
 
 
+def test_two_names_for_one_model_share_its_calls_and_a_busy_one_isnt_asked_twice(tmp_path, monkeypatch):
+    Clock(monkeypatch)
+    monkeypatch.setattr(gemini.GeminiProvider, "_config", lambda *a: None)
+
+    class Busy(Exception):
+        code = 503
+    asked, answers = [], []
+
+    def provider(name):
+        class Models:
+            def generate_content(self, **kw):
+                asked.append(kw["model"])
+                answer = answers.pop(0)
+                if isinstance(answer, Exception):
+                    raise answer
+                return type("R", (), {"text": answer, "candidates": [], "model_version": "gemini-3.8-flash-001"})()
+        p = gemini.GeminiProvider.__new__(gemini.GeminiProvider)
+        p.model, p.thinking_budget, p.persist = name, None, False
+        p.pool = keys.KeyPool(["a", "b"], 20, name, make_client=lambda k: type("C", (), {"models": Models()})(),
+                              usage_file=tmp_path / "usage.json")
+        return p
+    latest, named = provider("gemini-flash-latest"), provider("gemini-3.8-flash")
+    chain = ProviderChain([latest, named])
+    answers[:] = [Busy("503"), Busy("503")]                                  # not known to be one yet: each is asked, once
+    with pytest.raises(LLMUnavailable):
+        chain.complete("s", "p")
+    assert asked == ["gemini-flash-latest", "gemini-3.8-flash"]
+    answers[:] = ["yes"]
+    assert chain.complete("s", "p") == "yes" and named.counted_as == latest.counted_as == "gemini-3.8-flash"
+    assert latest.pool.left_today() == named.pool.left_today() == 40 - 3     # what each was asked, together
+    assert chain.describe() == "gemini-flash-latest (37 calls left today) → gemini-3.8-flash (the same calls)"
+    asked.clear()
+    answers[:] = [Busy("503")]
+    with pytest.raises(LLMUnavailable):
+        chain.complete("s", "p")
+    assert asked == ["gemini-flash-latest"]
+    latest.pool.mark_exhausted("key 1", PER_DAY)                             # out under one name: out under both
+    assert named.pool.current()[0] == "key 2"
+
+    # and Google's refusal says it too, when nothing was answered yet
+    other = keys.KeyPool(["a"], 20, "gemini-pro-latest", make_client=lambda k: k, usage_file=tmp_path / "other.json")
+    other.mark_exhausted("key 1", PER_DAY.replace("-FreeTier'", "-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-9-pro'}, 'quotaValue': '20'"))
+    assert other.real() == "gemini-9-pro" and other.google_limit() == 20 and other.left_today() == 0
+
+
 def test_keys_added_to_env_count_at_once_and_a_wrong_one_is_passed_over(tmp_path, monkeypatch, capsys):
     env = tmp_path / ".env"
     monkeypatch.setattr(keys, "ENV_FILE", env)

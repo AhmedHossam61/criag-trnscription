@@ -20,16 +20,18 @@ The steps, in order, each doing only what's new:
     links       the links between the party, NPCs, places and items       (scribe links find)
     recaps      a "Previously on..." for each session without one, or
                 whose lines changed since (not one corrected by hand)    (scribe recaps write)
-    details     the deals, items, places, NPCs, clues and loot of each session
-                in full, for the summaries to download               (scribe details read)
     stories     the characters' stories not read yet, or changed          (scribe stories read)
     levels      the class and level of a character without one yet       (scribe levels read)
     knowledge   the newest session (or those since the last one read), read in full for
                 what to ask you and propose on the Knowledge page       (scribe knowledge read)
+    details     the deals, items, places, NPCs, clues and loot of each session
+                in full, for the summaries to download: the most calls, so last   (scribe details read)
     index       new or changed files and all of the above, for the chats  (scribe rag ingest)
 
 Run it again any time: what's done is skipped. When the daily Gemini quota runs
-out, a step stops and the next run carries on where it stopped. A session whose
+out, a step stops and the next run carries on where it stopped. When Google is too
+busy to answer, the recaps, stories, levels, knowledge and details still to come are
+left for the next run: every try uses up one of the day's calls. A session whose
 correction isn't finished isn't read for rules, NPCs or places yet: read before
 its names are fixed, it would have to be read again. The same goes for one with
 clips that failed to transcribe: they're tried again each run, and given up after
@@ -48,10 +50,12 @@ import traceback
 import zipfile
 from pathlib import Path
 
+from ..llm.base import BUSY_EXIT
 from ..rag.config import DEFAULT_CONFIG, load_config
 
-STEPS = ("transcribe", "correct", "rules", "npcs", "places", "items", "links", "recaps", "details", "stories", "levels",
-         "knowledge", "index")
+STEPS = ("transcribe", "correct", "rules", "npcs", "places", "items", "links", "recaps", "stories", "levels",
+         "knowledge", "details", "index")
+READERS = ("recaps", "stories", "levels", "knowledge", "details")    # by the stronger models, which have few calls a day
 TITLES = {"transcribe": "Transcribe new recordings", "correct": "Correct them with Gemini",
           "rules": "Find the rules in the sessions", "npcs": "Find the NPCs", "places": "Find the places", "items": "Find the items",
           "links": "Find the links between them", "recaps": "Write the recaps", "details": "Read the sessions in detail",
@@ -95,17 +99,23 @@ def server_running(config) -> bool:
 
 def run(main, argv: list[str]) -> bool:
     """One of the other commands, as if typed. False when it stopped with an error."""
+    return run_code(main, argv) == 0
+
+
+def run_code(main, argv: list[str]) -> int:
+    """`run`, giving the command's exit code: 0, or BUSY_EXIT when a busy Google stopped it, or another."""
     try:
         main(argv)
     except SystemExit as exc:
         if exc.code not in (None, 0):
             if isinstance(exc.code, str):
                 print(exc.code, file=sys.stderr)
-            return False
+                return 1
+            return exc.code
     except Exception:  # noqa: BLE001 -- one step failing shouldn't stop the others
         traceback.print_exc()
-        return False
-    return True
+        return 1
+    return 0
 
 
 def phone_audio(outdir: Path, recordings: Path) -> Path | None:
@@ -259,6 +269,15 @@ def update(args) -> int:
         return [(d, phone_audio(d, recordings)) for d in transcribed()
                 if (d / "diarization.json").is_file() and not limit_of(d)]
 
+    busy = False                  # Google was too busy to answer: the readings after it wait for the next run
+    waiting: list[str] = []
+
+    def ask(main, argv: list[str]) -> bool:
+        nonlocal busy
+        code = run_code(main, argv)
+        busy = busy or code == BUSY_EXIT
+        return code == 0
+
     trouble: list[str] = []
     held: list[str] = []          # sessions still being transcribed or corrected: not read for rules, NPCs or places yet
     if args.dry_run:
@@ -267,6 +286,11 @@ def update(args) -> int:
 
     for n, step in enumerate(steps, 1):
         print(f"\n== {n}/{len(steps)}  {TITLES[step]} ==", flush=True)
+
+        if busy and step in READERS:
+            print("Left for the next run: Google is too busy, and every try uses up one of the day's calls.")
+            waiting.append(TITLES[step].lower())
+            continue
 
         if step == "transcribe":
             again = [(d, z, len(failed_clips(d))) for d, z in craig_sessions() if failed_clips(d)]
@@ -325,8 +349,11 @@ def update(args) -> int:
                 print("Every session transcribed so far is corrected.")
                 continue
             for d, z in todo:
+                if busy:
+                    print("Google is too busy: the other sessions wait for the next run.")
+                    break
                 print(f"{d.name}:")
-                if not run(correct_cli.main, correct_args(d, z) + dry):
+                if not ask(correct_cli.main, correct_args(d, z) + dry):
                     trouble.append(f"correcting {d.name}")
             if args.dry_run:
                 print("Once corrected, a session already read for rules, NPCs or places is read again, so the "
@@ -367,7 +394,7 @@ def update(args) -> int:
                 if not only:
                     print("Every session is still being transcribed or corrected: nothing to recap yet.")
                     continue
-            if not run(recaps_cli.main, conf + ["write", *only, *dry]):
+            if not ask(recaps_cli.main, conf + ["write", *only, *dry]):
                 trouble.append("writing the recaps")
 
         elif step == "details":
@@ -378,20 +405,20 @@ def update(args) -> int:
                 if not only:
                     print("Every session is still being transcribed or corrected: nothing to read yet.")
                     continue
-            if not run(details_cli.main, conf + ["read", *only, *dry]):
+            if not ask(details_cli.main, conf + ["read", *only, *dry]):
                 trouble.append("reading the sessions in detail")
 
         elif step == "stories":
-            if not run(stories_cli.main, conf + ["read", *dry]):
+            if not ask(stories_cli.main, conf + ["read", *dry]):
                 trouble.append("reading the stories")
 
         elif step == "levels":     # once each: after that they go up on the site, by milestones
-            if not run(levels_cli.main, conf + ["read", *dry]):
+            if not ask(levels_cli.main, conf + ["read", *dry]):
                 trouble.append("reading the levels")
 
         elif step == "knowledge":
             hold = [x for name in held for x in ("--hold", name)]
-            if not run(knowledge_cli.main, conf + ["read", *hold, *dry]):
+            if not ask(knowledge_cli.main, conf + ["read", *hold, *dry]):
                 trouble.append("reading the session for the Knowledge page")
 
         elif step == "index":
@@ -409,6 +436,9 @@ def update(args) -> int:
     left = still_to_do(config, steps, craig_sessions() + [(d, a) for d, a in phone_sessions() if a])
     if trouble:
         print(f"These had an error (see above): {'; '.join(trouble)}.")
+    if busy:
+        print("Google was too busy, so it stopped asking to keep the calls you have left"
+              + (f". Not tried: {'; '.join(waiting)}" if waiting else "") + ". Run scribe update again in an hour or so.")
     if left:
         print(f"Still to do: {'; '.join(left)}. Run scribe update again (tomorrow, if the daily quota stopped it): "
               "it carries on where it stopped.")

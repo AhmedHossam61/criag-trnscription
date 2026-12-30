@@ -255,6 +255,7 @@ def test_gemini_retries_when_google_is_overloaded(monkeypatch):
         def current(self): return "key 1", type("C", (), {"models": Models()})()
         def count_call(self, label): pass
         def refresh(self): pass
+        def known_as(self, name): pass
         def mark_exhausted(self, label): raise AssertionError("a busy server is not a used-up quota")
 
     monkeypatch.setattr(gemini, "RETRY_DELAYS", (0, 0))

@@ -61,7 +61,8 @@ def cmd_list(args) -> None:
 
 
 def cmd_read(args) -> None:
-    from ..llm.base import LLMUnavailable
+    from ..llm.base import LLMUnavailable, exit_code
+    from ..rag.details import Patient, say_waiting
     from ..rag.engine import build_story_llm
     from ..rag.glossary import GlossaryFile
     from ..rag.stories import read_story, story_parts, story_status
@@ -83,7 +84,7 @@ def cmd_read(args) -> None:
     if not plan:
         print("Every story has been read. --redo reads them again.")
         return
-    llm = build_story_llm(config)
+    llm = Patient(build_story_llm(config), say_waiting)
     print(f"{len(plan)} stor{'y' if len(plan) == 1 else 'ies'}, one LLM call each:")
     for c, words, status in plan:
         why = {"unread": "not read yet", "changed": "the sheet has changed"}.get(status, "read again")
@@ -99,7 +100,7 @@ def cmd_read(args) -> None:
         except LLMUnavailable as exc:
             print(f"error: {exc}", file=sys.stderr)
             print("Stopped: no model could answer. The stories read so far are saved.", file=sys.stderr)
-            return
+            sys.exit(exit_code(exc))
         except ValueError as exc:
             print(f"  error: {exc}", file=sys.stderr)
             continue

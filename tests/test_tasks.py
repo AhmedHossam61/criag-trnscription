@@ -139,6 +139,40 @@ def test_a_reminder_the_day_before(tmp_path):
     assert tasks.due_tomorrow(today) == []                                   # once
 
 
+def test_on_hold_it_is_kept_but_asks_nothing(site):
+    client, outbox = site
+    hazem, seif, rica = client("Hazem"), client("Seif"), client("Rica")
+    rica.put("/api/me/email", json={"email": "rica@gmail.com"})
+    tomorrow = (date.today() + timedelta(days=1)).isoformat()
+    task = hazem.post("/api/tasks", json={"title": "Draw the map", "due": tomorrow, "to": ["Seif"]}).json()["task"]
+    settled(hazem, task, ["Seif"])
+    assert seif.put(f"/api/tasks/{task}/hold", json={}).status_code == 403                # whoever gives tasks
+    assert hazem.put("/api/tasks/nope/hold", json={}).status_code == 404
+
+    [given] = hazem.put(f"/api/tasks/{task}/hold", json={"hold": True}).json()["given"]
+    assert given["hold"]["by"] == "Hazem"
+    assert seif.get("/api/status").json()["tasks"] == {"open": 0}                         # not counted, still listed
+    assert [t["id"] for t in seif.get("/api/tasks").json()["mine"]] == [task]
+    before = len(outbox.sent)
+    hazem.put(f"/api/tasks/{task}", json={"to": ["Seif", "Rica"]})                        # added while it waits
+    time.sleep(0.2)
+    assert len(outbox.sent) == before
+
+    [given] = hazem.put(f"/api/tasks/{task}/hold", json={"hold": False}).json()["given"]
+    assert "hold" not in given and seif.get("/api/status").json()["tasks"] == {"open": 1}
+    settled(hazem, task, ["Rica"], "sent")
+    assert [to for to, *_ in outbox.sent[before:]] == ["rica@gmail.com"]                  # only who hadn't heard of it
+
+
+def test_no_reminder_while_on_hold(tmp_path):
+    tasks = Tasks(tmp_path)
+    t = tasks.add({"title": "Read the rules", "due": "2026-12-05", "to": ["Seif"]}, "Hazem", {"seif": "Seif"})
+    tasks.hold(t["id"], True, "Hazem")
+    assert tasks.due_tomorrow(date(2026, 12, 4)) == []
+    tasks.hold(t["id"], False, "Hazem")
+    assert [n for _, n in tasks.due_tomorrow(date(2026, 12, 4))] == ["Seif"]
+
+
 def test_email_addresses_and_gmail_refusals():
     assert check_email(" seif@gmail.com ") == "seif@gmail.com" and check_email("") == ""
     for bad in ("seif", "seif@gmail", "a b@gmail.com", "x@y.com, z@w.com"):

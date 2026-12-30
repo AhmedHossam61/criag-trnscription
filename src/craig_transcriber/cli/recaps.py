@@ -45,7 +45,8 @@ def cmd_list(args) -> None:
 
 
 def cmd_write(args) -> None:
-    from ..llm.base import LLMUnavailable
+    from ..llm.base import LLMUnavailable, exit_code
+    from ..rag.details import Patient, say_waiting
     from ..rag.engine import build_story_llm
     from ..rag.glossary import GlossaryFile
     from ..rag.recaps import plan_recaps, previous, split_lines, write_recap
@@ -58,7 +59,7 @@ def cmd_write(args) -> None:
         return
     calls = [(s, len(split_lines(transcript_lines(s["segments"])))) for s in plan]
     calls = [(s, n + (n > 1)) for s, n in calls]          # a long one: one call per piece, and one more
-    llm = build_story_llm(config)
+    llm = Patient(build_story_llm(config), say_waiting)
     print(f"{len(plan)} recap{'s' if len(plan) > 1 else ''}, {sum(n for _, n in calls)} LLM call(s):")
     for s, n in calls:
         print(f"  {s['title']}: {n} call{'s' if n > 1 else ''}")
@@ -76,7 +77,7 @@ def cmd_write(args) -> None:
             print(f"error: {exc}", file=sys.stderr)
             print("Stopped: no model could answer. The recaps written so far are saved; run it again to go on.",
                   file=sys.stderr)
-            sys.exit(1)
+            sys.exit(exit_code(exc))
         except ValueError as exc:
             print(f"  error: {exc}", file=sys.stderr)
             continue

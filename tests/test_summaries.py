@@ -175,12 +175,14 @@ def test_a_busy_google_is_waited_for_and_then_the_piece_is_left_for_the_next_run
 
     store, session = Details(tmp_path), lines("One long line.", "Two long line.", "Three long line.")
     # the first piece: busy twice, then in. The second: busy every time, left. The third is read all the same
-    chain = ProviderChain([Model({1, 2, 4, 5, 6, 7}), Out()])          # one busy among them is worth the wait
+    chain = ProviderChain([Model({1, 2, 4, 5, 6}), Out()])          # one busy among them is worth the wait
     assert store.read(chain, store.plan(session)) == [2]
-    assert slept == [30, 90, 30, 90, 180] and store.plan(session)["todo"] == [1]
+    assert slept == [60, 240, 60, 240] and store.plan(session)["todo"] == [1]
     slept.clear()
     with pytest.raises(LLMUnavailable):                                 # out of calls: no waiting helps
         store.read(ProviderChain([Out()]), store.plan(session))
     assert slept == []
-    with pytest.raises(Busy):                                           # down for good: it stops
-        store.read(Model(range(99)), store.plan(session | {"id": "DEF456"}))
+    down = Model(range(99))
+    with pytest.raises(Busy):                                           # down for good: it stops, for few calls
+        store.read(down, store.plan(session | {"id": "DEF456"}))
+    assert down.n == 4 and slept == [60, 240]

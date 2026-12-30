@@ -2443,7 +2443,7 @@ a.tome:hover { border-color: var(--brass); }
   background: var(--sunken); color: var(--ink); font: 400 var(--step-0)/1.4 var(--font-ui);
 }
 .task-email input { width: auto; }
-.task-finished summary { cursor: pointer; color: var(--ink-2); margin: 4px 0; }
+.task-kept summary { cursor: pointer; color: var(--ink-2); margin: 4px 0; }
 @media (max-width: 520px) { .task-form { grid-template-columns: 1fr; } }
 .plays { min-width: 0; padding: 5px 6px; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); color: var(--ink); font: 400 var(--step--1)/1.3 var(--font-ui); }
 

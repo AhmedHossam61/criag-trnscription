@@ -71,7 +71,7 @@ def build_story_llm(config: RagConfig) -> LLMProvider:
     """The stronger models [stories] names, for reading each character's story once."""
     from ..llm.gemini import GeminiProvider
     s = config.stories
-    return ProviderChain([GeminiProvider(m, config.llm.gemini.daily_limit, s.thinking_budget) for m in s.models])
+    return ProviderChain([GeminiProvider(m, config.llm.gemini.daily_limit, s.thinking_budget, persist=False) for m in s.models])
 
 
 SCOPES = ("story", "rules")

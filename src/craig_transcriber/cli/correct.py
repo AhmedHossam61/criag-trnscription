@@ -45,6 +45,7 @@ from ..correction.corrector import (
     speaker_names,
 )
 from ..correction.prompts import SYSTEM_AUDIO, SYSTEM_LINES, SYSTEM_TEXT
+from ..llm.base import BUSY_EXIT
 from ..llm.gemini import DEFAULT_MODEL, is_quota_error, is_transient, make_client, swapped
 from ..llm.keys import KeyPool, api_keys, is_bad_key, require_keys
 from ..paths import CONFIG_DIR
@@ -56,7 +57,8 @@ from ..transcription.speakers import default_speaker_map, load_speaker_map
 
 
 AROUND = 4                # lines either side of a new one, sent with it for what the talk is about
-BUSY_WAITS_S = (30, 90)   # Google busy (503 and the like): try the window again after these, then leave it for a re-run
+BUSY_WAITS_S = (60, 240)   # Google busy (503 and the like): try the window again after these, then leave it for a re-run.
+                           # Each try uses up one of the day's calls. Busy for the next window too: the run stops
 
 
 def split_windows(kept: list, window_s: float) -> list[tuple[int, list]]:
@@ -266,6 +268,7 @@ def main(argv: list[str] | None = None) -> None:
     scratch = Path(tempfile.mkdtemp(prefix="llm_"))
     calls = 0
     out_of_calls = False
+    too_busy = 0                                           # windows in a row Google was too busy for
     try:
         audio_src = AudioSource(args.audio, scratch, speaker_map, info) if use_audio else None
         for w, window_lines, new in pending:
@@ -325,7 +328,7 @@ def main(argv: list[str] | None = None) -> None:
                         continue
                     print(f"failed.\n    {type(exc).__name__}: {str(exc)[:600]}")
                     unfinished = isinstance(exc, CutShort) or "Timeout" in type(exc).__name__
-                    if (unfinished or is_transient(exc)) and busy < len(BUSY_WAITS_S):
+                    if (unfinished or is_transient(exc)) and busy < (len(BUSY_WAITS_S) if unfinished or not too_busy else 0):
                         if unfinished:                      # it thought for too long: waiting wouldn't help
                             think_less = True
                             print("    The answer did not come whole; trying again with less thinking.")
@@ -334,6 +337,13 @@ def main(argv: list[str] | None = None) -> None:
                             time.sleep(BUSY_WAITS_S[busy])
                         busy += 1
                         continue
+                    if is_transient(exc) and not unfinished:
+                        too_busy += 1
+                        if too_busy > 1:
+                            print("    Google is still busy, and each try uses up one of the day's calls: stopping. "
+                                  "Run the same command again later; it carries on.")
+                            out_of_calls = True
+                            break
                     code = getattr(exc, "code", None)
                     if isinstance(code, int) and 400 <= code < 500:
                         # Wrong model name, bad key, rejected request: every
@@ -348,6 +358,7 @@ def main(argv: list[str] | None = None) -> None:
                 if out_of_calls:
                     break
                 continue
+            too_busy = 0
 
             if swapped(args.model, model) and model not in answered.values():
                 print(f"\n    note: {model} answered, not {args.model}: Google may have retired it. "
@@ -405,3 +416,5 @@ def main(argv: list[str] | None = None) -> None:
     if remaining:
         print(f"{remaining} window(s) left -- run the same command again (tomorrow if the "
               f"daily limit is reached) to continue.")
+    if too_busy > 1:
+        sys.exit(BUSY_EXIT)

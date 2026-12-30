@@ -61,6 +61,12 @@ def daily_quota(refusal: object) -> int | None:
     return int(found.group(1)) if found else None
 
 
+def counted_model(refusal: object) -> str:
+    """The model whose limit a refusal is about, as Google names it ("" when it doesn't say)."""
+    found = re.search(r"quota_?dimensions\W[^}]*?\bmodel\W+([\w.\-]+)", str(refusal), re.IGNORECASE)
+    return found.group(1) if found else ""
+
+
 def is_bad_key(exc: object) -> bool:
     """Google doesn't accept the key itself (mistyped, deleted, expired, blocked): another one may do."""
     return getattr(exc, "code", None) in (401, 403) or any(
@@ -180,8 +186,27 @@ class KeyPool:
         return "daily call limit reached on every Gemini key" + (
             f" (Google gives this model {said} a day, for all the keys of one Google project together)" if said is not None else "")
 
+    def real(self) -> str:
+        """The model this one's calls count for: "gemini-flash-latest" is another name for one that may be
+        asked by its own name too, and Google gives the two one limit. Known once Google said (known_as)."""
+        names = self._file().get("names")
+        return names.get(self.model, self.model) if isinstance(names, dict) else self.model
+
+    def known_as(self, name: str) -> None:
+        """Google said which model a "-latest" name is: from here on they share one count, with what today's calls came to."""
+        name = re.sub(r"-\d{3}$", "", name)
+        if not name or not self.model.endswith("-latest") or name == self.real():
+            return
+
+        def move(usage, _limits):
+            for slot in [s for s in usage if s.endswith(f"/{self.model}")]:
+                there = slot.removesuffix(self.model) + name
+                n = usage.pop(slot)
+                usage[there] = 1 if slot.startswith("out/") else usage.get(there, 0) + n
+        self._keep(move, {self.model: name})
+
     def _slot(self, key: str) -> str:
-        return f"{fingerprint(key)}/{self.model}"
+        return f"{fingerprint(key)}/{self.real()}"
 
     def _file(self) -> dict:
         try:
@@ -197,7 +222,7 @@ class KeyPool:
     def google_limit(self) -> int | None:
         """The calls a day Google last said it gives this model, or None: it never turned a key away for the day."""
         limits = self._file().get("limits")
-        return limits.get(self.model) if isinstance(limits, dict) else None
+        return limits.get(self.real(), limits.get(self.model)) if isinstance(limits, dict) else None
 
     def _rest(self, key: str) -> float:
         """Seconds until Google takes this key again: 0 when it may be tried now, inf when out for the day."""
@@ -258,16 +283,18 @@ class KeyPool:
         slot = self._slot(self.keys[int(label.split()[1]) - 1])
         self._keep(lambda usage, limits: usage.update({slot: usage.get(slot, 0) + 1}))
 
-    def _keep(self, change: Callable[[dict, dict], None]) -> None:
-        """Change today's counts and Google's limits in the file every program shares."""
+    def _keep(self, change: Callable[[dict, dict], None], named: dict[str, str] | None = None) -> None:
+        """Change today's counts and Google's limits in the file every program shares. `named`: what a "-latest" name is now."""
         with _COUNTING:
-            usage, limits = self._usage(), self._file().get("limits")
+            usage, limits, names = self._usage(), self._file().get("limits"), self._file().get("names")
             limits = limits if isinstance(limits, dict) else {}
+            names = (names if isinstance(names, dict) else {}) | (named or {})
             change(usage, limits)
             self.usage_file.parent.mkdir(parents=True, exist_ok=True)
             # Older days are dropped on every write. Written whole, then swapped in: read halfway, the count was 0.
             tmp = self.usage_file.with_name(f"{self.usage_file.name}.{os.getpid()}.tmp")
-            tmp.write_text(json.dumps({quota_day(): usage} | ({"limits": limits} if limits else {})), encoding="utf-8")
+            tmp.write_text(json.dumps({quota_day(): usage} | ({"limits": limits} if limits else {})
+                                      | ({"names": names} if names else {})), encoding="utf-8")
             for attempt in range(5):
                 try:
                     tmp.replace(self.usage_file)
@@ -286,13 +313,14 @@ class KeyPool:
             print(f"Google doesn't accept the Gemini key {key_name(key)}: using the others. Check it in .env.", file=sys.stderr)
             return
         self.refused.discard(key)
+        self.known_as(counted_model(refusal))
         if rest_for(refusal) == math.inf:
             said, slot = daily_quota(refusal), self._slot(key)
 
             def out(usage, limits):
                 usage[f"out/{slot}"] = 1
                 if said is not None:
-                    limits[self.model] = said
+                    limits[self.real()] = said
             self._keep(out)
 
     def works(self, label: str) -> None:

@@ -160,7 +160,7 @@ PRIVILEGES = {
                                   "Run the guild's plans). Everyone sorts their own plans.", ("editor", "member")),
     "tasks": Privilege("Plans", "Give tasks",
                        "Give players tasks on the Tasks page (to review a page of the site, or anything else), "
-                       "emailed to them; change and delete them, and see who has done what. Everyone sees and ticks "
+                       "emailed to them; change them, put them on hold and delete them, and see who has done what. Everyone sees and ticks "
                        "the tasks given to them.", ("dm",)),
 }
 

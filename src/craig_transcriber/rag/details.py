@@ -27,8 +27,8 @@ from .recaps import told
 from .rules import _read_json, _write_json
 
 PIECE = 30_000           # characters of transcript in one call: with more, the AI skips over things and Google times out
-WAITS = (30, 90, 180)    # seconds before a busy Google is asked again; then the piece is left for the next run
-GIVE_UP = 3              # pieces in a row left like that: Google is down, and the run stops
+WAITS = (60, 240)        # seconds before a busy Google is asked again: few tries, far apart, as each uses up a call
+GIVE_UP = 2              # pieces in a row it's too busy for (the second asked once, with no wait): the run stops
 KINDS = ("scene", "fight", "deal", "promise", "item", "place", "npc", "lore", "reward")
 
 
@@ -57,9 +57,10 @@ def clean_entry(raw: dict, batch: list[dict]) -> dict | None:
             "at": said["at"], "clock": fmt_clock(said["at"]), "quote": said["quote"]} | ({} if said["sure"] else {"unsure": True})
 
 
-def patient(llm, system: str, prompt: str, schema: dict, waiting=None, temperature: float = 0.2) -> str:
-    """Ask, and when Google is busy, wait and ask again (WAITS); Busy when it still is."""
-    for wait in (*WAITS, None):
+def patient(llm, system: str, prompt: str, schema: dict, waiting=None, temperature: float = 0.2, once: bool = False) -> str:
+    """Ask, and when Google is busy, wait and ask again (WAITS); Busy when it still is. `once`: it was busy
+    for the piece before too, so this one only sees whether it still is."""
+    for wait in (*(() if once else WAITS), None):
         try:
             return llm.complete(system, prompt, schema=schema, temperature=temperature)
         except Busy:
@@ -69,6 +70,23 @@ def patient(llm, system: str, prompt: str, schema: dict, waiting=None, temperatu
                 waiting(wait)
             time.sleep(wait)
     raise AssertionError("unreachable")
+
+
+class Patient:
+    """A model asked with `patient`, for the commands that read one thing a call: a moment's 503 doesn't end them."""
+
+    def __init__(self, llm, waiting=None):
+        self._llm, self._waiting = llm, waiting
+
+    def __getattr__(self, name):
+        return getattr(self._llm, name)
+
+    def complete(self, system: str, prompt: str, *, schema: dict | None = None, temperature: float = 0.2) -> str:
+        return patient(self._llm, system, prompt, schema, self._waiting, temperature)
+
+
+def say_waiting(seconds: float) -> None:
+    print(f"    Google is busy: trying again in {seconds} s", flush=True)
 
 
 class Details:
@@ -133,7 +151,7 @@ class Details:
             known = [f"{e['kind']}: {e['title']}" for e in data["parts"].get(str(n - 1), [])][-40:]
             prompt = prompts.details_prompt(plan["session"]["title"], n + 1, len(batches), known, numbered_lines(batches[n]))
             try:
-                found = ask_twice(lambda p=prompt: self._ask(llm, system, p, waiting), "details")
+                found = ask_twice(lambda p=prompt: self._ask(llm, system, p, waiting, once=self._left > 0), "details")
             except Busy:
                 self._left += 1
                 if self._left >= GIVE_UP:
@@ -159,5 +177,5 @@ class Details:
         return [n + 1 for n in sorted({*data["missed"], *left})]
 
     @staticmethod
-    def _ask(llm, system: str, prompt: str, waiting) -> str:
-        return patient(llm, system, prompt, prompts.DETAILS_SCHEMA, waiting)
+    def _ask(llm, system: str, prompt: str, waiting, once: bool = False) -> str:
+        return patient(llm, system, prompt, prompts.DETAILS_SCHEMA, waiting, once=once)

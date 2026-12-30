@@ -44,7 +44,7 @@ def cmd_list(args) -> None:
 
 
 def cmd_read(args) -> None:
-    from ..llm.base import LLMUnavailable
+    from ..llm.base import LLMUnavailable, exit_code
     from ..rag.engine import build_story_llm
     from ..rag.glossary import GlossaryFile
     from ..rag.knowledge import next_sessions, sessions_to_read, system_for
@@ -89,7 +89,7 @@ def cmd_read(args) -> None:
         except (LLMUnavailable, ValueError) as exc:
             print(f"error: {exc}", file=sys.stderr)
             print("Stopped. What was read so far is saved; run it again to go on.", file=sys.stderr)
-            sys.exit(1)
+            sys.exit(exit_code(exc))
         asked = sum(q["status"] == "open" for q in d["questions"])
         waiting = sum(p["status"] == "pending" for p in d["proposals"])
         print(f"  {len(store.findings(d))} findings, {asked} question(s) for you, {waiting} change(s) to review: open Knowledge on the site.")

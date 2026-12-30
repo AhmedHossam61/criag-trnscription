@@ -10,6 +10,7 @@ from craig_transcriber.cli import correct
 from craig_transcriber.correction import corrector
 from craig_transcriber.correction.corrector import (AudioSource, CutShort, ask_gemini, borrowed, build_prompt, load_json,
                                                     save_json)
+from craig_transcriber.llm.base import BUSY_EXIT
 from craig_transcriber.transcription.models import Segment
 
 
@@ -90,7 +91,7 @@ def test_a_failed_window_is_left_for_the_next_run(tmp_path, monkeypatch):
     monkeypatch.setattr(correct.time, "sleep", waited.append)
     busy = RuntimeError("503 UNAVAILABLE: overloaded")
     run(tmp_path, monkeypatch, Gemini([busy, busy, busy, []]))     # busy: tried again twice, then left
-    assert waited == [30, 90]
+    assert waited == [60, 240]
     assert load_json(out / "llm_progress.json", {})["done"] == [1] and correct.windows_left(out) == 1
     gemini = Gemini([[]])
     run(tmp_path, monkeypatch, gemini)                    # only the one left
@@ -98,6 +99,17 @@ def test_a_failed_window_is_left_for_the_next_run(tmp_path, monkeypatch):
     # another window size on the same folder: refused, so the two don't mix
     with pytest.raises(SystemExit):
         run(tmp_path, monkeypatch, Gemini([]), "--window-min", "10")
+
+
+def test_a_google_busy_for_two_windows_stops_the_run(tmp_path, monkeypatch, capsys):
+    out = transcript(tmp_path)
+    waited = []
+    monkeypatch.setattr(correct.time, "sleep", waited.append)
+    gemini = Gemini([RuntimeError("503 UNAVAILABLE")] * 9)
+    with pytest.raises(SystemExit) as stopped:
+        run(tmp_path, monkeypatch, gemini)
+    assert stopped.value.code == BUSY_EXIT and waited == [60, 240] and len(gemini.sent) == 4   # the second window: asked once
+    assert correct.windows_left(out) == 2 and (out / "transcript.txt").exists()
 
 
 def test_windows_skip_the_empty_hours():
@@ -212,12 +224,12 @@ def test_google_busy_once_is_tried_again(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(correct.time, "sleep", waited.append)
     gemini = Gemini([RuntimeError("503 UNAVAILABLE"), [{"id": 1, "text": "انا هعمل religion check"}], []])
     run(tmp_path, monkeypatch, gemini)
-    assert waited == [30] and len(gemini.sent) == 3 and correct.windows_left(out) == 0
-    assert "trying again in 30 s" in capsys.readouterr().out
+    assert waited == [60] and len(gemini.sent) == 3 and correct.windows_left(out) == 0
+    assert "trying again in 60 s" in capsys.readouterr().out
     # not Google being busy: not tried again, it would fail the same way
     out.joinpath("llm_progress.json").unlink()
     run(tmp_path, monkeypatch, Gemini([RuntimeError("bad answer"), []]), "--redo")
-    assert waited == [30] and correct.windows_left(out) == 1
+    assert waited == [60] and correct.windows_left(out) == 1
 
 
 def test_an_answer_cut_short_is_asked_for_again(tmp_path, monkeypatch, capsys):

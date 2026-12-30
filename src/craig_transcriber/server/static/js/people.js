@@ -230,9 +230,21 @@ function backupsSection() {
 /* ------------------------------------------------------------------ tasks */
 // Tasks given to the players (tasks.py): to review a page of the site, or anything else. Each player
 // sees theirs and ticks it done, with what they found; whoever has Give tasks gives them and sees who
-// did what. Each is emailed to the address the player gives here (mailer.py).
+// did what: the open ones, then those on hold, missed (past their day) and done, kept in lists that
+// fold away. Each is emailed to the address the player gives here (mailer.py).
 
 const taskDay = (d) => new Date(`${d}T12:00:00`).toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" });
+
+const taskListsOpen = new Set();      // the folded lists left open, so a change doesn't close them
+
+// a list of tasks folded away under its name and how many it holds; nothing when there are none
+function taskList(name, tasks, card) {
+  if (!tasks.length) return null;
+  const list = el("details", { class: "task-kept" }, el("summary", {}, `${name} (${tasks.length})`), el("ul", { class: "tasks" }, tasks.map(card)));
+  list.open = taskListsOpen.has(name);
+  list.addEventListener("toggle", () => { if (list.isConnected) taskListsOpen[list.open ? "add" : "delete"](name); });
+  return list;
+}
 
 async function renderTasks(note = null) {
   pageTitle("Tasks");
@@ -252,6 +264,8 @@ async function renderTasks(note = null) {
   const body = (t) => [
     t.text ? el("div", { class: "task-text", dir: "auto" }, t.text.split(/\n{2,}/).map((p) => el("p", { text: p }))) : null,
     t.link ? el("a", { class: "btn task-open", href: `#${t.link}` }, "Open the page to look at") : null];
+
+  const held = (t) => t.hold ? el("p", { class: "muted small", text: `On hold since ${ago(t.hold.at)}${t.hold.by ? `, by ${t.hold.by}` : ""}` }) : null;
 
   // your email, where the tasks given to you are sent
   const mailBox = () => {
@@ -274,12 +288,13 @@ async function renderTasks(note = null) {
     const done = t.done[res.me];
     const reply = el("textarea", { rows: 2, maxlength: 2000, dir: "auto", placeholder: "What you found, if anything (optional)", "aria-label": `What you found: ${t.title}` });
     return el("li", { class: "task" + (done ? " done" : "") },
-      el("div", { class: "task-head" }, el("h3", { dir: "auto", text: t.title }), due(t, done)),
+      el("div", { class: "task-head" }, el("h3", { dir: "auto", text: t.title }), due(t, done || t.hold)),
       el("p", { class: "muted small", text: `From ${t.by || "the DM"}, ${ago(t.added)}` + (t.others_done ? ` · ${plural(t.others_done, "other")} done` : "") }),
       ...body(t),
       done ? el("div", { class: "task-done" },
         el("p", {}, el("b", { text: `Done ${ago(done.at)}.` }), done.reply ? ` You said: ${done.reply}` : ""),
         el("button", { class: "link-btn", type: "button", onclick: () => again(() => api(`/api/tasks/${t.id}/done`, jsonBody("PUT", { done: false }))) }, "Not done after all"))
+        : t.hold ? held(t)
         : el("div", { class: "task-reply" }, reply,
           el("button", { class: "btn btn-primary", type: "button", onclick: () => again(() => api(`/api/tasks/${t.id}/done`, jsonBody("PUT", { done: true, reply: reply.value })),
             `Done: ${t.title}.`) }, "Done")));
@@ -335,11 +350,13 @@ async function renderTasks(note = null) {
 
   // a task given: who has done it, what they said, how emailing them went
   const MAILED = { sent: "emailed", "no email address": "no email address" };
+  const allDone = (t) => t.to.every((n) => t.done[n]);
   const given = (t) => {
     const card = el("li", { class: "task" });
     card.append(...[
-      el("div", { class: "task-head" }, el("h3", { dir: "auto", text: t.title }), due(t, t.to.every((n) => t.done[n]))),
+      el("div", { class: "task-head" }, el("h3", { dir: "auto", text: t.title }), due(t, allDone(t) || t.hold)),
       el("p", { class: "muted small", text: `Given by ${t.by || "the DM"} ${ago(t.added)}` }),
+      allDone(t) ? null : held(t),
       ...body(t),
       el("ul", { class: "task-progress" }, t.to.map((n) => {
         const d = t.done[n], m = t.mailed[n];
@@ -350,13 +367,21 @@ async function renderTasks(note = null) {
       })),
       el("div", { class: "map-pop-edit" },
         el("button", { class: "link-btn", type: "button", onclick: () => card.replaceChildren(taskForm(t)) }, "Change"),
-        t.to.some((n) => !t.done[n]) && res.mail.ready ? el("button", { class: "link-btn", type: "button",
+        allDone(t) ? null : el("button", { class: "link-btn", type: "button",
+          onclick: () => again(() => api(`/api/tasks/${t.id}/hold`, jsonBody("PUT", { hold: !t.hold })), t.hold ? `Off hold: ${t.title}.` : `On hold: ${t.title}.`) },
+          t.hold ? "Take off hold" : "Put on hold"),
+        !allDone(t) && !t.hold && res.mail.ready ? el("button", { class: "link-btn", type: "button",
           onclick: () => again(async () => { await api(`/api/tasks/${t.id}/email`, { method: "POST" }); setTimeout(() => { if (state.view.kind === "tasks") renderTasks(); }, 3000); },
             "Emailing those who haven't done it again.") }, "Email them again") : null,
         confirmButton(el("button", { class: "link-btn", type: "button", text: "Delete" }), "Delete the task",
           () => again(() => api(`/api/tasks/${t.id}`, { method: "DELETE" }), `Deleted: ${t.title}.`)))].filter(Boolean));
     return card;
   };
+
+  // where each one given goes: done by everyone, on hold, past its day, or still open
+  const where = (t) => allDone(t) ? "done" : t.hold ? "hold" : t.due && t.due < today ? "missed" : "open";
+  const sorted = { open: [], hold: [], missed: [], done: [] };
+  res.given.forEach((t) => sorted[where(t)].push(t));
 
   const giving = res.can_give ? [
     el("section", { class: "task-give" },
@@ -366,15 +391,18 @@ async function renderTasks(note = null) {
         : el("p", { class: "muted small", text: "Emails are off: put GMAIL_ADDRESS and GMAIL_APP_PASSWORD in .env (the guide, D.16). Tasks still show here." }),
       taskForm()),
     el("section", {}, el("h3", { text: "Given" }),
-      res.given.length ? el("ul", { class: "tasks" }, res.given.map(given)) : el("p", { class: "muted note", text: "None yet." }))] : [];
-  const open = res.mine.filter((t) => !t.done[res.me]), finished = res.mine.filter((t) => t.done[res.me]);
+      sorted.open.length ? el("ul", { class: "tasks" }, sorted.open.map(given))
+        : el("p", { class: "muted note", text: res.given.length ? "None open now." : "None yet." }),
+      taskList("On hold", sorted.hold, given), taskList("Missed", sorted.missed, given), taskList("Done by everyone", sorted.done, given))] : [];
+  const finished = res.mine.filter((t) => t.done[res.me]), waiting = res.mine.filter((t) => !t.done[res.me] && t.hold);
+  const open = res.mine.filter((t) => !t.done[res.me] && !t.hold);
   box.replaceChildren(el("div", { class: "profile-inner tasks-page" },
     el("header", { class: "page-head" }, el("h2", { text: "Tasks" }),
       el("p", { class: "muted", text: res.can_give ? "Give the players something to do or to review, and see who has done it and what they said." : "What you've been asked to do or to look at. Tick each one done, with what you found." })),
     said, mailBox(),
     res.me ? el("section", {}, el("h3", { text: "For you" }),
       open.length ? el("ul", { class: "tasks" }, open.map(mine)) : el("p", { class: "muted note", text: "Nothing to do." }),
-      finished.length ? el("details", { class: "task-finished" }, el("summary", {}, `Done (${finished.length})`), el("ul", { class: "tasks" }, finished.map(mine))) : null) : null,
+      taskList("Yours on hold", waiting, mine), taskList("Done", finished, mine)) : null,
     ...giving));
   if (state.view.focus === "give") box.querySelector(".task-form input")?.focus();
 }

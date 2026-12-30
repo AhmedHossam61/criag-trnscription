@@ -10,7 +10,7 @@ from fastapi import FastAPI, HTTPException, Request
 
 from ..auth import check_email
 from ..mailer import MailError
-from ..shared import EmailRequest, TaskFields, TaskTick, sentence
+from ..shared import EmailRequest, TaskFields, TaskHold, TaskTick, sentence
 from ..tasks import Tasks
 from . import Site
 
@@ -115,7 +115,14 @@ def install(app: FastAPI, site: Site) -> None:
     def tasks_change(request: Request, task_id: str, req: TaskFields):
         by = require(request, "tasks", "change tasks")
         task, new = task_call(lambda: tasks.change(task_id, req.model_dump(exclude_none=True), by, task_people()))
-        mail_task(task, new, site_address(request))
+        mail_task(task, [] if task.get("hold") else new, site_address(request))    # on hold: told when it's taken off
+        return tasks_view(request)
+
+    @app.put("/api/tasks/{task_id}/hold")
+    def tasks_hold(request: Request, task_id: str, req: TaskHold):
+        by = require(request, "tasks", "put tasks on hold")
+        task, untold = task_call(lambda: tasks.hold(task_id, req.hold, by))
+        mail_task(task, untold, site_address(request))
         return tasks_view(request)
 
     @app.delete("/api/tasks/{task_id}")

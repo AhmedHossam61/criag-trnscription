@@ -14,8 +14,9 @@ there's one, a due date if there's one, and who it's for.
 A player sees the tasks given to them, ticks theirs done with a reply if they
 like (for a review, what they found), and can untick it. Whoever gives tasks sees
 them all, and who's done what. Each player told is emailed (mailer.py), and again
-the day before it's due if they haven't done it. Deleting a task puts it aside
-(`deleted`), not away.
+the day before it's due if they haven't done it. One put on hold (`hold`: who, and
+when) keeps its answers, but isn't counted or reminded of until it's taken off.
+Deleting a task puts it aside (`deleted`), not away.
 """
 
 from __future__ import annotations
@@ -102,8 +103,8 @@ class Tasks:
         raise KeyError(task_id)
 
     def open_for(self, name: str) -> int:
-        """How many of the tasks given to them they haven't done: the number beside Tasks."""
-        return sum(name not in t.get("done", {}) for t in self.mine(name))
+        """How many of the tasks given to them they haven't done, those on hold aside: the number beside Tasks."""
+        return sum(name not in t.get("done", {}) and not t.get("hold") for t in self.mine(name))
 
     @staticmethod
     def _fields(fields: dict, people: dict[str, str]) -> dict:
@@ -176,6 +177,17 @@ class Tasks:
             task["deleted"] = {"by": by, "at": _now()}
         return self._change(task_id, apply)
 
+    def hold(self, task_id: str, on: bool, by: str) -> tuple[dict, list[str]]:
+        """The task put on hold, or taken off it, and who to email now: those added while it was on hold."""
+        untold: list[str] = []
+
+        def apply(task):
+            if on:
+                task.setdefault("hold", {"by": by, "at": _now()})
+            elif task.pop("hold", None):
+                untold.extend(n for n in task["to"] if n not in task.get("mailed", {}) and n not in task.get("done", {}))
+        return self._change(task_id, apply), untold
+
     def tick(self, task_id: str, name: str, done: bool, reply: str = "") -> dict:
         """One of those it's for has done it (with what they found, if they say), or not after all."""
         def apply(task):
@@ -203,5 +215,5 @@ class Tasks:
         """(task, name) for each player with a task due tomorrow, not done, and not reminded of that day yet
         (a reminder kept before was the day it went: today, for one due tomorrow)."""
         tomorrow = date.fromordinal(today.toordinal() + 1).isoformat()
-        return [(t, n) for t in self.all() if t.get("due") == tomorrow for n in t["to"]
+        return [(t, n) for t in self.all() if t.get("due") == tomorrow and not t.get("hold") for n in t["to"]
                 if n not in t.get("done", {}) and t.get("reminded", {}).get(n) not in (tomorrow, today.isoformat())]

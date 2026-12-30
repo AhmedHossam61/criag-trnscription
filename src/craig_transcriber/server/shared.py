@@ -195,6 +195,10 @@ class TaskFields(BaseModel):
     to: list[str] | None = Field(None, max_length=60)
 
 
+class TaskHold(BaseModel):
+    hold: bool = True
+
+
 class TaskTick(BaseModel):
     done: bool = True
     reply: str = Field("", max_length=4000)        # what they found, for a review

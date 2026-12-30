@@ -19,6 +19,14 @@ class Busy(LLMUnavailable):
     """The provider is overloaded or too slow just now (not out of quota): worth asking again in a while."""
 
 
+BUSY_EXIT = 75          # a command's exit code when a busy Google stopped it: scribe update leaves the other readings too
+
+
+def exit_code(exc: Exception) -> int:
+    """What a command that couldn't go on exits with."""
+    return BUSY_EXIT if isinstance(exc, Busy) else 1
+
+
 class SearchRefused(LLMUnavailable):
     """Web search was turned away (a free Gemini plan may have little or none of it) though the model
     may still answer plainly, from what it knows."""
@@ -153,19 +161,29 @@ class ProviderChain(LLMProvider):
         self._local.used = name
 
     def describe(self) -> str:
-        return " → ".join(p.describe() for p in self.providers)
+        said, out = set(), []
+        for p in self.providers:
+            counted = getattr(p, "counted_as", None)
+            out.append(f"{p.model} (the same calls)" if counted and counted in said else p.describe())
+            said.add(counted)
+        return " → ".join(out)
 
     def complete(self, system: str, prompt: str, *, schema: dict | None = None,
                  temperature: float = 0.2, images: list[tuple[bytes, str]] | None = None) -> str:
-        errors, busy = [], False
+        errors, busy, overloaded = [], False, set()
         extra = {"images": images} if images else {}
         for provider in self.providers:
+            counted = getattr(provider, "counted_as", None)
+            if counted and counted in overloaded:       # the busy one under its other name: a call for nothing
+                continue
             try:
                 text = provider.complete(system, prompt, schema=schema, temperature=temperature, **extra)
                 self.last_used = provider.describe()
                 return text
             except LLMUnavailable as exc:
-                busy = busy or isinstance(exc, Busy)
+                if isinstance(exc, Busy):
+                    busy = True
+                    overloaded.add(counted)
                 errors.append(f"{getattr(provider, 'model', provider.name)}: {exc}")
         raise (Busy if busy else LLMUnavailable)("; ".join(errors))
 

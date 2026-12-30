@@ -18,6 +18,7 @@ from craig_transcriber.cli import recaps as recaps_cli
 from craig_transcriber.cli import rules as rules_cli
 from craig_transcriber.cli import stories as stories_cli
 from craig_transcriber.cli import update as update_cli
+from craig_transcriber.llm.base import BUSY_EXIT
 
 
 @pytest.fixture
@@ -70,7 +71,7 @@ def test_a_dry_run_runs_nothing(steps, capsys):
     assert run("--dry-run") == 0
     out = capsys.readouterr().out
     assert "craig-NEW1-key.sesx.zip" in out and "After transcribing: NEW1." in out
-    assert [name for name, _ in steps] == ["correct", "rules", "npcs", "places", "recaps", "details", "stories", "levels", "knowledge"]   # no craig, no index
+    assert [name for name, _ in steps] == ["correct", "rules", "npcs", "places", "recaps", "stories", "levels", "knowledge", "details"]   # no craig, no index
     assert all("--dry-run" in argv for _, argv in steps)
     correct = dict(steps)["correct"]
     assert correct[:4] == ["-o", str(update_cli.Path(correct[1])), "--audio", correct[3]]
@@ -81,7 +82,7 @@ def test_everything_in_order_holding_back_what_isnt_corrected(steps, capsys):
     assert run("--session", "20") == 0
     out = capsys.readouterr().out
     names = [name for name, _ in steps]
-    assert names == ["craig", "correct", "correct", "rules", "npcs", "places", "recaps", "details", "stories", "levels", "knowledge", "rag"]
+    assert names == ["craig", "correct", "correct", "rules", "npcs", "places", "recaps", "stories", "levels", "knowledge", "details", "rag"]
     craig = steps[0][1]
     assert craig[0].endswith("craig-NEW1-key.sesx.zip") and craig[1:3] == ["-o", craig[2]] and craig[-2:] == ["--session", "20"]
     assert {argv[1].rsplit("\\", 1)[-1].rsplit("/", 1)[-1] for name, argv in steps if name == "correct"} == {"ABC123", "NEW1"}
@@ -144,7 +145,7 @@ def test_a_phone_recording_is_corrected_when_its_file_is_found(steps, archive, c
 
 def test_skipping_steps_and_asking_for_the_wrong_thing(steps, archive, capsys):
     assert run("--skip", "transcribe,correct", "--skip", "stories") == 0
-    assert [name for name, _ in steps] == ["rules", "npcs", "places", "recaps", "details", "levels", "knowledge", "rag"]
+    assert [name for name, _ in steps] == ["rules", "npcs", "places", "recaps", "levels", "knowledge", "details", "rag"]
     assert "--session" not in dict(steps)["rules"]                           # nothing held back
     assert "Still to do: finding the rules" in capsys.readouterr().out       # the recorders found nothing
 
@@ -183,3 +184,23 @@ def test_one_session_in_two_recordings_is_numbered_in_one_go(steps, archive, mon
     numbers = {argv[2].replace("\\", "/").rsplit("/", 1)[-1]: argv[3:] for name, argv in steps if name == "craig"}
     assert numbers == {"NEW1": [], "PARTone": ["--session", "21"], "PARTtwo": ["--session", "21"]}
     assert "is none" in run(str(recordings / "craig-ABC123-key.sesx.zip"), "--session", "21")   # transcribed already
+
+
+def test_a_busy_google_stops_the_readings_but_not_the_rest(steps, monkeypatch, capsys):
+    import sys
+    ran = []
+
+    def busy(argv):
+        ran.append(argv)
+        sys.exit(BUSY_EXIT)
+    monkeypatch.setattr(levels_cli, "main", busy)
+    assert run("--skip", "transcribe,correct") == 1
+    names = [name for name, _ in steps]
+    assert len(ran) == 1 and "stories" in names and "knowledge" not in names and "details" not in names and names[-1] == "rag"
+    out = capsys.readouterr().out
+    assert "Google was too busy" in out and "Not tried: read the new session for the knowledge page; read the sessions in detail" in out
+
+    steps.clear()
+    monkeypatch.setattr(levels_cli, "main", lambda argv: sys.exit(1))        # another error: the rest go on
+    run("--skip", "transcribe,correct")
+    assert "details" in [name for name, _ in steps]

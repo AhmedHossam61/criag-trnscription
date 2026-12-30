@@ -71,14 +71,17 @@ def safety_off():
 class GeminiProvider(LLMProvider):
     name = "gemini"
     hurry = False
+    persist = True
     ask_again = True
 
     def __init__(self, model: str = DEFAULT_MODEL, daily_limit: int = 20,
-                 thinking_budget: int | None = None, hurry: bool = False):
+                 thinking_budget: int | None = None, hurry: bool = False, persist: bool = True):
         """`hurry`: another Gemini model comes after this one, so in the chat a busy Google is left for
-        that one at once instead of asked again after RETRY_DELAYS."""
+        that one at once instead of asked again after RETRY_DELAYS. `persist` off: a busy Google is never
+        asked again here. Each try uses up one of the day's calls, answered or not, and these have few: whoever
+        asks waits longer instead (details.patient)."""
         self.model = model
-        self.hurry = hurry
+        self.hurry, self.persist = hurry, persist
         self.thinking_budget = thinking_budget
         self.pool = KeyPool(api_keys, daily_limit, model)
 
@@ -87,6 +90,11 @@ class GeminiProvider(LLMProvider):
         if not self.pool.keys:
             return f"{self.model} (no API key)"
         return f"{self.model} ({self.pool.left_today()} calls left today)"
+
+    @property
+    def counted_as(self) -> str:
+        """The model its calls count for (KeyPool.real)."""
+        return self.pool.real()
 
     def _config(self, system: str, schema: dict | None, temperature: float, timeout_ms: int | None = None):
         from google.genai import types
@@ -186,7 +194,7 @@ class GeminiProvider(LLMProvider):
     def _whole(self, contents, config, watched: bool = False):
         """One answer, all at once, with a key that may be used; a busy Google is asked again. `watched`:
         someone is waiting in the chat, so it never sleeps for a key (`quick`)."""
-        waits, turned_away = [] if watched and self.hurry else list(RETRY_DELAYS), 0
+        waits, turned_away = [] if (watched and self.hurry) or not self.persist else list(RETRY_DELAYS), 0
         while True:
             # the finding and writing runs: worth a minute's wait, twice; keys turned away after that are
             # turned away for longer than anyone should watch
@@ -203,6 +211,7 @@ class GeminiProvider(LLMProvider):
                     time.sleep(waits.pop(0))
                     continue
                 raise (Busy if is_transient(exc) else LLMUnavailable)(f"{type(exc).__name__}: {str(exc)[:300]}") from exc
+            self.pool.known_as(answered_by(response))
             if not response.text:
                 reason = response.candidates[0].finish_reason if response.candidates else "no candidates"
                 raise LLMUnavailable(f"empty response ({reason})")
