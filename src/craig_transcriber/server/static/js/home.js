@@ -258,12 +258,12 @@ function npcRoom() {
 function loreRoom() {
   const l = state.lore;
   if (!l) return null;
-  return room("Lore notes", l.notes.length > 4 ? el("a", { class: "room-link", href: "#lore" }, `All ${l.notes.length}`) : null,
+  return room("Places and items", null,
     el("div", { class: "room-body" },
       l.notes.length ? el("ul", { class: "shelf-list" }, l.notes.slice(0, 4).map((n) => el("li", {}, el("a", { href: `#${shelfOf(n)}` },
         el("span", { class: "shelf-title", dir: "auto", text: n.title }), el("span", { class: "shelf-sub", text: n.topic })))))
-        : el("p", { class: "room-empty", text: "Places, factions, legends: write down what the party learns, and the chats can answer from it." }),
-      el("button", { class: "btn", type: "button", onclick: () => { state.openNote = true; navigate("lore"); } }, "Write a note")));
+        : el("p", { class: "room-empty", text: "None yet. Write down where the party goes and what it finds, and the chats can answer from it." }),
+      el("div", { class: "form-actions" }, el("a", { class: "btn", href: "#places" }, "All places"), el("a", { class: "btn", href: "#items" }, "All items"))));
 }
 
 function partyRoom() {

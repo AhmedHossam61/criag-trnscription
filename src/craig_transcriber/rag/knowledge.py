@@ -42,7 +42,7 @@ from . import knowledge_prompts as kp
 from . import prompts
 from .details import GIVE_UP, patient
 from .documents import fmt_clock
-from .lore import (CHARACTER_FIELDS, FIELDS, NOTE_FIELDS, NPC_FIELDS, SHORT, TOPICS, _names, _norm, note_pieces, sounds_like,
+from .lore import (CHARACTER_FIELDS, FIELDS, NOTE_FIELDS, NPC_FIELDS, SHORT, _names, _norm, note_pieces, sounds_like,
                    split_aliases)
 from .plan_ideas import CATEGORIES
 from .reading import Garbled, evidence, numbered_lines, read_list
@@ -264,7 +264,7 @@ def section_of(p: dict) -> str:
         return "characters"
     if p["kind"] == "fact":
         return "lore"
-    return {"Item": "items", "Person": "characters", "Other": "unsorted"}.get(p.get("topic", ""), "lore")
+    return "items" if p.get("topic") == "Item" else "lore"
 
 
 # -- checking the AI's answers -----------------------------------------------------------
@@ -398,18 +398,12 @@ def clean_sort(b: Batch, data: dict) -> tuple[list[dict], list[dict], list[dict]
         type_, name = str(raw.get("type", "")).strip().lower(), _text(raw.get("name"), 80)
         record = b.pick(raw.get("record"), "R", b.records)
         certainty = _sureness(raw.get("certainty"), found, answers)
-        topic = {"place": "Place", "item": "Item"}.get(type_, raw.get("topic") if raw.get("topic") in TOPICS else "Other")
-        if type_ == "event" and certainty == "fact" and not record:
-            kind, target = "fact", ""
-        else:
-            if type_ == "event":
-                topic = "Event"
-            if record is None:      # new, as the AI has it: under any of its names, it may have a page
-                record = find_record(b.every, name)
-            kind = record["kind"] if record else "npc" if type_ == "npc" else "note"
-            target = record["target"] if record else ""
-            if record is None and type_ == "character":
-                kind = "npc"        # someone not in the roster
+        topic = {"place": "Place", "item": "Item"}.get(type_, "")
+        if record is None and not (type_ == "event" and certainty == "fact"):
+            record = find_record(b.every, name)     # new, as the AI has it: under any of its names, it may have a page
+        # a character not in the roster is an NPC; a faction, a legend or an event has no page: it's a fact of the session's
+        kind = record["kind"] if record else "npc" if type_ in ("npc", "character") else "note" if topic else "fact"
+        target = record["target"] if record else ""
         if not name and not record:
             b.drop("a new page without a name")
             continue
@@ -929,7 +923,7 @@ class Knowledge:
             except Stale:
                 after, stale = {}, "The words it corrects aren't on the page any more. Reject it, or change it by hand."
         if record is None:
-            after = ({"name": p["name"]} if kind == "npc" else {"title": p["name"], "topic": p["topic"] or "Other"}) | after
+            after = ({"name": p["name"]} if kind == "npc" else {"title": p["name"], "topic": p["topic"]}) | after
         return {"kind": kind, "target": record["target"] if record else "", "before": {k: now.get(k, "") or "" for k in after} if record else {},
                 "after": after, "stale": stale}
 

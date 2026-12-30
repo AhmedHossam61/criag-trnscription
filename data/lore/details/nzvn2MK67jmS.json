@@ -1,0 +1,94 @@
+{
+ "recording": "nzvn2MK67jmS",
+ "told": "5d84afed150c439af612375b580a720176fa8711b19b3bbe3c49d03cc0c52b00",
+ "piece": 30000,
+ "total": 8,
+ "parts": {
+  "0": [
+   {
+    "kind": "scene",
+    "title": "Fall of the Warden",
+    "text": "After the party delivers the final blow to the Warden, the construct's body shatters against the ground, and the light shining from where its head was dims and goes out. As it collapses, its shield breaks and disintegrates completely into dust, while its sword cracks and breaks apart, leaving behind only two crystal fragments. As the rest of the Warden's body dissolves, a dull stone-like sphere drops to the ground, emitting no light or magical energy.",
+    "weight": 2,
+    "at": 762.57,
+    "clock": "00:12:42",
+    "quote": "بعد ما"
+   },
+   {
+    "kind": "item",
+    "title": "Warden's Crystal Shards",
+    "text": "Two crystal fragments recovered from the Warden after its defeat, left behind when its sword cracked and shattered into dust. Thalion collects them to store in the party's shared loot.",
+    "weight": 2,
+    "at": 796.1,
+    "clock": "00:13:16",
+    "quote": "وما بيبقاش منه غير قطعتين كريستاليتين"
+   },
+   {
+    "kind": "item",
+    "title": "Dormant Stone Orb",
+    "text": "A dull, stone-like sphere that dropped from the Warden's body as it dissolved. When examined, it emits no light, possesses no apparent active magic, and looks like an inert rounded rock. Thalion picks it up for the party's shared inventory.",
+    "weight": 2,
+    "at": 810.11,
+    "clock": "00:13:30",
+    "quote": "وبينزل منه زي سفير او كرة. مطفية"
+   },
+   {
+    "kind": "scene",
+    "title": "Vaelor's Soliloquy to the Warden",
+    "text": "Vaelor walks over to the shattered remains of the Warden, kneels beside the dust, and speaks to it, not expecting a reply since it is dead. Remembering the stone statue encountered previously that spoke in the same manner, he ponders aloud what oath bound them so tightly, wondering whether it is a curse, whom they wanted to hear them, why they fought, and why they viewed the party as foes, before falling silent.",
+    "weight": 2,
+    "at": 904.24,
+    "clock": "00:15:04",
+    "quote": "فيلور هيقرب من جسمه المتهشم ده وهيقعد على ركبته"
+   },
+   {
+    "kind": "place",
+    "title": "The Warden's Dais Chamber",
+    "text": "The subterranean room where the party fought the Warden. It features bookshelves with books lining the walls, the door they entered through remaining open, and a raised platform or dais behind where the Warden stood, which holds a closed book. Aside from the Warden's shattered remains turning to dust, the room is quiet and unchanged.",
+    "weight": 2,
+    "at": 1173.65,
+    "clock": "00:19:33",
+    "quote": "حواليك في القوضة. آآ بحكم آآ الكتب موجودة زي ما هي على"
+   },
+   {
+    "kind": "item",
+    "title": "Unknown Celestial-Like Book",
+    "text": "A closed book found resting on the dais behind the Warden. Its cover bears inscriptions written in an unknown language that closely resembles Celestial, yet is distinctly different. Vaelor takes possession of it with the intention of attempting to decipher it later or having Alfonse von Asteria examine it.",
+    "weight": 3,
+    "at": 1218.43,
+    "clock": "00:20:18",
+    "quote": "بتلاقوا ان المنصة دي موجود عليها كتاب"
+   },
+   {
+    "kind": "scene",
+    "title": "Vaelor's Failed Translation Attempt",
+    "text": "Knowing the Celestial language, Vaelor attempts to decipher the script on the book's cover, asking the DM if he recognizes any words. The DM calls for a Religion check, but Vaelor rolls terribly, ending up with a total result of -1. Consequently, he fails completely and cannot understand a single word of the text. Kael suggests keeping the book so they can show it to Alfonse von Asteria in Sweet Gallows later.",
+    "weight": 2,
+    "at": 1239.74,
+    "clock": "00:20:39",
+    "quote": "طيب بما اني بفهم سلستيال هل بلط اي كلمة"
+   },
+   {
+    "kind": "scene",
+    "title": "Vaelor Heals Thalion",
+    "text": "Thalion alerts the group that he is in critical condition, sitting at only 4 HP, and asks if anyone can heal him without burning scarce potions. Vaelor steps forward and uses his Lay on Hands healing pool to restore 5 hit points to Thalion, and then immediately adds another 3 hit points, restoring 8 HP to Thalion in total.",
+    "weight": 1,
+    "at": 1413.25,
+    "clock": "00:23:33",
+    "quote": "محتاجين بس النمج يا معايا عشان انا خلصي اربعة"
+   },
+   {
+    "kind": "scene",
+    "title": "Deliberation in the Chamber",
+    "text": "With the Warden vanquished and the loot gathered, the party debates their next move. Arnok suggests staying to thoroughly investigate the books on the shelves, suspecting they were brought here for a reason, while Vaelor and Riven contemplate taking a short rest. However, the DM notes that it is still morning and they recently finished a long rest. Thalion, Kael, and Riven argue that resting in an unfamiliar, dangerous chamber is unsafe, especially since the door remains open and they do not know what might shut or attack them, so the party resolves to move out instead.",
+    "weight": 2,
+    "at": 1540.51,
+    "clock": "00:25:40",
+    "quote": "انا حاسس اننا بفرض نقعد هنا جداً"
+   }
+  ]
+ },
+ "missed": [],
+ "model": "gemini-flash-latest",
+ "written": "2026-12-30 14:42"
+}

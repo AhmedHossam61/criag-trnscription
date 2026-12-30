@@ -14,11 +14,11 @@ def test_every_word_must_be_there_and_a_name_counts_most():
     npcs = [{"id": "clark", "name": "Clark", "summary": "The mayor of Klifra."},
             {"id": "geeady", "name": "Ge'eady", "aliases": ["جعيدي"], "summary": "Owns the tavern in Klifra."}]
     notes = [{"note": "klifra", "topic": "Place", "title": "Klifra", "text": "The first village."},
-             {"note": "old-war", "topic": "History", "title": "The old war", "text": "Klifra burned."}]
+             {"note": "old-map", "topic": "Item", "title": "The old map", "text": "Klifra is on it."}]
     found = search("klifra", npcs=npcs, notes=notes, glossary="# names\nKlifra / كليفرا\nClark, the mayor of Klifra")
     groups = {g["kind"]: g for g in found["groups"]}
     assert [i["title"] for i in groups["place"]["items"]] == ["Klifra"]
-    assert groups["place"]["items"][0]["href"] == "#places" and groups["note"]["items"][0]["href"] == "#lore"
+    assert groups["place"]["items"][0]["href"] == "#places" and groups["item"]["items"][0]["href"] == "#items"
     assert {i["href"] for i in groups["npc"]["items"]} == {"#npcs/clark", "#npcs/geeady"}
     assert [i["title"] for i in groups["glossary"]["items"]][0] == "Klifra / كليفرا"     # the name first, not the line naming it
     assert search("klifra mayor", npcs=npcs)["groups"][0]["items"][0]["title"] == "Clark"

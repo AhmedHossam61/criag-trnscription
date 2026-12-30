@@ -288,7 +288,7 @@ function knowEditor(d, p, labels, url) {
 }
 
 function knowFindings(d, list) {
-  const link = (r) => (r.kind === "character" ? `#${r.target}` : r.kind === "npc" ? `#npcs/${r.target}` : "#lore");
+  const link = (r) => (r.kind === "character" ? `#${r.target}` : r.kind === "npc" ? `#npcs/${r.target}` : itemNote(r.target) ? "#items" : "#places");
   return el("ul", { class: "know-lines" }, list.map((f) => el("li", {},
     el("span", { class: "muted small", text: `${KNOW_KIND[f.kind]} · ${KNOW_SURE[f.certainty]}${f.said_by ? ` (${f.said_by})` : ""}${f.known_by.length ? ` · known by ${listOf(f.known_by)}` : ""} · ${f.note || f.clock} ` }),
     el("b", { dir: "auto", text: `${f.subject}: ` }), el("span", { dir: "auto", text: f.text }),

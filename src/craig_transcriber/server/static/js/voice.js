@@ -632,7 +632,7 @@ const LINE_GAP = 4 * 60 * 1000, LINE_KEY = "lorekeeper.lines", ANSWER_PAUSE = 45
 function lineKey(view) {
   const me = state.status && state.status.user;
   if (view.kind === "character") return me && me.character === view.id ? "mine" : `to:${view.id}`;
-  return { lore: "places", book: "rules" }[view.kind] || view.kind;
+  return { book: "rules" }[view.kind] || view.kind;
 }
 
 // One recording, stopped by Escape or by leaving the page; true once it has played to the end.

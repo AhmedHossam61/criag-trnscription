@@ -6,7 +6,7 @@ from __future__ import annotations
 from fastapi import FastAPI, HTTPException, Request
 
 from ...llm.base import LLMUnavailable
-from ...rag.lore import FIELDS, TOPICS, check_suggestion, described, draft_merge, holder
+from ...rag.lore import FIELDS, check_suggestion, described, draft_merge, holder
 from ...rag.routes import HOW as ROUTE_HOW
 from ..shared import (AcceptAllRequest, AllowAgain, DecisionRequest, DraftMergeRequest, GotRequest, MergeRequest,
                       ReactRequest, ReviseRequest, SuggestionRequest, sentence)
@@ -39,7 +39,7 @@ def install(app: FastAPI, site: Site) -> None:
                              if n.get("topic") == "Place" else {"holder": holder(n.get("seen", []))}
                              if n.get("topic") == "Item" else {})
                           for n in lore.notes()],
-                "fields": FIELDS, "topics": TOPICS, "can_review": reviewer(request),
+                "fields": FIELDS, "can_review": reviewer(request),
                 "places": {"can_find": can(request, "places"), "sessions": len(read),
                            "sessions_read": sum(bool(s["total"]) and s["done"] >= s["total"] for s in read),
                            "extraction": lore.place_extraction},
@@ -208,7 +208,7 @@ def install(app: FastAPI, site: Site) -> None:
             raise HTTPException(404, "no such note") from exc
         finder = "items" if note.get("topic") == "Item" else "places"
         if not (can(request, "delete_notes") or (note.get("found") and can(request, finder))):
-            require(request, "delete_notes", "delete notes")
+            require(request, "delete_notes", "delete places and items")
         lore.delete_note(note_id, who(request))
         return _after_change({"deleted": note_id})
 

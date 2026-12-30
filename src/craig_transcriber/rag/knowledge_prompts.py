@@ -124,9 +124,9 @@ new thing, holding everything the findings add about it:
 - record: the record to add to ("R3"). Use it whenever the thing has a record, under any spelling: never make a \
 second page for something there already. "" only for something new.
 - type: character (a player character or companion; always has a record), npc, place, item, lore (a faction, creature, \
-history, event worth its own page, or how the world works), or event (one sentence of what happened in this session \
+history, or how the world works: kept as a fact of this session), or event (one sentence of what happened in this session \
 that everything else should agree with; facts only).
-- name: the thing's name (for an event, a few words). topic: for lore: Faction, Creature, Event, History or Other.
+- name: the thing's name (for an event, a few words).
 - changes: what to write in which field. character: summary, appearance, personality, backstory, goals, bonds, notes. \
 npc: summary (who they are, one or two sentences), details (everything else known), aliases. place, item, lore, event: text.
   text: only the NEW text to add, in full sentences; it goes after what is there. Don't repeat what the record says.
@@ -163,7 +163,7 @@ SORT_SCHEMA = {
             "properties": {
                 "record": {"type": "STRING"},
                 "type": {"type": "STRING", "enum": ["character", "npc", "place", "item", "lore", "event"]},
-                "name": {"type": "STRING"}, "topic": {"type": "STRING"},
+                "name": {"type": "STRING"},
                 "changes": {"type": "ARRAY", "items": {
                     "type": "OBJECT",
                     "properties": {"field": {"type": "STRING", "enum": ["summary", "appearance", "personality", "backstory", "goals",
@@ -173,7 +173,7 @@ SORT_SCHEMA = {
                 "certainty": {"type": "STRING", "enum": list(CERTAINTIES)},
                 "known_by": {"type": "ARRAY", "items": {"type": "STRING"}}, "why": {"type": "STRING"},
                 "sources": {"type": "ARRAY", "items": {"type": "STRING"}}},
-            "required": ["record", "type", "name", "topic", "changes", "certainty", "known_by", "why", "sources"]}},
+            "required": ["record", "type", "name", "changes", "certainty", "known_by", "why", "sources"]}},
         "known": {"type": "ARRAY", "items": {
             "type": "OBJECT", "properties": {"finding": {"type": "STRING"}, "record": {"type": "STRING"}},
             "required": ["finding", "record"]}},

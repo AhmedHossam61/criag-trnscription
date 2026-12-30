@@ -272,7 +272,7 @@ class RagEngine:
         written = [{"ids": [d["path"] for d in group], "title": title, "detail": detail}
                    for title, group, detail in (
                        ("NPCs", [d for d in lore if "/npcs/" in d["path"]], "everyone the party has met"),
-                       ("Lore notes", [d for d in lore if "/notes/" in d["path"]], "written on the site"),
+                       ("Places and items", [d for d in lore if "/notes/" in d["path"]], "found in the sessions or written on the site"),
                        ("Characters, as the players tell them", [d for d in lore if "/characters/" in d["path"]],
                         "looks, backstory, goals"),
                        ("Settled from the session notes", [d for d in docs if d["kind"] == "settled"],

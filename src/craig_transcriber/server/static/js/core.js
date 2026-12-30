@@ -95,26 +95,23 @@ const state = {
   ruleSession: "",    // the session the rules from the sessions are narrowed to
   nextRuleSession: "",  // ... once the page opens, from a session's "rulings" link
   editing: null,      // the rule open in a form: its id, or "new"
-  lore: null,         // /api/lore: the lore notes, and the fields each kind of suggestion has
+  lore: null,         // /api/lore: the places and items, and the fields each kind of suggestion has
   npcs: null,         // /api/npcs: every NPC, with your stars and the important ones
   npcFilter: "all",   // all | starred | important
   npcQuery: "",
   npcSort: storage.get(SORTS_KEY, {}).npcs || "mentioned",   // mentioned | updated | name | most
   npcSeen: "",        // when they last came up: "" | latest | recent | quiet | never | "s:" and a session's id
   npcUpdated: "",     // when their page last changed: "" | today | week | month | older
-  noteQuery: "",
   placeQuery: "",
   itemQuery: "",
   itemHolder: "",     // the Items page shows what one of them has ("" = everything)
   itemGot: "",        // and the ones bought, or found ("" = both)
-  noteTopic: "",
   noteSort: storage.get(SORTS_KEY, {}).notes || "newest",    // newest | updated | title
   loreNote: null,     // a note about the last suggestion, shown once
   openWriting: null,  // a character whose page should open with the writing form (from Home)
-  openNote: false,    // open the Lore notes page with a new note's form
   suggKind: "",       // the kind of suggestion the review queue shows ("" = all of them)
   privRole: "",       // the role open on the Privileges page
-  draft: null,        // a suggestion to start on the page being opened: {kind, target, only, append, source}
+  draft: null,        // a suggestion to start on the page being opened: {kind, target, only, append, source, shelf}
 };
 
 function loadState() {

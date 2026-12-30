@@ -1,7 +1,7 @@
 """
 One search box for the whole site (the top bar, or Ctrl+K). Every word typed
 must be there; a word in a name or title counts most. It looks through the
-characters, NPCs, places, lore notes, maps, comics, the glossary, every line
+characters, NPCs, places, items, maps, comics, the glossary, every line
 of the sessions, the rules and, for roles that see them, the guild's plans.
 No LLM: it answers at once and costs nothing. The chat is one click away for
 questions it can't answer with a page.
@@ -77,14 +77,14 @@ def search(query: str, *, characters=(), titles: dict | None = None, npcs=(), no
                               "href": f"#npcs/{n['id']}"}))
     groups.append(_group("npc", "NPCs", found))
 
-    places, items, lore = [], [], []
+    places, items = [], []
     for n in notes:
-        topic = n.get("topic")
+        item = n.get("topic") == "Item"
         if s := _score(terms, n.get("title", ""), " ".join(n.get("aliases", [])), n.get("kind", ""), n.get("text", "")):
-            (places if topic == "Place" else items if topic == "Item" else lore).append((s, {
+            (items if item else places).append((s, {
                 "title": n.get("title", ""), "sub": _about(terms, n.get("text", "")) or n.get("kind", ""),
-                "href": {"Place": "#places", "Item": "#items"}.get(topic, "#lore"), "query": n.get("title", "")}))
-    groups += [_group("place", "Places", places), _group("item", "Items", items), _group("note", "Lore notes", lore)]
+                "href": "#items" if item else "#places", "query": n.get("title", "")}))
+    groups += [_group("place", "Places", places), _group("item", "Items", items)]
 
     found = []
     for m in maps:

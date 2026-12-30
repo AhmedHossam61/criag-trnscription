@@ -382,9 +382,38 @@
     "clock": "02:27:01",
     "quote": "هلولتو هتت بالجريد سود تمنتاشر هت"
    }
+  ],
+  "5": [
+   {
+    "kind": "fight",
+    "title": "Battle with the Warden: The Golem's Fall and Final Wisps Cleared",
+    "text": "The battle against the Warden and its summoned wisps reaches its climax. One wisp strikes Arnok for 3 radiant damage before flying 10 feet up. The Warden attempts another area-of-effect radiant burst requiring a DC 14 Dexterity saving throw from everyone in range, then raises another protective crystal shield. Kael hands a healing potion to Thalion as a free interaction, then reactivates Witch Bolt against the Warden, dealing 10 lightning damage and crumbling most of the crystal shield. Lord Riven retreats to safety and fires an Eldritch Blast that pierces clean through the remaining shield straight into the Warden's core. The Warden burns from the inside out, its left arm completely fractures and shatters, and the ancient construct crashes down destroyed. Riven moves his Hex onto a remaining wisp, Arnok cleaves into wisp 5 with his greataxe to dim its flame, and Kael dashes forward with his blade to slice the final wisp in half. With the last wisp extinguished, the battle ends in complete silence.",
+    "weight": 3,
+    "at": 9000.0,
+    "clock": "02:30:00",
+    "quote": "you take 4 radiant damage"
+   },
+   {
+    "kind": "scene",
+    "title": "Post-Battle Recovery and the Looming Loot",
+    "text": "With the chamber suddenly silent, Kael collapses onto the floor in exhaustion. Senses confirm there are no remaining signs of life or hostile magical creatures in the room. The party immediately inquires about searching the fallen Warden for loot, discussing who might wield its massive greatsword or if any finesse weapons or daggers are among the spoils. The DM halts the session there, explaining that handling the loot and aftermath will require a dedicated rolling system next session because the rewards and drops will be controversial.",
+    "weight": 2,
+    "at": 10277.0,
+    "clock": "02:51:17",
+    "quote": "كايل هيقعد على الارض"
+   },
+   {
+    "kind": "lore",
+    "title": "Capabilities and Immunities of the Warden",
+    "text": "Following the battle, the DM reveals the combat statistics and traits of the Warden. As an ancient construct rather than undead, it was entirely immune to Vaelor's Control Undead ability, as well as immune to the frightened condition, and possessed resistance to radiant damage. In addition to its initiative-count-20 radiant pulse blast, the Warden had multiattack with its greatsword, dealing 2d6 + 4 slashing damage on each of two attacks, capable of dealing up to 32 slashing damage in a single turn without accounting for critical hits.",
+    "weight": 2,
+    "at": 10499.0,
+    "clock": "02:54:59",
+    "quote": "لكن اه لكن اه لكن تو بي فير الاردن كان عنده كان عنده"
+   }
   ]
  },
  "missed": [],
  "model": "gemini-flash-latest",
- "written": "2026-12-30 13:55"
+ "written": "2026-12-30 14:22"
 }

@@ -4,7 +4,7 @@
 
 /* ------------------------------------------------------------------- lore */
 
-// What the players write: details about their own character, lore notes, and
+// What the players write: details about their own character, places and items, and
 // what we know about the NPCs. Anyone suggests; an admin or the DM accepts, and only
 // then does it reach the archive (their own changes go straight in). The forms
 // ask for detail, because the chats can only answer from what is written.
@@ -14,7 +14,7 @@ const reviewer = () => Boolean(state.status && state.status.lore && state.status
 // What their role may do (the Privileges page sets it): "library", "sessions", "delete_notes", ...
 const can = (key) => Boolean(state.status && state.status.can && state.status.can.includes(key));
 const jsonBody = (method, body) => ({ method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-const KIND_NAME = { character: "Character", npc: "NPC", note: "Lore note" };
+const KIND_NAME = { character: "Character", npc: "NPC", note: "Place or item" };
 const DETAIL_KEYS = ["appearance", "personality", "backstory", "goals", "bonds", "notes"];
 // Names the search agent found in an anime, a game, a film or a book (the Glossary page checks them)
 const loadOrigins = once(async () => (state.origins = await api("/api/origins")));
@@ -38,8 +38,6 @@ const PROMPTS = {
   aliases: "Other spellings, with commas: ثورين, Thorinn",
   "npc.summary": "Who they are in a sentence or two: race, calling, whose side they are on.",
   details: "Everything we know: where they live, who they work for, what they want, what they did with or to the party, and in which session.",
-  "note.title": "The Silver Order",
-  text: "What it is, where, who is involved, what happened and in which session. Name names.",
 };
 
 // A note about the last change, shown once at the top of the page.
@@ -120,10 +118,6 @@ async function suggestForm({ kind, target = "", now = {}, title, onDone, onCance
     const before = now[key] || "", placeholder = (look && look.prompts[key]) || PROMPTS[`${kind}.${key}`] || PROMPTS[key] || "";
     let value = suggestion && key in suggestion.fields ? suggestion.fields[key] : before;
     if (quote && LONG_FIELDS.has(key)) { value = value ? `${value}\n\n${quote}` : quote; quote = null; }
-    if (key === "topic") {
-      return el("select", { name: key, "data-before": before },
-        ["", ...lore.topics].map((t) => el("option", { value: t, selected: t === value }, t || "Choose one")));
-    }
     return LONG_FIELDS.has(key)
       ? el("textarea", { name: key, rows: ROWS[key] || 4, dir: "auto", maxlength: 8000, placeholder, "data-before": before, text: value })
       : el("input", { name: key, value, dir: "auto", maxlength: key === "aliases" ? 300 : 140, placeholder, "data-before": before });
@@ -182,7 +176,7 @@ async function suggestForm({ kind, target = "", now = {}, title, onDone, onCance
     busy(true);
     try {
       const res = suggestion
-        ? await api(`/api/lore/suggestions/${encodeURIComponent(suggestion.id)}`, jsonBody("PUT", { fields: changed, source: source.value }))
+        ? await api(`/api/lore/suggestions/${encodeURIComponent(suggestion.id)}`, jsonBody("PUT", { fields: target ? changed : { ...fixed, ...changed }, source: source.value }))
         : await api("/api/lore/suggestions", jsonBody("POST", { kind, target, fields: target ? changed : { ...fixed, ...changed }, source: source.value }));
       refreshStatus();
       loadParty.reset(); loadNpcs.reset(); loadLore.reset(); loadFocusOptions.reset();
@@ -210,7 +204,7 @@ async function suggestForm({ kind, target = "", now = {}, title, onDone, onCance
 // or a line of a session. (Already there: draw it again, which opens the form.)
 function writeUp(draft) {
   state.draft = draft;
-  const hash = draft.kind === "character" ? draft.target : draft.kind === "npc" ? `npcs/${draft.target}` : placeNote(draft.target) ? "places" : itemNote(draft.target) ? "items" : "lore";
+  const hash = draft.kind === "character" ? draft.target : draft.kind === "npc" ? `npcs/${draft.target}` : draft.shelf || (itemNote(draft.target) ? "items" : "places");
   if (decodeURIComponent(location.hash.slice(1)) !== hash) { navigate(hash); return; }
   if (draft.kind === "character") renderProfile(draft.target);
   else if (draft.kind === "npc") renderNpc(draft.target);
@@ -243,16 +237,18 @@ async function targetPicker({ text = "", notes = [], npcs: cited = [], character
   const top = [
     ...chars.map((c) => [first(characters.includes(c.id), c.name, ...(c.aliases || [])), `character:${c.id}`, c.name]),
     ...npcs.map((n) => [first(cited.includes(n.id), n.name, ...(n.aliases || [])), `npc:${n.id}`, n.name]),
-    ...allNotes.map((n) => [first(notes.includes(n.note), n.title), `note:${n.note}`, `Lore note: ${n.title}`]),
+    ...allNotes.map((n) => [first(notes.includes(n.note), n.title), `note:${n.note}`, `${n.topic}: ${n.title}`]),
   ].filter(([at]) => at < Infinity).sort((a, b) => a[0] - b[0]).map(([, value, label]) => opt(value, label));
   const pick = el("select", { "aria-label": "What it's about" },
     top.length ? el("optgroup", { label: "Named here" }, top) : null,
     chars.length ? el("optgroup", { label: chars.length > 1 ? "Characters" : "Your character" }, chars.map((c) => opt(`character:${c.id}`, c.name))) : null,
     npcs.length ? el("optgroup", { label: "NPCs" }, npcs.map((n) => opt(`npc:${n.id}`, n.name))) : null,
-    el("optgroup", { label: "Lore notes" }, opt("note:", "A new lore note"), allNotes.map((n) => opt(`note:${n.note}`, n.title))));
+    ...[["Places", "places", "A new place", isPlace], ["Items", "items", "A new item", isItem]].map(([label, shelf, fresh, is]) =>
+      el("optgroup", { label }, opt(`new:${shelf}`, fresh), allNotes.filter(is).map((n) => opt(`note:${n.note}`, n.title)))));
   const go = () => {
     const [kind, target] = pick.value.split(/:(.*)/s);
-    onPick({ kind, target, only: kind === "npc" ? ["details"] : kind === "note" ? (target ? ["text"] : null) : [] });
+    if (kind === "new") return onPick({ kind: "note", target: "", shelf: target, only: null });
+    onPick({ kind, target, only: kind === "npc" ? ["details"] : kind === "note" ? ["text"] : [] });
   };
   const box = el("div", { class: "picker" },
     el("p", { text: intro }),

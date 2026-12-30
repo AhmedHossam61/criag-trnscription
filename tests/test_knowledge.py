@@ -61,7 +61,7 @@ def question(prompt, words, **more):
 
 
 def proposal(prompt, words, **more):
-    return {"record": "", "type": "npc", "name": "Mirelle", "topic": "", "changes": [{"field": "details", "text": "Sells maps.", "old": ""}],
+    return {"record": "", "type": "npc", "name": "Mirelle", "changes": [{"field": "details", "text": "Sells maps.", "old": ""}],
             "certainty": "fact", "known_by": [], "why": "New.", "sources": [ref(prompt, words)]} | more
 
 
@@ -254,24 +254,27 @@ def test_rumors_stay_rumors_and_whoever_cant_review_only_suggests(site):
     llm.read = lambda prompt, again: [] if again else [
         finding("discovery", "Varn", "The king of Varn is dead.", certainty="rumor", said_by="a sailor", known_by=["Kael"]),
         finding("event", "The altar", "The party camped at the altar."),
+        finding("discovery", "The Grey Hand", "The Grey Hand steals maps.", certainty="rumor", said_by="a sailor"),
         finding("item", "Ghost blade", "A blade nobody saw.", line=99, quote="nothing like it was said")]
     llm.sort = lambda prompt: {"proposals": [
         proposal(prompt, "king of Varn", type="place", name="Varn", certainty="fact", known_by=["Kael"], changes=[{"field": "text", "text": "Its king is dead.", "old": ""}]),
         proposal(prompt, "camped at", type="event", name="The camp", changes=[{"field": "text", "text": "The party camped at the altar.", "old": ""}]),
+        proposal(prompt, "steals maps", type="lore", name="The Grey Hand", changes=[{"field": "text", "text": "They steal maps.", "old": ""}]),
         proposal(prompt, "nobody saw", type="item", name="Ghost blade")]}
     d = go(ahmed)
     got = {p["name"]: p for p in d["proposals"]}
-    assert set(got) == {"Varn", "The camp"}                       # the transcript has no such blade
+    assert set(got) == {"Varn", "The camp", "The Grey Hand"}                       # the transcript has no such blade
     assert got["Varn"]["certainty"] == "rumor" and got["Varn"]["after"]["text"] == "Rumor (from a sailor): Its king is dead. (Known only to Kael.)"
     assert got["Varn"]["after"]["topic"] == "Place" and got["The camp"]["kind"] == "fact"
+    assert got["The Grey Hand"]["kind"] == "fact"                 # a faction has no page: it's kept with the session, as the rumor it is
     assert ahmed.put("/api/privileges", json={"role": "editor", "privilege": "review", "on": False}).status_code == 200
     for p in got.values():
         nour.post(f"/api/knowledge/ABC123/proposals/{p['id']}/approve")
     d = nour.post("/api/knowledge/ABC123/apply").json()
-    assert d["done"] == 2 and engine.lore.notes() == []
+    assert d["done"] == 3 and engine.lore.notes() == []
     assert [(s["status"], s["by"], s["target_name"]) for s in engine.lore.suggestions()] == [("pending", "Nour", "Varn")]
     facts = ahmed.get("/api/settled").json()["sessions"][0]["facts"]
-    assert [f["text"] for f in facts] == ["The party camped at the altar."]
+    assert [f["text"] for f in facts] == ["The party camped at the altar.", "Rumor (from a sailor): They steal maps."]
     assert ahmed.delete(f"/api/settled/ABC123/facts/{facts[0]['id']}").status_code == 200     # and it can be taken back
 
 

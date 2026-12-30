@@ -126,13 +126,15 @@ def test_players_write_about_their_own_character_and_an_admin_accepts(engine, lo
 
 def test_notes_and_npcs_are_suggested_starred_and_merged(engine):
     seif, ahmed, rica = client(engine, "Seif"), client(engine, "Ahmed"), client(engine, "Rica")
-    note = {"kind": "note", "fields": {"title": "The Silver Order", "topic": "Faction",
-                                       "text": "Knights who guard the celestial shards from the cult."}}
+    note = {"kind": "note", "fields": {"title": "The Silver Keep", "topic": "Place",
+                                       "text": "Knights who guard the celestial shards from the cult live here."}}
     assert seif.post("/api/lore/suggestions", json={"kind": "note", "fields": {"title": "No text"}}).status_code == 422
+    for topic in ({}, {"topic": "Faction"}):        # a note is a place or an item: anything else has no page to be on
+        assert seif.post("/api/lore/suggestions", json={"kind": "note", "fields": {"title": "The Order", "text": "Knights."} | topic}).status_code == 422
     s = seif.post("/api/lore/suggestions", json=note).json()["suggestion"]
     ahmed.post(f"/api/lore/suggestions/{s['id']}/accept")
     notes = seif.get("/api/lore").json()["notes"]
-    assert [n["title"] for n in notes] == ["The Silver Order"] and notes[0]["by"] == "Seif"
+    assert [n["title"] for n in notes] == ["The Silver Keep"] and notes[0]["by"] == "Seif"
     assert notes[0]["updated_by"] == "Seif" and notes[0]["updated"].startswith(time.strftime("%Y-%m-%d"))
     assert "Knights who guard" in lore_text(engine)
 
@@ -167,7 +169,7 @@ def test_notes_and_npcs_are_suggested_starred_and_merged(engine):
     assert "Mira" in page["aliases"] and page["important"]                         # the mark moved with her
     assert ahmed.delete("/api/npcs/thorin").json()["deleted"] == "thorin"
     assert seif.get("/api/npcs").json()["npcs"] == []
-    assert ahmed.delete("/api/lore/notes/the-silver-order").json()["indexed"]
+    assert ahmed.delete("/api/lore/notes/the-silver-keep").json()["indexed"]
     assert "Knights who guard" not in lore_text(engine)
 
 
@@ -187,7 +189,7 @@ def test_answers_know_what_the_players_wrote_and_busy_changes_wait(engine):
     ahmed = client(engine, "Ahmed")
     engine.ingesting = True
     r = ahmed.post("/api/lore/suggestions", json={"kind": "note", "fields": {
-        "title": "The Ashen Gate", "text": "A gate of black stone north of Brennoch."}}).json()
+        "title": "The Ashen Gate", "topic": "Place", "text": "A gate of black stone north of Brennoch."}}).json()
     assert r["suggestion"]["status"] == "accepted" and r["indexed"] is False and "as soon as it ends" in r["note"]
     assert "black stone" not in lore_text(engine)
     engine.ingesting = False
@@ -577,7 +579,7 @@ def test_history_undo_reactions_checks_and_a_players_lot(engine, lore_archive):
 
     # a player's lot at once: what needs a look stays
     t = seif.post("/api/lore/suggestions", json={"kind": "note", "fields": {
-        "title": "The Altar", "text": "A stone altar in the crypt."}}).json()["suggestion"]
+        "title": "The Altar", "topic": "Place", "text": "A stone altar in the crypt."}}).json()["suggestion"]
     u = nour.post("/api/lore/suggestions", json={"kind": "npc", "target": "thorin", "fields": {
         "details": "Sells maps and rope."}}).json()["suggestion"]
     assert seif.post("/api/lore/suggestions/accept-all", json={"by": "Seif"}).status_code == 403

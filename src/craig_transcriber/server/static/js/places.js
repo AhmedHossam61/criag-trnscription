@@ -1,10 +1,10 @@
 "use strict";
 
-/* Places, items and lore notes. */
+/* Places and items. */
 
-/* ---------------------------------------------- places, items and lore notes */
-// A place is a lore note under Place, an item one under Item: the Places and Items pages have
-// those, Lore notes the rest. All are written, reviewed, indexed and undone the same way.
+/* ----------------------------------------------------------- places and items */
+// A place is a lore note under Place, an item one under Item: each has its page here.
+// Both are written, reviewed, indexed and undone the same way.
 
 const AS_PLACE = { fixed: { topic: "Place" }, labels: { title: "Name", text: "What it's like" },
   prompts: { title: "Solania", text: "Where it is, what it looks like, who lives or rules there, and what the party did there and in which session. Name names." } };
@@ -14,7 +14,7 @@ const AS_ITEM = { fixed: { topic: "Item" }, labels: { title: "Name", text: "What
 
 function isPlace(note) { return note.topic === "Place"; }
 function isItem(note) { return note.topic === "Item"; }
-const shelfOf = (note) => (isPlace(note) ? "places" : isItem(note) ? "items" : "lore");
+const shelfOf = (note) => (isItem(note) ? "items" : "places");
 
 function placeNote(id) { return Boolean(id && state.lore && state.lore.notes.some((n) => n.note === id && isPlace(n))); }
 function itemNote(id) { return Boolean(id && state.lore && state.lore.notes.some((n) => n.note === id && isItem(n))); }
@@ -23,15 +23,14 @@ const ITEM_GOT = [["", "All"], ["bought", "Bought"], ["found", "Found"]];
 // who has an item, or where it lies ("in the crypt")
 const hasIt = (who) => (/^(in|at|on|under|inside|near|by|with)\s/i.test(who) ? who : `${who} has it`);
 
-// The words for each of the three pages.
+// The words for each of the two pages.
 const SHELVES = {
-  lore: { title: "Lore notes", one: "note", query: "noteQuery", look: null },
   places: { title: "Places", one: "place", query: "placeQuery", look: AS_PLACE },
   items: { title: "Items", one: "item", query: "itemQuery", look: AS_ITEM },
 };
 
 async function renderLoreNotes() {
-  const kind = state.view.kind, places = kind === "places", items = kind === "items", shelf = SHELVES[kind], query = shelf.query;
+  const kind = state.view.kind, places = kind === "places", items = !places, shelf = SHELVES[kind], query = shelf.query;
   pageTitle(shelf.title);
   const box = $("#profile");
   let lore;
@@ -40,55 +39,51 @@ async function renderLoreNotes() {
   if (state.view.kind !== kind) return;
   renderPartyList();
   const draft = takeDraft("note");
-  if (draft && draft.target) { state[query] = ""; state.noteTopic = ""; }     // so its card shows
-  const notes = lore.notes.filter((n) => shelfOf(n) === kind);
+  if (draft && draft.target) state[query] = "";     // so its card shows
+  const notes = lore.notes.filter(places ? isPlace : isItem);
   const slot = el("div"), list = el("div", { class: "rule-list" }), chips = el("div", { class: "cat-row" });
-  // the chips: the notes' topics; on Items, who has them
-  const chipOf = items ? (n) => (n.holder ? n.holder.who : "") : (n) => n.topic, picked = items ? "itemHolder" : "noteTopic";
-  const topics = places ? [] : [...new Set(notes.map(chipOf).filter(Boolean))].sort();
-  if (!topics.includes(state[picked])) state[picked] = "";
+  // the chips, on Items: who has them
+  const holderOf = (n) => (n.holder ? n.holder.who : "");
+  const holders = places ? [] : [...new Set(notes.map(holderOf).filter(Boolean))].sort();
+  if (items && !holders.includes(state.itemHolder)) state.itemHolder = "";
   const fill = () => {
     const words = state[query].toLowerCase().split(/\s+/).filter(Boolean);
-    chips.replaceChildren(...["", ...topics].map((t) => el("button", { class: "cat-chip" + (state[picked] === t ? " on" : ""), type: "button",
-      "aria-pressed": String(state[picked] === t), onclick: () => { state[picked] = t; fill(); } }, t || (items ? "Everyone's" : "All"))));
-    const shown = notes.filter((n) => (!state[picked] || chipOf(n) === state[picked]) && (!items || !state.itemGot || n.got === state.itemGot)
+    chips.replaceChildren(...["", ...holders].map((who) => el("button", { class: "cat-chip" + (state.itemHolder === who ? " on" : ""), type: "button",
+      "aria-pressed": String(state.itemHolder === who), onclick: () => { state.itemHolder = who; fill(); } }, who || "Everyone's")));
+    const shown = notes.filter((n) => (places || ((!state.itemHolder || holderOf(n) === state.itemHolder) && (!state.itemGot || n.got === state.itemGot)))
       && words.every((w) => `${n.title} ${n.text} ${n.kind || ""} ${n.holder ? n.holder.who : ""}`.toLowerCase().includes(w)));
     if (NOTE_ORDER[state.noteSort]) shown.sort(NOTE_ORDER[state.noteSort]);     // else newest first, as they come
     list.replaceChildren(...(shown.length ? shown.map(noteCard) : [el("p", { class: "muted note", text: notes.length
       ? `No ${shelf.one} matches that.`
       : places ? "No places yet. Add the first one: a town, a temple, a road the party took."
-      : items ? "No items yet. Add the first one: a sword with a name, a key, a letter the party carries."
-      : "No notes yet. Write the first one: a faction you met, a legend someone told, something that happened." })]));
+      : "No items yet. Add the first one: a sword with a name, a key, a letter the party carries." })]));
   };
   const write = async (from = null) => {
     if (slot.firstChild) return;
     slot.append(await suggestForm({ kind: "note", look: shelf.look, draft: from,
-      title: kind === "lore" ? (reviewer() ? "Write a lore note" : "Write a lore note for review")
-        : reviewer() ? `Add ${places ? "a place" : "an item"}` : `Add ${places ? "a place" : "an item"} for review`,
+      title: reviewer() ? `Add ${places ? "a place" : "an item"}` : `Add ${places ? "a place" : "an item"} for review`,
       onCancel: () => slot.replaceChildren(), onDone: (note) => { state.loreNote = note; renderLoreNotes(); } }));
   };
   const search = el("input", { type: "search", class: "rule-search-input", value: state[query], dir: "auto",
     "aria-label": `Search the ${shelf.one}s`, placeholder: items ? "Search the items, or who has them…" : `Search the ${shelf.one}s…` });
   search.addEventListener("input", () => { state[query] = search.value; fill(); });
   fill();
-  const finder = places ? lore.places : items ? lore.items : null;
+  const finder = places ? lore.places : lore.items;
   box.replaceChildren(el("div", { class: "profile-inner" },
     el("header", { class: "page-head" },
       el("div", { class: "eyebrow", text: partyName() }),
       el("h2", { text: shelf.title }),
       places ? el("p", { class: "muted", text: "Where the party has been or heard of, and what they know of each place: found in the sessions, or written by the players and checked by an admin or the DM. Both chats answer from them." })
-        : items ? el("p", { class: "muted", text: "What the party has found, been given, used or lost: what each is, how it looks, and who has it now. Found in the sessions, or written by the players and checked by an admin or the DM. Both chats answer from them." })
-        : el("p", { class: "muted" }, "Factions, legends and events worth remembering, written by the players and checked by an admin or the DM. Both chats answer from them. Places and items have ",
-          el("a", { href: "#places" }, "pages"), " ", el("a", { href: "#items" }, "of their own"), ".")),
+        : el("p", { class: "muted", text: "What the party has found, been given, used or lost: what each is, how it looks, and who has it now. Found in the sessions, or written by the players and checked by an admin or the DM. Both chats answer from them." })),
     takeLoreNote(),
     el("div", { class: "rule-tools" }, el("div", { class: "rule-search" }, search),
       items ? el("fieldset", { class: "segmented", "aria-label": "Bought or found" }, ITEM_GOT.map(([value, label]) =>
         el("label", {}, el("input", { type: "radio", name: "item-got", value, checked: state.itemGot === value,
           onchange: () => { state.itemGot = value; fill(); } }), el("span", { text: label })))) : null,
-      notes.length > 1 ? toolPick("Sort", kind === "lore" ? NOTE_SORTS : PLACE_SORTS, state.noteSort, (v) => { state.noteSort = v; keepSort("notes", v); fill(); }) : null,
-      el("button", { class: "btn", type: "button", onclick: () => write() }, places ? "Add a place" : items ? "Add an item" : "Write a note")),
+      notes.length > 1 ? toolPick("Sort", PLACE_SORTS, state.noteSort, (v) => { state.noteSort = v; keepSort("notes", v); fill(); }) : null,
+      el("button", { class: "btn", type: "button", onclick: () => write() }, places ? "Add a place" : "Add an item")),
     slot,
-    topics.length > 1 ? chips : null,
+    holders.length > 1 ? chips : null,
     list,
     // finding them is the DM's and editors' job, after the list everyone came for
     finder && finder.can_find ? placeFindBox(finder, kind) : null,
@@ -97,10 +92,8 @@ async function renderLoreNotes() {
     const card = list.querySelector(`[data-note="${CSS.escape(draft.target)}"]`);
     if (card) { card.suggest(draft); card.scrollIntoView({ block: "start" }); }
   } else if (draft) write(draft);
-  else if (state.openNote) { state.openNote = false; write(); }
 }
 
-const NOTE_SORTS = [["newest", "Newest"], ["updated", "Last updated"], ["title", "Title"]];
 const PLACE_SORTS = [["newest", "Newest"], ["updated", "Last updated"], ["title", "Name"], ["described", "Most described"]];
 const NOTE_ORDER = {
   described: (a, b) => byDetail(a, b) || a.title.localeCompare(b.title),
@@ -111,13 +104,13 @@ const NOTE_ORDER = {
 function noteCard(note) {
   const meta = [note.by ? `from ${note.by}` : "found in the sessions", note.added];
   if (note.edited_by) meta.push(`changed by ${note.edited_by}`);
-  const place = isPlace(note), item = isItem(note), seen = note.seen || [], one = place ? "place" : item ? "item" : "note";
-  const finder = (place || item) && Boolean(state.lore && state.lore[place ? "places" : "items"] && state.lore[place ? "places" : "items"].can_find);
+  const place = isPlace(note), item = isItem(note), seen = note.seen || [], one = place ? "place" : "item";
+  const finder = Boolean(state.lore && state.lore[place ? "places" : "items"] && state.lore[place ? "places" : "items"].can_find);
   const card = el("article", { class: "rule-card note-card", "data-note": note.note });
   card.suggest = async (draft = null) => {
     if (card.querySelector(".suggest-form")) return;
     let form = null;
-    form = await suggestForm({ kind: "note", look: place ? AS_PLACE : item ? AS_ITEM : null, target: note.note, now: note, only: ["text"], draft,
+    form = await suggestForm({ kind: "note", look: place ? AS_PLACE : AS_ITEM, target: note.note, now: note, only: ["text"], draft,
       title: `${reviewer() ? "Change" : "Suggest a change to"} this ${one}`,
       onCancel: () => form.remove(), onDone: (n) => { state.loreNote = n; renderLoreNotes(); } });
     card.append(form);
@@ -128,10 +121,8 @@ function noteCard(note) {
   if (finder && state.lore.notes.filter((n) => n.topic === note.topic).length > 1) {
     actions.push(el("button", { type: "button", onclick: () => samePlace(card, note) }, `Same ${one} as…`));
   }
-  if (place || item) {
-    actions.push(el("button", { type: "button", onclick: () => navigate(`connections/${place ? "place" : "item"}:${note.note}`) }, "Connections"));
-  }
-  const found = (place || item) && seen.length > 0;
+  actions.push(el("button", { type: "button", onclick: () => navigate(`connections/${one}:${note.note}`) }, "Connections"));
+  const found = seen.length > 0;
   if (item && finder) {        // bought or found: the AI's guess, or nobody's yet, set right here
     for (const got of note.got ? [note.got === "bought" ? "found" : "bought"] : ["bought", "found"]) {
       actions.push(el("button", { type: "button", onclick: async () => {
@@ -155,14 +146,13 @@ function noteCard(note) {
     item && note.got ? note.got : "", item && note.holder ? hasIt(note.holder.who) : "",
     note.detail >= DETAILED ? "described in detail" : ""].filter(Boolean).join(" · ");
   card.append(...[
-    place || item ? null : el("div", { class: "rule-head" }, el("span", { class: "rule-kind house", text: note.topic || "Other" })),
     el("h3", { dir: "auto", text: note.title }),
     about || (note.aliases && note.aliases.length)
       ? el("p", { class: "place-about muted small", dir: "auto" }, about, note.aliases && note.aliases.length ? `${about ? " · " : ""}also written ${note.aliases.join(", ")}` : "")
       : null,
     note.text ? el("p", { class: "rule-text", dir: "auto", text: note.text }) : null,
-    place || item ? originNote(note.title) : null,
-    (place || item) && seen.some((m) => m.looks) ? el("div", { class: "place-looks" }, el("h4", { text: "How it looks" }), looksList(seen, false)) : null,
+    originNote(note.title),
+    seen.some((m) => m.looks) ? el("div", { class: "place-looks" }, el("h4", { text: "How it looks" }), looksList(seen, false)) : null,
     place ? placeMaps(note) : null,
     place ? placeRoutes(note) : null,
     found ? placeMoments(note, seen) : null,

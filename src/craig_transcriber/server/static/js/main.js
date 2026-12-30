@@ -41,7 +41,6 @@ async function runSearch() {
   const go = (item) => () => {
     if (item.query && item.href === "#places") state.placeQuery = item.query;
     if (item.query && item.href === "#items") { state.itemQuery = item.query; state.itemHolder = ""; }
-    if (item.query && item.href === "#lore") state.noteQuery = item.query;
     closeSearch();
   };
   const groups = res.groups.map((g) => el("section", { class: "search-group" },
@@ -89,14 +88,14 @@ function wireSearch() {
 
 // The address bar holds the page: "" is Home, #chat, #companions, #comics, #comics/<id>[/write/<n>], #rules,
 // #rules/sessions, #rules/book/<id>[/<n>], #npcs, #npcs/<id>, #places, #items, #maps, #maps/<id>[/<pin>], #connections[/<kind:id>],
-// #lore, #sessions, #knowledge[/<session>], #library, #glossary, #plans[/<id>],
+// #sessions, #knowledge[/<session>], #library, #glossary, #plans[/<id>],
 // #suggestions, #people, #privileges, #art/<who>, #voice[/<who>], or #<character>.
 function applyView() {
   const v = state.view, chat = v.kind === "chat", home = v.kind === "home";
   // the question box stays under the sessions, where clicking one fills it in
   $("#thread").hidden = !chat; $("#composer").hidden = !chat && !home && v.kind !== "sessions"; $("#profile").hidden = chat;
   // Home and the shelf of books have nothing for the side panel
-  const bare = home || ["people", "privileges", "suggestions", "tasks", "npcs", "places", "items", "maps", "map", "connections", "recaps", "knowledge", "lore", "plans", "library", "glossary", "sessions", "art", "voice", "write"].includes(v.kind) || (v.kind === "rules" && v.page === "books");
+  const bare = home || ["people", "privileges", "suggestions", "tasks", "npcs", "places", "items", "maps", "map", "connections", "recaps", "knowledge", "plans", "library", "glossary", "sessions", "art", "voice", "write"].includes(v.kind) || (v.kind === "rules" && v.page === "books");
   app.classList.toggle("bare", bare);
   $("#open-catalog").hidden = bare;
   if (bare) closePanels();
@@ -187,8 +186,7 @@ async function route() {
     : hash.startsWith("plans/") ? { kind: "plans", id: hash.slice(6) }
     : hash === "npcs" ? { kind: "npcs" }
     : hash.startsWith("npcs/") ? { kind: "npc", id: hash.slice(5) }
-    : hash === "lore" ? { kind: "lore" }
-    : hash === "places" ? { kind: "places" }
+    : hash === "places" || hash === "lore" ? { kind: "places" }      // #lore: the Lore notes page there was
     : hash === "items" ? { kind: "items" }
     : hash === "maps" ? { kind: "maps" }
     : hash === "connections" || hash.startsWith("connections/") ? { kind: "connections", focus: hash.slice(12) }
@@ -251,7 +249,7 @@ async function route() {
   }
   if (state.view.kind === "npcs") return renderNpcs();
   if (state.view.kind === "npc") return renderNpc(state.view.id);
-  if (["lore", "places", "items"].includes(state.view.kind)) return renderLoreNotes();
+  if (["places", "items"].includes(state.view.kind)) return renderLoreNotes();
   if (state.view.kind === "maps") return renderMaps();
   if (state.view.kind === "recaps") return renderRecaps(state.view.id);
   if (state.view.kind === "map") return renderMap(state.view.id, state.view.pin);

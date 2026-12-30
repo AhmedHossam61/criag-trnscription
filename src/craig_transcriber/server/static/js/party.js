@@ -63,8 +63,7 @@ function renderPartyList() {
     navRow("#places", "Places", !notes ? "" : places ? plural(places, "place") : "none yet"),
     navRow("#items", "Items", !notes ? "" : things ? plural(things, "item") : "none yet"),
     navRow("#maps", "Maps", !maps ? "" : maps.length ? plural(maps.length, "map") : "none yet"),
-    navRow("#connections", "Connections", !state.links ? "who carries, guards, serves what" : state.links.links.length ? plural(state.links.links.length, "link") : "none yet"),
-    navRow("#lore", "Lore notes", !notes ? "" : notes.length > places + things ? plural(notes.length - places - things, "note") : "none yet"));
+    navRow("#connections", "Connections", !state.links ? "who carries, guards, serves what" : state.links.links.length ? plural(state.links.links.length, "link") : "none yet"));
   markNav();
 }
 

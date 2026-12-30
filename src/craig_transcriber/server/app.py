@@ -62,7 +62,7 @@ them), and the helpers that need no app in shared.py.
     GET    /api/backups           the nightly backups (admins);  POST makes one now;  /api/backups/{name} downloads it
     GET    /api/backups/{name}/things    what in it differs from today (admins);  POST {thing} brings that one back
     GET    /api/health            for admins: AI calls left on each key, the last backup, free disk space, start-up errors
-    GET    /api/lore              lore notes, the fields each kind of suggestion has
+    GET    /api/lore              the places and items, the fields each kind of suggestion has
     POST   /api/lore/suggestions  {"kind", "target", "fields", "source"}: waits for review (an admin's or DM's goes in)
     GET    /api/lore/suggestions  the queue (admins and DMs), or your own;  POST .../seen marks your answers read
     PUT    /api/lore/suggestions/{id}  {"fields", "source"}: change yours while it waits
@@ -74,7 +74,7 @@ them), and the helpers that need no app in shared.py.
     PUT    /api/lore/suggestions/{id}/react  {"agree": true|false|null, "note"}: remember it the same way, or not
     POST   /api/lore/suggestions/accept-all  {"by", "reply"}: everything of theirs that needs no second look
     GET    /api/lore/history?kind=&target=   accepted changes, with what they replaced;  POST .../{id}/undo
-    DELETE /api/lore/notes/{id}   removes a note
+    DELETE /api/lore/notes/{id}   removes a place or an item
     GET    /api/glossary          config/glossary.txt by section, and, for who may change it, the NPCs it spells another way
     POST   /api/glossary/lines    {"section", "line"};  PUT /api/glossary {"text", "version"}: the whole file
     POST   /api/glossary/renames  {"npc", "to", "skip"}: an NPC takes the glossary's spelling (or it isn't them)

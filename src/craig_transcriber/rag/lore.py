@@ -8,7 +8,7 @@ changes go straight in. Accepted text is JSON in data/lore/, indexed like any
 other file, so both chats answer from it:
 
     characters/<id>.json   a character's details as the players tell them
-    notes/<id>.json        one lore note: a place, an item, a faction, an event, ...; a place or
+    notes/<id>.json        one lore note: a place or an item; a place or
                            an item found in the sessions keeps each moment it comes up, as an NPC does
     npcs/<id>.json         one NPC: who they are, what we know, each moment they come up
 
@@ -71,7 +71,7 @@ CHARACTER_FIELDS = {"title": "One line under the name", "summary": "Who they are
 NOTE_FIELDS = {"title": "Title", "topic": "Topic", "text": "The note"}
 NPC_FIELDS = {"name": "Name", "aliases": "Other spellings", "summary": "Who they are", "details": "What we know"}
 FIELDS = {"character": CHARACTER_FIELDS, "note": NOTE_FIELDS, "npc": NPC_FIELDS}
-TOPICS = ["Place", "Faction", "Person", "Creature", "Item", "Event", "History", "Other"]
+TOPICS = ["Place", "Item"]     # what a note is about: each has its page on the site
 SHORT = {"title": 140, "name": 80, "topic": 40, "aliases": 300}   # one line each
 LONG = 8000
 IMPORTANT = "*"          # marks.json: the NPCs marked important for everyone
@@ -226,7 +226,7 @@ def clean_fields(kind: str, fields: dict) -> dict:
         if len(text) > limit:
             raise ValueError(f"{allowed[key]} is too long: at most {limit:,} characters")
         if key == "topic" and text and text not in TOPICS:
-            text = "Other"
+            raise ValueError("a note is about a place or an item")
         out[key] = text
     return out
 
@@ -848,6 +848,8 @@ class Lore:
             after = now | changed
             if kind == "note" and not (after.get("title") and after.get("text")):
                 raise ValueError("a note needs a title and its text")
+            if kind == "note" and not after.get("topic"):
+                raise ValueError("say whether it's a place or an item")
             if kind == "npc" and not after.get("name"):
                 raise ValueError("an NPC needs a name")
             if kind == "npc" and self.find_npc(after["name"]):
@@ -1089,7 +1091,7 @@ class Lore:
                     note["aliases"] = [a for a in note.get("aliases", []) if _norm(a) != _norm(note["title"])]
             else:
                 target = self._new_id("notes", fields["title"])
-                note = {"note": target, "topic": "Other"} | fields | {"by": author, "added": _today()}
+                note = {"note": target} | fields | {"by": author, "added": _today()}
             note["accepted_by"] = by
             _write_json(self._path("notes", target), note)
             return target
@@ -1179,14 +1181,11 @@ class Lore:
                         "won't link those spellings to this page", warn=True)
         else:
             if not target:
-                topic = fields.get("topic") or "Other"
-                say("A new place on the Places page" if topic == "Place" else f"A new note in Lore notes, under {topic}")
-            elif now.get("topic") == "Place":
-                say(f"The place “{now.get('title', name)}” on the Places page")
+                say("A new item on the Items page" if fields.get("topic") == "Item" else "A new place on the Places page")
+            elif now.get("topic") == "Item":
+                say(f"The item “{now.get('title', name)}” on the Items page")
             else:
-                say(f"The note “{now.get('title', name)}” in Lore notes")
-                if "topic" in fields:
-                    say(f"Moves it from {now.get('topic') or 'Other'} to {fields['topic'] or 'Other'}")
+                say(f"The place “{now.get('title', name)}” on the Places page")
 
         for k in fields:
             if not fields[k] and now.get(k):

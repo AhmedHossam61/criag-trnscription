@@ -33,7 +33,7 @@ def install(app: FastAPI, site: Site) -> None:
             if c["kind"] == "npc":
                 return f"#npcs/{c['target']}"
             if c["kind"] == "note":
-                return "#places" if c["target"] in places else "#items" if c["target"] in items else "#lore"
+                return "#items" if c["target"] in items else "#places"
             return f"#{c['target']}"
 
         return {

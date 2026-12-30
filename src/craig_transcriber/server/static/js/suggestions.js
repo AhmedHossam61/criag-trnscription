@@ -4,7 +4,7 @@
 
 /* ------------------------------------------------------------ suggestions */
 
-const KIND_PLURAL = { character: "Characters", npc: "NPCs", note: "Lore notes" };
+const KIND_PLURAL = { character: "Characters", npc: "NPCs", note: "Places and items" };
 
 // #suggestions: the queue for admins and the DM, or what you've sent and the answers.
 async function renderSuggestions() {
@@ -68,7 +68,7 @@ async function renderSuggestions() {
     section(review ? "Decided" : "Answered", decided.slice(0, 60), review
       ? "Nothing decided yet."
       : "No answers yet. When an admin or the DM accepts or declines something you sent, it shows here and on Home."),
-    review ? null : el("p", { class: "muted small", text: "To suggest a change, use the pencil beside any part of a character's page, “Suggest a change” on an NPC's page, or a note's own button under Lore notes." })));
+    review ? null : el("p", { class: "muted small", text: "To suggest a change, use the pencil beside any part of a character's page, “Suggest a change” on an NPC's page, or the button on a place's or an item's card." })));
   if (!review && decided.some((s) => !s.seen)) api("/api/lore/suggestions/seen", { method: "POST" }).then(refreshStatus, () => {});
 }
 
@@ -218,8 +218,8 @@ function suggestionCard(s, fields, review, all) {
   const labels = fields[s.kind] || {};
   const pending = s.status === "pending";
   const link = s.kind === "character" ? `#${s.target}` : s.kind === "npc" ? (s.target ? `#npcs/${s.target}` : "#npcs")
-    : s.fields.topic === "Place" || placeNote(s.target) ? "#places" : s.fields.topic === "Item" || itemNote(s.target) ? "#items" : "#lore";
-  const name = s.target ? s.target_name : `New ${KIND_NAME[s.kind].toLowerCase()}: ${s.target_name}`;
+    : isItem(s.fields) || itemNote(s.target) ? "#items" : "#places";
+  const name = s.target ? s.target_name : `New ${(s.fields.topic || KIND_NAME[s.kind]).toLowerCase()}: ${s.target_name}`;
   const final = s.accepted_fields || null;          // what went in, when it isn't what was sent
   const keys = Object.keys(labels).filter((k) => k in s.fields || (final && k in final));
   const changes = el("div", { class: "changes" }, keys.map((k) => {
@@ -535,6 +535,7 @@ function yourActions(s, card) {
     if (card.querySelector(".suggest-form")) return;
     let form = null;
     form = await suggestForm({ kind: s.kind, target: s.target, now: s.now || {}, suggestion: s, title: "Change what you sent",
+      look: s.kind !== "note" ? null : isItem(s.fields) || itemNote(s.target) ? AS_ITEM : AS_PLACE,
       onCancel: () => { form.remove(); changes.hidden = false; },
       onDone: (note) => { state.loreNote = note; renderSuggestions(); } });
     changes.hidden = true;

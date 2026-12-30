@@ -308,7 +308,7 @@ def install(app: FastAPI, site: Site) -> None:
             except Exception:
                 lore.withdraw(item["id"], by)       # nothing half done is left waiting under Suggestions
                 raise
-            page = {"character": "#{}", "npc": "#npcs/{}"}.get(goes["kind"], {"Place": "#places", "Item": "#items"}.get(p["topic"], "#lore"))
+            page = {"character": "#{}", "npc": "#npcs/{}"}.get(goes["kind"], "#items" if p["topic"] == "Item" else "#places")
             return {"said": "It's on the page.", "link": page.format(item["target"]), "change": item["change"]}
         return {"said": "Sent: it waits under Suggestions for whoever reviews them.", "link": "#suggestions"}
 
