@@ -17,7 +17,7 @@
     {
      "name": "Paladin",
      "subclass": "",
-     "level": 4
+     "level": 5
     },
     {
      "name": "Warlock",
@@ -26,7 +26,7 @@
     }
    ],
    "by": "Ahmed",
-   "updated": "2026-12-01",
+   "updated": "2026-12-30",
    "from": "site"
   },
   "arnok": {
@@ -34,23 +34,23 @@
     {
      "name": "Barbarian",
      "subclass": "Path of the Zealot",
-     "level": 5
+     "level": 6
     }
    ],
    "by": "Ahmed",
-   "updated": "2026-12-01",
-   "from": "sheet"
+   "updated": "2026-12-30",
+   "from": "site"
   },
   "thalion": {
    "classes": [
     {
      "name": "Rogue",
      "subclass": "arcane tricster",
-     "level": 5
+     "level": 6
     }
    ],
    "by": "Ahmed",
-   "updated": "2026-12-01",
+   "updated": "2026-12-30",
    "from": "site"
   },
   "riven": {
@@ -58,11 +58,11 @@
     {
      "name": "Warlock",
      "subclass": "",
-     "level": 5
+     "level": 6
     }
    ],
-   "by": "the sessions (by Claude)",
-   "updated": "2026-12-27",
+   "by": "Ahmed",
+   "updated": "2026-12-30",
    "from": "site"
   }
  },

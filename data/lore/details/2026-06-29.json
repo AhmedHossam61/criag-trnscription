@@ -308,9 +308,83 @@
     "clock": "01:54:43",
     "quote": "ريفين. ولا ريفين. انا بشبه على اليد دي."
    }
+  ],
+  "4": [
+   {
+    "kind": "npc",
+    "title": "The Warden",
+    "text": "The construct standing guard in the subterranean chamber is a towering, headless armored knight. Its right hand is embedded with arcane shards of a distinct hue similar to those seen outside the tower, while its left arm is formed entirely out of solid crystal. When disturbed, the space where its head should be ignites with an inner light as it awakens, wielding a massive greatsword effortlessly in one hand.",
+    "weight": 3,
+    "at": 7034.0,
+    "clock": "01:57:14",
+    "quote": "ده اه واضح ان هو فارس اه مقلوش راس"
+   },
+   {
+    "kind": "lore",
+    "title": "Duty to Protect the Beacon",
+    "text": "Upon awakening, the Warden speaks in the ancient tongue previously heard from the animated armor, which the party mysteriously understands. It identifies the party as intruders and proclaims its solemn duty to defend the site and prevent anyone from destroying the beacon, holding out hope that a day will come when 'the voice' can be heard once again.",
+    "weight": 2,
+    "at": 7208.0,
+    "clock": "02:00:08",
+    "quote": "دو خلاء. انا لازم احمي الموقع بتاعي"
+   },
+   {
+    "kind": "scene",
+    "title": "Thalion's Illusionary Provocation",
+    "text": "At the start of combat, Thalion casts Minor Illusion right before the Warden's eyes, projecting an image of a yellow beacon shattering to gauge how the construct reacts. He then positions his Mage Hand Legerdemain near his companions before the Warden advances.",
+    "weight": 1,
+    "at": 7341.0,
+    "clock": "02:02:21",
+    "quote": "اول حاجة هعملها اللي انا اه هكست"
+   },
+   {
+    "kind": "fight",
+    "title": "Battle with the Warden: Initial Clashes",
+    "text": "Arnok flies into a rage and charges the Warden with his greataxe, inflicting 15 damage (10 slashing and 5 necrotic through Divine Fury). Vaelor attempts to bind the construct with dark energy, but the Warden effortlessly resists the effect with a 24 on its save, prompting Vaelor to heal himself for 8 hit points using Lay on Hands. Retaliating, the Warden unleashes a Multiattack with its greatsword against Arnok, landing two blows (21 and 17 to hit) for 13 slashing damage, halved by Arnok's rage. The Warden then clenches its crystal fist as a bonus action, manifesting a protective crystalline barrier around itself.",
+    "weight": 2,
+    "at": 7568.0,
+    "clock": "02:06:08",
+    "quote": "انا افعل و هاروح و هرولي فريد"
+   },
+   {
+    "kind": "fight",
+    "title": "Battle with the Warden: Heavy Arcane Barrage",
+    "text": "Kael casts Witch Bolt and scores a critical hit, striking the Warden for 32 lightning damage and completely shattering its protective crystal shield before conjuring a Shadow Blade. Riven follows immediately with Hex and Eldritch Blast, hitting the construct for 19 total damage (13 force and 6 necrotic), staggering the construct under the arcane assault.",
+    "weight": 2,
+    "at": 7853.0,
+    "clock": "02:10:53",
+    "quote": "اه ماشي طيب ازا اكشن باستر ويتش بولت"
+   },
+   {
+    "kind": "fight",
+    "title": "The Warden's Radiant Burst and Gaffar's Death",
+    "text": "Raising its crystal hand aloft, the Warden channels a blinding burst of radiant energy across the chamber. Every creature in range must make a DC 13 Dexterity saving throw: Vaelor rolls a 1 but absorbs only half the damage due to radiant resistance, while Thalion's familiar, Gaffar the owl, fails the check and is instantly incinerated and destroyed by the blast.",
+    "weight": 3,
+    "at": 8160.0,
+    "clock": "02:16:00",
+    "quote": "قبل ما يبدأ دورك. آآ دلوقتي كلكم بما فيكم جعفر آآ وقفين في"
+   },
+   {
+    "kind": "fight",
+    "title": "Thalion's Strike and the Spawning Wisps",
+    "text": "Thalion delivers a precision Sneak Attack with his daggers, dealing 40 piercing damage into the construct. The heavy impact shatters a section of the Warden's crystalline arm, causing two crystalline wisps to break off and materialize as separate hostile entities adjacent to the party.",
+    "weight": 2,
+    "at": 8460.0,
+    "clock": "02:21:00",
+    "quote": "الاستيك اتاك ما تفعلش"
+   },
+   {
+    "kind": "fight",
+    "title": "Vaelor's Assault on the Crumbling Golem",
+    "text": "After Arnok tends to his wounds, Vaelor attacks the Warden with his greatsword, hitting with an 18 and channeling 8 radiant damage into the strike. The attack connects, though the radiant energy seems subdued against the construct's wards. The Warden's physical form visibly begins to crumble as its limbs splinter into shards, just as the first newly spawned wisp advances and strikes at Thalion with a 16 to hit.",
+    "weight": 2,
+    "at": 8821.0,
+    "clock": "02:27:01",
+    "quote": "هلولتو هتت بالجريد سود تمنتاشر هت"
+   }
   ]
  },
  "missed": [],
- "model": "gemini-3.8-flash",
- "written": "2026-12-29 21:43"
+ "model": "gemini-flash-latest",
+ "written": "2026-12-30 13:55"
 }
