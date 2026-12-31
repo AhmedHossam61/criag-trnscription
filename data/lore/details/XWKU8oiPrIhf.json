@@ -1,0 +1,870 @@
+{
+ "recording": "XWKU8oiPrIhf",
+ "told": "e2d121c57600f020a25c68137a3aa9a740bb27ed2c5c6fe6ecc5958c487e0777",
+ "piece": 30000,
+ "total": 11,
+ "parts": {
+  "0": [
+   {
+    "kind": "place",
+    "title": "The market of the Silver Hills",
+    "text": "A large part of the market is a jumble: people sell belongings, food, drinks and fresh pastries. Two places stand out, Silver Chuck's shop and the weapon smith's. The smith has a Staff of Frost, and the Cloak of Invisibility costs 80,000 gold.",
+    "weight": 1,
+    "at": 79.204,
+    "clock": "00:01:19",
+    "quote": "الـ market جزء كبير منه بيحتوي على حاجات مختلفة، إنتوا شايفين ناس بتبيع مقتنيات، أكل، مشروبات، بعض الناس بتبيع بعض الحلويات المخبوزة، لكن اللي كان standing out أكتر بالنسبة لكم كان المتجر بتاع Silver Chuck والـ weapon smith بتاع السوق"
+   },
+   {
+    "kind": "scene",
+    "title": "Lars in the crowd",
+    "text": "Lars comes through the crowd, this time without the people of his trading caravan. Kael walks up to him, while Vaelor hangs back with Raddish: he doesn't want to talk to that man. Lars hopes that they've found something they like. Kael reminds him of Kai, and Lars stops him at once: nobody spoke of meeting Kai, nobody meets him. But he has talked to Zerx, and Zerx would like to see them.",
+    "weight": 2,
+    "at": 328.831,
+    "clock": "00:05:28",
+    "quote": "I've been losing it. بتقابلوا... بتلمحوا لارس جاي من بعيد، المرة دي هو مش متحرك مع حد من الناس اللي كانوا في الـ quote-unquote البيعة التجارية بتاعته، لكن هو إنتوا شايفينه وسط الـ crowd من بعيد. Would you guys like to approach him?"
+   },
+   {
+    "kind": "scene",
+    "title": "Hasaneen had to pay",
+    "text": "Where is Thalion? Hasaneen can tell: he went off alone, looking for a brothel and for clues about something only he knows of, and left the kobold behind to pay the bill. On the way back to the eastern district Thalion sees the others from afar and joins them. He had a task there, but he wants to see this Zerx too.",
+    "weight": 1,
+    "at": 569.623,
+    "clock": "00:09:29",
+    "quote": "ما هو حسنين قال إن إنت مشيت، مشيت وسبته عشان وخليته هو يدفع الفلوس أساساً ما..."
+   },
+   {
+    "kind": "npc",
+    "title": "Who comes after Kai",
+    "text": "Zerx is Kai's right hand, Lars explains, and he himself is number three. \"You aren't the right hand? Not even number two?\" says Thalion, and teases him for it. Zerx is a busy man, and Lars can't promise how long he'll stay in his office.",
+    "weight": 2,
+    "at": 657.159,
+    "clock": "00:10:57",
+    "quote": "آه آه، زيركس ده تقدر تسميه دراع اليمين بتاع كاي، وهو وهو... أنا عمري ما قلت إن أنا كنت دراع اليمين، تقدر تقول إن أنا رقم تلاتة"
+   },
+   {
+    "kind": "scene",
+    "title": "Up the stairs of the cabaret",
+    "text": "Lars takes them back to the cabaret, but past the hall full of people and up the stairs, to Zerx's main office on the second floor. He knocks and opens without waiting: here are the adventurers I told you of, the ones who come from Master Hareedy. Kael takes the chair, as if he were the leader. Vaelor waits, Raddish stands beside his mentor, and Hasaneen keeps close to Thalion. \"A line-up of people that you don't see every day,\" says Zerx.",
+    "weight": 2,
+    "at": 1984.003,
+    "clock": "00:33:04",
+    "quote": "لارس بيخبط على الباب وبيفتحه على طول مبيستناش إيه يا زيركس أنا جبتلك المغامرين اللي كلمتك عنهم دول الناس اللي جايين من طرف المعلم هريدي"
+   },
+   {
+    "kind": "scene",
+    "title": "What do you think of our little city?",
+    "text": "Zerx asks what they think of it. A wonderful city, says Vaelor, built on raids on many villages. And have you never bent the rules, never killed for something you wanted? \"Never,\" says Vaelor, and looks him in the eye: whoever kills or robs an innocent for his own desire belongs under my boot. Thalion has just one question: did you kill innocent children? That was never our concern, says Zerx. Kai has principles. But he wouldn't hesitate to kill somebody like you.",
+    "weight": 2,
+    "at": 2206.343,
+    "clock": "00:36:46",
+    "quote": "اه و ايه رأيكوا في المدينة الصغيرة بتاعتنا"
+   },
+   {
+    "kind": "scene",
+    "title": "I know everything about my guests",
+    "text": "Do you think that I don't know what goes on in this place? Zerx means Thalion and the woman from the bar. Guests who pay money may still not do whatever they like: he protects his people. So you may rob and kill, but I may not talk to a girl? \"We all have our double standards,\" says Zerx.",
+    "weight": 2,
+    "at": 2328.723,
+    "clock": "00:38:48",
+    "quote": "انت فاكر انت فاكر انت فاكر ان انا معرفش ايه اللي بيحصل في المكان ده انا بعرف كل حاجه عن اي guest بيدخل وبيخرج"
+   },
+   {
+    "kind": "scene",
+    "title": "The contract on the table",
+    "text": "Vaelor lays the villagers' contract before Zerx. The job was to take your head, and I see no reason why I shouldn't draw my sword now. See the giant behind me? We are six in this room, and you are two. What will you do to atone for it? Zerx isn't moved: he won't lose a moment's sleep over somebody whom he killed or robbed a year or two ago.",
+    "weight": 3,
+    "at": 2423.983,
+    "clock": "00:40:23",
+    "quote": "هطلع الورق الـ contract اللي كان جايلنا من من حد من القرويين وأحطه قدامه"
+   },
+   {
+    "kind": "npc",
+    "title": "What Zerx deals in",
+    "text": "A former bandit, by his own word. Now he deals in information that can only be had from people like him: dungeons, weapons, treasures. His network is the most precious thing they own, and nothing comes for free. He is loyal to Kai with all he has. When Kael says that he cares for artifacts, Zerx pricks up his ears.",
+    "weight": 2,
+    "at": 2665.963,
+    "clock": "00:44:25",
+    "quote": "أنا أحب أسميها تجارة المعلومات باختصار في معلومات مش هتقدر تاخدها إلا من حد من حد زينا"
+   },
+   {
+    "kind": "scene",
+    "title": "Were my people savages?",
+    "text": "You kill goblins too, says Zerx, and never think about it. Thalion won't have that: those are savages, and Arnok wears a trophy of the orcs. Hasaneen grabs his clothes: so the folk I lived with were savages? They were, says Thalion, but look, you're a respectable kobold, and we've taken you in.",
+    "weight": 2,
+    "at": 2742.839,
+    "clock": "00:45:42",
+    "quote": "إنت هتقارن جنس الإنسان بجنس الـ goblins؟"
+   },
+   {
+    "kind": "lore",
+    "title": "The history of the Silver Hills",
+    "text": "This was once a handful of villages and scattered lands that people had inherited. They had no strength and nobody to protect them. Goblins and human bandits came over them and killed old and young alike. Perhaps we did something like it, says Zerx, but we decided to gather these lands. Those who feared to close their eyes at night now have a roof, and something like an army before the door. And we want it to grow into a kingdom of our own. \"It wouldn't be the first built on blood, or the last.\"",
+    "weight": 3,
+    "at": 2909.604,
+    "clock": "00:48:29",
+    "quote": "خليني أكلمك شوية باختصار عن تاريخ المدينة دي هو تاريخ قصير المدينة دي كانت كانت في الأساس مجموعة قرى وأراضي ناس وارثاها عن أهلها شوية أراضي متفرقة ملهمش قوة ملهمش حد يحميهم سهل جداً إن هما يدخل عليهم شوية"
+   }
+  ],
+  "1": [
+   {
+    "kind": "lore",
+    "title": "The beast on the hill",
+    "text": "A creature lives on the hill beside the city. It takes cattle and perhaps sheep, and it wiped out one party of scouts after the other: about nine men. Of those who came back, one spoke of a lion, one, half dead, of an eagle, and a third of a dragon. Vaelor can't place it, but it seems to him that all three saw the same creature. Zerx and Kai had been about to go out against it themselves.",
+    "weight": 3,
+    "at": 3125.283,
+    "clock": "00:52:05",
+    "quote": "زي ما تقول في creature عايش على التلة المجاورة للمدينة احنا عايزين نتخلص منه"
+   },
+   {
+    "kind": "deal",
+    "title": "The head for a treasure",
+    "text": "Bring me the creature's head, and I'll tell you of a place where a treasure may be buried. In return Zerx wants a share of whatever that expedition brings in; he doesn't say how much. Vaelor agrees, on condition that Zerx accept a judgement that he won't name to him. \"I can't sign a contract whose terms I don't know.\" Thalion asks for more help, as such a head is worth a lot of money. Take it or leave it, says Zerx; Lars can bring you back the way you came. Vaelor leaves the reckoning for later.",
+    "weight": 3,
+    "at": 3318.739,
+    "clock": "00:55:18",
+    "quote": "وفي المقابل أنا شخصياً همدكم بمعلومة عن مكان إحنا عندنا معلومة إن قد يكون في كنز مدفون فيه في مقابل إن آخد نسبة من الأرباح بتاعة الـ expedition ده لو رجعتوا عايشين كل اللي محتاجه إن إنتوا ترجعولي براس الكريتشر ده"
+   },
+   {
+    "kind": "item",
+    "title": "A scroll through the air",
+    "text": "Lars takes a scroll out of his robe and throws it to them; Kael catches it. It is a seventh-level scroll of Teleportation Circle. Last time, Zerx's people drew a circle close to the hill. The way there isn't far, but the beast easily senses anybody who comes from a distance.",
+    "weight": 2,
+    "at": 3608.263,
+    "clock": "01:00:08",
+    "quote": "لو هتتحركوا لو هتتحركوا دلوقتي لارس.. أيوه بيشاورله كده براسه.. لارس بيطلع من الروب بتاعه سكرول وبيحدفهالكم"
+   },
+   {
+    "kind": "scene",
+    "title": "Would they make good followers of Dharak?",
+    "text": "At the door Thalion asks Raddish what he makes of these people. They'd make brilliant followers of Dharak, says Raddish, as if this man followed his teachings to the letter. But he isn't one: Raddish knows nearly all of them by face. And the others wouldn't care, as each follower has a wish of his own. What he'd love to know is where they got the gold for a whole city. When you're older, says Thalion, you'll see that money isn't everything.",
+    "weight": 2,
+    "at": 3723.704,
+    "clock": "01:02:03",
+    "quote": "أنا عايز أطلع أنا عايز أطلع كده بقول كده اسمه إيه بانجر ده ولا راديش؟ تعال يا راديش، تعال كده"
+   },
+   {
+    "kind": "deal",
+    "title": "A visit to Chuck's workshop",
+    "text": "Kael asks whether he could meet Chuck after they return. I can arrange that, says Zerx: if you come back alive, I'll let you into Chuck's workshop yourself. Agreed.",
+    "weight": 2,
+    "at": 3863.804,
+    "clock": "01:04:23",
+    "quote": "قبلها عايز أقول لزيركس حاجة"
+   },
+   {
+    "kind": "place",
+    "title": "The rooms upstairs in the cabaret",
+    "text": "There are no names on the doors, but they have openings in the middle, so that one can see inside: mostly rooms and offices. One is a small library with a wooden desk and quite ordinary books; the one beside the stairs is a gaming room. Nothing good is kept here, or somebody would stand guard over it.",
+    "weight": 1,
+    "at": 3959.159,
+    "clock": "01:05:59",
+    "quote": "همم، so there is an.. مش بص هي ما فيش ما فيش أسامي على البيبان، لكن زي ما تقول كده البيبان ليها زي فتحات في النص، so you can basically tell إيه اللي موجود في الأوض يعني، أغلبها زي أوض أو مكاتب"
+   },
+   {
+    "kind": "scene",
+    "title": "The hand that Vaelor won't shake",
+    "text": "Zerx gets up and holds out his hand. Vaelor doesn't take it, so Kael does: he made the deal. \"Peace be with you, and I hope to see you again,\" says Zerx. \"I hope you make a mistake,\" says Thalion. Vaelor walks out cursing him in the deep sounds of Abyssal.",
+    "weight": 2,
+    "at": 4054.779,
+    "clock": "01:07:34",
+    "quote": "زيركس بيقوم من مكانه بيمدلك إيده اللي هو يعني as a handshake"
+   },
+   {
+    "kind": "item",
+    "title": "Gloves of thievery",
+    "text": "Silver Chuck sells gloves of thievery: whoever wears them gets +5 on Dexterity checks for it. Thalion wants them, but that has to wait until they're back.",
+    "weight": 1,
+    "at": 4114.584,
+    "clock": "01:08:34",
+    "quote": "آه ده شفت آه شفت آه"
+   },
+   {
+    "kind": "scene",
+    "title": "Through the circle",
+    "text": "Kael uses the scroll instead of copying it into his book. A magic circle appears beneath them, they travel through nowhere, and find themselves at the foot of a hill, with the Silver Hills on the horizon. A roar rolls through the air. Kael lays Mage Armor on himself.",
+    "weight": 2,
+    "at": 4216.939,
+    "clock": "01:10:16",
+    "quote": "A magic circle appears from beneath you and زي ما حصل ساعة ما كنتوا بتسافروا قبل كده بالـ teleportation circle"
+   },
+   {
+    "kind": "scene",
+    "title": "Fifty gold for Hasaneen",
+    "text": "Chimera! At the top stands a beast with the heads of a lion, a goat and a dragon. You won't fight it, Thalion tells Hasaneen, you'll only help me from inside the smoke, and you'll get 50 gold. \"One life, one God,\" says the kobold. And if something happens to him? Then Kael and Raddish will bring him back. \"Again? I can't die every time!\"",
+    "weight": 2,
+    "at": 4661.783,
+    "clock": "01:17:41",
+    "quote": "حسنين إنت هتخش معانا الفايت ده يا حسنين بس إنت مش هتفايت الكائن الكبير ده لوحدك، إنت بس هتساعدني في اللي أنا هقولك تعمله وهيبقى دورك إنك تساعدني فقط"
+   },
+   {
+    "kind": "scene",
+    "title": "Hasaneen gives them away",
+    "text": "Thalion lets fog rise: whoever is badly hurt should fall back into it. He creeps forward with Hasaneen, and Kael whispers a Guidance after them. Nobody hears Thalion. But the beast notices the kobold, and a creature with three heads can't be taken by surprise.",
+    "weight": 2,
+    "at": 4831.343,
+    "clock": "01:20:31",
+    "quote": "Fog cloud وهعمل وهعمل fog cloud هنا"
+   }
+  ],
+  "2": [
+   {
+    "kind": "fight",
+    "title": "The chimera on the ledge",
+    "text": "Arnok runs and climbs the ledge. Kael begins his Bladesong and flings a flask of oil at the beast with magic; it bursts on its body. Still unseen, Thalion comes over the edge and shoots fire at the oil. Then the chimera finds him. The dragon's head opens its jaws, and fire goes over him; his fog falls apart.",
+    "weight": 3,
+    "at": 5124.283,
+    "clock": "01:25:24",
+    "quote": "Arnok will use an action to get 30 more feet of movement، Arnok will actually use 10 feet of his movement to climb to the ledge"
+   },
+   {
+    "kind": "fight",
+    "title": "A curse, a potion, an axe",
+    "text": "Vaelor speaks in a deep, ancient voice, takes the beast's strength with a hex and strikes it with two dark beams. Hasaneen runs forward, throws Thalion a healing potion and is off again. Then Arnok is there. The first blow is heavy, the second is devastating. The beast screams in agony while the dragon's head keeps on roaring, and it bleeds from every part of its body.",
+    "weight": 3,
+    "at": 5846.279,
+    "clock": "01:37:26",
+    "quote": "اوكي as a bonus action i will cast hex on this motherfucker i will hex his strength"
+   },
+   {
+    "kind": "scene",
+    "title": "How dare you, my cloak!",
+    "text": "With his cloak scorched, Thalion walks up to the beast: \"You dare do this to my cloak?\" The scimitar goes in, then the dagger into the goat's head. He jumps, turns over in the air and lands with both blades in its skull. While he wipes the blood off his daggers, Vaelor applauds from behind. Bring me the three heads!",
+    "weight": 2,
+    "at": 6303.924,
+    "clock": "01:45:03",
+    "quote": "Thalion وهو والرداء بتاعه محروق بيقدم للبيست وبيقول له: إنت بتجرؤ إن إنت تعمل كده في الرداء بتاعي؟"
+   },
+   {
+    "kind": "fight",
+    "title": "It gets up again",
+    "text": "The dragon's eyes flash. The dead chimera stands on its feet once more, weaker, but in a rage that nobody can explain. It looks at Thalion and runs at him.",
+    "weight": 3,
+    "at": 6465.143,
+    "clock": "01:47:45",
+    "quote": "After the beast has been slain, the dragon head's eyes flashes"
+   },
+   {
+    "kind": "fight",
+    "title": "Death on the second try",
+    "text": "The claws catch Thalion, then the teeth. His shirt takes a little of it; he is close to falling. Only the dragon's head is still whole: the lion's is half gone, the goat's is dead. Kael hits the beast with lightning and calls a healing word to Thalion: \"Rejoice!\" Vaelor vanishes and stands before it. With one swing of his crystal greatsword he takes off the dragon's head, and with the swing back the lion's, which flies past Thalion. This time it stays dead.",
+    "weight": 3,
+    "at": 6559.643,
+    "clock": "01:49:19",
+    "quote": "1... 4... أوكي، اديني بس لحظة I want to roll one dice real quick. أوكي، the beast then attempts to attack you with his claws. لحظة واحدة..."
+   },
+   {
+    "kind": "scene",
+    "title": "Are you still here?",
+    "text": "Thalion draws his daggers and stabs the body again and again. He has learned his lesson. Are you still here? It wouldn't have answered him: the beast understood Draconic, but couldn't speak.",
+    "weight": 1,
+    "at": 7030.924,
+    "clock": "01:57:10",
+    "quote": "أنا بطلع أنا بطلع الـ daggers بتوعي وأفضل أضرب في الجسم بتاعه عشان أتأكد إن هو مات"
+   },
+   {
+    "kind": "fight",
+    "title": "A blind fireball",
+    "text": "Thalion's scimitar goes deep into the Hollow One's side, and the answer burns in his own head. Raddish hits as well. Then Kael: he sees nothing, but he knows how far he has walked. Thalion shouts a warning, as all of this may be happening only in their heads, and if they wreck the place, the Silver Daggers won't leave them alone. The fireball bursts right where it should.",
+    "weight": 2,
+    "at": 6329.104,
+    "clock": "01:45:29",
+    "quote": "That's a 27 hit"
+   }
+  ],
+  "3": [
+   {
+    "kind": "promise",
+    "title": "Who gets what of the beast",
+    "text": "Vaelor wants the dragon's scales for armor and the lion's fur for a cape. Thalion wants the goat's horns, to make a grappling hook of them. Kael would like something of the dragon: he and dragons have an old score to settle.",
+    "weight": 2,
+    "at": 7156.439,
+    "clock": "01:59:16",
+    "quote": "إنت... هو في تلات حاجات ممكن نطلع منها من الكايميرا ده، القرون بتاعة الـ..."
+   },
+   {
+    "kind": "scene",
+    "title": "Something lingers here",
+    "text": "Thalion sees nobody but the party, and still he feels a strange energy. Kael looks for magic: there is none, as the only magical thing here is dead. Vaelor searches with his divine sense for heaven and hell, and finds nothing at all.",
+    "weight": 1,
+    "at": 7804.959,
+    "clock": "02:10:04",
+    "quote": "لا بس حاسس بطاقة غريبة"
+   },
+   {
+    "kind": "item",
+    "title": "Three small eggs",
+    "text": "In the nest lie three small eggs, no dragon's eggs, it seems. Boil them, is the first thought. Kael takes one of them along: perhaps it hatches, and then he'll raise a chimera. Vaelor finds that a very good idea.",
+    "weight": 2,
+    "at": 8016.563,
+    "clock": "02:13:36",
+    "quote": "إيه take you know what فيه تلات بيضات صغيرين"
+   },
+   {
+    "kind": "scene",
+    "title": "A lesson in skinning",
+    "text": "Raddish heals Thalion and Vaelor. Who does the skinning? Not Thalion, who can't stand blood. So Kael does it, and the result is 40 pounds of chimera hide. It goes into the bag of holding: Vaelor wants to have a mantle made of it, purely for the looks.",
+    "weight": 2,
+    "at": 8149.164,
+    "clock": "02:15:49",
+    "quote": "ماشي قلتوا عايزين تاخدوا إيه دلوقتي؟"
+   },
+   {
+    "kind": "scene",
+    "title": "Thalion draws the victory",
+    "text": "While the others skin, Thalion gets out parchment and chalk and draws the moment. It turns out well enough to be recognized. Kael is reminded of Leo's picture of Thalion with wings: doesn't that mean that he'll die and go to heaven? Or that somebody gives me a present, says Thalion.",
+    "weight": 1,
+    "at": 8346.785,
+    "clock": "02:19:06",
+    "quote": "ريكا وأنا شايف المنظر الوحش اللي بيحصل قدامي بطلع parchment وchalk وبحاول أرسم اللحظة الvictory دي"
+   },
+   {
+    "kind": "place",
+    "title": "The top of the hill",
+    "text": "Between the bones and remains of people lie a few ordinary daggers and scimitars, nothing of value. From up here one sees the city on the horizon. It was about ten or eleven in the morning when the circle brought them, and on foot they are back before the late afternoon.",
+    "weight": 1,
+    "at": 8510.079,
+    "clock": "02:21:50",
+    "quote": "مش adventures هي مش adventures يا أسطى فيه فيه رفات وعضم وبقايا بني آدمين"
+   },
+   {
+    "kind": "item",
+    "title": "Two fangs of the dragon",
+    "text": "Kael pulls at the dragon's teeth with all his might and doesn't get one out. Arnok pulls two fangs, and Kael gets them. The dragon has no horns; Thalion takes the goat's.",
+    "weight": 1,
+    "at": 8554.883,
+    "clock": "02:22:34",
+    "quote": "يعني مش هيبقى فيه مشكلة لو خلعتهم كلهم عادي؟"
+   }
+  ],
+  "4": [
+   {
+    "kind": "scene",
+    "title": "Too few people",
+    "text": "When they enter the cabaret, there are far too few guests, and nobody can say why. Thalion has turned himself into Rose, the waitress, and follows the others up the stairs as if he belonged there. Upstairs there is nobody but Dorothy, who stands close to Zerx's door and looks at it. Behind it Zerx is shouting.",
+    "weight": 2,
+    "at": 8919.18,
+    "clock": "02:28:39",
+    "quote": "هنديك هيدوك quick بعدين هيدوك quick بعدين as you enter the place as you enter the place you notice immediately إن المكان عدد الناس فيه قليل بشكل غير مبرر فيه ناس فيه ناس"
+   },
+   {
+    "kind": "scene",
+    "title": "A hundred times no",
+    "text": "A fist hits the desk. \"I've told you a hundred times: Kai has no intention of dealing with you or of going into any partnership. If you came all this way for that, I'm sorry that you've wasted your time.\" The other voice answers: \"My time was never wasted.\" \"I've said what I have to say. Now get out of my office.\"",
+    "weight": 3,
+    "at": 9260.563,
+    "clock": "02:34:20",
+    "quote": "أنا اتكلمت معاك قبل كده 100 مرة، كاي ما عندوش أي نية إنه هو يتعامل معاك أو يبقى في أي شراكة بينكم بأي شكل، لو إنت جيت هنا وقطعت المسافة دي كلها عشان تفتح الموضوع ده فأنا آسف إنك ضيعت وقتك"
+   },
+   {
+    "kind": "scene",
+    "title": "The man with the mask",
+    "text": "A hooded figure comes out and passes them with a little scoff. Arnok grabs him by the coat and pushes him against the wall. The mask! Thalion has seen it before, in Klifra, on the man with the cards. He taps him on the shoulder and turns back into himself: what are you doing here? \"You didn't have to change your shape. I knew who you were before you did.\" Then there's nothing under Thalion's hand: an illusion. At the same moment they all feel something ominous from the floor below.",
+    "weight": 3,
+    "at": 9318.858,
+    "clock": "02:35:18",
+    "quote": "هقول أنا هو اللي حصل، ادوني فرصة أقول اللي حصل، في الوقت ده وإنتوا داخلين المكتب بتشوفوا قدامكم بيخرج من المكتب a hooded figure"
+   },
+   {
+    "kind": "scene",
+    "title": "You are late, my brothers",
+    "text": "Vaelor runs down first. At a table sits the very same man, a deck of cards in his hand. He greets them by name, one after the other, though Thalion never told him the names of his friends. Only Raddish he doesn't know. And Hasaneen? That's the one you keep around so that you have something to laugh at.",
+    "weight": 3,
+    "at": 9531.659,
+    "clock": "02:38:51",
+    "quote": "you go down the flight of stairs to find the same exact man، لحظة واحدة بس أنزلكم على السلم، أنا بتاعب والله"
+   },
+   {
+    "kind": "scene",
+    "title": "Don't play with the devil",
+    "text": "I'm sure that you didn't win by pure luck the last time, says Thalion. \"I was never a cheat. We all know who the cheat is.\" A ghostly hand appears and deals the cards. Vaelor lays a hand on Thalion's shoulder: don't play with the devil, you'll regret it. Kael changes his face and sits down too.",
+    "weight": 2,
+    "at": 9662.844,
+    "clock": "02:41:02",
+    "quote": "انا عارف اللي انت كسبتني المره الاولانيه بس انا برده متاكد من 100% ان انت ما كسبتش by pure luck"
+   },
+   {
+    "kind": "deal",
+    "title": "The stake: a soul",
+    "text": "How much do you bet? Arnok offers 25 gold, Kael 40, Thalion 100. \"I'm betting something much bigger than that.\" He puts in his soul. \"I raise my soul too,\" says Arnok, and Thalion does the same. Then the Hollow One vanishes, and three of him stand in the room.",
+    "weight": 3,
+    "at": 9808.338,
+    "clock": "02:43:28",
+    "quote": "how much how much how much are you guys willing to bet for the first round"
+   },
+   {
+    "kind": "lore",
+    "title": "The dealer decides your fate",
+    "text": "In a battle in which everyone stakes a soul, the dealer decides over all their fates. Whoever's turn it is draws a card, and what it says holds until the next one: more speed, more damage, a wound that won't close, blindness. It can be miserable, and it can be very good.",
+    "weight": 3,
+    "at": 10165.563,
+    "clock": "02:49:25",
+    "quote": "your fate will be decided by the dealer everyone everyone in the fight will have his fate decided by the dealer باختصار انا هشرح الجيمك بتاعه الانكاونتر دي شايفين الصفحه اللي انتوا فاتحينها مع بدايه كل تيرن ليكوا"
+   },
+   {
+    "kind": "fight",
+    "title": "The lightless room",
+    "text": "The Hollow One is the fastest. Over his head hangs the ten of spades. He makes a room without light, in which the cold bites and one can hardly move, and then he reads the table: his gaze goes into Thalion's head. Gaffar the owl dies in the cold on Thalion's shoulder.",
+    "weight": 3,
+    "at": 10287.744,
+    "clock": "02:51:27",
+    "quote": "The Hollow One will cast the lightless room which is another way to say Hunger of Hadar، it's يعني يعني actively Hunger of Hadar"
+   },
+   {
+    "kind": "scene",
+    "title": "He knows everything",
+    "text": "\"I know everything about you. It's enough that I read Thalion's mind.\" And Thalion is hiding something from you, he claims. I'm hiding nothing, says Thalion, and shoots fire at him. It misses.",
+    "weight": 3,
+    "at": 10529.943,
+    "clock": "02:55:29",
+    "quote": "عارف كل حاجة عنكم، كفاية إني أقرأ دماغ ثاليون، اللي عارف عنكم كل حاجة وقفت فيها"
+   }
+  ],
+  "5": [
+   {
+    "kind": "fight",
+    "title": "Out of the darkness",
+    "text": "Thalion dashes out of the darkness, right past the Hollow One, who lets him go. Raddish drags himself out of it, turns and hits him with one of two beams. The masked man holds on to his spell. And a thought comes up: what if that is Lord Riven Blackthorne?",
+    "weight": 2,
+    "at": 10862.084,
+    "clock": "03:01:02",
+    "quote": "يبقى معاك 5، معاك 5 من بعد الـ Hunger of Hadar"
+   },
+   {
+    "kind": "fight",
+    "title": "You hit like you are sorry",
+    "text": "Kael would like to throw a fireball, but Arnok is standing too close. So he flings his next flask of oil. The Hollow One dodges, and still it splashes over him. \"You hit like you are sorry.\"",
+    "weight": 2,
+    "at": 11441.203,
+    "clock": "03:10:41",
+    "quote": "Is it?"
+   },
+   {
+    "kind": "scene",
+    "title": "They see you as a machine",
+    "text": "Arnok grows until he fills the room and strikes with holy fury. Two blows, and both only shatter a mirror image; with that the last of them are gone. \"Try and try and try, Arnok. To them you're a machine that walks along with them.\" You don't know how my friends see me now, says Arnok. \"I know all of you, my brothers.\"",
+    "weight": 3,
+    "at": 11676.424,
+    "clock": "03:14:36",
+    "quote": "I will recklessly attack. I... I used my divine fury، و... radiant"
+   },
+   {
+    "kind": "fight",
+    "title": "My own power against me",
+    "text": "What do you weigh when you are being judged? With these words Vaelor hexes him and lets two beams fly. The Hollow One raises a shield, and both bounce off. \"You used my own power against me.\"",
+    "weight": 2,
+    "at": 11876.384,
+    "clock": "03:17:56",
+    "quote": "Let me ask you this, Hollow One"
+   },
+   {
+    "kind": "lore",
+    "title": "The wild card",
+    "text": "He can change fate itself. He lays the four of clubs on Kael, and Kael is blind to all that is further than five feet away, and won't draw a card on his next turn. It isn't a spell, so Kael can't counter it.",
+    "weight": 2,
+    "at": 12110.979,
+    "clock": "03:21:50",
+    "quote": "Will manipulate reality to change Kyle's fate, and he controls the effect that Kyle is under"
+   },
+   {
+    "kind": "fight",
+    "title": "Four attacks on Kael",
+    "text": "Two beams, a thrown card and a blade: the Hollow One lets all of it loose on Kael, and nothing hits. Hasaneen has hidden himself, and Vaelor and Thalion want him to stay there, so that he doesn't die again.",
+    "weight": 1,
+    "at": 12357.679,
+    "clock": "03:25:57",
+    "quote": "Okay, Kyle does an 11 hit?"
+   }
+  ],
+  "6": [
+   {
+    "kind": "scene",
+    "title": "Thalion, save me",
+    "text": "Arnok's axe leaves a crack in the mask. Who are you? Suddenly there's another voice: \"Thalion, save me!\" And the first one over it: \"Who allowed you to speak?\" Then a scream, a name: Elwyn.",
+    "weight": 3,
+    "at": 13158.323,
+    "clock": "03:39:18",
+    "quote": "ماشي as you slash him with your greataxe, you are able to put a crack in the mask on his face"
+   },
+   {
+    "kind": "scene",
+    "title": "Arnok remembers",
+    "text": "Elwyn. Arnok knows that name, and he knows the ring on this hand: she is Lord Riven Blackthorne's sister. \"I know you. I see you.\" Give us back the Blackthorne! He strikes again. \"I never imagined that the one so full of hatred would be the first who could kill me,\" says the voice behind the mask.",
+    "weight": 3,
+    "at": 13290.199,
+    "clock": "03:41:30",
+    "quote": "اديني هستري تشيك، اديني هستري تشيك يا أرنوك بسرعة"
+   },
+   {
+    "kind": "promise",
+    "title": "Then your friend dies",
+    "text": "If you go on like this, your friend Lord Riven Blackthorne will die, quite easily. Vaelor lowers nothing: don't mistake my hesitation for fear. What are your conditions? asks Thalion. \"Tell them the truth, and go back to your people.\"",
+    "weight": 3,
+    "at": 13459.367,
+    "clock": "03:44:19",
+    "quote": "أحب أعرفك إن لو عمل كده صاحبكم اللورد ريفن بلاك ثورن هيموت بكل سهولة"
+   },
+   {
+    "kind": "scene",
+    "title": "You are no god of justice",
+    "text": "You broke a trader's arms and cut out his tongue, and you don't know what became of him. What if he's dead? They know it, says Thalion, I told them all, and I'm not afraid of anything. He would have run over a child! \"You aren't the god of justice.\" And do you believe that we've forgiven Thalion? asks Vaelor. We haven't.",
+    "weight": 3,
+    "at": 13576.285,
+    "clock": "03:46:16",
+    "quote": "البارتي اللي أنت رحت قصرت فيها إيدين تاجر وقطعت لسانه وما تعرفش وصل لإيه لحد دلوقتي"
+   },
+   {
+    "kind": "scene",
+    "title": "Say your real name",
+    "text": "Tell them the truth. Perhaps I have something to do with the cult of Valthoraak, says Thalion, but I don't know what it is; my memory is gone. Are you happy now? What else? And my name is Thalion. \"What else? Say your real name, Thalion.\"",
+    "weight": 3,
+    "at": 13726.244,
+    "clock": "03:48:46",
+    "quote": "از ده كالتوفالترك"
+   },
+   {
+    "kind": "scene",
+    "title": "The Lord of Whispers",
+    "text": "I was the Lord of Whispers in the kingdom of Eldmore, says Thalion, in charge of all the secrets there. I left after I'd seen how princes and nobles slaughtered children and the poor, who had done nothing. I've told you that! Kael remembers it. Vaelor doesn't: that's the one thing you hid from us.",
+    "weight": 3,
+    "at": 13810.123,
+    "clock": "03:50:10",
+    "quote": "هو يا جماعة أنا.. أنا.. أنا كنت اللورد أوف ويسبيرز في مملكة إلدامور وكنت أنا المسؤول عن كل الأسرار اللي موجودة في المملكة"
+   },
+   {
+    "kind": "lore",
+    "title": "A network that nobody knew of",
+    "text": "When did you last get word from your network and keep it from them? asks the Hollow One. The last time, says Thalion, they told me to go to Hareedy. These are the people who raised him, the rogues who made him one of them. That he still hears from them is new to the others.",
+    "weight": 3,
+    "at": 13865.107,
+    "clock": "03:51:05",
+    "quote": "قولهم يا ثاليون، اليوم آخر مرة جبت معلومات من شبكة معلوماتك وخدتها وما رضيتش تعرفهم"
+   },
+   {
+    "kind": "scene",
+    "title": "Don't let him come between us",
+    "text": "The voice changes: Thalion, Thalion. It's Riven's voice. Worried, Thalion looks at Vaelor: let it go for now, we'll talk about everything afterwards. \"Don't let him come between us,\" mocks the Hollow One. Kael, the great protector. Arnok, who takes every blow with his face, so that the others can run away behind him.",
+    "weight": 3,
+    "at": 13929.024,
+    "clock": "03:52:09",
+    "quote": "أنا.. أنا.. أنا بسمع صوت اللورد ريفن وبيظهر عليّ نظرات قلق وببص لفيلور وبقوله فيلور خلينا نعدي المرة دي وبعدين نبقى نتكلم في كل حاجة، ما تخليهوش يوقع ما بيننا"
+   }
+  ],
+  "7": [
+   {
+    "kind": "scene",
+    "title": "With me or with them?",
+    "text": "Vaelor has had enough: he lets dread go out over everybody around him, friend or foe. The Hollow One withstands it. Then he looks at Raddish: one word, are you with me or with them? \"With you, Mr. Vaelor.\" And if Hasaneen moves from the spot, he'll shoot him into pieces that nobody can bring back.",
+    "weight": 2,
+    "at": 14669.244,
+    "clock": "04:04:29",
+    "quote": "This is in character. رونالد..."
+   },
+   {
+    "kind": "deal",
+    "title": "Vaelor's offer",
+    "text": "Let me make you an offer. You know what goes on in the head of each of us. So give me a plain answer: does everybody in this party hide something from the others?",
+    "weight": 3,
+    "at": 16243.459,
+    "clock": "04:30:43",
+    "quote": "let me make you an offer"
+   },
+   {
+    "kind": "scene",
+    "title": "You're all liars",
+    "text": "\"How proud I am. You all care for each other, you're all my brothers, a party so loyal to one another.\" Loyal doesn't mean that I have to tell everything I have, says Kael. \"But when what I have harms those before me?\" I've nothing that harms the party, says Kael. I've told everything, says Thalion. \"You're all liars.\"",
+    "weight": 3,
+    "at": 16280.667,
+    "clock": "04:31:20",
+    "quote": "بجد فخرنا، كلكم قلبكم على بعض، انتوا إخواتي، كلنا بنحب بعض، كلنا بارتي مخلصة لبعض"
+   }
+  ],
+  "8": [
+   {
+    "kind": "scene",
+    "title": "Kill me",
+    "text": "For a moment the other voice breaks through: kill me, listen to me, let them kill me! No, says Thalion. If we strike him, Riven dies.",
+    "weight": 3,
+    "at": 16376.59,
+    "clock": "04:32:56",
+    "quote": "مش آخر مرة، مش آخر مرة، اقتلوني، اقتلوني واسمعوا الكلام، خليهم يقتلوني"
+   },
+   {
+    "kind": "scene",
+    "title": "I'm joining him",
+    "text": "I've made up my mind, says Vaelor: I'm joining the Hollow One. You've chosen the wrong side, says Thalion, now we are enemies. I was open with all of you from the first moment: whoever gets in the way of my power, I'll walk over. One more word out of you or that book of yours, Thalion, and I'll kill you. \"Vaelor, I can make you a king.\"",
+    "weight": 3,
+    "at": 16441.299,
+    "clock": "04:34:01",
+    "quote": "أنا خلاص أنا اتحركت وalready ضربت الDreadful Aspect وقلت الbonus action بتاعي همنتين كونستريشن، دوري خلص"
+   },
+   {
+    "kind": "scene",
+    "title": "To each his own wound",
+    "text": "Tell them what you did with the mimic, Thalion! Does the shard still hurt? Do you remember your old name, Kael? I left that life behind me, says Kael. And Sylvie, did she leave you, or did somebody betray you? That's none of your business.",
+    "weight": 3,
+    "at": 16530.208,
+    "clock": "04:35:30",
+    "quote": "قوله يا ثاليون، قوله ساعة الميميك انت عملت إيه"
+   },
+   {
+    "kind": "scene",
+    "title": "You're travelling with a spy",
+    "text": "What is this Raddish the Third? The Hollow One reaches into his mind, and something throws him out with such force that it hurts him. \"So you're travelling with a spy.\" Is that why Thalion didn't want to talk?",
+    "weight": 3,
+    "at": 16619.765,
+    "clock": "04:36:59",
+    "quote": "أنا عايز أعرف إيه هو راديش، الـ Third، تيبا، امم"
+   },
+   {
+    "kind": "scene",
+    "title": "Obey",
+    "text": "Sit down on that chair, and don't move until I tell you. Thalion sits. A card ties him down as well. In silence he sends his invisible hand to the mask, but the Hollow One sees it and stops it on the way. \"Lord Riven is finished. He's dead. He wanted it that way.\"",
+    "weight": 3,
+    "at": 17076.864,
+    "clock": "04:44:36",
+    "quote": "Okay, you may use your Obey spell يا هولو وان"
+   },
+   {
+    "kind": "scene",
+    "title": "Do you remember, Riven?",
+    "text": "Vaelor isn't talking to Thalion, he's talking to Riven: do you remember when a head was about to roll? I had passed the sentence, and you chose mercy. \"Get out of my head! Don't call my name again! Lord Riven, who's looking for a sister and thinks that she's alive. Lord Riven, the fool, who left the party all by himself.\"",
+    "weight": 3,
+    "at": 17172.459,
+    "clock": "04:46:12",
+    "quote": "مش بتفكرك بحاجة؟ فاكر لما راسك كانت هتطير وأنا اللي صدرتلك بحاجة مشابهة؟"
+   },
+   {
+    "kind": "scene",
+    "title": "Regulus's dog",
+    "text": "Raddish looks at Vaelor and no longer knows on whose side he is. You're a traitor too, says Vaelor. I tried to deny it, once, twice, three times. We gave you a place, we gave you our trust, but you'll always be Regulus's dog, no matter what happens.",
+    "weight": 3,
+    "at": 17594.22,
+    "clock": "04:53:14",
+    "quote": "Radish، Radish is conflicted وبيبص على فيلور، اللي هو he doesn't know whose side he's on anymore"
+   },
+   {
+    "kind": "scene",
+    "title": "Are you sure of this, Mr. Vaelor?",
+    "text": "Are you sure of what you're doing? asks Raddish. I can't let you be so rash. Focus on the mask, calls Thalion. Out of my way, says Vaelor, it's for your own good. Raddish listens to both of them, and he believes Vaelor. \"I'll trust you, Mr. Vaelor.\" He comes down from the stage, tries to hold Kael in place with magic, which fails, and heals Vaelor: \"Bazinga.\"",
+    "weight": 3,
+    "at": 17668.603,
+    "clock": "04:54:28",
+    "quote": "عشان بيستخبى، رونالد راديش هيبص لفيلور ويقوله: مستر فيلور، انت متأكد من اللي انت بتعمله ده؟"
+   },
+   {
+    "kind": "fight",
+    "title": "The fireball that killed Raddish",
+    "text": "You know my secrets, you know of Sylvie, you even know how to turn my own companions against me, right? Then be quiet. For the second time Kael's fire fills the room. It hits the Hollow One and Vaelor, who sends hellish flames back at Kael. And it hits Raddish, who doesn't get up again. Ronald Raddish the Third is dead.",
+    "weight": 3,
+    "at": 17967.583,
+    "clock": "04:59:27",
+    "quote": "So, you know my secrets, you know about Selfie, you even know how to turn my own companions against me, صح؟ آه، shut the fuck up، ابن إبليس، الربط"
+   }
+  ],
+  "9": [
+   {
+    "kind": "scene",
+    "title": "The only pure one",
+    "text": "You called all of these people liars, says Arnok. \"Arnok, you're the only one with strength and greatness. You're the only one here who was pure.\" But he still hits at his wits. Don't you talk of Arnok's wits, says Thalion: he was the one who found out who you are.",
+    "weight": 2,
+    "at": 18325.784,
+    "clock": "05:05:25",
+    "quote": "ثانية بـ sign in بس عشان مش عارف أفتح، I do want to talk to this motherfucker niggard، أوكي، and let them know، you know what، انت قلت على كل الناس اللي حواليا إن هما كذابين، أه ولاد كذابين ولاد أحبة"
+   },
+   {
+    "kind": "fight",
+    "title": "The mask comes off",
+    "text": "Think it over, says the voice. Arnok goes on, takes the mask with all the strength he has, and tears it off. Beneath it is the face of their old companion, Lord Riven Blackthorne. He falls to the ground unconscious. In Arnok's hand the mask still gives off something ominous.",
+    "weight": 3,
+    "at": 18478.479,
+    "clock": "05:07:58",
+    "quote": "بما إن دي critical success، critical hit، I will allow you to do it من غير ما هو يـroll أي checks"
+   },
+   {
+    "kind": "scene",
+    "title": "High five over the ruins",
+    "text": "Thalion can get up from his chair again, goes to Vaelor and holds up his hand: we played ball with him! Then Kael kneels beside Raddish and lays a Gentle Repose on him, so that his body won't decay. When I have my strength back, I'll wake him. When you do, tie him up, says Vaelor.",
+    "weight": 2,
+    "at": 18577.919,
+    "clock": "05:09:37",
+    "quote": "أنا هقوم هقوم وأروح لـ Vaelor"
+   },
+   {
+    "kind": "scene",
+    "title": "Cut it in two!",
+    "text": "Give me the mask, says Thalion. Shall I trust the Lord of Whispers? asks Arnok. Cut it in two! calls Vaelor; think of the ring that nobody threw into the fire. Let me see it first, says Kael: it may be one of the primordial vestiges.",
+    "weight": 2,
+    "at": 18607.903,
+    "clock": "05:10:07",
+    "quote": "أرنوك، هات كده الماسك ده ثواني"
+   },
+   {
+    "kind": "scene",
+    "title": "Do you know a dragon named Sylvie?",
+    "text": "Kael lays his hand on Thalion's shoulder: do you know anything of a dragon named Sylvie? And mind you, a fireball can still go off in both our faces. No, says Thalion, I know nothing.",
+    "weight": 2,
+    "at": 18643.683,
+    "clock": "05:10:43",
+    "quote": "Thalion، بعد بعد بعد ما أديت بعد ما أديت للولا الولا ده الـ gentle repose، أنا هروح لـ Thalion كده، Thalion، أحط إيدي على كتفه، هو انت تعرف حاجة عن تنينة اسمها سيلفي؟"
+   },
+   {
+    "kind": "scene",
+    "title": "The fight over the mask",
+    "text": "I won't give it to anybody, says Arnok. In the same moment the mask is torn from his fingers by a hand that nobody sees, and it disappears into the bag of holding. Everybody saw it. I'm not going to put it on, says Thalion, or I'd have done so by now. But we've already lost the pendant because we were too hasty. Perhaps we can use what he did with those cards.",
+    "weight": 2,
+    "at": 18879.983,
+    "clock": "05:14:39",
+    "quote": "so action Thalion's action comes first، you can roll sleight of hand"
+   },
+   {
+    "kind": "promise",
+    "title": "A promise not to break it",
+    "text": "Kael can find out what the mask is and what it does. I'm ready to give it to you, says Thalion, if you promise me not to break it. I won't. So Kael gets the whole bag, but he isn't to take the mask out now. Arnok can't see what they need such a power for, and warns them: if somebody comes at him with it in a way that he doesn't like, he'll make a decision that they won't like.",
+    "weight": 3,
+    "at": 19020.479,
+    "clock": "05:17:00",
+    "quote": "أنا مستعد أنا مستعد يا Kael أديك أديك الماسك بس توعدني إن انت مش هتكسره"
+   },
+   {
+    "kind": "scene",
+    "title": "Take it off me!",
+    "text": "\"Rejoice,\" says Kael, and Riven comes to: take it off me, my head, where is the mask? You don't understand, we've got to get out of here! There is somebody called the Dealer. He controlled me, he spoke, and all the powers he used were mine. I called out to you so often.",
+    "weight": 3,
+    "at": 19152.403,
+    "clock": "05:19:12",
+    "quote": "ريجويست"
+   },
+   {
+    "kind": "lore",
+    "title": "What Riven saw from inside",
+    "text": "The Dealer picked Thalion on purpose, to know all that is in his mind, and what he saw there Riven saw as well. There are secrets among it that Riven can't talk about. More than a few dozen people wear the same mask. And beside the Dealer stood somebody who changed shape all the time and can turn into anybody: one of the cult of Valthoraak.",
+    "weight": 3,
+    "at": 19233.305,
+    "clock": "05:20:33",
+    "quote": "المهم المهم إن الديلر كان عنده قدرة كبيرة في إن هو يوقع ما بينكم، وقدر يعمل كده، وأنا ندهت عليكم كتير عشان تفهموا إن إن هو قاصد إن هو يعمل فيكم كلكم كده وبالأخص Thalion، لأن هو اختاره بالأخص إن هو يعرف كل حاجة في عقله"
+   },
+   {
+    "kind": "scene",
+    "title": "What happened after he left",
+    "text": "I went for a walk, and guess whom I met: Gil, the one who wanted the jewels from us, and whom we never found again. I told him to come, I'd give him his jewels. What happened then I don't know. I found a mask on my face, and somebody moved me, and I could only watch. But when I saw you, a strange strength came over me, for the first time in a week or two, and I was able to speak to you.",
+    "weight": 3,
+    "at": 19449.939,
+    "clock": "05:24:09",
+    "quote": "انا كنت كنت بتمشى قابلت شخص تخيلوا كده قابلت مين"
+   },
+   {
+    "kind": "scene",
+    "title": "We didn't know",
+    "text": "Arnok takes the Blackthorne in his arms. We were upset that you left, says Thalion, but we believed that you'd come back. Had we known, we'd have come after you. Of all of them, it was you whom I expected to save me, says Riven. His hardest words are for Vaelor, who trusted the wrong one. I was only playing with him, says Vaelor, and the others knew it. \"I got it when you called me a rat,\" says Thalion.",
+    "weight": 3,
+    "at": 19539.104,
+    "clock": "05:25:39",
+    "quote": "باخد Blackthorne بالحضن"
+   },
+   {
+    "kind": "lore",
+    "title": "The darkness in Raddish's mind",
+    "text": "Riven doesn't trust this Raddish, and neither does Thalion. When the Dealer entered his mind, a strange, dark power rose before him all of a sudden and hurt him badly, and that isn't easy with somebody like him. That's the power of Dharak, says Thalion.",
+    "weight": 3,
+    "at": 19783.639,
+    "clock": "05:29:43",
+    "quote": "الشخص ده الشخص ده أنا مش واثق فيه اللي هو اسمه Raddish ده"
+   }
+  ],
+  "10": [
+   {
+    "kind": "scene",
+    "title": "What have you done?",
+    "text": "In the middle of all the hugging somebody comes down the stairs: Zerx, and behind him Dorothy. He looks at the wrecked ground floor, and at the man with whom he had been quarrelling upstairs, surrounded by the party. He draws his weapon. \"What have you done?\"",
+    "weight": 3,
+    "at": 19967.899,
+    "clock": "05:32:47",
+    "quote": "زيركس بينزل بينزل من على من على السلم بينزل وراه ضروفي ضروفي"
+   },
+   {
+    "kind": "scene",
+    "title": "That wasn't the man you talked to",
+    "text": "Arnok, still huge and still raging, walks up to him. How likely is it that you'll believe me? The one lying there isn't the one you talked to: somebody else was riding him. There was a mask on his face, says Kael, and we could either fight him or let him beat us. Those people are from the cult of Valthoraak, says Arnok, and we're looking for them. You need us. Vaelor quietly works a charm on Zerx while they talk.",
+    "weight": 3,
+    "at": 20045.259,
+    "clock": "05:34:05",
+    "quote": "لا لا ما تقلقش ما تقلقش زيركس انت من شويه كنت من 30 ثانيه كده او من حبه كنت بتتكلم مع شخص وبتقوله ان هو ان انت مش هتشتغل انت مش هتشتغل معاهم صح"
+   },
+   {
+    "kind": "scene",
+    "title": "Dorothy's hand",
+    "text": "We killed the beast that you wanted dead, says Kael. Dorothy lays her hand on Zerx: Mr. Zerx, I think that what they say makes sense. He looks at her and thinks about it. Then he puts his short sword back in its sheath. \"And who will pay for the damage that you've done here?\"",
+    "weight": 2,
+    "at": 20370.363,
+    "clock": "05:39:30",
+    "quote": "بس بص اللي جايب الاجابه يا زيركس احنا قتلنا الوحوش اللي انت كنت عايزهم يموتوا"
+   },
+   {
+    "kind": "scene",
+    "title": "Three heads on the floor",
+    "text": "\"I hope that you've at least done the job I gave you.\" Did you think that we'd come back here without having done it? Thalion pulls the heads out of the bag, one after the other. May we keep one as a keepsake? asks Arnok, a friend of ours likes dragons. Zerx would rather hang the dragon's head in his office. He has noticed that they put the heads of living things on their carriage quite often.",
+    "weight": 2,
+    "at": 20549.704,
+    "clock": "05:42:29",
+    "quote": "فرادا زيركس بيقول زيركس بيقعد اتمنى النقطه على الاقل تكون انجزت المهمه اللي احنا اتفقنا عليها اللي انا اتكلتلكوا عليها"
+   },
+   {
+    "kind": "deal",
+    "title": "Half my building",
+    "text": "This settles our deal, says Zerx, but you've destroyed half my building. So I'll raise my share of whatever you earn with information from our network. Let me get this straight, says Thalion: there was a killer in your house who controls people, you gave us a task that nobody else could do, and we did it in one day. And now you want more? Refused. We'll pay for what is broken, and you'll honour our deal. \"I'm sure that whoever was here wouldn't have wrecked the building without a reason,\" says Zerx.",
+    "weight": 3,
+    "at": 20884.523,
+    "clock": "05:48:04",
+    "quote": "انا بجد كنت ناسي الشفت اعتقد ان انتوا قادرين ان انتوا تعملوا backup للاسم بتاعكم اعتقد ده بيسيل ال deal بتاعتنا"
+   },
+   {
+    "kind": "deal",
+    "title": "Fifty thousand gold",
+    "text": "Pay 50,000 gold, says Zerx, and we'll forget the damage. For a few chairs? It isn't just chairs, when you throw fireballs in a tavern. Arnok pulls down his trousers and tells him what he may kiss. Thalion has a better idea: that is just the right price for the three heads lying in front of you. Take them, and nothing has happened. And think of how good they'll look here, says Arnok, when you rebuild it.",
+    "weight": 3,
+    "at": 21059.443,
+    "clock": "05:50:59",
+    "quote": "في الحاله دي تقدروا تدفعوا 50000 gold واعتبروا ان الاضرار اللي انتوا اتسببتوا فيها down the drain"
+   },
+   {
+    "kind": "scene",
+    "title": "I'm too clever for that",
+    "text": "Zerx looks at them, looks around, and throws a glance at Dorothy. \"I'm too clever to make trouble here after what has happened. At least I still have half of the building. But I hope that you prove your worth, as you claim.\" If you have another task, we can do it tomorrow morning, says Thalion. \"I hope that you'll at least have the courtesy to clean up.\" That will be Hasaneen's job.",
+    "weight": 2,
+    "at": 21302.144,
+    "clock": "05:55:02",
+    "quote": "انا برضه اذكى من اني اعمل مشكله هنا بعد اللي حصل على الاقل لسه عندي نص المبنى لكن اتمنى ان انتوا اتمنى ان انتوا تثبتوا القيمه القيمه زي ما انتوا بتدعوا كده بيقوم"
+   },
+   {
+    "kind": "scene",
+    "title": "A place to sleep",
+    "text": "It is only the middle of the day, but they've done enough for it. When they are through with the cleaning, Lars will come and find them a place for the night. Then Zerx goes up the stairs.",
+    "weight": 1,
+    "at": 21370.724,
+    "clock": "05:56:10",
+    "quote": "اليوم بدأ احنا خلاص احنا في نص اليوم واعتقد ان انتوا خدتوا فائدكم النهارده بعد ما تخلصوا تنضيف المكان لارس هيجي على هنا ويفروا لكم مكان تباتوا فيه دروسي وبيطلعوا هما الاتنين فوق يعني في الدور اللي فوق"
+   },
+   {
+    "kind": "scene",
+    "title": "A hand like silk",
+    "text": "Dorothy stays a moment longer. Arnok would like to say something, and it won't come out. She lays her hand on his face: slowly, slowly, take a breath. \"Your hand feels like silk.\" Thank you, I take care of myself, she says, and pulls it away. Your skin must be thick; perhaps Silver Chuck can make you something for it. What does it take to have a woman like you? \"You'll never have a woman like me.\" Thalion looks at Vaelor and laughs.",
+    "weight": 2,
+    "at": 21393.659,
+    "clock": "05:56:33",
+    "quote": "ازاي حضرتك"
+   },
+   {
+    "kind": "npc",
+    "title": "Silver Chuck can't be seen now",
+    "text": "Zerx promised that Kael may go into Silver Chuck's laboratory. But at this time he'll be busy there, says Dorothy. Ask Lars another time, and he'll take you. Tomorrow, then, says Kael; they need rest now anyway.",
+    "weight": 1,
+    "at": 21495.504,
+    "clock": "05:58:15",
+    "quote": "can you يعني can you teach me"
+   }
+  ]
+ },
+ "missed": [],
+ "model": "claude-opus-5-6",
+ "written": "2026-12-31 18:05"
+}

@@ -7,7 +7,7 @@
   "Kris"
  ],
  "summary": "Hareedy's right-hand man and protege. The party believes he betrayed them by lying.",
- "details": "",
+ "details": "Fit and brown-skinned, he has worked for Hareedy since he was young and is very loyal to him. Thalion feared poison and told him to taste the party's food, which he took as an insult to his master. He waited outside Sweet Gallows while the party went in, after Vaelor took his side.",
  "seen": [
   {
    "session": "notes-4",
@@ -91,5 +91,7 @@
  ],
  "found": true,
  "added": "2026-11-28",
- "title": "NPC: Chris"
+ "title": "NPC: Chris",
+ "edited_by": "Ahmed",
+ "edited": "2026-12-31"
 }

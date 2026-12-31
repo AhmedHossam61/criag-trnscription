@@ -645,6 +645,24 @@
    "when": "2026-12-30 16:54",
    "new": false,
    "why": "From Riven's player, Sayed: his character sheet, and what the DM and Kael said in Session 21. His sister's name is spelled Elowen."
+  },
+  {
+   "id": "h-d81a789f",
+   "suggestion": "s-57172d7b",
+   "kind": "npc",
+   "target": "chris",
+   "target_name": "Chris",
+   "fields": {
+    "details": {
+     "before": "",
+     "after": "Fit and brown-skinned, he has worked for Hareedy since he was young and is very loyal to him. Thalion feared poison and told him to taste the party's food, which he took as an insult to his master. He waited outside Sweet Gallows while the party went in, after Vaelor took his side."
+    }
+   },
+   "by": "Ahmed",
+   "accepted_by": "Ahmed",
+   "when": "2026-12-31 18:13",
+   "new": false,
+   "why": "The Knowledge page, from Session 4. [Session 4] Chris is a fit, brown-skinned boy who has worked for Hareedy since he was young, and is very loyal to him. Hareedy told him to prepare food and drink for the journey and sent him along with the party. / [Session 4] Thalion feared that Hareedy would get"
   }
  ]
 }

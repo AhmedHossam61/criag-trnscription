@@ -1,6 +1,17 @@
 {
  "session": "notes-4",
- "facts": [],
+ "facts": [
+  {
+   "id": "f34f9a1d9",
+   "text": "Arnok was too big for Hareedy's cart, so he knocked out the boy at the stable in Danafor and stole a horse.",
+   "point": "",
+   "note": "the Knowledge page",
+   "topic": "The stolen horse",
+   "choice": "own",
+   "by": "Ahmed",
+   "date": "2026-12-31"
+  }
+ ],
  "compares": [],
  "title": "Session 4",
  "number": 4

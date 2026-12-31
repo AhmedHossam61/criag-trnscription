@@ -1,0 +1,49 @@
+{
+ "recording": "qSd5HTq76TiO",
+ "told": "f0e45c389a9dd86ad259321bd2c0fb0572571fa4d4677508a3a787aee85ddcc4",
+ "piece": 30000,
+ "total": 1,
+ "parts": {
+  "0": [
+   {
+    "kind": "scene",
+    "title": "The day ends",
+    "text": "Dorothy follows Zerx up the stairs. Ronald Raddish stays what he is for now, a heap of bones, but Kael and Vaelor want to bring him back. And Riven? You're with us now, right? Welcome to the group.",
+    "weight": 2,
+    "at": 41.203,
+    "clock": "00:00:41",
+    "quote": "This is where طبعاً دوروثي هتطلع يعني على السلم ورا زيركس this is this is where we will wrap up the session وهنسيب هنسيب رونالد راديش زي ما هو the pile of bones حتى إشعار آخر يعني and I have good news for all five of you"
+   },
+   {
+    "kind": "reward",
+    "title": "Everybody rises",
+    "text": "After this day everybody in the party may rise to level 6.",
+    "weight": 2,
+    "at": 145.364,
+    "clock": "00:02:25",
+    "quote": "مهم مهم you guys are all allowed to level up"
+   },
+   {
+    "kind": "item",
+    "title": "The Black Guest",
+    "text": "The ring on Riven's finger, which he inherited from his family, has awakened. It is called the Black Guest, and it is one of the primordial vestiges. Whoever is close to it can feel the same radiance as from the mantle that Ronald Raddish wore.",
+    "weight": 3,
+    "at": 292.183,
+    "clock": "00:04:52",
+    "quote": "ماشي في حاجة يا جدعان لازم بس نتكلم عنها نوضحها عشان برضه سيد هو كمان يفهمها so basically الخاتم اللي في صباع اللي كان لابسه اللورد ريفن بلاكثورن اللي هو ورثه عن عيلته يادا يادا يادا الخاتم ده has awakened and he now has it equipped"
+   },
+   {
+    "kind": "lore",
+    "title": "Remnants of the gods",
+    "text": "What the primordial vestiges have in common: they are all remnants of gods. There are ten of them in the world, says Kael. The first the party had was the amulet, which is no longer with them. The second is the mantle on dead Raddish, made of the gathered power of a dead god, with great power to heal. The third is the ring.",
+    "weight": 3,
+    "at": 394.283,
+    "clock": "00:06:34",
+    "quote": "ماشي عقبال ما أنت تخلص يا ريكا هحكي له أنا بص يا بص يا ريفن ريفن وسيد ملخبطني بص يا سيد في حاجات يا أسطى قوية فشخ في البتاع اسمها primordial vestiges زي الـ amulet اللي أنا كنت لابسها حلو في منهم عشرة في الـ world بس جميل دي الـ artifacts اللي موجودة في العالم"
+   }
+  ]
+ },
+ "missed": [],
+ "model": "claude-opus-5-6",
+ "written": "2026-12-31 18:05"
+}

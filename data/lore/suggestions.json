@@ -795,6 +795,28 @@
    "decided": "2026-12-30 16:54",
    "reply": "",
    "seen": true
+  },
+  {
+   "id": "s-57172d7b",
+   "kind": "npc",
+   "target": "chris",
+   "target_name": "Chris",
+   "fields": {
+    "details": "Fit and brown-skinned, he has worked for Hareedy since he was young and is very loyal to him. Thalion feared poison and told him to taste the party's food, which he took as an insult to his master. He waited outside Sweet Gallows while the party went in, after Vaelor took his side."
+   },
+   "before": {
+    "details": ""
+   },
+   "source": "The Knowledge page, from Session 4. [Session 4] Chris is a fit, brown-skinned boy who has worked for Hareedy since he was young, and is very loyal to him. Hareedy told him to prepare food and drink for the journey and sent him along with the party. / [Session 4] Thalion feared that Hareedy would get",
+   "by": "Ahmed",
+   "created": "2026-12-31 18:13",
+   "status": "accepted",
+   "change": "h-d81a789f",
+   "new": false,
+   "decided_by": "Ahmed",
+   "decided": "2026-12-31 18:13",
+   "reply": "",
+   "seen": true
   }
  ]
 }
