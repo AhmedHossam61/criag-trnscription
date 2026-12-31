@@ -1,0 +1,285 @@
+{
+ "events": [
+  {
+   "era": "Youth in House Blackthorne",
+   "when": "",
+   "title": "Tutored by Master Odran Vale",
+   "text": "Riven is raised as the heir of House Blackthorne alongside his sister Elwyn and is educated by their tutor, Master Odran Vale.",
+   "people": [
+    "Elwyn",
+    "Master Odran Vale"
+   ],
+   "place": "",
+   "kind": "training",
+   "parts": [
+    1
+   ]
+  },
+  {
+   "era": "Youth in House Blackthorne",
+   "when": "",
+   "title": "The night of the betrayal",
+   "text": "The Cult of Valthorak attacks House Blackthorne after someone betrays the family secret, murdering both of Riven's parents.",
+   "people": [
+    "Riven's father"
+   ],
+   "place": "",
+   "kind": "loss",
+   "parts": [
+    1
+   ]
+  },
+  {
+   "era": "Youth in House Blackthorne",
+   "when": "",
+   "title": "Taking the black ring",
+   "text": "Following the massacre of his family, Riven retrieves a mysterious black ring from the family chest and puts it on his finger.",
+   "people": [],
+   "place": "",
+   "kind": "turning_point",
+   "parts": [
+    1
+   ]
+  },
+  {
+   "era": "On the run",
+   "when": "",
+   "title": "Fleeing into hiding",
+   "text": "Riven stays on the run using his remaining family connections, seeking to find his missing sister and uncover why his house was destroyed.",
+   "people": [
+    "Elwyn"
+   ],
+   "place": "",
+   "kind": "journey",
+   "parts": [
+    1
+   ]
+  },
+  {
+   "era": "Journey with VAKT",
+   "when": "",
+   "title": "Joining VAKT aboard the Atlantic Titan",
+   "text": "Riven meets the members of VAKT while drinking with Thalion at a ship's bar, joining the party as their self-proclaimed leader.",
+   "people": [
+    "Thalion"
+   ],
+   "place": "Atlantic Titan",
+   "kind": "meeting",
+   "parts": [
+    2
+   ]
+  },
+  {
+   "era": "Journey with VAKT",
+   "when": "",
+   "title": "Revelation from Alfonse von Asteria",
+   "text": "Alfonse von Asteria reveals to Riven that the cult slaughtered his family to steal a secret tied to an ancient Blackthorne relic.",
+   "people": [
+    "Alfonse von Asteria"
+   ],
+   "place": "",
+   "kind": "secret",
+   "parts": [
+    2
+   ]
+  },
+  {
+   "era": "Journey with VAKT",
+   "when": "",
+   "title": "Enslaved by the Dealer",
+   "text": "While travelling alone to hand over jewels to Gil, Riven is captured and masked, leaving his body and powers puppeted by the Dealer.",
+   "people": [
+    "Gil",
+    "The Dealer"
+   ],
+   "place": "",
+   "kind": "conflict",
+   "parts": [
+    2
+   ]
+  },
+  {
+   "era": "Journey with VAKT",
+   "when": "",
+   "title": "Freed from the mask by Arnok",
+   "text": "Forced to fight his friends in Silver Hills as the Hollow One, Riven cries out his sister's name before Arnok rips the mask from his face.",
+   "people": [
+    "The Dealer",
+    "Elwyn",
+    "Arnok"
+   ],
+   "place": "Silver Hills",
+   "kind": "conflict",
+   "parts": [
+    2
+   ]
+  },
+  {
+   "era": "Journey with VAKT",
+   "when": "",
+   "title": "Awakening of The Black Guest",
+   "text": "The black ring awakens as a primordial vestige, revealing the entity within, The Black Guest, who becomes Riven's warlock patron.",
+   "people": [
+    "The Black Guest"
+   ],
+   "place": "",
+   "kind": "turning_point",
+   "parts": [
+    2
+   ]
+  }
+ ],
+ "people": [
+  {
+   "name": "Elwyn",
+   "aliases": [
+    "Elowen"
+   ],
+   "group": "family",
+   "role": "older sister",
+   "taught": "",
+   "feeling": "misses",
+   "why": "He grew up with her and continues searching for her, believing she survived the massacre and is looking for him too.",
+   "status": "missing",
+   "era": "",
+   "summary": "Riven's older sister who disappeared following the destruction of House Blackthorne and whom he is determined to find.",
+   "parts": [
+    1,
+    2
+   ]
+  },
+  {
+   "name": "Master Odran Vale",
+   "aliases": [],
+   "group": "mentor",
+   "role": "old tutor of House Blackthorne",
+   "taught": "",
+   "feeling": "unknown",
+   "why": "",
+   "status": "unknown",
+   "era": "Youth in House Blackthorne",
+   "summary": "An old tutor who taught Riven while he was growing up as the heir of House Blackthorne.",
+   "parts": [
+    1
+   ]
+  },
+  {
+   "name": "Riven's father",
+   "aliases": [],
+   "group": "family",
+   "role": "father, head of House Blackthorne",
+   "taught": "",
+   "feeling": "unknown",
+   "why": "",
+   "status": "dead",
+   "era": "Youth in House Blackthorne",
+   "summary": "Riven's father who had a generational duty to pass on to his son before being murdered by the cult.",
+   "parts": [
+    1
+   ]
+  },
+  {
+   "name": "Thalion",
+   "aliases": [],
+   "group": "friend",
+   "role": "companion in VAKT",
+   "taught": "",
+   "feeling": "trusts",
+   "why": "They drank together when they first met on the Atlantic Titan, and Thalion remains the companion closest to him.",
+   "status": "alive",
+   "era": "Journey with VAKT",
+   "summary": "A companion in VAKT who bonded with Riven over drinks on the cruiser and is his closest friend in the party.",
+   "parts": [
+    2
+   ]
+  },
+  {
+   "name": "Alfonse von Asteria",
+   "aliases": [],
+   "group": "other",
+   "role": "last living member of the von Asteria family",
+   "taught": "",
+   "feeling": "unknown",
+   "why": "",
+   "status": "alive",
+   "era": "Journey with VAKT",
+   "summary": "An old man who informed Riven that his family was killed by the cult for a secret connected to a Blackthorne relic.",
+   "parts": [
+    2
+   ]
+  },
+  {
+   "name": "Gil",
+   "aliases": [],
+   "group": "other",
+   "role": "contact in Sweet Gallows",
+   "taught": "",
+   "feeling": "unknown",
+   "why": "",
+   "status": "unknown",
+   "era": "Journey with VAKT",
+   "summary": "A person Riven set out alone to deliver jewels to right before being ambushed and masked.",
+   "parts": [
+    2
+   ]
+  },
+  {
+   "name": "The Dealer",
+   "aliases": [],
+   "group": "enemy",
+   "role": "masked card dealer tied to the cult",
+   "taught": "",
+   "feeling": "hates",
+   "why": "He placed a mask on Riven, controlled his body and magic, and forced him to fight his friends.",
+   "status": "alive",
+   "era": "Journey with VAKT",
+   "summary": "A cult-tied figure who imprisoned Riven behind a mask, took control of his body, and used him to attack his companions as the Hollow One.",
+   "parts": [
+    2
+   ]
+  },
+  {
+   "name": "Arnok",
+   "aliases": [],
+   "group": "friend",
+   "role": "companion in VAKT",
+   "taught": "",
+   "feeling": "grateful",
+   "why": "Arnok recognised the name Elowen when Riven cried out during combat and tore the mask off to free him.",
+   "status": "alive",
+   "era": "Journey with VAKT",
+   "summary": "A companion in VAKT who heard Riven cry his sister's name in battle and broke the Dealer's control by ripping off the mask.",
+   "parts": [
+    2
+   ]
+  },
+  {
+   "name": "The Black Guest",
+   "aliases": [],
+   "group": "other",
+   "role": "primordial vestige, warlock patron",
+   "taught": "",
+   "feeling": "complicated",
+   "why": "Riven needs its power to remain strong, but refuses to worship or submit to it and insists on keeping control.",
+   "status": "alive",
+   "era": "Journey with VAKT",
+   "summary": "A soft-spoken primordial vestige bound inside an ancient ring that acts as Riven's patron and refers to him as 'Host'.",
+   "parts": [
+    2
+   ]
+  }
+ ],
+ "dropped": [
+  "Riven's mother"
+ ],
+ "character": "riven",
+ "source": "data/documents/characters/Riven.pdf",
+ "version": "18f60dc2ebd69295",
+ "parts": {
+  "1": "p. 1",
+  "2": "p. 2"
+ },
+ "model": "gemini-flash-latest",
+ "read": "2026-12-31 12:36",
+ "by": "scribe stories"
+}
