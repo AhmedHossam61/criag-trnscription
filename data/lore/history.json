@@ -663,6 +663,24 @@
    "when": "2026-12-31 18:13",
    "new": false,
    "why": "The Knowledge page, from Session 4. [Session 4] Chris is a fit, brown-skinned boy who has worked for Hareedy since he was young, and is very loyal to him. Hareedy told him to prepare food and drink for the journey and sent him along with the party. / [Session 4] Thalion feared that Hareedy would get"
+  },
+  {
+   "id": "h-89e535bc",
+   "suggestion": "s-419b7d58",
+   "kind": "note",
+   "target": "sweet-gallows",
+   "target_name": "Sweet Gallows",
+   "fields": {
+    "text": {
+     "before": "A village located to the south-west of Danafor.",
+     "after": "A village located to the south-west of Danafor.\n\nA man hung on a big gallows at its gates when the party arrived. The streets are narrow, and the buildings stand close together."
+    }
+   },
+   "by": "Ahmed",
+   "accepted_by": "Ahmed",
+   "when": "2026-12-31 21:57",
+   "new": false,
+   "why": "The Knowledge page, from Session 4. [Session 4] At the gates of Sweet Gallows a man hung executed on a big gallows. The streets are narrow, and the buildings stand close together."
   }
  ]
 }

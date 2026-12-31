@@ -2,7 +2,7 @@
  "note": "sweet-gallows",
  "topic": "Place",
  "title": "Sweet Gallows",
- "text": "A village located to the south-west of Danafor.",
+ "text": "A village located to the south-west of Danafor.\n\nA man hung on a big gallows at its gates when the party arrived. The streets are narrow, and the buildings stand close together.",
  "aliases": [
   "سويت جالوس",
   "سويت جالوز"
@@ -81,5 +81,8 @@
  ],
  "found": true,
  "by": "",
- "added": "2026-12-01"
+ "added": "2026-12-01",
+ "edited_by": "Ahmed",
+ "edited": "2026-12-31",
+ "accepted_by": "Ahmed"
 }

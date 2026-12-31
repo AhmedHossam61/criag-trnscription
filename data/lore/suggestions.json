@@ -817,6 +817,28 @@
    "decided": "2026-12-31 18:13",
    "reply": "",
    "seen": true
+  },
+  {
+   "id": "s-419b7d58",
+   "kind": "note",
+   "target": "sweet-gallows",
+   "target_name": "Sweet Gallows",
+   "fields": {
+    "text": "A village located to the south-west of Danafor.\n\nA man hung on a big gallows at its gates when the party arrived. The streets are narrow, and the buildings stand close together."
+   },
+   "before": {
+    "text": "A village located to the south-west of Danafor."
+   },
+   "source": "The Knowledge page, from Session 4. [Session 4] At the gates of Sweet Gallows a man hung executed on a big gallows. The streets are narrow, and the buildings stand close together.",
+   "by": "Ahmed",
+   "created": "2026-12-31 21:57",
+   "status": "accepted",
+   "change": "h-89e535bc",
+   "new": false,
+   "decided_by": "Ahmed",
+   "decided": "2026-12-31 21:57",
+   "reply": "",
+   "seen": true
   }
  ]
 }
