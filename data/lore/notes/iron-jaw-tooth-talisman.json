@@ -2,7 +2,7 @@
  "note": "iron-jaw-tooth-talisman",
  "topic": "Item",
  "title": "Iron Jaw tooth talisman",
- "text": "A talisman obtained as loot from the fight.",
+ "text": "A talisman obtained as loot from the fight.\n\nVaelor took it after the fight at the orc camp near Klifra.",
  "aliases": [],
  "kind": "wondrous item",
  "seen": [
@@ -32,5 +32,8 @@
  ],
  "found": true,
  "by": "",
- "added": "2026-12-04"
+ "added": "2026-12-04",
+ "edited_by": "Ahmed",
+ "edited": "2026-12-31",
+ "accepted_by": "Ahmed"
 }

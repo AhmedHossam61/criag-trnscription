@@ -681,6 +681,86 @@
    "when": "2026-12-31 21:57",
    "new": false,
    "why": "The Knowledge page, from Session 4. [Session 4] At the gates of Sweet Gallows a man hung executed on a big gallows. The streets are narrow, and the buildings stand close together."
+  },
+  {
+   "id": "h-d9a74c87",
+   "suggestion": "s-7a810cd6",
+   "kind": "note",
+   "target": "the-atlantic-titan",
+   "target_name": "The Atlantic Titan",
+   "fields": {
+    "title": {
+     "before": "",
+     "after": "The Atlantic Titan"
+    },
+    "topic": {
+     "before": "",
+     "after": "Place"
+    },
+    "text": {
+     "before": "",
+     "after": "The great ship on which the story begins, on its way to the kingdom of Eldathor. It has a crowded bar and a library. Arnok, Thalion, Riven and Vergil first met there."
+    }
+   },
+   "by": "Ahmed",
+   "accepted_by": "Ahmed",
+   "when": "2026-12-31 22:06",
+   "new": true,
+   "why": "The Knowledge page, from Session 1. [Session 1 - 2026-06-01] The story begins on board a great ship named the Atlantic Titan, on its way to the kingdom of Eldathor. It has a bar and a library. / [Session 1 - 2026-06-01] After the quarrel Vergil met Arnok in a corridor of the ship. They talked, went "
+  },
+  {
+   "id": "h-14a0489a",
+   "suggestion": "s-f3f2f517",
+   "kind": "npc",
+   "target": "elena",
+   "target_name": "Elena",
+   "fields": {
+    "details": {
+     "before": "",
+     "after": "When Arnok tried to take her hostage in the ship's bar, she swiftly flipped him over the counter."
+    }
+   },
+   "by": "Ahmed",
+   "accepted_by": "Ahmed",
+   "when": "2026-12-31 22:06",
+   "new": false,
+   "why": "The Knowledge page, from Session 1. [Session 1 - 2026-06-01] Elena, the beautiful bartender with golden eyes and dark hair, drew such a crowd that everyone fought for a place at the counter. When Arnok tried to take her hostage, she swiftly flipped him over the counter."
+  },
+  {
+   "id": "h-e00ab694",
+   "suggestion": "s-0ac82095",
+   "kind": "note",
+   "target": "iron-jaw-tooth-talisman",
+   "target_name": "Iron Jaw tooth talisman",
+   "fields": {
+    "text": {
+     "before": "A talisman obtained as loot from the fight.",
+     "after": "A talisman obtained as loot from the fight.\n\nVaelor took it after the fight at the orc camp near Klifra."
+    }
+   },
+   "by": "Ahmed",
+   "accepted_by": "Ahmed",
+   "when": "2026-12-31 22:06",
+   "new": false,
+   "why": "The Knowledge page, from Session 1. [Session 1 - 2026-06-01] The loot was two Fae Sac glands, an Iron Jaw tooth talisman, which Vaelor has, and 10 gold for Arnok."
+  },
+  {
+   "id": "h-2924c416",
+   "suggestion": "s-a998076c",
+   "kind": "note",
+   "target": "kingdom-of-eldrathor",
+   "target_name": "KINGDOM OF ELDRATHOR",
+   "fields": {
+    "text": {
+     "before": "",
+     "after": "Its capital, with a huge white castle, can be seen from the sea, beyond the first village on the coast."
+    }
+   },
+   "by": "Ahmed",
+   "accepted_by": "Ahmed",
+   "when": "2026-12-31 22:06",
+   "new": false,
+   "why": "The Knowledge page, from Session 1. [Session 1 - 2026-06-01] From the sea a first village comes into sight, and beyond it, clearer than the sky, the capital of the kingdom of Eldathor with its huge white castle."
   }
  ]
 }

@@ -4,7 +4,7 @@
  "name": "Elena",
  "aliases": [],
  "summary": "A beautiful bartender on the ship with golden eyes and dark hair, who is also seen reading a book in the library and leaves the ship very fast like a shadow.",
- "details": "",
+ "details": "When Arnok tried to take her hostage in the ship's bar, she swiftly flipped him over the counter.",
  "seen": [
   {
    "session": "notes-1",
@@ -21,5 +21,7 @@
  ],
  "found": true,
  "added": "2026-12-05",
- "title": "NPC: Elena"
+ "title": "NPC: Elena",
+ "edited_by": "Ahmed",
+ "edited": "2026-12-31"
 }
