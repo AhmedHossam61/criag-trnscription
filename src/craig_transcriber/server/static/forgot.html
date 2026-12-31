@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>New password · {{party}} Lore</title>
+<!--icon-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500&family=Marcellus+SC&display=swap">
+<link rel="stylesheet" href="/static/app.css?v={{assets}}">
+<script>
+  try { const t = localStorage.getItem("lorekeeper.theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body class="login-page" {{banner_style}}>
+<main class="login">
+  <div class="brand">
+    <!--sigil-->
+    <svg class="sigil" viewBox="0 0 32 32" aria-hidden="true">
+      <path d="M16 2.5 27.5 16 16 29.5 4.5 16Z"/>
+      <path d="M8.5 16q7.5-7.5 15 0-7.5 7.5-15 0Z"/>
+      <circle cx="16" cy="16" r="2.3" class="fill"/>
+    </svg><!--/sigil-->
+    <span class="brand-text">
+      <span class="brand-name">{{party}}</span>
+      <span class="brand-sub">{{tagline}}</span>
+    </span>
+  </div>
+<!--ask-->
+  <form class="login-card" method="post" action="/forgot">
+    <h1>Forgot your password?</h1>
+    <p class="login-error" role="alert" {{error_hidden}}>{{error}}</p>
+    <p class="muted small">Type your name, and a code to set a new password goes to the email address you gave the site.</p>
+    <label>Name
+      <input name="name" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="100" required autofocus value="{{name}}">
+    </label>
+    <button class="btn btn-primary" type="submit">Email me a code</button>
+    <p class="small"><a href="/login">Back to Sign in</a></p>
+  </form>
+<!--/ask-->
+<!--set-->
+  <form class="login-card" method="post" action="/forgot/new">
+    <h1>Set a new password</h1>
+    <p class="login-error" role="alert" {{error_hidden}}>{{error}}</p>
+    <p class="muted small">If {{name}} has an email address on the site, a code is on its way there. It works for {{minutes}} minutes. Look in Spam too.</p>
+    <input type="hidden" name="ticket" value="{{ticket}}">
+    <input type="text" name="name" autocomplete="username" value="{{name}}" readonly hidden>
+    <label>Code from the email
+      <input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="20" required {{code_focus}} value="{{code}}">
+    </label>
+    <label>New password ({{min_password}} characters or more)
+      <input name="password" type="password" autocomplete="new-password" minlength="{{min_password}}" maxlength="{{max_password}}" required {{password_focus}}>
+    </label>
+    <label>New password again
+      <input name="again" type="password" autocomplete="new-password" minlength="{{min_password}}" maxlength="{{max_password}}" required>
+    </label>
+    <button class="btn btn-primary" type="submit">Set the new password</button>
+    <p class="small"><a href="/forgot">No email? Ask for another code</a></p>
+    <p class="muted small">Still nothing? Ask the party's archivist to set a new password for you.</p>
+  </form>
+<!--/set-->
+</main>
+</body>
+</html>

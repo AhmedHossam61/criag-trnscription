@@ -1,0 +1,543 @@
+{
+ "recording": "undated-session",
+ "told": "5b59b14d7ab2f127f33161527ade242d762e8aa7b46cc9618ef3f7787188a20b",
+ "piece": 30000,
+ "total": 15,
+ "parts": {
+  "0": [
+   {
+    "kind": "scene",
+    "title": "Vaelor breaks down a door",
+    "text": "It is early morning in the tavern in Danafor. Hasaneen has cooked breakfast and wants to see if Kael is coming down. Vaelor, in a bad mood, kicks the door until the lock gives way, and hurts himself doing it. Kael needs another hour for his long rest and asks them to at least close the door behind them. It no longer closes, so Vaelor jams it shut by force, and takes Kael's breakfast with him.",
+    "weight": 1,
+    "at": 66.043,
+    "clock": "00:01:06",
+    "quote": "الباب الافل بتاع الباب بيت يعني بيتخلي عن مكانه والباب بيفتح بس you take"
+   },
+   {
+    "kind": "deal",
+    "title": "A room for the date",
+    "text": "Thalion wakes in Klifra, does his stretches and goes down to Starsh, who runs the tavern. He wants the best and largest room made ready for a romantic evening, with food, wine and roses that he bought himself. Starsh suggests Ge'eady's bar, but Thalion insists. Ten gold isn't enough, says Starsh; it takes at least 15. Thalion gives him 20 to have it done really well, right after sunset.",
+    "weight": 2,
+    "at": 510.984,
+    "clock": "00:08:30",
+    "quote": "انا عايزك تظبطها لي قوي"
+   },
+   {
+    "kind": "lore",
+    "title": "Where a guild could settle",
+    "text": "Thalion asks Starsh about a large, cheap place for a small guild; he wouldn't mind if it were abandoned or haunted. Klifra has only small houses, says Starsh, and the nature of the ground sets limits to what anyone can build. The best place to have such a thing is the mother kingdom. It depends on the size, but 5000 gold would not be bad for a small place to begin with.",
+    "weight": 2,
+    "at": 127.304,
+    "clock": "00:02:07",
+    "quote": "امم"
+   },
+   {
+    "kind": "scene",
+    "title": "Whispers in the street",
+    "text": "On the way to Ge'eady's tavern Thalion notices more people than usual standing together in threes and fours. He pretends to enjoy the sun and listens to three men before a small house. They speak of somebody who will send word to the kingdom in two days. One thinks that it should be done today. Another wants no suspicion raised: if it became known what the man is trying to do, it could make things harder, and harm him and them with him.",
+    "weight": 3,
+    "at": 941.063,
+    "clock": "00:15:41",
+    "quote": "انا اللي عرفته اخر حاجه انه قرر ان هو هي يجي يبعت هي بعت للمملكه كمان يومين"
+   },
+   {
+    "kind": "scene",
+    "title": "The men who fell silent",
+    "text": "Thalion walks up to the three men as if by chance. They grow nervous, drop the subject and welcome him: isn't he one of the heroes who saved their village? One of them had always wanted to meet one, and shakes his hand. Thalion says that he is asking around about a report to the mother kingdom that somebody is hiding. The man finds that strange and says that he knows nothing about it. Thalion's false smile disappears as he walks away, and he orders his familiar not to take its eyes off the man.",
+    "weight": 2,
+    "at": 1131.304,
+    "clock": "00:18:51",
+    "quote": "انا بحاول ان حقق في الموضوع ده"
+   }
+  ],
+  "1": [
+   {
+    "kind": "scene",
+    "title": "Vaelor's dream",
+    "text": "At breakfast in Danafor Arnok asks Vaelor why he hurt himself. Vaelor had tried to reach the one he once swore his oath to, to understand how his power still works although he broke it. He tells of a dream: a dark place with a road full of light. He refused to walk to the light, because he no longer believes that the light is the answer to everything. It was so angry with him that it wanted to kill him, and then he woke. He has no exact answer yet what there is between them now, and whether the other only cares for his strength.",
+    "weight": 3,
+    "at": 1772.864,
+    "clock": "00:29:32",
+    "quote": "كان في طريق مليان نور"
+   },
+   {
+    "kind": "scene",
+    "title": "Hasaneen at breakfast",
+    "text": "Vaelor orders Hasaneen to heal his hand and jokes about it until the kobold hides. Arnok threatens him in fun, and when Kael comes down the stairs Hasaneen clings to his leg and complains that they want to hit him with the axe. Arnok wonders what they could do to make him look more respectable; perhaps an eyepatch instead of the glasses. Vaelor assures him that they are only joking.",
+    "weight": 1,
+    "at": 1843.819,
+    "clock": "00:30:43",
+    "quote": "يا بيه عمرو ده عايز يضربني بالفاس"
+   },
+   {
+    "kind": "scene",
+    "title": "Who goes where in Danafor",
+    "text": "Vaelor wants to see Aurelias, the commander of the guard, about Malachar, the missing son of old Jenkins. It was the noble Arthur Lionheart who made the promise to the old man, he says, but he carries the chain with Malachar's picture and wants to see it through. Kael will go to the shops first and meet them later. Vaelor suggests that Arnok take a monster hunt from the contracts to get back into shape, but Arnok comes with him: the Echo Knights may be hiding something about Malachar, so it is better to be careful.",
+    "weight": 3,
+    "at": 1997.623,
+    "clock": "00:33:17",
+    "quote": "انا معايا صورة ابنه ملكار اللي ضايع وحابب اروح اعرف اي معلومه ممكن تفيدنا ان احنا لاين ملكار"
+   },
+   {
+    "kind": "scene",
+    "title": "Two gold for the lock",
+    "text": "Before they leave, Vaelor lays 2 gold on the tavern keeper's counter, puts a hand on his shoulder and apologises: it was a moment of anger, and this should be enough to mend the lock. He doesn't answer questions. The man is left behind, thoroughly confused.",
+    "weight": 1,
+    "at": 2241.023,
+    "clock": "00:37:21",
+    "quote": "تمام تصلح الباب مسالش كتير"
+   },
+   {
+    "kind": "deal",
+    "title": "The second floor of Ge'eady's house",
+    "text": "Ge'eady built a house in Klifra that is bigger than he needs and wants to let its second floor. The longer the lease, the better the price; to begin with he asks for 500 gold a month. Thalion asks what the whole house would cost. Ge'eady never thought of selling it, but it is open to discussion. Thalion explains that he and his friends want a base for a guild to help people, and would protect the place as well. Ge'eady wonders if such an important thing belongs in a village as small as Klifra. They agree that Thalion looks at it tomorrow, and he already asks for a brotherly discount.",
+    "weight": 3,
+    "at": 2814.02,
+    "clock": "00:46:54",
+    "quote": "بشكل مبدئي اجر الشهر ب 500 gold"
+   },
+   {
+    "kind": "npc",
+    "title": "The stranger at Ge'eady's tavern",
+    "text": "The tavern has only just opened, yet one guest already sits alone at a table. Ge'eady doesn't know him: a visitor to the village who was there early in the morning, trying the door. Ge'eady hasn't asked yet what he wants. Thalion has a glass of milk taken to him on his own account.",
+    "weight": 2,
+    "at": 2688.403,
+    "clock": "00:44:48",
+    "quote": "يا انا نفسي معرفوش اه انت عارف واحد جاي تقريبا زاير للقريه وانا جاي افتح لقيته موجود من الصبح"
+   }
+  ],
+  "2": [
+   {
+    "kind": "npc",
+    "title": "Dealer Greed",
+    "text": "Ge'eady takes the milk to the lonely guest, who turns his chair and raises the glass to Thalion. He wears a mask, so nobody can see his face; when he laughs, it can only be heard. He calls himself Dealer Greed, takes a deck of cards out of his pocket and shuffles it while he talks. He is on a journey to another village, he says, and got tired on the way. He plays for pleasure, and warns Thalion: he doesn't lose.",
+    "weight": 3,
+    "at": 3219.244,
+    "clock": "00:53:39",
+    "quote": "ام انا dealer greed"
+   },
+   {
+    "kind": "scene",
+    "title": "A game of cards",
+    "text": "They play the first round without stakes, and Thalion wins it. The masked man laughs: this will be an exciting game. He puts a small bag with 100 gold on the table, Thalion feels lucky and matches it, and loses. Dealer Greed says that he was only lucky and would gladly raise the stakes, but Thalion stops there. Next time, he says, they will play for 1000.",
+    "weight": 2,
+    "at": 3564.503,
+    "clock": "00:59:24",
+    "quote": "ميت جولد وبيرفع كيس صغير في فلوس وبيحطه على الترابيزة"
+   },
+   {
+    "kind": "scene",
+    "title": "More in common than they thought",
+    "text": "Thalion asks where he learned to play. The masked man says that he was born in a small house in the east of a city called Eldamor. Thalion is from there too, but that is a long story. Then they have more in common than he had imagined, laughs the stranger. He had asked before whether this was their first meeting. He knows that Thalion has something planned for tonight, as he heard him talk to the barkeeper. He takes his leave, certain that they will meet again very soon.",
+    "weight": 3,
+    "at": 3779.073,
+    "clock": "01:02:59",
+    "quote": "اه انت عارف انا بيتي اصلا ولدت في"
+   },
+   {
+    "kind": "lore",
+    "title": "Thefts during the celebration",
+    "text": "Thalion asks Ge'eady whether there has been a theft in the village. There has, on the very day VAKT left: most of the shops missed something. Many of the stolen things turned up, but some are still gone, and there are chests that nobody has been able to open. Ge'eady finds it strange that somebody left the celebration for the heroes to steal, of all days. If Thalion finds out who it was, the merchants will be delighted.",
+    "weight": 3,
+    "at": 4062.135,
+    "clock": "01:07:42",
+    "quote": "اه سرقه اه صدق فعلا من اليوم اللي انتوا مشيتو فيه اكتشفوا ان اغلب المحلات كانت اتسرق منها كذا حاجه ولقوه"
+   },
+   {
+    "kind": "reward",
+    "title": "Ge'eady's fish",
+    "text": "Ge'eady opens a wooden box with fish and seafood that a trader brought to the village. Thalion wants to put it on his account, but Ge'eady calls it a token of thanks for saving Klifra.",
+    "weight": 1,
+    "at": 4000.183,
+    "clock": "01:06:40",
+    "quote": "بيطلع صندوق خشب وبيفتحه بيبقى فيه مأكولات بحرية يعني وأسماك وكده"
+   },
+   {
+    "kind": "item",
+    "title": "Kael's new scrolls",
+    "text": "Kael goes shopping in Danafor, as always. Among other things he buys scrolls with the spells Speak with Animals and Slow, and leaves for his room to learn them.",
+    "weight": 2,
+    "at": 4270.703,
+    "clock": "01:11:10",
+    "quote": "طب بص عليها speak with animals موجودة slow موجودة بس دول الاتنين اللي موجودين"
+   }
+  ],
+  "3": [
+   {
+    "kind": "scene",
+    "title": "Back in the guards' camp",
+    "text": "Two guards with swords and spears cross their weapons before Vaelor and Arnok. Aren't they the prisoners who were still here yesterday? The prisoners whose innocence was proved, Vaelor corrects him. After a wait a soldier leads them past the tents and the guards who are hitting training dummies. Aurelias is busy, so they should say quickly what they want.",
+    "weight": 2,
+    "at": 4678.899,
+    "clock": "01:17:58",
+    "quote": "once again وتدخلوا الكامب اللي كنتم محبوسين فيه لحد امبارح"
+   },
+   {
+    "kind": "scene",
+    "title": "The locket",
+    "text": "Vaelor says that only Aurelias can help in this matter, and holds out the chain that old Jenkins gave them. Aurelias's eyes widen. He rises, snatches the pendant from his hand and asks where he got it. From old Jenkins, says Vaelor, whom they met by chance when they had lost their way to Danafor. His son Malachar, an Echo Knight, disappeared, and he swore to find him.",
+    "weight": 3,
+    "at": 4777.659,
+    "clock": "01:19:37",
+    "quote": "اه عين اوريوليوس بتوسع"
+   },
+   {
+    "kind": "npc",
+    "title": "Aurelias, son of Jenkins",
+    "text": "Aurelias sees that Vaelor has really met his father: he and Malachar are the sons of old Jenkins. He is surprised that the old man asked strangers for this. Lately he has been so busy that he hardly visited him, and he was ashamed to, as his father would have asked about Malachar. Arnok, who grew up without a father, asks him what it is like to have one in your life. A strange question, says Aurelias: his father raised him and was always his example.",
+    "weight": 3,
+    "at": 4879.565,
+    "clock": "01:21:19",
+    "quote": "فعلا كلامك كله مظبوط واضح انك فعلا قابلت والدي"
+   },
+   {
+    "kind": "lore",
+    "title": "How Malachar disappeared",
+    "text": "While Aurelias worked his way up, Malachar took it easy at the academy. He had only just finished his training as a squire in the mother kingdom and was waiting to be posted, and Aurelias had meant to get him sent to Danafor, under his own protection. Then nobody found him in his room, and there was no trace of him. They said that he turned coward and fled. Aurelias doesn't believe it: however careless his brother is, their father didn't raise cowards. Nobody but the heads of the academy knew that they were brothers.",
+    "weight": 3,
+    "at": 5205.943,
+    "clock": "01:26:45",
+    "quote": "وكان لسه هي يتم يعني توزيعه"
+   },
+   {
+    "kind": "lore",
+    "title": "The origin of the echo shards",
+    "text": "About 500 years ago the kingdom sent a great expedition to the Verdant Marshes. Afterwards its wizards discovered that they could bind magic into crystals, whether gems or stones with certain properties. The result were the echo shards, and from them the Echo Knights have their name: those strong enough to use the magic in the crystals rise to it, and climb further in the army. Most knights stay squires or knights, because their bodies can't bear the power.",
+    "weight": 3,
+    "at": 5595.539,
+    "clock": "01:33:15",
+    "quote": "ال grand expedition"
+   },
+   {
+    "kind": "lore",
+    "title": "The experiments of Avarol Holdens",
+    "text": "Aurelias notices the stone in Arnok's chest and asks if they ever heard of Avarol Holdens. Less than a hundred years ago he was one of the great wizards at the king's side, respected by the Grandmaster. He wanted to know the limits of the body, and was sure that even one that can't control the shards could be forced to bind itself to them. Unknown groups gave him places to work. He tried it on animals, and sometimes on people: he put the shards inside them by surgery, even when the body rejected them. They died, or they lost their senses and the control over themselves, and what was left became a monster full of magic.",
+    "weight": 3,
+    "at": 5814.863,
+    "clock": "01:36:54",
+    "quote": "الشخص ده كان overlord holdings او اللي متعارف عليه في القريه هنا باسم خاين المملكه"
+   },
+   {
+    "kind": "lore",
+    "title": "Twenty missing years",
+    "text": "When he hears of knights who vanish, Arnok thinks hard about himself. There are about 20 years of his life that he doesn't remember. Did he disappear then too, from his home or from a war? He says that the people who disappear may be used for experiments.",
+    "weight": 3,
+    "at": 5401.944,
+    "clock": "01:30:01",
+    "quote": "في آخر 100 سنة من حياتي انا"
+   },
+   {
+    "kind": "lore",
+    "title": "The end of Avarol Holdens",
+    "text": "The Echo Knights followed the evidence to him; he had been using Danafor to hide in. He was executed before the eyes of everyone, as a lesson to anybody who wants to play with the human body. He was buried outside the kingdom, and hardly anyone could say where. The great wizards made sure that his soul isn't tied to any magic from outside. His papers and research were taken from his house and are said to have been burned.",
+    "weight": 3,
+    "at": 5988.803,
+    "clock": "01:39:48",
+    "quote": "وبالفعل قربوا عرفوا ان هو يقبضوا عليه واكتشفوا ان هو كان بيستخدم دنفور"
+   }
+  ],
+  "4": [
+   {
+    "kind": "place",
+    "title": "Danafor's fear",
+    "text": "What Avarol did made Danafor what it is: a place where people go to bed at eight in the evening. They are all afraid to be accused of being traitors, his followers, or even of his blood.",
+    "weight": 3,
+    "at": 6155.724,
+    "clock": "01:42:35",
+    "quote": "ده كان نبض صغير عن جزء من تاريخ القرية دي"
+   },
+   {
+    "kind": "place",
+    "title": "The house of Avarol Holdens",
+    "text": "The house still stands, in the south of Danafor. It is strictly guarded, and nobody has the nerve to go near it. Vaelor suspects that somebody could be working there in secret in spite of the guards. Aurelias doubts that the disappearances have anything to do with it, but writes them a letter with a military seal for the guards.",
+    "weight": 3,
+    "at": 6664.419,
+    "clock": "01:51:04",
+    "quote": "وبيكتب زي ورقة كده وبيحط عليها زي ختم ختم عسكري او حاجة"
+   },
+   {
+    "kind": "lore",
+    "title": "The shard in Arnok's chest",
+    "text": "Aurelias has no doubt that Arnok is one of the people Avarol experimented on, but his case is different. He feels that the shard isn't planted in Arnok's body: it is bound to him on the surface. That is strange, and he hasn't the knowledge to judge it. A wizard of great skill might be of use, or someone who lived in that time, but none of those he knows of is still alive and in his right mind. Arnok thinks of Solenia.",
+    "weight": 3,
+    "at": 6229.264,
+    "clock": "01:43:49",
+    "quote": "انت بالتأكيد من الناس ال"
+   },
+   {
+    "kind": "lore",
+    "title": "A name not to be spoken",
+    "text": "Vaelor says that the echo shards are a weapon that burdens the kingdom, and that many things were done in the dark under its eyes. Has Aurelias heard of the curse of the von Asteria family? His face changes. He won't ask where Vaelor got the name, but for his own good he shouldn't throw it about with anyone. He himself will pretend that he heard nothing. Vaelor trusts people too easily, he says: hadn't he been sure of the mayor of Klifra, who turned out to be one of those who reported them?",
+    "weight": 3,
+    "at": 6399.164,
+    "clock": "01:46:39",
+    "quote": "تسمع عن لعنة عيلة فان اسطوريا"
+   },
+   {
+    "kind": "lore",
+    "title": "Where people disappear",
+    "text": "Malachar vanished from the squires' room at the academy in the mother kingdom. The other cases are scattered, mostly outside the kingdom's capital. Two of the guards of Danafor are among them: three weeks ago they were ordered to patrol the city, and nobody has found a clue since.",
+    "weight": 3,
+    "at": 6731.699,
+    "clock": "01:52:11",
+    "quote": "كنت حابب اكد ان ملكار اختفى من قطه هو في الاكاديميه ولا قطه فين بالظبط"
+   },
+   {
+    "kind": "promise",
+    "title": "Vaelor's word to Aurelias",
+    "text": "If he finds anything that could lead to Malachar, Vaelor promises, Aurelias will be the first to know. He also asks him to be a strong commander through mercy: respect is one thing, and the terror the people of Danafor feel before him is another.",
+    "weight": 2,
+    "at": 6623.443,
+    "clock": "01:50:23",
+    "quote": "هتكون اول واحد يعرف"
+   }
+  ],
+  "5": [
+   {
+    "kind": "place",
+    "title": "Inside the house of the traitor",
+    "text": "The guards let the three in and wait outside. The first room holds a bare wooden bed, a chair pushed to the wall and, in front of it, the marks that the legs of a heavy desk have left on the floor. It opens on a second room, once a kitchen and a bath. The wooden floor is dusty and the air is very damp. A large spider's web hangs in the upper right corner, and rats run for a crack in the wall near the bed as soon as the door opens.",
+    "weight": 2,
+    "at": 8971.279,
+    "clock": "02:29:31",
+    "quote": "انتوا دخلتوا من الباب"
+   }
+  ],
+  "6": [
+   {
+    "kind": "scene",
+    "title": "Talking to the rats",
+    "text": "The search brings up nothing: no holy or unholy trace, no magic, no hollow floor. Kael spends ten minutes on casting Speak with Animals and speaks into the crack in the wall. A rat comes out, amazed that he talks to it. Kael asks if they have seen strangers here, or know of a secret door. The rat is careful: who says that he won't finish them off once he has what he wants? If he had wanted that, answers Kael, he could have set fire to their hole. And what do they get for it? Hasaneen surely has some food, says Kael.",
+    "weight": 2,
+    "at": 10143.283,
+    "clock": "02:49:03",
+    "quote": "هحاول اكلم الفراني الاول تمام هسالهم لو شافوا اي حاجه غريبه حصلت الفتره"
+   },
+   {
+    "kind": "scene",
+    "title": "What the rat knew",
+    "text": "Hasaneen hands over his cheese under protest, and the rat eats it. It doesn't know what a secret is, but there is a hole in the wood. It runs to the far corner of the house and points with its head at the floor. Nobody but the rats and the spider up there knows the hole. Arnok pulls the boards out with his bare hands, as quietly as he can because of the guards. Below lie a large bag and a smaller one, wrapped in several layers.",
+    "weight": 2,
+    "at": 10501.584,
+    "clock": "02:55:01",
+    "quote": "انا مش عارف يعني ايه بقى السر دي بس في في فتحه في الخشب ده خالص"
+   }
+  ],
+  "7": [
+   {
+    "kind": "scene",
+    "title": "The body under the floor",
+    "text": "In the large bag lies a body. Its features are disfigured, but it is preserved: no smell, no decay and no magic. Vaelor asks Hasaneen for his dagger and opens the chest like a surgeon. The flesh gives way like a sweet under a knife. Inside is a pale crystal, much like the one in Arnok's chest but of another shape. This is their first proof, says Vaelor: he had been certain that he would find a shard in there.",
+    "weight": 3,
+    "at": 10794.619,
+    "clock": "02:59:54",
+    "quote": "معالم متشوهه"
+   },
+   {
+    "kind": "item",
+    "title": "The ink, the quill and the papers",
+    "text": "In the small bag are a bottle of ink, dried up, a quill and a bundle of written papers tied together. Reading them would take an hour. Vaelor wants them hidden at once, together with the crystal: the party has seen neither of them, and all it found was a body under a corner of the house.",
+    "weight": 3,
+    "at": 11129.303,
+    "clock": "03:05:29",
+    "quote": "الشي الكيس الصغير فيه بتلاقوه فيه اسمه ايه ده قنينه حبر الحبر اللي فيها ناشف"
+   },
+   {
+    "kind": "npc",
+    "title": "The spider in the corner",
+    "text": "Kael also questions the spider in the corner. At first it thinks that it is drunk, as somebody understands it. It doesn't know who hid the bags. The only ones who come in are some people in iron who smoke, fill the place with smoke and go out again. Kael wants to know if there is more to find, but it has only ever sat up there. Then the threads of its web give way, it falls on its head, and it is dead.",
+    "weight": 1,
+    "at": 11358.819,
+    "clock": "03:09:18",
+    "quote": "ولا ده"
+   },
+   {
+    "kind": "scene",
+    "title": "A report with gaps",
+    "text": "Before they go, Vaelor runs his fingers over the body to find out if it was preserved with wax, but nobody can tell how it was done. Outside he tells the guards about a bag with a preserved body whose chest was open, and asks them to have Aurelias informed, and to help find out who it was. They believe him. He warns them that he knows about their smoking in there. Arnok wants to know what they smoke, and one of them hands him his rolled herbs and three more so that they are left alone.",
+    "weight": 3,
+    "at": 11766.963,
+    "clock": "03:16:06",
+    "quote": "خلاص هطلع للحراس اشكرهم اقول لهم ان احنا"
+   }
+  ],
+  "8": [
+   {
+    "kind": "scene",
+    "title": "Otto is himself again",
+    "text": "In the traders' quarter, in the yard of Hareedy's shop, a man loads a cart who looks oddly familiar. Vaelor asks for his name: Otto. He is well, and doesn't know where they know him from. Chris comes out with a bag on his shoulder and hugs Arnok. These are the people who saved you and Edgar, he tells Otto, and Otto bows a little without a word.",
+    "weight": 3,
+    "at": 13721.623,
+    "clock": "03:48:41",
+    "quote": "انا اسمي اطه"
+   },
+   {
+    "kind": "lore",
+    "title": "How Otto was healed",
+    "text": "Chris can't stand Solenia: everybody there is strange and lives in a world of their own. But they healed Otto. He didn't go to anyone in particular but to the seat of the TrueLight Bearers, as Hareedy had told him that they can deal with curses and whatever is strange. Whether they could help with somebody who does experiments, as Arnok asks, Chris can't tell. Vaelor spits on the ground when he hears their name.",
+    "weight": 3,
+    "at": 13805.999,
+    "clock": "03:50:05",
+    "quote": "انا كالعادة بكره المكان ده الناس هناك كلها غريبة وكل واحد عايش في العالم بتاعه بس على الاقل يقدروا ان هما يساعدو اتو انا ما فهمش في الحاجات بتاعتهم دي لكن بطريقه ان هما يقدروا يعالجوه اتو دول الناس اللي كلمتك عنهم اللي انقذوك انت وادجر"
+   }
+  ],
+  "9": [
+   {
+    "kind": "npc",
+    "title": "Chris grows into his work",
+    "text": "Chris is loading carts for a trading trip to the north with Otto and Edgar; Hareedy put them in his charge. He doesn't know yet where exactly they are going. Vaelor tells him that caring for them is nothing to be ashamed of: it shows that his master relies on him more and more. Inside, Hareedy admits that he has great hopes for the boy, who may run the business when he himself is dead, though he has a long way to go.",
+    "weight": 2,
+    "at": 14062.024,
+    "clock": "03:54:22",
+    "quote": "أقدر أقول إن أنت بدأت تكبر في مكانك"
+   },
+   {
+    "kind": "deal",
+    "title": "The emblem",
+    "text": "Kael shows Hareedy an emblem that he made: whoever wears it can cast Shield twice a day, and he demonstrates it. It isn't Hareedy's field, but some adventurer will want it. Kael asks for 1200 gold. Hareedy must add a margin of his own, and Kael has to leave it with him: he starts on a journey in two days and will look for a buyer. In about a week he will be back.",
+    "weight": 3,
+    "at": 14434.304,
+    "clock": "04:00:34",
+    "quote": "ماشي هديهاله في ايده اقوله الemblem ديت هي دي magic item اللي انا عملتها تقدر تستعمل منها shield spell اسمها shield درع تستعمله مرتين في اليوم"
+   },
+   {
+    "kind": "npc",
+    "title": "Hareedy's road north",
+    "text": "Hareedy doesn't travel with Chris. He goes further north, to a small camp, or a small village if one wants to call it that, before Frostvale Reach. He trades there once a month.",
+    "weight": 2,
+    "at": 14609.097,
+    "clock": "04:03:29",
+    "quote": "انا في الغالب هبقى متوجه ناحية ناحية الشمال"
+   },
+   {
+    "kind": "item",
+    "title": "The ruby",
+    "text": "Vaelor lays a ruby on the table that was valued at 4500 gold. By its size, Hareedy wouldn't let it go for under 5000. Should he sell it, or is it of use in magic? That is a question for a wizard, says Hareedy and looks at Kael. Kael thinks that they don't need the money now, so Vaelor keeps it, and promises that Hareedy will be the one to get it if they do.",
+    "weight": 2,
+    "at": 14879.419,
+    "clock": "04:07:59",
+    "quote": "هو بيقول احجار كريمه في دور بيطلع الruby من 4500 gold من جيبه ويحطها على ترابيستو"
+   },
+   {
+    "kind": "item",
+    "title": "Seals without a name",
+    "text": "Vaelor brings out the family seals and asks whose they are. Not a big family's, says Hareedy, perhaps only an inheritance. Even if somebody buys such things, he won't be the one who sells them; they would look bad on him. He doesn't ask how they got them. We don't remember it anyway, says Arnok.",
+    "weight": 1,
+    "at": 15023.179,
+    "clock": "04:10:23",
+    "quote": "هطلع له برضه الfamily seals اللي صاحب بتاعه فرزهم واقول له انت بتعرف الfamily seals دي بتاعة عيلة مين في المملكة"
+   },
+   {
+    "kind": "deal",
+    "title": "VAKT on paper",
+    "text": "Kael tells Hareedy about VAKT, named after the first letter of each of them. Hareedy finds the name odd. He takes ten of their sheets, on which the party offers its services, and will tell people who made the emblem if they ask. Vaelor wants trained pigeons for the business, but Hareedy's birds know only certain people, and it takes time to arrange that.",
+    "weight": 2,
+    "at": 14657.984,
+    "clock": "04:04:17",
+    "quote": "طيب بص احنا زي ما قلتلك احنا اسمينا فاكت ودي بعض من الخدمات اللي بنعملها يعني وهسرد عليها ل 4 ناس هقولهم لك من شويه"
+   }
+  ],
+  "10": [
+   {
+    "kind": "scene",
+    "title": "A cart at sunset",
+    "text": "At sunset Thalion waits at the gate of Klifra with flowers in his hand. A trader's cart arrives, men and women climb down with their goods, and among them is a face that he knows. She wears simple village clothes, cleaner than most, and comes to him shyly. She took the chance to come, she says, and thinks that they shouldn't stand at the gate for long. Thalion kisses her hand; she quickly draws it back.",
+    "weight": 2,
+    "at": 15534.264,
+    "clock": "04:18:54",
+    "quote": "بتسمع من بعيد"
+   },
+   {
+    "kind": "item",
+    "title": "The ring and the amulet",
+    "text": "Thalion gives her lilies and a small box with a ring and an amulet in it. They look very expensive, she says. She tries on the ring, but pays no attention to the amulet and closes the box over it.",
+    "weight": 2,
+    "at": 15785.819,
+    "clock": "04:23:05",
+    "quote": "اه احنا عندك حق بس انا جايب لك الهديتين دول حاجه بسيطه وبديها الورد انا ولا انا عندي احساس ان انت بتحب الroses لليز"
+   },
+   {
+    "kind": "scene",
+    "title": "Dinner by candlelight",
+    "text": "Starsh greets them and hands Thalion the key to the largest room of the tavern. It is as big as the hall of a house, clean and warm, with a round table, three scented candles, covered dishes and a bottle of wine. Thalion pours for both of them. This whole day was made for her, he says. She sips shyly and thinks that he has gone to more trouble than he should have.",
+    "weight": 2,
+    "at": 16133.243,
+    "clock": "04:28:53",
+    "quote": "مش بتخش الاوضة الاوضة واضح ان هي فعلا زي ما قال لك هي واسعه مقارنه بباقي الاوض في التافر"
+   },
+   {
+    "kind": "npc",
+    "title": "Lafayette's yellow flowers",
+    "text": "She doesn't find her life interesting: they are simple farmers who work the land of their family from morning on and trade with whoever passes. But as a child she loved to run through the fields around the forest. In spring the flowers opened there and she gathered them. Her mother helped her to grind them into colours, and with these they painted little dolls that they made of wood and clay. She liked the yellow ones most, as most of the flowers were yellow.",
+    "weight": 3,
+    "at": 16722.483,
+    "clock": "04:38:42",
+    "quote": "انا مفيش انا مش شخص يعني ما عنديش اي حاجه ومثيره للاهتمام في حياتي انت زي ما انت شايف احنا فلاحين بساط شغالين في الارض اللي احنا ورثناها عن عائلتنا"
+   },
+   {
+    "kind": "scene",
+    "title": "Thalion tells his story",
+    "text": "She has a husband and a son, she says, and feels that she is doing something wrong. Thalion gives her a dress of silk embroidered with silver and gold. He may seem selfish, he says, and not a good man, and so he tells her everything: how he was raised among the nobles, what happened to the children, how he swore to set things right again, and how he trained in the streets to become who he is.",
+    "weight": 3,
+    "at": 17031.303,
+    "clock": "04:43:51",
+    "quote": "انا بحكي لك عن نفسي انا يبان ان انا شخص selfish"
+   }
+  ],
+  "11": [],
+  "12": [],
+  "13": [
+   {
+    "kind": "scene",
+    "title": "Out of the window",
+    "text": "Kael has worked on a magic item since sunset, and it is about eleven at night when he finishes. Arnok is on the roof getting everything ready for a long evening. Before he joins in, Kael wants to see to the amulet in the forest. He tells Vaelor about it, in case he doesn't come back, and takes Hasaneen along. The gates are closed at that hour, so he jumps from the window and lands on his feet.",
+    "weight": 2,
+    "at": 19708.579,
+    "clock": "05:28:28",
+    "quote": "انا عايز انا عايز بس اخد حصرين ونروح الغابه عشان انا نسيت حاجه مهمه جدا"
+   },
+   {
+    "kind": "item",
+    "title": "What the amulet does",
+    "text": "Some hundred and eighty feet into the dark forest outside Danafor, Kael triggers the amulet. It holds four falling stars. He may set each of them down on a point that he can see within a mile, but it is night, and he sees no further than sixty feet. The spell can't be put back either: it must be let loose within moments. He runs as far as he can from the place he has in mind.",
+    "weight": 3,
+    "at": 20141.503,
+    "clock": "05:35:41",
+    "quote": "معاك one mile"
+   }
+  ],
+  "14": [
+   {
+    "kind": "scene",
+    "title": "Four stars fall",
+    "text": "Light breaks out of the sky, and four meteors strike side by side. The ground shakes, the roar and the heat roll over the forest, and a wave of dust follows. Kael holds his ground, but little Hasaneen is hurled thirty feet away. Kael gives him something to heal him, takes him on his arm and runs, not straight home but in a wide circle to the south, so that he meets nobody.",
+    "weight": 3,
+    "at": 20709.984,
+    "clock": "05:45:09",
+    "quote": "في"
+   },
+   {
+    "kind": "scene",
+    "title": "Lanterns in the night",
+    "text": "From the roof of the tavern Vaelor sees dozens of small lights moving towards the forest, and he and Arnok know at once whose work that is. Arnok calls to the Echo Knights, but they are too far off. So he jumps lightly from roof to roof until he stands before them. Vaelor tries the same and lands badly on his leg.",
+    "weight": 2,
+    "at": 20946.923,
+    "clock": "05:49:06",
+    "quote": "انا هبص من السطح بتاع كده اشوف فيه اي حراسه راحين على مكان الانفجار او اي حاجه"
+   },
+   {
+    "kind": "scene",
+    "title": "The big man from VAKT",
+    "text": "The knights know the giant. Has he seen it too? A meteor from the end of the world, says Arnok, four of them, and they came from the side of your camp! From one of our knights? The men are horrified.",
+    "weight": 2,
+    "at": 21429.843,
+    "clock": "05:57:09",
+    "quote": "انتوا سمعتوا اللي انا سمعته ده"
+   }
+  ]
+ },
+ "missed": [],
+ "model": "claude-opus-5-6",
+ "written": "2026-12-31 13:47"
+}

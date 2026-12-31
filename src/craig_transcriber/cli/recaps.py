@@ -32,8 +32,8 @@ def _setup(args):
 
 def cmd_list(args) -> None:
     from ..rag.recaps import story_sessions
-    _config, party, lore = _setup(args)
-    for s in story_sessions(party.sessions()):
+    _config, _party, lore = _setup(args)
+    for s in story_sessions(lore.reading_sessions()):        # those with only the players' notes too
         r = lore.recaps.get(s["key"])
         if not r:
             print(f"\n{s['title']}: no recap yet")

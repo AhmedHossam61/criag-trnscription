@@ -26,7 +26,7 @@ SAFETY_HEADERS = {           # on every response (safety_headers)
 # What the login page itself needs before anyone has signed in.
 # what a Library file can be (file_place): each has its folder, which the rest of the site reads
 LIBRARY_KINDS = ("book", "session", "character", "lore", "rules")
-OPEN_PATHS = {"/login", "/logout", "/static/app.css", "/static/greeting.js", "/emblem", "/banner",
+OPEN_PATHS = {"/login", "/logout", "/forgot", "/forgot/new", "/static/app.css", "/static/greeting.js", "/emblem", "/banner",
               "/manifest.webmanifest", "/app-icon"}       # (and installing it on a phone, from the sign-in page)
 # Types Windows often doesn't know, which browsers need to play the file.
 MEDIA_TYPES = {".webp": "image/webp", ".gif": "image/gif", ".mp4": "video/mp4", ".webm": "video/webm",

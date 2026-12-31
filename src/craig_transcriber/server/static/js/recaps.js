@@ -148,7 +148,7 @@ async function renderRecaps(id) {
     el("header", { class: "page-head" },
       el("div", { class: "eyebrow", text: "Chronicle" }),
       el("h2", { text: "The story so far" }),
-      el("p", { class: "muted", text: "Each session's Previously on…, oldest first, written by the AI from the transcript." })),
+      el("p", { class: "muted", text: "Each session's Previously on…, oldest first, written by the AI from the transcript, or from the players' notes when nobody recorded it." })),
     summaryPanel(chronicle()),
     R.recaps.length ? el("ol", { class: "recap-list" }, R.recaps.map((r) => el("li", {}, recapCard(r))))
       : el("p", { class: "muted note", text: "No recaps yet." }),
@@ -160,7 +160,7 @@ async function renderRecaps(id) {
 // On a session's card: its recap, a click away.
 function sessionRecap(d) {
   const keys = new Set((d.parts || [d]).map(sessionKey));
-  const r = state.recaps && state.recaps.recaps.find((x) => (x.parts || [x.session]).some((p) => keys.has(p)));
+  const r = state.recaps && state.recaps.recaps.find((x) => [x.session, ...(x.parts || [])].some((p) => keys.has(p)));
   return r ? el("div", { class: "session-row" }, el("span", { class: "meet-label", text: "Recap" }),
     el("p", { class: "session-npcs" }, `${r.happened.split(/(?<=[.!?])\s/)[0]} `, el("a", { href: `#recaps/${encodeURIComponent(r.session)}`, text: "Read it all" }))) : null;
 }

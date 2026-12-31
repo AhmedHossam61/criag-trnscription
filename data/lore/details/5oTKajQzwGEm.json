@@ -1,0 +1,585 @@
+{
+ "recording": "5oTKajQzwGEm",
+ "told": "17005e2c47f11c7a3698c8a370bbb5517c7f5026836e39e1758ff38c2c351f36",
+ "piece": 30000,
+ "total": 8,
+ "parts": {
+  "0": [
+   {
+    "kind": "place",
+    "title": "The party is spread over Solenia",
+    "text": "Kael walks behind the hooded man and his scholars. The others are far away: Solenia is a whole city, Vaelor is at the end of it, and Arnok and Thalion are in another area entirely, perhaps two miles off.",
+    "weight": 1,
+    "at": 1475.004,
+    "clock": "00:24:35",
+    "quote": "لا لا كبيرة اصل انا اكيد مش حاسبها بال feet لا كبيرة اصل دي مدينة بحالها يعني جيڤيلور مثلا فيلور في آخر المدينة يعني technically و اسمه ايه ده يعني بطيقه ده اسمه ايه Arluc و Thalion في اريه تانيه تماما عنك"
+   },
+   {
+    "kind": "place",
+    "title": "The seat of the Veiled Horizon",
+    "text": "Kael follows the mysterious hooded man and the scholars until he can make out where the Veiled Horizon lives. It reminds him of the old, great universities of his former life: not just a building but a monument, a centre of research, with a wide garden full of every kind of flower.",
+    "weight": 2,
+    "at": 1737.335,
+    "clock": "00:28:57",
+    "quote": "يبدو عارف انت بتشبيهه او يشبه في مخيلتك الجامعات العريقة اللي انت كنت بتشوفها في حياتك السابقة مكان يبدو كأنه مركز بحث علمي ده مش مجرد مكان عادي المكان يبقى انه صرح كبير في"
+   },
+   {
+    "kind": "scene",
+    "title": "Vaelor slips out",
+    "text": "In their room Hasaneen notices that something weighs on Vaelor and asks what is wrong. Only tired, says Vaelor: these have been hard days. Hasaneen agrees, they even brought Kael back, and the body must not be used to it. Vaelor tells him that he is going for a walk to get some air, makes sure that the door is locked, and heads for Regulus. Hasaneen stays, planning to sleep with the knife in his arms.",
+    "weight": 2,
+    "at": 1965.923,
+    "clock": "00:32:45",
+    "quote": "لا ده بكره face flips انا هاخد الباب ورايا واروح ل regulars"
+   },
+   {
+    "kind": "scene",
+    "title": "Regulus was expecting him",
+    "text": "No scholar stands guard at the big door to Regulus's chamber, unlike in the morning. Vaelor knocks. After a few seconds of tense silence there are steps, and Regulus opens with a slight smile: \"I was waiting for you.\" He steps aside to let Vaelor in, closes the door and sits down opposite him. He invited him without any set purpose, he says, but he could see that Vaelor had many questions.",
+    "weight": 2,
+    "at": 2080.884,
+    "clock": "00:34:40",
+    "quote": "I'm standing in front of you, regulars"
+   },
+   {
+    "kind": "lore",
+    "title": "Freed from the deities",
+    "text": "Vaelor asks him not to play the fool: what has Regulus done to his divine power? It no longer feels as it did. What Vaelor calls corruption, Regulus answers, somebody else would call freedom from the chains and games of the deities. The great Dharak was never a mortal who did something mighty; he was a creature from a higher plane from the start. Under his authority they unlock what ordinary humans can't, and he urges them to look for the secrets of the universe, without limits and without prejudice against any race.",
+    "weight": 3,
+    "at": 2209.064,
+    "clock": "00:36:49",
+    "quote": "اللي انت اللي انت بتسميه corruption ده حد غيرك هيسميه تحرر من قيود الديتيز ولاعيبهم"
+   },
+   {
+    "kind": "scene",
+    "title": "What did it cost?",
+    "text": "Vaelor can't believe that such power came out of nothing, and asks what he paid. Regulus doesn't know, not even for himself. He left his family behind to go this way, but what came back to him was so much that this can't have been the price; it was too small. He sees the doubt in Vaelor's face and finds it natural: it is only his first day.",
+    "weight": 3,
+    "at": 1535.044,
+    "clock": "00:25:35",
+    "quote": "امم"
+   }
+  ],
+  "1": [
+   {
+    "kind": "lore",
+    "title": "What Regulus says of the Truelight Bearers",
+    "text": "All they care about is a good image, says Regulus. They help humans and elves for nothing, but look how they treat tieflings, or anyone with the slightest tie to a demonic force. Dharak takes all races as equals.",
+    "weight": 2,
+    "at": 2313.294,
+    "clock": "00:38:33",
+    "quote": "كل اللي بيفرق معاهم ان هما يبينوا صورتهم كويسه لكن هما مروهم ما يعترفوا قد ايه هما متحيزين ضد بعض ضد بعض الريسس او الاكائنات لمجرد طبيعتهم"
+   },
+   {
+    "kind": "deal",
+    "title": "Plain words between Vaelor and Regulus",
+    "text": "Vaelor isn't interested in the faith, only in his own goals. Regulus helped him to bring Kael back, but had his own gain from it: the pendant matters a great deal to him, and Vaelor won't ask why. In return he wants to learn the power of Dharak. Regulus is just as open: he wasn't sure that he should help, but something about Vaelor felt like guidance from Dharak, that he might be the one Dharak looks for. That is a bitter thought for him, yet if the right person came he would give up his title of second disciple. The true honour is to stand directly under their master.",
+    "weight": 3,
+    "at": 2426.319,
+    "clock": "00:40:26",
+    "quote": "قال لي انا كنت صريح معاك انا مش مهتم ب اي حاجه انت قلتها بغصوص ده انا قد انا مهتم ب اهداف الشخصيه انت مش هنكر ان انت ساعتين ان انا ارجع قايل تاني بس انت كمان كليك مصلحه في الموضوع انت القلاده دي انت بينت انها مهمه قوي بالنسبه لك"
+   },
+   {
+    "kind": "lore",
+    "title": "The price of ascension",
+    "text": "Vaelor speaks of Shiva, a mere human who ascended, if not truly, and of how mighty the Karmesin Reich is because of him. A complete ascension is what he wants. Regulus warns that this ambition could be his ruin. Why would a deity like Tyr, who blessed him at birth, forsake him when he needed him most? Because mortals can't bear ascension: it corrupts the self, and the flood of power makes them forget what made them human. Dharak is different, as he was never mortal, and so he keeps his identity.",
+    "weight": 3,
+    "at": 2638.592,
+    "clock": "00:43:58",
+    "quote": "تفتكر ليه ليه حد زي تير اديتي اللي انت بتقول ان هو اداك ال blessing بتاعته لما انت اتولد يسيبك ويخذلك في اكتر وقت انت محتاجه فيه لان ال ascension ده حاجه ما يقدرش ال mortals ان هما يتحملوه"
+   },
+   {
+    "kind": "deal",
+    "title": "Vaelor wants to study necromancy",
+    "text": "Regulus won't hand over all he has gathered for free: Vaelor must show that he is of worth to the faith, and the pendant he gave today is a good beginning. Vaelor wants to use that credit to learn more necromancy here. Regulus warns him of the end that Avarol Holdens met. Don't compare us, says Vaelor: Avarol's horizon was narrow, and with the power Vaelor has now he could reach what Avarol was blind to.",
+    "weight": 3,
+    "at": 2923.904,
+    "clock": "00:48:43",
+    "quote": "فهمتك، بصاد الفايدة دي، أنا حابب إن أنا أتعلم أكتر في الnecromancy وعندي أفكار أنا كمان حابب إن أنا أتعلمها معاكم هنا"
+   },
+   {
+    "kind": "place",
+    "title": "The room that turns into a library",
+    "text": "Regulus sees through Vaelor: he wants the library. It holds knowledge beyond price, and they show it to nobody. Then he goes to a corner of the chamber, lays his hand on a handle and sends magic into it. For a moment the whole room seems to move, and Vaelor finds himself in an enormous room with books on every side.",
+    "weight": 3,
+    "at": 3097.459,
+    "clock": "00:51:37",
+    "quote": "بيقوم يقف كده وبيروح ل لجنب يعني لجنب من الراكن مع الكنال اوضه"
+   },
+   {
+    "kind": "place",
+    "title": "The hidden library",
+    "text": "Every scholar who passed through the faith of Dharak has left knowledge here over the years. Some of it is forbidden: they decided that there was no safer place for it, or that it had better die here with them.",
+    "weight": 2,
+    "at": 3175.323,
+    "clock": "00:52:55",
+    "quote": "هنا المكان ده بيجمع كتب فيها معلومات اتقدمت من كل ال scholars اللي مروا على الفيث بتاعنا على مدار السنين علم ومعرفة هما قرروا ان هم هيكرسوه للمكان ده بعضها دراسات محرمة"
+   },
+   {
+    "kind": "item",
+    "title": "The book on Avarol Holdens",
+    "text": "Regulus takes a book from the shelves and puts it before Vaelor: he believes that Vaelor met these words not long ago. Inside are the same details as in the papers of Avarol Holdens. Vaelor realises that Regulus knew what they were doing in their room. Regulus doesn't mind feeding a thirst for necromancy, but everything has a price, and some of these secrets in the wrong hands would force him to kill. The price for Vaelor: prove that you are worth more than your death.",
+    "weight": 3,
+    "at": 3241.245,
+    "clock": "00:54:01",
+    "quote": "يا ابني ده بيلمح ليها من قبل 6 ثواني"
+   },
+   {
+    "kind": "scene",
+    "title": "Another voice",
+    "text": "Regulus asks if Vaelor still has doubts, and his voice grows deeper and rougher. Vaelor doesn't doubt that they serve something higher; that is common enough in Solenia. But his choices are his own, and for anything that gives him power he would make sacrifices. \"Even if it is a being unknown to you?\" It no longer feels as if Regulus were speaking. Vaelor reaches out with his divine sense: there is no creature beside him, but a presence, neither celestial nor fiend, something in between, a little of this and a little of that. Let your doubt be what drives you to learn more, says the voice.",
+    "weight": 3,
+    "at": 3389.463,
+    "clock": "00:56:29",
+    "quote": "حتى لو كانت الحاجة دي كيان مجهول عنك، انت قادر تحس في نبرة صوته ان هي اتغيرت وكأن كأنه مش هو اللي بيتكلم، it feels like مش هو اللي بيتكلم"
+   },
+   {
+    "kind": "scene",
+    "title": "\"Who knows\"",
+    "text": "A human life is too short to look everywhere, says the voice. Vaelor isn't human, he answers, and can take his time. Then Regulus falls silent and leans back in his chair. \"It seems it wasn't you who was talking, Regulus,\" says Vaelor. \"Who knows,\" answers Regulus.",
+    "weight": 3,
+    "at": 3662.259,
+    "clock": "01:01:02",
+    "quote": "بس هو واضح كده اني ما كانش انت اللي بتتكلم يا ريجولس"
+   },
+   {
+    "kind": "promise",
+    "title": "Nobody else may read it",
+    "text": "Regulus lets Vaelor take the book on Avarol's research, with a warning: if it falls into the wrong hands, or anyone learns its secrets who shouldn't, the only solution is to get rid of that person. Vaelor promises that nobody will read it but him, and that he will kill with his own hand whoever sees it. His friends? Each has his own way, he says. But he will let nobody die again while he is there, and that is why he chose this research. Regulus smiles in approval.",
+    "weight": 3,
+    "at": 3765.705,
+    "clock": "01:02:45",
+    "quote": "لكن لازم أحذرك إن الكتاب ده لو وقع في إيدي الشخص الغلط أو أسراره كشفت لحد مش المفروض إنه يعرفها فالحل الوحيد إنك تتخلص من الشخص ده"
+   },
+   {
+    "kind": "scene",
+    "title": "Try it yourself",
+    "text": "Vaelor asks which places are worth a visit, and mentions a temple near Danafor on his map. \"The Temple of Dawn,\" says Regulus: why doesn't Vaelor try it himself, and come and tell him what is in it? Vaelor thanks him for what he did for Kael, hides the book under his cloak and later puts it in his bag. Regulus adds that he had also been interested in the mage who used that pendant himself.",
+    "weight": 3,
+    "at": 3913.064,
+    "clock": "01:05:13",
+    "quote": "ايه رايك انك تاخد التجربه بنفسك وانت اللي تيجي تقول لي في ايه في المعبد ده"
+   },
+   {
+    "kind": "scene",
+    "title": "Arnok goes back into the arena",
+    "text": "Beaten and bleeding, Arnok gets up and wants to talk to the BattleMaster. Trainees of the Karmesin Reich sneer: is he back for a second beating? The man who had let him wait says that the BattleMaster is busy. Thalion complains about their manners: Arnok fought an honest duel face to face. An honest duel, says the man, but a crushing defeat after such boasting. Still, the BattleMaster saw potential in him, and that is why he let him live. If Arnok comes at sunrise, when the BattleMaster finishes his training, he can speak to him.",
+    "weight": 2,
+    "at": 4370.323,
+    "clock": "01:12:50",
+    "quote": "على العموم انا زي ما قلتلك دلوقتي دلوقتي متأخر والباتل ماستر مش هيبقى فضيلك انا هبلغه وتقدر ترجع تعود له تاني بكره الصبح ولكن يفضل انك تيجي هنا مع شروق الشمس الصبح بدري الباتل ماستر بيخلص تدريباته في الوقت ده ده الوقت الوحيد اللي تقدر تتكلم معاه فيه"
+   },
+   {
+    "kind": "scene",
+    "title": "A night on the ground",
+    "text": "Nobody will give Arnok a room, so he decides to stay in the arena until morning. Thalion offers to stay, or to leave Weasel with him, and Arnok sends them both to the others to tell them what happened. Weasel stays with Arnok in the end.",
+    "weight": 1,
+    "at": 4407.903,
+    "clock": "01:13:27",
+    "quote": "انا مش محتاجه جوده انا هقعد في ساعه التدريب"
+   },
+   {
+    "kind": "fight",
+    "title": "Three swings with a wooden sword",
+    "text": "As the sun rises they face each other with wooden swords. Arnok swings and the instructor parries and pushes him back; again, and he lands on the ground. Now try to block me, says the instructor, and knocks him down as well. Your blows have weight, but you lack precision. It isn't the weapon, that is only the means. You have a family you want to live for: let that be the reason you swing. Arnok tries once more with all his heart, and misses.",
+    "weight": 3,
+    "at": 2989.559,
+    "clock": "00:49:49",
+    "quote": "ده"
+   }
+  ],
+  "2": [
+   {
+    "kind": "promise",
+    "title": "\"I won't do anything reckless\"",
+    "text": "Thalion doesn't like leaving Arnok to face the BattleMaster alone; they made a pact to support each other. Arnok assures him that he will do nothing reckless, and that what he plans will turn out well for them. Your head is as stubborn as your body, says Thalion, and orders Weasel to look after him.",
+    "weight": 1,
+    "at": 4783.063,
+    "clock": "01:19:43",
+    "quote": "ما تقلقش انا مش هعمل حاجة reckless اللي انا هعمله اللي انا هعمله انا متاكد ان هو هيقعد علينا بالخير"
+   },
+   {
+    "kind": "scene",
+    "title": "The dagger that must go to the armoury",
+    "text": "Thalion shows a soldier his dagger and claims that a colleague lent it to him yesterday to practise with, and that it belongs in the store for the strong weapons. The soldier has just seen him with the man who was beaten up, and doesn't believe a word. He points at the racks of training weapons and goes to his room.",
+    "weight": 1,
+    "at": 4876.799,
+    "clock": "01:21:16",
+    "quote": "اه لو سمحت انا معايا لو اطلع من الباك بتاعتي الدجر ده وبقول له زميل اللي كان هنا امبارح قال لي ان انتوا بتعلموا حاجات الاغتفاء والاساسينته والكلام ده واداني السلاح اتدرب بيه وبعد كده قال لي ارجع للمقر بتاع الstorage بتاعه الاسلحة المفروض اروح فين"
+   },
+   {
+    "kind": "place",
+    "title": "Inside the Karmesin Reich",
+    "text": "Behind the entrance stands a great statue of Shiva, of marble and set with precious stones around the head. The hall is wide, with openings between columns instead of doors. In the back on the left it smells of sweat, so strongly that Thalion has to turn away and tie a cloth with incense before his nose. Several stairs lead up to the quarters of the soldiers and trainees; a wider one leads somewhere quieter.",
+    "weight": 2,
+    "at": 5355.31,
+    "clock": "01:29:15",
+    "quote": "لمحارب واضح كده التمثال ده واضح ان هو ده التمثال بتاع شيفا التمثال ده معمول من من رخام وتحس ان هو مرصع ببعض الاحجار الكريمه من ناحيه من ناحيه الراس كده الطريق قدامك المدخل نفسه وفي قدامك زي hole كبيره"
+   },
+   {
+    "kind": "scene",
+    "title": "A soldier who isn't one",
+    "text": "Before climbing the wide stairs Thalion casts Disguise Self and becomes a soldier of the Karmesin Reich, armour and all. At the top is a large room with a balcony over the whole arena. It can only be the BattleMaster's. There is nobody in it.",
+    "weight": 2,
+    "at": 5731.324,
+    "clock": "01:35:31",
+    "quote": "على نفسي"
+   },
+   {
+    "kind": "place",
+    "title": "The BattleMaster's room",
+    "text": "A big, tidy bed, no desk, no shelves: the room is as plain as can be. What counts is the balcony, from which the BattleMaster can see every corner of the arena and watch over his people. A naive man, thinks Thalion.",
+    "weight": 2,
+    "at": 5857.443,
+    "clock": "01:37:37",
+    "quote": "قالك في كام هو الاوضه نفسها it seems لحد ما simplistic شويه او minimal او minimalistic زي ما قلت لك هو الاوضه الpoint of interest اللي في الاوضه فعلا هي الشرفه الوسعه كل ما تقف في حته فيها انت بتشوف جزء من الارينه"
+   },
+   {
+    "kind": "scene",
+    "title": "The tile behind the bed",
+    "text": "Only the marble wall behind the bed doesn't fit such a simple room. Thalion feels along it and finds a tile that sits loose. This room isn't just for sleeping, he says: let's see what the BattleMaster is hiding. He presses it. With a very loud noise the wall opens.",
+    "weight": 3,
+    "at": 6118.823,
+    "clock": "01:41:58",
+    "quote": "ده تهتم في الدراسة يا حسن جيمز جيم اول ما تودوس على الطايل انت بتسمع عارف انت صوت عالي جدا والحيطة اللي قدامك بتتفتح"
+   },
+   {
+    "kind": "item",
+    "title": "The hidden chamber",
+    "text": "The room behind the marble is barely a metre by a metre and a half. In it are the armor that the BattleMaster wore when he beat Arnok, another, lighter one, between them a sword, though not the one from the duel, and a wooden chest on the floor.",
+    "weight": 2,
+    "at": 6433.143,
+    "clock": "01:47:13",
+    "quote": "كمل كمل عليك ماشي يلا استنى ايوه"
+   }
+  ],
+  "3": [
+   {
+    "kind": "scene",
+    "title": "Two turns before he is here",
+    "text": "Thalion hears one person coming up. He throws ball bearings before the door and packs as fast as he can: first the sword, then the medium armor. As he lifts the chest he feels a terrifying presence, the same as that of the BattleMaster in the arena. He lets it go and rolls under the bed.",
+    "weight": 3,
+    "at": 6871.224,
+    "clock": "01:54:31",
+    "quote": "by the time اللي انت بدأت ترفع فيلتشيست علشان تحطه الايد بتوصل لرقم 1 and بتبدا انت شخصيا تحس بterrifying presence جاي ناحيتك نفس الpresence بتاع الbattle master ساعه ما شفته في الarena"
+   },
+   {
+    "kind": "scene",
+    "title": "Under the bed of the BattleMaster",
+    "text": "The BattleMaster sees the ball bearings, then the open marble door, and goes to it: the sword is gone. This is danger, Thalion's instinct tells him. The man looks around the room, goes back to the stairs and shouts one name after the other in a rage. Even from below his presence can still be felt.",
+    "weight": 3,
+    "at": 7029.444,
+    "clock": "01:57:09",
+    "quote": "طب let's بس let's let's go further بس عشان انا عايز اوضح بس هنكمل بس ال battle master لما بيطلع بيطلع لفوق ال battle master notices ال ball bearings اللي مرميه على الارض"
+   },
+   {
+    "kind": "scene",
+    "title": "The leap from the balcony",
+    "text": "While the BattleMaster waits below for his people, Thalion runs to the balcony and jumps. He hurts himself a little, but lands on his feet, brushes off the dust, and finds the arena almost empty: one or two instructors, and Arnok lying on his back on the ground.",
+    "weight": 2,
+    "at": 7496.223,
+    "clock": "02:04:56",
+    "quote": "بصوا حاليا حواليك الوقت متأخر زي ما قلتلك القلية بقت شبه فاضية في مثلا واحد او اتنين بالكتير من ال crimson ray instructors وطبعا arnok فارض ضهر على الارض في العراق"
+   },
+   {
+    "kind": "scene",
+    "title": "A drawing in the dust",
+    "text": "While he walks away, Thalion orders Weasel in his mind to draw a message for Arnok: a stick figure, a box, a keyhole. Arnok understands that somebody has stolen something, and Weasel gives him the finest of salutes.",
+    "weight": 2,
+    "at": 7689.623,
+    "clock": "02:08:09",
+    "quote": "اه اه مش الويس اللي هيبص على هيتحرك ناحية some scratching هو عملها على الارض يعني مرسوم فيها صورة راجل راجل هزيل ومربع وزي مربع كده"
+   },
+   {
+    "kind": "scene",
+    "title": "Out of the disguise",
+    "text": "Thalion gets out of the Karmesin Reich, drops his disguise at the first hidden spot, and wants to go to the traders. It is late and no trader is open, so he goes back to the room in the tower.",
+    "weight": 1,
+    "at": 7921.364,
+    "clock": "02:12:01",
+    "quote": "لا، my course of action هتتجه على التجار اللي احنا اصلا كنا رايحين لهم في الأول"
+   },
+   {
+    "kind": "scene",
+    "title": "Arnok cuts himself",
+    "text": "Arnok takes off his armor and bares the crystal in his chest, in the open, where people can see it. Not out of grief or madness: he wants to study himself. How does his healing work? Do small wounds close faster than big ones? Does it fail when he is tired? With his axe he draws a long, slow cut along his arm, a deep one into his thigh, a short one on the shoulder. The light wounds close, the deep one takes longer and has a harder time. The shard remains dormant.",
+    "weight": 3,
+    "at": 8173.153,
+    "clock": "02:16:13",
+    "quote": "وهل فعلا الجرح الصغير يعني مثلا بيتأقلم من الكبير ولا بيقف عند اسرع من الكبير ولا بيقف عند حد معين ولا بيفشل لما بيكون مرهق يعني"
+   },
+   {
+    "kind": "scene",
+    "title": "Arnok holds his breath",
+    "text": "What keeps this body alive when he does nothing for it? Arnok sits as if in meditation and stops breathing. He passes his limit once, then again. With all the wounds he has, it is too much. Arnok falls unconscious from exhaustion, alone in the arena, with Weasel beside him.",
+    "weight": 3,
+    "at": 8757.92,
+    "clock": "02:25:57",
+    "quote": "بسبب تفاقم الجروح اللي انت فيها ومع كتمانك نفسك لفترة طويلة يعني ارنوك فولز اونكونشس من الايجوزشن اللي هو فيه"
+   },
+   {
+    "kind": "place",
+    "title": "The garden of the Veiled Horizon",
+    "text": "At the grand entrance the scholars bow out and go inside. The prophet doesn't. With a look he invites Kael to follow him to the garden, with its small trees and flowers of every shape.",
+    "weight": 1,
+    "at": 8885.705,
+    "clock": "02:28:05",
+    "quote": "بي ما بيتحركش معاهم وبينفصل عنهم وبيديك زي ما تقول كده gesture من عينه انه انك تيجي يعني انك تيجي وراه وبيتحرك ناحيه ناحيه الحديقه اللي انت كنت شايفها من بعيد"
+   }
+  ],
+  "4": [
+   {
+    "kind": "scene",
+    "title": "Tea with the prophet",
+    "text": "At a small pond, in which the fish are asleep, the prophet offers Kael a chair and has tea and snacks brought. He is sorry for taking up his time so late, and glad that he came. It was a strange invitation, says Kael: not every day somebody tells you that he feels something odd about you. The prophet realises that he hasn't introduced himself, and lifts his unusually high hood.",
+    "weight": 2,
+    "at": 9371.563,
+    "clock": "02:36:11",
+    "quote": "البروفيت بيقطع الصمط اللي انتوا فيه وان هو يتكلم انا بعتذر ان انا خدت من وقتك وقت متأخر زي ده بس انا سعيد انك قابلت دعوتي"
+   },
+   {
+    "kind": "npc",
+    "title": "A white tiefling",
+    "text": "What catches Kael's eye isn't the white hair or the dark yellow of the eyes, but what held up the hood: two horns. A tiefling, and a purely white one. Kael has never heard of such a thing, as their skin comes in shades of red. \"I don't think there is anybody like me in this world now,\" says the man. His name is Placcido.",
+    "weight": 3,
+    "at": 9510.443,
+    "clock": "02:38:30",
+    "quote": "اووي تيفلينك"
+   },
+   {
+    "kind": "scene",
+    "title": "What is different about Kael?",
+    "text": "Placcido has seen many mages, but never felt anything like this. Kael calls up his bladesong; his hair turns white and a large aura rises around him. That does change the magic that hovers about him, says Placcido, but no, it is something else, foreign to nature. Kael mentions the amulet that clung to his chest, a cursed thing that casts spells. It interests Placcido, but that isn't it either.",
+    "weight": 3,
+    "at": 9724.559,
+    "clock": "02:42:04",
+    "quote": "هو ده بالفعل بيغير طبيعة المجرك اللي بيحوم حواليك بس لا في حاجة مختلفة عن كده"
+   },
+   {
+    "kind": "deal",
+    "title": "Would you be my specimen?",
+    "text": "They call him the Prophet, but he has given his life to research, says Placcido, with a gleam in his eyes: would Kael mind being a specimen in his laboratory? He wants to dissect him, physically and in every other sense, to see how he works inside. No harm would last, he assures him. And what does Kael get out of it? Placcido honestly thinks about it, talking half aloud to himself: there must be something in return, for his heirs too, should anything happen in the process.",
+    "weight": 3,
+    "at": 9850.659,
+    "clock": "02:44:10",
+    "quote": "كرست نفسي للأبحاث بتاعتي في السحر، دايما بدور في الأدوات السحرية في تعويذ، كرست كل عمري، بالرغم إنه ما يقارنش بأعمار الكائنات التانية، حد زيك مثلا أعتقد بيعيش أكتر مني بفترات أطول"
+   },
+   {
+    "kind": "lore",
+    "title": "Someone from another world",
+    "text": "Kael tries another way: what if it is because he comes from another world? That could explain it, says Placcido, his interest growing: the body of such a person would be made differently, or magic would move through it in another way. A world without magic he can't even imagine; the thought alone frightens him. And yet, says Kael, it may have weapons stronger than our magic.",
+    "weight": 3,
+    "at": 10250.599,
+    "clock": "02:50:50",
+    "quote": "ام هو بيبص كده وبيبرر اكتر اللي هو more interested in his ways ده ممكن فعلا يفسر انك طبيعتك مختلفة بس الصيد دي حاجة ممكنة اكيد حاجة زي كده معناها في عوالم تانية احنا ما عندناش ضرايب بيها"
+   },
+   {
+    "kind": "deal",
+    "title": "A laboratory for a body",
+    "text": "Placcido offers Kael his private laboratory for whatever he wants to do there, and all the resources he needs, if he may study his body further and further whenever they are both in Solenia. Kael wants to think about it. Placcido had hoped to begin tonight: only on the surface, half an hour or an hour.",
+    "weight": 3,
+    "at": 10343.964,
+    "clock": "02:52:23",
+    "quote": "اه ممكن انت قلت انك ساحر قلت انك wizard يا wizard هاري اي wizard ده هيبقى دايما عنده نهم للعلم وان هو يدور على اثار كتير للسحر انا هفتحلك هفتحلك المعمل الخاص بتاعي انك تعمل فيه كل اللي انت عايزه"
+   },
+   {
+    "kind": "scene",
+    "title": "Blood that obeys",
+    "text": "Placcido raises both hands. Blood comes out of the pores and moves as he wills it. He only wants to pass it over Kael's body from outside. Side effects? None, it is safe, a hundred percent. Ninety. \"Give or take,\" he admits. Kael won't let a stranger cut him open on the first day they meet: perhaps when they trust each other.",
+    "weight": 2,
+    "at": 10491.065,
+    "clock": "02:54:51",
+    "quote": "اتالي حبيبي اتالي حبيبي بيبدا يخرج من ال pores من ال pores اللي في جسمه من ايدي دم"
+   },
+   {
+    "kind": "lore",
+    "title": "The ten primordial vestiges",
+    "text": "His present research, says Placcido, is about the primordial vestiges: ten creations of raw magic that appeared when the world began, scattered around the planet, made without the help of any mortal. He wants to know what power they have and how they came to be. He would share it with Kael, who is interested in the roots of magic and dreams of making spells of his own one day.",
+    "weight": 3,
+    "at": 10737.619,
+    "clock": "02:58:57",
+    "quote": "هو انا حاليا في الحقيقه البحث اللي انا مكرس مكرس تفكير ليه ووقتي ليه هو عن ال primordial vestiges بتاعه العالم"
+   },
+   {
+    "kind": "scene",
+    "title": "Something strange inside",
+    "text": "Placcido doesn't wait: he closes his eyes and lays a hand on Kael, who feels something move within him. \"Wow,\" says Placcido, looking at his hand. He can't say for certain what it is, as it is new to him, but he believes that he could learn a thing or two from Kael.",
+    "weight": 2,
+    "at": 10988.424,
+    "clock": "03:03:08",
+    "quote": "هو هو بص هو واقف هو قاعد قدامك هو قاعد قدامك مغمض عينه وحط ايده عليك وانت فاهم ياركونست ليه حاسس ان في حاجه بتحرك جواك"
+   },
+   {
+    "kind": "scene",
+    "title": "Out of the body in an instant",
+    "text": "Placcido asks for permission once more. Much blood circles around his hands, and all at once he and Kael stand outside their bodies: Astral Projection, one of the mightiest spells there are, cast in an instant and without any components. Only his hand is swollen where the blood came out. Years of study and devotion, he says. His blood reacted with Kael's, and that tells him the nature of a being, whether it is a shapeshifter or possessed.",
+    "weight": 3,
+    "at": 11176.399,
+    "clock": "03:06:16",
+    "quote": "بكاست اسبرال بروجيكتشن عليه وعلى نفسك من غير اي components من غير اي components"
+   }
+  ],
+  "5": [
+   {
+    "kind": "lore",
+    "title": "A sketch that looks like the amulet",
+    "text": "In Kael's blood Placcido felt traces of a demon, probably from the amulet. Then he stops: an amulet, with a demon in it? From the pocket of his robe he pulls a small notebook, leafs through it and shows him a rough sketch that looks very much like the Fool's Amulet. Where is it now? With whom? It is one of the primordial vestiges, and may be able to seal demons of the highest rank, even archdemons.",
+    "weight": 3,
+    "at": 11450.584,
+    "clock": "03:10:50",
+    "quote": "شكلها عامل كده بيوريك زي ايه زي رافيس كريبيلز شكلها قريب من الamulet of the fool او الدافولز عامل اللي انت كنت تلبسها"
+   },
+   {
+    "kind": "scene",
+    "title": "The price they paid",
+    "text": "Kael says that he had been as good as dead because of the amulet, that his friends brought him here to wake him, and that it was part of the price. \"Do you know what kind of power you gave away?\" asks Placcido. It was empty by then, says Kael, just like a piece of wood. Placcido folds his hands and is silent for a long time. Kael can't tell what he is thinking.",
+    "weight": 3,
+    "at": 11561.643,
+    "clock": "03:12:41",
+    "quote": "خلينا نقول هي كانت معايا وبسببها انا كنت بض واصحابي جابوني هنا عشان يصحوني وقتها خلينا نقول ان اضطرنا نعمل شويه حاجات كده فكانت البندت من التمن اللي احنا اضطرينا ندفعه"
+   },
+   {
+    "kind": "scene",
+    "title": "The wrong words",
+    "text": "Has Kael met anything else with such a presence? A vestige could also be a living being, says Placcido. Kael has met two magical beings who use pure magic. At these words the talkative man's eyes, full of interest until now, fill with hatred, not for Kael, but for what he said. It is late, and he would rather not speak of it any more. If Kael is in Solenia, he can visit him. Then he goes into his building without another word.",
+    "weight": 3,
+    "at": 11800.843,
+    "clock": "03:16:40",
+    "quote": "الشخص التوكاتيف اللي كان بيبصلك بينما مليانه interest عينيه فجأه بقت مليانه كراهيه مش تجاهك بس انت قلت حاجه ما كانش المفروض تقولها قدامه"
+   },
+   {
+    "kind": "scene",
+    "title": "Where is Arnok?",
+    "text": "Thalion comes back to the room alone, and Vaelor asks if Arnok got drunk and stayed in the bar. He is paying the bill now, says Thalion: Arnok did what Arnok does, and is lying on the ground in the kingdom of the warriors. He challenged the strongest head there. Remember when Arnok hit somebody in the face and nearly turned the ship over? That was nothing compared to this. Vaelor lays a hand on his shoulder: as long as they are all well, there is no problem.",
+    "weight": 2,
+    "at": 12437.029,
+    "clock": "03:27:17",
+    "quote": "ده ما كانش حاجة من اللي حصل"
+   },
+   {
+    "kind": "item",
+    "title": "From a place nobody should enter",
+    "text": "Thalion lays the sword and the medium armor before Vaelor: from a place, let us say, where nobody is supposed to go, and a \"natty\" find at that. So you did what Thalion does, says Vaelor. The sword turns out to be the Sword of the Emperor.",
+    "weight": 2,
+    "at": 12186.904,
+    "clock": "03:23:06",
+    "quote": "ما بالظبط انا بوري له بقى ال safe والميديوم armor وبقول له دول كده جبته من مكان تقدر تقول مكان ما ينفعش حد المفروض يخش يعني لو انت فاهم ورا ام جيت ناتي يعني"
+   },
+   {
+    "kind": "scene",
+    "title": "Kael comes home",
+    "text": "When Kael arrives, Vaelor holds up the message that Kael had left at the door: he has read it, so he wasn't worried. Vaelor himself says that he was in the room all along. Of his visit to Regulus he tells them nothing.",
+    "weight": 3,
+    "at": 12401.963,
+    "clock": "03:26:41",
+    "quote": "ماما راح ورجعوا انا لسه مكاني في الاوضه اه ماحترم"
+   },
+   {
+    "kind": "scene",
+    "title": "What are they fighting for?",
+    "text": "A boring place, says Thalion of the Karmesin Reich: they fight each other without aim or reason, just for the fun of it, out of false pride. Not for fun, Vaelor objects, they believe that they rise by becoming stronger. He thinks that they need nothing from there now, and if they did, anybody but Thalion could still walk in.",
+    "weight": 1,
+    "at": 13033.643,
+    "clock": "03:37:13",
+    "quote": "هو مكان فيلر هو مكان ممل كل اللي بيعملوه هناك ان هما بيحاربوا بعض بدون اي هدف وبدون اي سبب for the fun of it"
+   }
+  ],
+  "6": [
+   {
+    "kind": "deal",
+    "title": "Who takes the sword?",
+    "text": "Thalion gives the sword away: he doesn't use that kind. It had better not be seen in Solenia. Vaelor is happy with his own, whose grip suits him. Kael could take it, but they want to wait for Arnok. The armor fits only Thalion, as Vaelor wears heavy armor, and Kael and Arnok fight without any.",
+    "weight": 1,
+    "at": 13499.144,
+    "clock": "03:44:59",
+    "quote": "انا مش محتاج الصوت ده حاليا الصوت اللي معايا أفضل بكتير الhandel بتاعه مريحني"
+   },
+   {
+    "kind": "lore",
+    "title": "What Kael learned of the amulet",
+    "text": "Before they sleep Kael tells them what he heard from the strongest man of the Veiled Horizon: the amulet from which they freed the demon can bind mighty fiends, even archdemons, far stronger than the one they fought. He tells it to Vaelor above all, as he feels that this place has much to do with him. Vaelor had guessed it: even without its demon, it could hold another. But could they ever get it back?",
+    "weight": 3,
+    "at": 13635.603,
+    "clock": "03:47:15",
+    "quote": "حاجة أقوى من اللي احنا حاربناها بكتير فحبيت أقول لك الموضوع ده برضه خصوصًا ليك أنت فيلو لأن حاسس إن المكان ده يبقى ليه علاقة بيك كبيرة"
+   },
+   {
+    "kind": "promise",
+    "title": "Not a word about who has it",
+    "text": "Vaelor asks if Kael told the man who has the amulet now. He didn't: it could have started a civil war, as the man looked capable of it. They can tell him when they leave Solenia, thinks Vaelor. For now, not a word. Good night.",
+    "weight": 3,
+    "at": 13679.744,
+    "clock": "03:47:59",
+    "quote": "قلتلوش ما كنتش عايز اقول دلوقتي اما ما حبيتش حرب اهليه تقوم لان كان واضح منته ان هو ممكن يعملها في هذا ال"
+   },
+   {
+    "kind": "scene",
+    "title": "The face in the vision",
+    "text": "Vaelor doesn't wake in another place this time, but he sees one: a vast, wide ruin, bright with magical writing. Suddenly a horrible face flashes up right before his own, and he starts from his sleep, sweating and gasping. He looks around to see whether the others noticed. Is this the thread Dharak wants me to follow? Or have I gone mad? He looks out of the window and doesn't sleep again.",
+    "weight": 3,
+    "at": 14062.284,
+    "clock": "03:54:22",
+    "quote": "أنا بص أنا أنا عايز أينفسيز إن الحاجة دي والشهزار في وش مرة واحدة كأنه فاهم تيرنج باكتم كفاهم اللي هو ازاي"
+   },
+   {
+    "kind": "scene",
+    "title": "The BattleMaster in a rage",
+    "text": "At dawn Arnok is training in the arena when the instructor of the evening before comes out. Have you been here all night? That at least means something. But he must disappoint him: somebody broke into the BattleMaster's room and stole from it. He hasn't seen him in such a rage for a long time. He speaks to nobody and is finding out what happened, and even the great instructors keep away from him. Arnok asks if there is anything he can do to help.",
+    "weight": 3,
+    "at": 14393.845,
+    "clock": "03:59:53",
+    "quote": "الظاهر ان في حد قطع حمل الاوضه بتاعته وسرق حاجات منها الbattle master دلوقتي يعني في حاله غضب انا ما شفتهاش من زمان هو رفض انه يكلم حد حاليا وبيinvestigate ايه اللي حصل والحاجات دي راحت فين"
+   },
+   {
+    "kind": "scene",
+    "title": "Bread at dawn",
+    "text": "The instructor shares his bread with Arnok, a poor breakfast but a kind one. Arnok says that he hadn't meant to boast. It isn't every day that somebody claims to be a great warrior who lived half a century, says the man; the BattleMaster himself was interested in him. That Arnok stayed all night only to meet him again means a lot.",
+    "weight": 2,
+    "at": 14539.043,
+    "clock": "04:02:19",
+    "quote": "ممكن تاخد ده تبرو كافيه مبدئيا"
+   },
+   {
+    "kind": "lore",
+    "title": "Weapons for those who prove themselves",
+    "text": "The sword on the instructor's back is no ordinary one. Whoever becomes an instructor receives something special from the BattleMaster, and everybody chooses what suits them best; he chose a sword. Who knows, if Arnok had won, the BattleMaster might have given him his own weapon.",
+    "weight": 2,
+    "at": 14707.733,
+    "clock": "04:05:07",
+    "quote": "حاجة سجن فايدة في حالة انا انا اخترت سيف كل واحد بيختار الحاجة اللي تناسبه اكتر الباطل ماستر هو اللي بيكافئنا بحاجة زي كده لما بنثبت نفسنا مين عارف مش يمكن لو كنت عرفت عرفت تكسبه كان ممكن يديك السلاح بتاعه هو شخصيا"
+   },
+   {
+    "kind": "scene",
+    "title": "\"I would rather live for them\"",
+    "text": "In that fight I didn't really want to die, says Arnok. He has people with him now who are like a family, and that is new to him. He would rather live for them than die for his pride. If Shiva wants him, he is ready to learn, to see what he lacks, and to come back better. The instructor lays a hand on his shoulder and looks him in the eye: \"Wipe off the shame.\"",
+    "weight": 3,
+    "at": 14781.163,
+    "clock": "04:06:21",
+    "quote": "زي عيلة وده جديد عليا وانا افضل ان انا اعيش عشانهم بدل ما اموت عشان سله"
+   }
+  ],
+  "7": [
+   {
+    "kind": "lore",
+    "title": "What Shiva teaches",
+    "text": "There is joy and admiration in the instructor's eyes. Keep what you fight for before you, he says, and remember that Shiva doesn't teach us to kill, but to be disciplined. He asks nothing of them: they follow him to reach a fragment of what he reached. Perhaps, when Arnok has grown better, they will cross real swords one day.",
+    "weight": 3,
+    "at": 15508.183,
+    "clock": "04:18:28",
+    "quote": "في زي ما تقول كده ايه نظرة نظرة فرحه في عينه بينا اللي هو يعني في admiration اللي هو بالظبط كده دايما خلي الحاجه اللي انت بتحارب علشانها في عينك وخلي ده الهدف بتاعك افتكر ان شيفا مش مش بيعلمنا ان احنا نقتل بيعلمنا ازاي نبقى منظمين"
+   },
+   {
+    "kind": "promise",
+    "title": "A place in the training circle",
+    "text": "Arnok would like to dedicate himself to this training. The instructor lets him go for today: whenever he finds himself at the Karmesin Reich he may ask for him, and there will be a place for him in the circle.",
+    "weight": 2,
+    "at": 15692.679,
+    "clock": "04:21:32",
+    "quote": "ما هو قالك هو قالك باتله مع بات معاه وبيقولك لو عايز ممكن تمشي بس سيكوا في اي وقت تلاقي نفسك في في الكرم زين رخ رخ"
+   }
+  ]
+ },
+ "missed": [],
+ "model": "claude-opus-5-6",
+ "written": "2026-12-31 14:28"
+}

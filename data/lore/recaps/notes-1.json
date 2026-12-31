@@ -1,0 +1,16 @@
+{
+ "happened": "Aboard the great ship Atlantic Titan, Vergil quarrelled with a passenger, met Arnok in a corridor, and with him joined Thalion and Lord Riven Blackthorne in the crowded bar. When a drunken man yelled at Thalion, Arnok cut off his head, and the captain nearly killed Riven over it. Elena, the bartender, threw Arnok over the counter and told Vaelor a rumour of the Ashen Peaks and its master smiths. Thalion stole the captain's diary and two pages of the passenger ledger. On land the captain's friend attacked Riven from behind; Vaelor forced him to his knees, and Riven spared him. In Klifra, Ge'eady spoke of bandits in the woods, and Vaelor, Arnok, Kael and Riven beat two orcs and two dire wolves there.",
+ "stopped": "With two Fae Sac glands, a talisman and a little gold as loot, the adventurers went to sleep at the inn in Klifra.",
+ "open": [
+  "The magical weapon that the bandits in the woods are said to have.",
+  "Who Elena really is, and why she left the ship like a shadow.",
+  "What the captain's diary and the stolen ledger pages say.",
+  "The dwarves of the Ashen Peaks, who craft powerful weapons."
+ ],
+ "session": "notes-1",
+ "parts": [],
+ "title": "Session 1",
+ "model": "claude-opus-5-6",
+ "written": "2026-12-31 13:58",
+ "calls": 0
+}

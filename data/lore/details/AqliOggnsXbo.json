@@ -1,0 +1,80 @@
+{
+ "recording": "AqliOggnsXbo",
+ "told": "0c46e48a743b28adc8b0f112d38c2555a02c8077e52ce9068a7ff634b29bfe43",
+ "piece": 30000,
+ "total": 3,
+ "parts": {
+  "0": [
+   {
+    "kind": "scene",
+    "title": "The crater",
+    "text": "Four craters run into one another. The trees around them are burnt, charred creatures lie on the ground, and the earth still glows, though nothing is on fire. This is no time for jokes, says a knight. He takes a shard from his boot and breaks it, and waves run over the whole place. Where they pass, the traces of magic light up, most of all in the craters. Somebody did this, and the commander must hear of it. The two friends will have to come along: they are witnesses.",
+    "weight": 3,
+    "at": 449.584,
+    "clock": "00:07:29",
+    "quote": "يورايف الدسين في طبعا كريت كبيره جدا معموله بسبب تاثير النهازك"
+   },
+   {
+    "kind": "scene",
+    "title": "Hasaneen's question",
+    "text": "A knight stops Kael in the streets of Danafor. What is he doing out at this hour? Only getting some air, says Kael, and now he wants to find his friends and see what fell there. The knight lets him go, but warns him to stay somewhere safe. Is the man a fool, wonders Hasaneen: the explosion was over there, and they are coming from the west! Just walk on, says Kael.",
+    "weight": 2,
+    "at": 749.823,
+    "clock": "00:12:29",
+    "quote": "في حد من ال"
+   },
+   {
+    "kind": "scene",
+    "title": "Witnesses before Aurelias",
+    "text": "Out of breath, a knight brings the two into Aurelias's tent. Arnok explains so wildly that Aurelias asks if he is always like this; he is a little drunk, says Vaelor. The knight reports: four meteors, and they were magic. That must have been a dangerous man, says Vaelor, stronger than our own wizard. And where is he, asks Aurelias. They left him in his room over a scroll, they say, and jumped from the roof without thinking. Did they see him there at that hour? No, honestly not.",
+    "weight": 3,
+    "at": 1271.684,
+    "clock": "00:21:11",
+    "quote": "اتشافنا ان الصوت الانفجار ده استرنا استنح خد نفسك"
+   }
+  ],
+  "1": [
+   {
+    "kind": "scene",
+    "title": "Aurelias calls out the guard",
+    "text": "First a body in Avarol's house, and now meteors fall on the town. Could it all be connected, asks Vaelor. Aurelias hopes with all his heart that it isn't. He goes over to the weapons and gives his orders: every guard is to take up a post around the forest. He wants to know what caused this and who is behind it.",
+    "weight": 3,
+    "at": 1600.144,
+    "clock": "00:26:40",
+    "quote": "انا فعلا اتمنى ان انا محتاجش مساعدتكم"
+   },
+   {
+    "kind": "scene",
+    "title": "A name at last",
+    "text": "In the morning she comes out in the clothes that he gave her, still as shy as before. Starsh has sent up breakfast, with milk against the headache. Thalion paces up and down and wonders what he may call her: my love? I never told you my name, she says. Lafayette.",
+    "weight": 3,
+    "at": 2391.043,
+    "clock": "00:39:51",
+    "quote": "ايه سوشي كامز اوت"
+   },
+   {
+    "kind": "promise",
+    "title": "The guild that protects people",
+    "text": "In the next days they will take a headquarters close by, Thalion tells her, and he will send for her. They are a small group and are founding a guild to protect people, as they did at the well in her village. She has to leave with the traders who brought her. He gives her 100 gold, so that next time she can have a whole carriage to herself, and something for the little one.",
+    "weight": 3,
+    "at": 2624.263,
+    "clock": "00:43:44",
+    "quote": "في اليومين الجايين دول هنخد مقر قريب من هنا احتمال يكون عند بيت المعلم بتاع صاحب البار اللي هنا وهبعتلك تيجي تقابل معانا احنا فرقه بسيطه بس"
+   }
+  ],
+  "2": [
+   {
+    "kind": "scene",
+    "title": "Lord of Whispers",
+    "text": "Ge'eady's tavern is empty in the morning. Before he forgets, says Ge'eady: the odd man with the strange accent who sat here with Thalion came back last night. He played against everybody, nobody could beat him, and he made a fortune in one evening. He left this for Thalion. On the paper is a single sentence: It was nice meeting you, Lord of Whispers.",
+    "weight": 3,
+    "at": 2944.513,
+    "clock": "00:49:04",
+    "quote": "جايدي صباح الخير انا عايز اقول لك انا عايز اقول لك اجايدي وفشل وانا فاشخ بقي كده"
+   }
+  ]
+ },
+ "missed": [],
+ "model": "claude-opus-5-6",
+ "written": "2026-12-31 13:47"
+}

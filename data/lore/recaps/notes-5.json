@@ -1,0 +1,15 @@
+{
+ "happened": "In Sweet Gallows the party met Gil, who knew of two prizes in the carriage, and agreed to give him one of them. They also found a wizard close to death: Alfonse von Asteria, the last of a cursed family. He told them how the von Asterias hungered for the power of the shards and trusted a celestial being, Valthoraak himself. Their last ritual, on a young woman of the family, seemed to fail, but her twin daughters were born with light in their eyes. Then the family began to die, the people turned on it, and the twins vanished. His family had also given the Cult of Valthoraak the secret that got Riven's family killed.",
+ "stopped": "Alfonse has told his story, and Riven has learned that an old relic of House Blackthorne was the reason for his family's death.",
+ "open": [
+  "What the relic of House Blackthorne is, and what its secret was.",
+  "What became of the von Asteria twins.",
+  "The prize that was promised to Gil."
+ ],
+ "session": "notes-5",
+ "parts": [],
+ "title": "Session 5",
+ "model": "claude-opus-5-6",
+ "written": "2026-12-31 13:58",
+ "calls": 0
+}

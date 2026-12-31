@@ -1,0 +1,309 @@
+{
+ "recording": "QSNx84W0HKep",
+ "told": "1c892bdc12e20f6d5c0b03318505f1e59625e34c677552f9cee862b4aa04a4f0",
+ "piece": 30000,
+ "total": 5,
+ "parts": {
+  "0": [
+   {
+    "kind": "scene",
+    "title": "Not a dream",
+    "text": "They come to one after the other, as if the night had only been a dream that they had shared. But the cloak on Thalion's back still shines. The sun rises, and with it all the runes on the walls fade away as if they had never been. Vaelor hurts all over. Thalion is so hungry that he takes out his rations and hands them around: he has a lot to tell them.",
+    "weight": 2,
+    "at": 818.644,
+    "clock": "00:13:38",
+    "quote": "وماسكين فيا انا حاسب يلا حته الكلوك الكلوك اللي لابس سوثاليون وبيلمع على ضهره"
+   },
+   {
+    "kind": "lore",
+    "title": "Kael and the black dragon",
+    "text": "\"You were fighting alone, over and over, against a huge dragon, and it was beating you.\" The dragon was black. Thalion doesn't know what Kael has to do with dragons, but of all that he saw, this was the mildest fate. \"This is the better future?\" asks Kael.",
+    "weight": 3,
+    "at": 1033.933,
+    "clock": "00:17:13",
+    "quote": "انا شفت يا انا شفت عمال بتحارب لوحدك عمال بتحارب تنين كبير فشخ وعمال بيضرب بيفشخك وفلوق متكررة"
+   },
+   {
+    "kind": "lore",
+    "title": "The wings of darkness",
+    "text": "Vaelor stands there with both wings spread, darkness gathering around him, hardly conscious, on the point of ascending over the people he has killed. Vaelor isn't surprised. That was the agreement from the start. \"If they are innocent souls, I promise you that I couldn't do it. But if they deserve it, I'll sacrifice them to the last one.\" Thalion nods slowly: that is just what he expected.",
+    "weight": 3,
+    "at": 1374.124,
+    "clock": "00:22:54",
+    "quote": "خلينا نكون صريح معاك تاني"
+   },
+   {
+    "kind": "lore",
+    "title": "The mountain of corpses",
+    "text": "Arnok hesitates. The future is the only thing that he fears. But curiosity is no easy thing: tell me. \"I saw you drenched in blood, on a mountain of corpses, holding a legendary weapon, as if nothing in the world mattered to you.\" Arnok goes quiet. He knows that mountain. He once woke up on it, after they had planted the stone in him.",
+    "weight": 3,
+    "at": 1553.964,
+    "clock": "00:25:53",
+    "quote": "انا ببساطه أرنوك شفتك مضغوطة دم كأني عمري ما شفت حد دخل حرب قبل كده في حياتي وقاعد على جبل من الجسس وقاعد مش همك حاجه وماسك سلاح اسطوري"
+   },
+   {
+    "kind": "scene",
+    "title": "Prove yourself first",
+    "text": "Raddish looks at Thalion with eager eyes: and mine? But everything has its price. The others died before Thalion's eyes for him. If Raddish wants to know his future, he has to steal something in the next town, something rare that Thalion would like. \"Women?\" asks Vaelor. No: an item. \"I'll try,\" says Raddish.",
+    "weight": 2,
+    "at": 1725.559,
+    "clock": "00:28:45",
+    "quote": "الرجالة دي كلها ضحت بحياتها وماتت قدام عيني وقعدوا أسابيع وليال كتير معايا وأنقذوني وانا واقف في ضهري أنت أثبتت نفسك النهارده بس أنا محتاجك تثبت نفسك تاني تقدر تعمل كده؟"
+   },
+   {
+    "kind": "scene",
+    "title": "A coward's excuse",
+    "text": "\"And why didn't you help us, Hasaneen?\" The next time, tell me beforehand that there's a fight, so that I don't come along and can hide somewhere, grumbles the kobold. That man reached up to the ceiling! \"They all died in front of you!\" If they had lived, all the better. Vaelor: and if we had all died, all the better too.",
+    "weight": 2,
+    "at": 1840.183,
+    "clock": "00:30:40",
+    "quote": "طب جننتوني معاكم مش جولتولي اي عركه بعد كده ما اخشهاش وافضل مستخبى واتاوى في حته"
+   },
+   {
+    "kind": "scene",
+    "title": "Hands on hands",
+    "text": "Thalion laughs bitterly. He saw himself on the throne of the cult of Valthoraak. But the future has already changed, he says, and holds out his hand: is VAKT ready to show the world what it can do? Vaelor's hand lands on his: \"I choose to trust you all.\" Then Kael's, then Arnok's, who would stand on that mountain for them. And then the hand of Raddish, blushing with joy: from now on he goes wherever they go.",
+    "weight": 3,
+    "at": 2125.203,
+    "clock": "00:35:25",
+    "quote": "انا همد ايدي كده اقول فيكت جاهزة انها توري العالم هما قادرين يعملوا ايه"
+   },
+   {
+    "kind": "scene",
+    "title": "On this happy occasion",
+    "text": "A tear of pride rolls down Thalion's cheek. And by the way, on this happy occasion: he has taken another man's wife. Vaelor had had his doubts, had looked after the little boy and told himself that he was imagining things. So it's true, you filthy man. \"Focus on the beautiful moment that we're in!\"",
+    "weight": 2,
+    "at": 2231.863,
+    "clock": "00:37:11",
+    "quote": "وبيقول انا بعمل مرة بالمناسبة الحلوة دي انا خدت مرات واحد ونجدها"
+   }
+  ],
+  "1": [
+   {
+    "kind": "item",
+    "title": "Four rings and ten minutes",
+    "text": "Kael explains the rings that Placcido gave him. Think of a place where you've been, and a portal opens for ten minutes for whoever wants to walk through. But each works only once, and it might just as well drop you into the sea. So he takes a horse to Solenia and comes back by ring, and leaves them one for the worst of days.",
+    "weight": 2,
+    "at": 2622.824,
+    "clock": "00:43:42",
+    "quote": "اه بص انا انا هقدر اروح لبلشدو بشكل سريع كده هو كانت داني حاجة اربع خواتم الخاتم منهم ممكن يفتح لنا زي portal نروح بيها على طول ونرجع تاني هي بتفضل مفتوحة لمدة 10 دقايق فانا ممكن استعمل خاتم اروح وخاتم اجي لكو لو انتوا عايزين تستنوا في دنافور مثلا نشتري اي حاجة"
+   },
+   {
+    "kind": "scene",
+    "title": "The ride that wasn't",
+    "text": "\"Off to Danafor, on Arnok's back!\" Thalion leaps up, and Arnok, without a word, plucks him off and drops him on the ground. \"You've become rough, Arnok.\" Revenge comes a little later, by way of an invisible hand. Vaelor lets fire play around his palm: when you two are done playing, we can talk.",
+    "weight": 1,
+    "at": 4133.563,
+    "clock": "01:08:53",
+    "quote": "انا مشيت خلاص انا لا انا مشيت"
+   },
+   {
+    "kind": "scene",
+    "title": "The worst show ever",
+    "text": "To lift everybody's spirits, Thalion attempts a triple backflip in his shining new cloak, with explosions out of thin air for the landing. It fails miserably. \"That was the worst show that I've ever seen,\" says Vaelor. In the country that I come from, they would have liked it, replies Thalion. A difference of culture.",
+    "weight": 1,
+    "at": 3386.103,
+    "clock": "00:56:26",
+    "quote": "لو ازاي شايني كلوك and landing with explosions with my minor illusions"
+   },
+   {
+    "kind": "scene",
+    "title": "But you left this morning",
+    "text": "The innkeeper looks up in confusion. Didn't they leave their rooms this very morning? He means no harm by it. Thalion orders a barrel of rum and slips him a hint about company for his gloomy friends. But the man isn't in that line of business.",
+    "weight": 1,
+    "at": 3717.764,
+    "clock": "01:01:57",
+    "quote": "انتوا خرجتوا انتم خرجتوا من أوضتكم النهارده الصبح وراجعين لي دلوقتي العصر فانا مستغرب أنكو رجعتوا بالسرعة دي"
+   },
+   {
+    "kind": "lore",
+    "title": "The day that never was",
+    "text": "On the stairs Vaelor takes them aside. They left at dawn, and now it's afternoon. The way there and back alone takes a day. The day on which we went to the temple has been struck from history. Time stood still, says Thalion. \"We cracked time.\" Maybe all of it lasted only a few seconds, thinks Arnok.",
+    "weight": 3,
+    "at": 3877.184,
+    "clock": "01:04:37",
+    "quote": "انا هاخدهم على جنب كده واقول لهم شكل كده اليوم اللي احنا رحنا فيه المعبد ده اتلغى من التاريخ"
+   }
+  ],
+  "2": [
+   {
+    "kind": "scene",
+    "title": "A demonstration",
+    "text": "Thalion hangs the shining cloak around Raddish, draws his dagger and stabs himself. \"You surely felt its power, Raddish!\" Raddish strains and strains. Nothing happens. In a panic he mumbles a healing word of his own, and whispers in Thalion's ear that he has no idea what he's supposed to do. \"Don't let me down in front of people!\"",
+    "weight": 2,
+    "at": 4459.083,
+    "clock": "01:14:19",
+    "quote": "تمام Raddish"
+   },
+   {
+    "kind": "scene",
+    "title": "Learn patience, master",
+    "text": "To pass the hour until the cloak obeys Raddish, Thalion juggles in front of the shop, and the balls keep landing on his head. Abo el Wafa enjoys himself. \"Are you kidding me?\" asks Hareedy, when he comes out to his carriages with a board full of notes. If you want to help, count the goods. Thalion has his magical hand do it. \"You have no idea what you're doing.\"",
+    "weight": 1,
+    "at": 4894.043,
+    "clock": "01:21:34",
+    "quote": "بعد حوالي 15 minutes or so Hareedy comes to the back ومعاه زي عرفت الbulletin board دي اللي هو بيبقى حاجة شبهها يعني شوية حته خشب وعليها شوية parchments"
+   },
+   {
+    "kind": "scene",
+    "title": "The most precious thing",
+    "text": "\"What's the most precious thing you've got?\" A look of pride comes over Hareedy's face. The empire that I've built in this trade since I was little. He looks back at his shop, and he means it. Thalion had been thinking of an item.",
+    "weight": 2,
+    "at": 5276.58,
+    "clock": "01:27:56",
+    "quote": "في نظرة فخر كده بتظهر على وشه وهو بيقول اسمن حاجه عندي هي الامبراطوريه اللي انا بنيتها من صغري في المجال ده"
+   },
+   {
+    "kind": "item",
+    "title": "The Vorpal Scimitar",
+    "text": "If you'll leave me in peace, says Hareedy, I can give you something that somebody gave me, and for which I'll never have any use. In a carriage set apart from the others lies a blade: a Vorpal Scimitar. It could even kill dragons, the man had told him. \"Who even sees dragons these days, master?\" says Thalion, who still trembles from yesterday.",
+    "weight": 3,
+    "at": 5435.919,
+    "clock": "01:30:35",
+    "quote": "لو هتسيبني في حالي انا ممكن اديك حاجة حد أهداني بيها ومعتقدش ان هي ليها استخدام خالص مهما عملت فممكن تنفع شوية مغامرين زيكو"
+   },
+   {
+    "kind": "npc",
+    "title": "A man called Kai",
+    "text": "Hareedy knows no more than a name: Kai. He never shows himself, and sends another boy every time. A very careful man. There are strong rumors that he leads a band of bandits. \"With the Silver Daggers?\" If he were, I would never know. His men are to be met on the trade roads in the north, and Chris is going that way tomorrow night.",
+    "weight": 3,
+    "at": 5541.579,
+    "clock": "01:32:21",
+    "quote": "هو مش قريب بختصار هو حد انا بتعامل معاه بشكل بالبروكسي بيبعت لي حد من الصبيان بتوعه كل اللي اعرفه نسمه كاي"
+   },
+   {
+    "kind": "scene",
+    "title": "Real treasure",
+    "text": "Thalion comes back to the inn with \"a treasure, and a treasure of knowledge\" and draws the blade from his bag. If that man knew what this is worth, he would have had a stroke. \"Surely he knows,\" murmurs Vaelor without looking up from his book, \"he just can't use it.\" But a man named Kai, up in the north, and a band of bandits: that gets his attention.",
+    "weight": 2,
+    "at": 6033.888,
+    "clock": "01:40:33",
+    "quote": "مظبوط انت سالتني عشان وبطلع من الBag of Holding بتاعتي الVorpal Scimitar الراجل لو كان عارف سعر حاجة زي كده كان هيتجلط ومكانتش هيدهولي انا بطلع بقى البتاع بيتشاين بقى فاهم وبروري ال"
+   },
+   {
+    "kind": "lore",
+    "title": "A useless book",
+    "text": "Vaelor reads on until he knows why Regulus lets nobody touch these pages. They are Avarol Holdens' notes on forbidden magic, on how to alter the bodies of living beings, built on the echo shards. But could one draw a circle that keeps a soul from leaving its body? No. \"What a waste of time.\" He lays the book aside with a sly look at Arnok, whose stone has grown heavy on his chest.",
+    "weight": 3,
+    "at": 6266.525,
+    "clock": "01:44:26",
+    "quote": "انتوا يا راجل يا جماعة"
+   }
+  ],
+  "3": [
+   {
+    "kind": "scene",
+    "title": "A book on his face",
+    "text": "Everybody nods to Kael at the gates of the Veiled Horizon. The door to Placcido's room stands open. The archmage lies on his bed with one book on his face, one on his belly, and one dangling from his hand. Kael clears his throat politely. Placcido opens his eyes and makes water pour down on his own head. \"You've come back sooner than I expected.\" To wash his face he has no time.",
+    "weight": 2,
+    "at": 7126.143,
+    "clock": "01:58:46",
+    "quote": "انا بس اقول ورا بس اسكرين بقى تلا حس شرطة موضة بس ازاي انت بتوصل لباب الاوضه الاوضه بابها مفتوح وانت شايف حد مرمي على السرير وفيه كتب مرميه موجوم يعني مغطيه في كتاب على وشه وكتاب على بطنه وكتاب في ايده مدلدل من على السرير انت سؤال"
+   },
+   {
+    "kind": "scene",
+    "title": "Lie down here",
+    "text": "Placcido sweeps everything from a table to the floor: lie down here. \"Nothing's going to happen to me, is it?\" Most likely not. A few drops of blood form a sharp edge on the tip of his finger. He isn't the most skilful of men, and hardly awake. He cuts Kael's chest open and lets his own blood wander inside.",
+    "weight": 2,
+    "at": 7647.104,
+    "clock": "02:07:27",
+    "quote": "بلشدو هـهيمل زي ما تقول كده يعني شوية blood يعني a couple of droplets will form a sharp edge at the tip of his finger"
+   },
+   {
+    "kind": "lore",
+    "title": "Draconic magic",
+    "text": "Suddenly Placcido pulls his finger back. \"Your blood is mixed with draconic magic.\" He won't go any further. A spell closes the wound, but one can see that he isn't happy with what he has found. Kael never knew that anything of the kind ran in his veins.",
+    "weight": 3,
+    "at": 7890.193,
+    "clock": "02:11:30",
+    "quote": "بيشيل صباعه فجأة كده في شيء من الـsurprise خلينا نقول إن هي surprise yes انت دمك مختلط بـdraconic magic."
+   },
+   {
+    "kind": "npc",
+    "title": "A prisoner with a title",
+    "text": "Could he have more of the rings? These are all that exist, says Placcido. He can't even try them out himself. They call me the highest of the Veiled Horizon, but that's only for show. In the end I'm just a prisoner here who makes them what they want.",
+    "weight": 3,
+    "at": 8529.723,
+    "clock": "02:22:09",
+    "quote": "انا بالفعل ديت كل الخواتم اللي انا انا عملت لها production في المعمل هنا انا معنديش استخدام ليها فما اقدرش اجربها بنفسي زي ما تقول كده هما بيعتبروني اعلى حد في الـfield of horizon لكن ده بشكل ظاهري بس في النهايه انا مجرد مسجون هنا بعمل لهم اللي هما عايزينه"
+   },
+   {
+    "kind": "lore",
+    "title": "The pact of the clan",
+    "text": "One of Placcido's people wanted to know all secrets, to sell those of one kingdom to the next. An archdemon gave him what he wished, for the price of his first-born. The demon waited patiently, until he found out that the man had castrated himself. He finished him off with his own hands and turned the whole clan, guilty of nothing, into hellborn.",
+    "weight": 3,
+    "at": 9174.305,
+    "clock": "02:32:54",
+    "quote": "مش لما فكر نفس المذاك فيا انه يخطى اركديمون وقرر انه يعمل deal في مقابل المولود الاول بتاعه"
+   },
+   {
+    "kind": "lore",
+    "title": "One after the other",
+    "text": "The dragonborn at the entrance would never let anybody violate the ground that they guarded. So they had thought. But it was they who gathered the dragons, with help from humans, for who knows what price. Placcido's people were killed one after the other. What he still sees is his father's face, helping them to flee: prove to them that we aren't mere outsiders.",
+    "weight": 3,
+    "at": 9500.624,
+    "clock": "02:38:20",
+    "quote": "هما هيبقوا دخول اي حد لينا لانه مش هيسمحوا لحد ان هو يستبيح حرمة الأرض اللي هما بيحرسوها ولكن اللي حصل كان عكس كده ان عشيرة دراجون بورن دي هي هي بذات نفسها اللي قدرت ان هي تجمع بعض التنانين"
+   }
+  ],
+  "4": [
+   {
+    "kind": "scene",
+    "title": "The dragoness in the cave",
+    "text": "\"The loss that you've suffered in this world, I've suffered in the last one.\" Kael tells him what even his own party hardly knows. A dragoness hid him in a cave for six months. She had been cast out by her own as well. She taught him the blade song that he lets sound now. And a black dragon killed her. Perhaps, says Placcido, she shared her magic with you to save you.",
+    "weight": 3,
+    "at": 10036.863,
+    "clock": "02:47:16",
+    "quote": "دي كانت تنينة وفي الواقع التنينة ديت هي اللي قدرت ترعاني 6 شهور في الكهف ده وال6 شهور اللي انا قعدتهم في الكهف ده"
+   },
+   {
+    "kind": "scene",
+    "title": "From wizard to wizard",
+    "text": "Kael holds out his hand, and Placcido takes it. With his studies and Kael's journeys they might make a good team. Any advice, from one wizard to another? \"Try not to die.\" If it were up to him, Kael would stay in the laboratory as his right hand, instead of throwing himself into danger every day.",
+    "weight": 2,
+    "at": 10440.263,
+    "clock": "02:54:00",
+    "quote": "اعتقد لو انا اقدر ان انا الاقي معلومه او اكتشف حاجه جديده وانت قدرت تساعدني الاقي الحاجه الجديده دي على ارض الواقع بنعرف ممكن نبقى فريق مش وحش"
+   },
+   {
+    "kind": "item",
+    "title": "A fair book on dragons",
+    "text": "Most books on dragons are written by human hands, and stir up hatred. From a shelf far in the back Placcido takes the one that he finds the fairest. The name of the author is in a strange script. Kael may keep it.",
+    "weight": 1,
+    "at": 10664.184,
+    "clock": "02:57:44",
+    "quote": "بيروح على رف كده من ضوافه في المودودة بعيد شوية يعني انت شايفه يعني على مرمى بصرك وبيجيب"
+   },
+   {
+    "kind": "scene",
+    "title": "The house that he remembered",
+    "text": "The ring takes you to where you can picture yourself. Hareedy's shop? Too vague. So the portal opens in the one place in Danafor that Kael remembers down to the last board: the house of the late Avarol Holdens, nailed shut, with two guards outside the door. Luckily nobody was standing where the portal opened. It would have cut them in two.",
+    "weight": 2,
+    "at": 11499.483,
+    "clock": "03:11:39",
+    "quote": "قادر يرجع نفسه ويتيليبور ويفتح portal جوه بيت Avrol Holdings"
+   },
+   {
+    "kind": "scene",
+    "title": "Strong stuff",
+    "text": "Kael opens the door, and a cloud of hashish smoke hits him in the face. It hits him very well. The two guards stare at him: where did this one come from? \"Marby brought something really strong this time.\" Hurry up, before the captain sends somebody to spy on us. \"I'm not afraid of anybody!\"",
+    "weight": 1,
+    "at": 11830.685,
+    "clock": "03:17:10",
+    "quote": "هتفتحه اوكي تفتح الباب ريحة الدخان و الدخان كله بتلاقيه في وشك ادي لي constitution saving throw كده"
+   },
+   {
+    "kind": "scene",
+    "title": "There was never anybody here",
+    "text": "Kael strolls past them, draws a curtain between them and himself, and is gone. The curtain vanishes as well. \"Where did he go?\" There was nobody here but you and me. It can't go on like this, with everybody who comes by looking at us, and us imagining people. So the two of them go into the house, finish their smoke inside and shut the door behind them.",
+    "weight": 1,
+    "at": 11995.763,
+    "clock": "03:19:55",
+    "quote": "احط ستارة ما بينهم ما بينهم كده وهشغل الـ blade song وارجع لورا"
+   }
+  ]
+ },
+ "missed": [],
+ "model": "claude-opus-5-6",
+ "written": "2026-12-31 14:45"
+}

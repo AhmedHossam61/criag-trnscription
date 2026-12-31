@@ -273,7 +273,7 @@ async function renderTasks(note = null) {
     const input = el("input", { type: "email", value: res.my_email, placeholder: "you@gmail.com", autocomplete: "email", "aria-label": "Your email address" });
     const save = el("button", { class: "btn", type: "submit" }, "Save");
     const form = el("form", { class: "task-email" }, el("label", { for: "task-email-in", text: "Your email" }), input, save,
-      el("p", { class: "muted small", text: res.my_email ? "Tasks given to you are emailed here, and listed below." : "Give an address and the tasks given to you are emailed to you too. Only those who give tasks and the admins see it." }));
+      el("p", { class: "muted small", text: res.my_email ? "Tasks given to you are emailed here, and listed below." : "Give an address and the tasks given to you are emailed to you too. A code to set a new password goes there too, if you forget yours. Only those who give tasks and the admins see it." }));
     input.id = "task-email-in";
     form.addEventListener("submit", (e) => {
       e.preventDefault();

@@ -86,9 +86,327 @@
     "clock": "00:25:40",
     "quote": "انا حاسس اننا بفرض نقعد هنا جداً"
    }
-  ]
+  ],
+  "1": [
+   {
+    "kind": "lore",
+    "title": "The projection of the crown",
+    "text": "When the party leaves the Warden's room, the platform they came down on is still ringed by the crystals that grew when they solved the puzzle of the coloured stones. High above, near the ceiling where the stairs end, the image of the crown still hangs in the air. It is only a projection, far out of reach, and the platform doesn't go up again: the stairs are about 150 feet above them, with no way to climb back.",
+    "weight": 1,
+    "at": 1736.19,
+    "clock": "00:28:56",
+    "quote": "فيش فوق غير في النص كده البروجيكشن بتاع الكراون"
+   },
+   {
+    "kind": "item",
+    "title": "Warden's Dormant Core",
+    "text": "Thalion casts Identify on the stone-like sphere that fell from the Warden. He learns only that it does nothing any more: the power it held is gone, and the spell finds no property, charge or lasting spell in it.",
+    "weight": 2,
+    "at": 1819.02,
+    "clock": "00:30:19",
+    "quote": "هذا السفير لا يفعل شيئًا بعد أن يتخلص من العالم، فإنه قد إختفى."
+   },
+   {
+    "kind": "scene",
+    "title": "Hasaneen finds the way out",
+    "text": "While the others argue about how to get back up, Hasaneen pulls at Vaelor's trousers and asks why they don't take the door behind the bookstand. The room has a glass door behind the stand, with sunlight behind it, that everybody had forgotten. Vaelor pats him on the head and promises again to get him the pair of glasses, and Arnok throws him a gold coin, which he jumps to catch.",
+    "weight": 2,
+    "at": 1971.38,
+    "clock": "00:32:51",
+    "quote": "على البنترون بتاع باشا باشا هو احنا ليه ما دخلناش من الباب"
+   },
+   {
+    "kind": "place",
+    "title": "The changed watchtower",
+    "text": "The party goes through the glass door and finds itself outside, on another side of the watchtower. The tower no longer looks like the ruined watchtower they went into. There are crystals all around, and a great crystal shines at its top.",
+    "weight": 3,
+    "at": 2151.65,
+    "clock": "00:35:51",
+    "quote": "ان البرج شكله اتغير. وفي الوقت ده. البرج بدأ انه يظهر بشكل"
+   },
+   {
+    "kind": "place",
+    "title": "The watchtower awakened",
+    "text": "From outside, the tower looks as if it had been dead and come back to life. A huge crystal has appeared on its top, about 300 feet up, with a halo of light around it, and other crystals stand all around that were not there when the party went in. The ground still trembles from the change. They stand on the same level they went in by, although they had gone a long way down inside.",
+    "weight": 3,
+    "at": 2517.35,
+    "clock": "00:41:57",
+    "quote": "ظهرت على on top of the bridge"
+   },
+   {
+    "kind": "scene",
+    "title": "What have we done?",
+    "text": "The party argues in front of the changed tower. Riven believes that the great crystal is what controls people like Otto and wants to break it; Thalion offers his bow, but it is too far up. Vaelor points out that after what they did inside, the magic should have grown weaker, and instead there are more crystals. Riven fears that solving the puzzle opened something, and Thalion wonders whether they are in the past, before the tower was ruined. In the end they agree with Vaelor: take Edgar, Otto and the jewels, and get away as fast as they can.",
+    "weight": 3,
+    "at": 2412.54,
+    "clock": "00:40:12",
+    "quote": "زيد. في حاجة غلط. احنا مش في نفس المكان. يعني احنا انا حابب"
+   },
+   {
+    "kind": "scene",
+    "title": "Edgar and Otto at the campfire",
+    "text": "The party finds its camp as it left it, the carriage still smashed. Edgar sits by the fire heating water, with Otto beside him, still not himself. He has tried cold compresses and everything else he could think of, and nothing helped. Vaelor suggests taking Otto to a strong wizard they know, Alfonse von Asteria.",
+    "weight": 2,
+    "at": 2698.9,
+    "clock": "00:44:58",
+    "quote": "مغمع"
+   },
+   {
+    "kind": "scene",
+    "title": "Chris arrives",
+    "text": "Hoofbeats sound in the distance, and Chris drives up with a cart. He stops for a moment, staring at the tower on the horizon. He tells them that they were gone for two days, that the veil that covered the place vanished all at once, and that he then saw the tower from afar, glowing. When Edgar greets him, Chris hits him in the face: he and Otto have cost their master dearly. He asks Arnok to help him load the two men on the cart, and Edgar promises that he won't try anything.",
+    "weight": 3,
+    "at": 2801.66,
+    "clock": "00:46:41",
+    "quote": "انتو بشيتو بقالكو يومين"
+   },
+   {
+    "kind": "scene",
+    "title": "The quarrel on the cart",
+    "text": "On the way to Sweet Gallows Vaelor tells Chris that Hareedy's men promised Gil one of the jewels and that he means to keep the promise. Chris won't hear of it: they promised what wasn't theirs, and Gil isn't even there to claim it. Riven, Arnok and Thalion turn on Chris for defending his master's men, and Thalion tells him that they had really set out to steal. Riven calls him an errand boy.",
+    "weight": 3,
+    "at": 3110.74,
+    "clock": "00:51:50",
+    "quote": "كده. الرجالة دي وعدته بحاجة مش ملكهم. انا شايف ان هم يستهلوا"
+   }
+  ],
+  "2": [
+   {
+    "kind": "scene",
+    "title": "Arnok's condition",
+    "text": "On the cart Arnok tells Chris that he respects him, but that he has one condition for bringing Edgar and Otto back: whatever their punishment is, he will decide it. Chris says that they wronged Master Hareedy and that it is for him to answer them. He only looks at Arnok from the corner of his eye and drives on.",
+    "weight": 2,
+    "at": 3415.71,
+    "clock": "00:56:55",
+    "quote": "ايه العقاب انا انا اللي هحددهم. انا بطلع انا بطلع من"
+   },
+   {
+    "kind": "scene",
+    "title": "A blade for Chris",
+    "text": "They reach Alfonse von Asteria's black house near Sweet Gallows at about eleven or twelve in the morning. Chris wants to leave for Danafor as soon as possible and says that nothing keeps him from leaving without them. Thalion sits down on the cart, wipes his dagger and tells him what will happen if it moves. Vaelor takes Thalion and Riven aside: he doesn't care how they treat Chris, but he wants to keep Hareedy's good will, as the man has ties with merchants in every city.",
+    "weight": 2,
+    "at": 3562.14,
+    "clock": "00:59:22",
+    "quote": "ريكا. ريكا. انا قعدت في العربية ومطلع الخنجر بتاعي وموجهه لكريس."
+   },
+   {
+    "kind": "scene",
+    "title": "Alfonse opens the door",
+    "text": "Riven knocks, afraid that the old man may have died. From behind the door Alfonse asks what brought them back, as if he felt who it was. He has shut himself in for twenty years and had meant to leave magic behind him until he died, he says, and now people he doesn't know drag him back into it. They tell him what happened in the last two days.",
+    "weight": 2,
+    "at": 3888.64,
+    "clock": "01:04:48",
+    "quote": "فالي عشرين سنة"
+   },
+   {
+    "kind": "lore",
+    "title": "Alfonse on Otto's crystals",
+    "text": "Alfonse puts his hand on the crystals in Otto's back. He has never seen this kind of magic in his life; it isn't even like the magic his own family used. He doesn't know how to take it off, and thinks that perhaps only a higher being could.",
+    "weight": 3,
+    "at": 4117.66,
+    "clock": "01:08:37",
+    "quote": "higher being"
+   },
+   {
+    "kind": "lore",
+    "title": "Alfonse on the Warden's things",
+    "text": "Alfonse ignores the two crystal pieces, but the Warden's sphere holds his attention, and he asks where they found it. He then looks through the book: the language is so old that nobody alive can read it. He can only guess at a few words. One means \"beacon\", another \"end\", and one phrase \"corruption\".",
+    "weight": 3,
+    "at": 4271.23,
+    "clock": "01:11:11",
+    "quote": "بيها منارة"
+   },
+   {
+    "kind": "lore",
+    "title": "The demon in the amulet",
+    "text": "Kael shows Alfonse the Fool's Amulet and warns him that it is cursed. Alfonse steps back from it. He read about it once in one of his family's books: it is possessed by a demon, and it is one of the things lost to history. Nobody knows the demon's nature or what it does to whoever carries it.",
+    "weight": 3,
+    "at": 4406.14,
+    "clock": "01:13:26",
+    "quote": "possessed by a demon"
+   },
+   {
+    "kind": "scene",
+    "title": "A pigeon for Chris",
+    "text": "While the others are inside, Thalion and Hasaneen wait on the cart with Chris. A pigeon lands with a letter tied to its leg. Chris reads it silently and tells Thalion that the master sent it to find out where they are and to give news from Danafor. Hareedy trains a group of pigeons, he explains, each for one route, and sends his people letters with them. Thalion sees that Chris is telling the truth, but that he is keeping one thing back.",
+    "weight": 3,
+    "at": 4606.82,
+    "clock": "01:16:46",
+    "quote": "مخبي one piece of information"
+   },
+   {
+    "kind": "scene",
+    "title": "Arnok asks for advice",
+    "text": "Arnok asks Alfonse how he should live with the thing in his chest. The old man answers that someone who couldn't escape the curse of his own family has no advice to give him. Arnok asks for a bottle of wine instead, hears that the man who brings the orders hasn't come yet, and goes back to the cart.",
+    "weight": 1,
+    "at": 4644.62,
+    "clock": "01:17:24",
+    "quote": "يقدر ينصحك بإيه"
+   },
+   {
+    "kind": "lore",
+    "title": "Alfonse's warning about Hareedy",
+    "text": "When Vaelor explains that they came to save the men of a merchant called Hareedy, Alfonse gives them some advice from his years: people like Hareedy have power and many connections, and it is better not to do anything that puts them on his bad side.",
+    "weight": 2,
+    "at": 4800.0,
+    "clock": "01:20:00",
+    "quote": "الجنب الوحش منه. اه قلت له يا اخو ما هو السلام بقول لك هو"
+   }
+  ],
+  "3": [
+   {
+    "kind": "lore",
+    "title": "Relics and the palace library",
+    "text": "Vaelor asks Alfonse for a way to grow stronger, so he can protect his friends and reach his goal: a strong weapon, or a place to look. The world is full of hidden relics, says Alfonse. Some are named in the books of the library in the von Asteria palace, others not even his family knew of, and new ones are made every day. But he doesn't think that any of them could bear that place and come out alive, not now. Then again, he adds, they did come out of a dungeon that nobody had left alive.",
+    "weight": 3,
+    "at": 5535.2,
+    "clock": "01:32:15",
+    "quote": "المكتبة بتاعت قصر فون أستيريا"
+   },
+   {
+    "kind": "promise",
+    "title": "A cure for Alfonse",
+    "text": "Vaelor lays his hand on Alfonse's hand and thanks him, and says that he will look for someone who can lift the curse from him. If he could have been saved, says Alfonse, he would be in better health by now, but he hopes that Vaelor is able to keep that promise. The door of his house closes behind them by itself, as always.",
+    "weight": 2,
+    "at": 5893.64,
+    "clock": "01:38:13",
+    "quote": "تكون قادر انك تدليفر على الوعد ده. بتخرجوا من من البيت بتاع"
+   },
+   {
+    "kind": "deal",
+    "title": "Kael asks for a teacher",
+    "text": "Kael asks Alfonse to teach him some magic or train him, not now but when he returns, as he feels that the tower still has things to be learned. Alfonse can't promise: if the curse hasn't eaten what is left of his life by then, they can think about it again. The books he has left are only novels and tales; someone who has lived as long as he has no need to learn magic from books.",
+    "weight": 2,
+    "at": 5779.64,
+    "clock": "01:36:19",
+    "quote": "رجعت لو ما كانتش اللعنة اكلت اللي مبقى من حياتي ساعتها ممكن"
+   },
+   {
+    "kind": "lore",
+    "title": "Who could help Otto",
+    "text": "Alfonse knows nobody by name who could take the magic off Otto. They could turn to a follower of a deity, he says, as such people always have strange ways of doing things. He himself still has his pride as a son of his family and would never accept their help. Chris adds that Master Hareedy has travelled to more places than anybody he knows, so he may know someone.",
+    "weight": 2,
+    "at": 5638.88,
+    "clock": "01:33:58",
+    "quote": "لك انت ممكن تلجأ للاي حد او تابع الناس دي دايما بيبقى عندهم"
+   },
+   {
+    "kind": "scene",
+    "title": "Thalion takes the letter",
+    "text": "Thalion asks Chris to show the letter to everyone. Chris puts it in his pocket: there is no need, it isn't in code, it is only news from the master. He suggests buying some food in the village for the half-day journey to Danafor. Thalion snatches the letter from his hand and reads it out before the whole party.",
+    "weight": 3,
+    "at": 6540.61,
+    "clock": "01:49:00",
+    "quote": "انا هاخد الورقة منه كده في ايده وافتحها قدامه. فتحت الورقة"
+   },
+   {
+    "kind": "lore",
+    "title": "Hareedy's letter",
+    "text": "The letter is from Hareedy to Chris. He is going away on a trading trip that should take two days, and hopes to find Chris, the men and the goods in Danafor when he is back. News has spread in the city that somebody attacked the horse trader and stole a horse from his stable, and by the trader's account it was the big man who left with Chris's group. Hareedy set out before he knew what the guards decided. He advises Chris to enter the city at night, when there are fewer people about and the guards don't patrol.",
+    "weight": 3,
+    "at": 6600.34,
+    "clock": "01:50:00",
+    "quote": "النتاجر النتاجر في معلومة انتشرت في القرية النتاجر المسؤول الحصنة حد هجم عليه وفي حصانة سرق من الستابل بتاعه وحسب وحسب وحسب شهادته واضح كده ان العمل الموضوع ده هو الجتة الكبيرة اللي طالعة مع الفريق اللي معك"
+   },
+   {
+    "kind": "scene",
+    "title": "The party turns on Chris",
+    "text": "Everyone is angry that Chris kept the news to himself. He answers that he is the one driving, so he knows when and how to enter the city, and that all he cares about is his master's good. Riven says that a man they had to rescue won't be the one making decisions, and that he won't let him drive. Vaelor asks him one question: did he mean to tell them? Chris is technically no liar, he finds, but that isn't the point. Vaelor wants to go on with him as before.",
+    "weight": 3,
+    "at": 6855.46,
+    "clock": "01:54:15",
+    "quote": "هل انت كنت ناوي تاخذ ربينه؟"
+   }
+  ],
+  "4": [
+   {
+    "kind": "scene",
+    "title": "The jewels stay with Vaelor",
+    "text": "Riven doesn't want the jewels to travel on the cart with Chris: he could take them, complain to his master, and leave the party with the blame. Vaelor says that they will stay with him, and he will hand them to Hareedy with his own hand.",
+    "weight": 3,
+    "at": 6942.15,
+    "clock": "01:55:42",
+    "quote": "الجواهر هتفضل معايا وانا هسلمها الهاريدي بيدي"
+   },
+   {
+    "kind": "scene",
+    "title": "The party divided",
+    "text": "The letter splits the party. For Vaelor nothing has changed: Chris doesn't care about them and he doesn't care about Chris, so they hand over the jewels and the two men, get their information and that is it. Thalion can't believe that they would go on with a man who hid from them that the guards may be waiting. Kael says that he couldn't let such a man live, but that they can't do anything to him now. Riven takes Thalion's side: whoever speaks to them like that is no friend. Arnok's face is known in Danafor, so Vaelor suggests that he wait outside the city.",
+    "weight": 3,
+    "at": 7023.88,
+    "clock": "01:57:03",
+    "quote": "السبب ان انا زي ما هو مش فارق زي ما هو بالضبط احنا مش فارق معايا هو مش فارق معايا انا اخد الجواهر اسلمها الهاريدي ونسلمه الاتنين رجالة ناخد المعلومات وشكرا"
+   }
+  ],
+  "5": [
+   {
+    "kind": "scene",
+    "title": "Riven takes the reins",
+    "text": "Riven won't have Chris drive any more. Chris gets down from the cart and holds the reins out to him: if Riven wants the job, he can have it, and Chris is glad to be rid of the work and the responsibility. Riven warns him that one more lie on the road makes him a traitor in his eyes, and that it wouldn't be hard for him to draw his sword and kill him.",
+    "weight": 3,
+    "at": 8368.7,
+    "clock": "02:19:28",
+    "quote": "بينزل من العربية. وبيمد اللي جامنا حيث يقول له. تقدر تتفضل"
+   },
+   {
+    "kind": "scene",
+    "title": "Chris answers the threat",
+    "text": "Arnok asks whether Chris would stand by them if anyone in the city accuses him, and whether they should kill the stolen horse first. The horse is no problem, says Chris: a goliath is seen among a thousand people, and everyone knows that he was behind what happened, so he can't enter in broad daylight. As for the drawn swords, he isn't surprised. They won't hold together if they raise a blade whenever someone does something that isn't to their liking. He wishes them luck, hopes that they last as a party for more than two more days, and stretches out inside the cart.",
+    "weight": 3,
+    "at": 8421.87,
+    "clock": "02:20:21",
+    "quote": "وجود الحصان مش عادة ومش مشكلة"
+   },
+   {
+    "kind": "scene",
+    "title": "Food for the road",
+    "text": "The party collects 50 gold pieces for food. A loaf costs about one gold piece in Sweet Gallows and a chicken two. Hasaneen eyes the leather in Arnok's hand while they count the money. Some of them suggest eating the stolen horse, but Riven, who values horses, won't hear of it.",
+    "weight": 1,
+    "at": 8679.17,
+    "clock": "02:24:39",
+    "quote": "فراخ. انتو دوتو خمسين جولد. باثنين جولد."
+   },
+   {
+    "kind": "deal",
+    "title": "Who takes the jewel to Gil",
+    "text": "Vaelor hands Riven a jewel: they gave their word. Riven explains the promise to Chris, who says that they would have done better to give the man nothing, as he didn't even come with them to make sure of his goods. Edgar says that he did promise it. Chris insists on going with them, since somebody has to keep an eye on the jewel, and Edgar is to stay with the cart. Arnok thinks that the whole thing is pointless and goes for the food instead, with Hasaneen on his shoulders.",
+    "weight": 2,
+    "at": 8910.1,
+    "clock": "02:28:30",
+    "quote": "هحتاج ان انا اروح معهم بنفسي. اتجر انت خليك هنا مع الحاجة."
+   },
+   {
+    "kind": "scene",
+    "title": "The alley without doors",
+    "text": "They walk through Sweet Gallows, where the traders have lit their lamps and the street smells of food, to the alley where Gil had found them. There is no door in it. They walk on until they come out at the other end, and nobody is there. Thalion remembers that Gil had said that he would be the one to find them. Back at the cart Chris asks if they are sure that they went to the right place, and says that he feels nothing but trouble in this matter.",
+    "weight": 3,
+    "at": 9243.72,
+    "clock": "02:34:03",
+    "quote": "خرجتوا من الناحية التانية من الزواء بس بسبب ما ما قابلتوش اي"
+   },
+   {
+    "kind": "lore",
+    "title": "What was Gil?",
+    "text": "Thalion wonders if Gil was some magic power that urges people into the dungeon, and disappeared once they had beaten what was in there. Perhaps he will turn up again later.",
+    "weight": 2,
+    "at": 9384.69,
+    "clock": "02:36:24",
+    "quote": "من الممكن ده كان قوة سحرية بتشجيل الناس للدنجين."
+   },
+   {
+    "kind": "scene",
+    "title": "The road to Danafor",
+    "text": "They leave the village at about one in the afternoon, with half a day's journey ahead of them. Chris sits inside the cart. Arnok asks what to do with the stolen horse: kill it, bury it or let it go. Without it, he says, there is no proof against him, and after the service they did Hareedy, the merchant will surely stand by him. Kael points out that if even Hareedy suspects him, the guards must be almost certain. The party takes a short rest on the way while Kael meditates.",
+    "weight": 2,
+    "at": 9441.08,
+    "clock": "02:37:21",
+    "quote": "بتتحركوا بالعربية"
+   }
+  ],
+  "6": [],
+  "7": []
  },
  "missed": [],
- "model": "gemini-flash-latest",
- "written": "2026-12-30 14:42"
+ "model": "claude-opus-5-6",
+ "written": "2026-12-31 13:34"
 }

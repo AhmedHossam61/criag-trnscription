@@ -67,7 +67,8 @@ def install(app: FastAPI, site: Site) -> None:
 
     def recaps_view(request: Request) -> dict:
         sessions = engine.party.sessions()
-        order = {s["key"]: n for n, s in enumerate(story_sessions(sessions))}
+        # a session nobody recorded can have one too, written from the players' notes (notes-<number>)
+        order = {s["key"]: n for n, s in enumerate(story_sessions(lore.reading_sessions()))}
         found = sorted((r for r in recaps.all() if r.get("session") in order), key=lambda r: order[r["session"]])
         return {"recaps": [recap_view(r, sessions) for r in found], "missing": len(plan_recaps(recaps, sessions)),
                 "can_edit": can(request, "recaps"), "writing": dict(recap_job)}

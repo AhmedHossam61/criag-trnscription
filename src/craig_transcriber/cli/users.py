@@ -29,9 +29,8 @@ import sys
 from pathlib import Path
 
 from ..rag.config import DEFAULT_CONFIG, load_config
-from ..server.auth import ROLES, User, check_email, hash_password, load_users, save_users
+from ..server.auth import MIN_PASSWORD, ROLES, User, check_email, hash_password, load_users, save_users
 
-MIN_PASSWORD = 8
 ROLE_A = {"admin": "an admin", "dm": "a DM", "editor": "an editor", "member": "a member"}
 
 

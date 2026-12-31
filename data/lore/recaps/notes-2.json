@@ -1,0 +1,15 @@
+{
+ "happened": "In the morning a man in Klifra yelled at Arnok for fear of the children. Arnok's light push threw him to the ground, and though Vaelor healed him, he threatened to go to the mayor. The party went back to the orc camp, heard a scream, and chased an orc away from an elf girl. Ge'eady sneaked after them with a warning: the guards were searching for them, and an Orc lord far too strong for them lived deep in the woods. With horses rented from Marco they left for Danafor. In a lonely house by the road they met old Jenkins, whose son Malachar is missing.",
+ "stopped": "Jenkins gave Vaelor a pendant, the party promised to find his son, and they rode on towards Danafor.",
+ "open": [
+  "Malachar, the missing son of old Jenkins.",
+  "The Orc lord whose orcs raid Klifra.",
+  "The guards of Klifra, who are searching for the party."
+ ],
+ "session": "notes-2",
+ "parts": [],
+ "title": "Session 2",
+ "model": "claude-opus-5-6",
+ "written": "2026-12-31 13:58",
+ "calls": 0
+}

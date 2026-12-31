@@ -1,0 +1,16 @@
+{
+ "happened": "The party reached Danafor late and split up. Kael found the doors shut and the lights out, and Arnok was turned away from the barracks and threw an axe after two guards. In the inn Abo Gabal told Vaelor why everyone goes home early: the Echo Knights rule the village and keep it in fear since something that happened long ago. Thalion and Riven found Hareedy's shop, but he was away. The next morning they met him in a bad mood, as a friend of his in Klifra had been executed, and Riven's hint that he was involved made him furious. He offered a deal: answers, if they bring back his two men and a cargo of gems from Sweet Gallows.",
+ "stopped": "Vaelor, furious about Hareedy's manner, agreed to the deal and slammed the door behind him. The journey to Sweet Gallows takes two days.",
+ "open": [
+  "Hareedy's two men and the gems, overdue from Sweet Gallows.",
+  "What Riven had to do with the execution in Klifra.",
+  "The disappearances and deaths that have made the Echo Knights more active.",
+  "What happened in Danafor long ago."
+ ],
+ "session": "notes-3",
+ "parts": [],
+ "title": "Session 3",
+ "model": "claude-opus-5-6",
+ "written": "2026-12-31 13:58",
+ "calls": 0
+}

@@ -1,0 +1,600 @@
+{
+ "recording": "v3owGZBtlLQA",
+ "told": "160e584c2ac20804858a75a22f1c39192a6869997db1357d2d4ed7e66a797933",
+ "piece": 30000,
+ "total": 11,
+ "parts": {
+  "0": [
+   {
+    "kind": "scene",
+    "title": "Goodbye, Leo",
+    "text": "The party says goodbye to little Leo, whose mother and aunt take him to the TrueLight Bearers to find out what ails him, and leaves Solenia in the morning. Thalion holds the reins, with Weasel on top of the carriage watching the road behind them. It is two days to Danafor.",
+    "weight": 1,
+    "at": 3.763,
+    "clock": "00:00:03",
+    "quote": "okay اه زي ما قلت انتوا كنتوا بتعملوا bye bye لـ ليو بعد ما أمه وخلته راحوا متوجهين لـ الـ True Life Pillars عشان يحاولوا يشوفوا إيه مشكلته ويعالجوه and you were leaving Solenya for Danafor I believe"
+   },
+   {
+    "kind": "scene",
+    "title": "Hasaneen introduces the crew",
+    "text": "In a corner of the carriage Hasaneen explains to Raddish who runs things here. The muscled one could slap your teeth out. The long-eared one dances with his sword, and you had better not anger him: the last time he threw a meteor, he nearly did for us all. Raddish listens with enthusiasm. Nobody had ever thought to see somebody look up to Hasaneen.",
+    "weight": 2,
+    "at": 455.943,
+    "clock": "00:07:35",
+    "quote": "الـ المحادثة بتتم كالآتي. طبعاً شايفين حسانين زي ما قلتلكوا في الـ corner بتاع الـ carriage. بص يا جدع أنتَ لازم تعرف مين هنا الـ كل في الـ كل. الجدع اللي قاعد هناك ده أبو عضلات الراجل المعضل ده. ده لو مسكك هيصفخك كف يتففك سنانك"
+   },
+   {
+    "kind": "scene",
+    "title": "What if he is a spy?",
+    "text": "Thalion calls Hasaneen over, gives him a light slap on the neck and whispers: why tell him about the meteor? Whatever happened before we met him stays between us. Not the tower either! Teach him to cook, let him gather wood, and when we trust him, you can trust him. \"A good idea, that,\" says Hasaneen.",
+    "weight": 2,
+    "at": 546.964,
+    "clock": "00:09:06",
+    "quote": "بدي لـ حسانين بالقفا على القفا كده وبوطي صوتي بقوله أنتَ ليه بتقوله إن هو اللي كسر النازك يا ابن العرص؟ أنتَ عبيط يالا؟ افرض هو جاسوس دلوقتي"
+   },
+   {
+    "kind": "npc",
+    "title": "What Raddish can do",
+    "text": "Vaelor admits to Raddish that he has no idea what power he gained from the faith; the beam that burst from his hand blew up a wall. Raddish is impressed: he himself needed days for his first spell. And what else can Dharak's people do? Raddish can only speak for himself: of late he can read people's thoughts.",
+    "weight": 3,
+    "at": 775.803,
+    "clock": "00:12:55",
+    "quote": "امم أنا مقدرش أتكلم عن الناس كلها لكن أقدر أتكلم عن نفسي. أنا بقيت مؤخراً قادر إن أنا في الـ في الماضي الغير بعيد بقيت إن أنا أقرأ أفكار الناس وأخش في دماغتهم وأعرف بيفكروا في إيه"
+   },
+   {
+    "kind": "scene",
+    "title": "A mad little band",
+    "text": "Vaelor asks Raddish to be his assistant in his research, without telling him yet what it is about. Raddish agrees. You have become important here, says Vaelor, look at them, a handful of madmen turning in every direction. Thalion laughs with his mouth wide open, and Vaelor raises a glowing hand at him: once more, and it goes off.",
+    "weight": 1,
+    "at": 849.363,
+    "clock": "00:14:09",
+    "quote": "برفع له إيدي كده وبقول له تحب تبقى المساعد بتاعي في الأبحاث اللي أنا عاملها؟"
+   },
+   {
+    "kind": "deal",
+    "title": "A bottle for Arnok",
+    "text": "Raddish sits down beside Arnok and hands him a bottle out of his bag, as a token of goodwill. The bottle is nothing special, but the smell of the drink is new and interesting. Arnok sets it down beside him: that isn't what will prove your good intentions, but thanks.",
+    "weight": 2,
+    "at": 1232.224,
+    "clock": "00:20:32",
+    "quote": "So هو بيديها لك وبيقولك أنا عارف إن أنتَ أول ما شفتني مكنتش واثق فيا بس عايز أقدم دي كعربون حسن نية مني"
+   },
+   {
+    "kind": "scene",
+    "title": "Night one by the campfire",
+    "text": "The carriage stops in an open field. Vaelor takes a corner far from everyone and opens the book that Regulus gave him. Kael stands there with a wooden sword in his hand: does anybody care for a beating? Raddish and Arnok join him. If you lose to those two, Vaelor tells Raddish, looking him dead in the eye, you'll be punished by me.",
+    "weight": 2,
+    "at": 1948.159,
+    "clock": "00:32:28",
+    "quote": "انا هبص لرادش واقول له لو خسرت التمرين ده قدام ارنوك وكايل هيبقى لك عقاب مني"
+   }
+  ],
+  "1": [
+   {
+    "kind": "scene",
+    "title": "The sword breaks, not Kael",
+    "text": "Raddish takes the stance of a fencer and lands a fine blow on Kael. The wooden sword breaks on him. \"I'm sorry, I broke the sword you made for me,\" says Raddish. Then he tries Arnok, looks at him as if he wondered whether this can work, and bounces off. \"I knew those muscles weren't there for decoration.\"",
+    "weight": 2,
+    "at": 2432.504,
+    "clock": "00:40:32",
+    "quote": "انا بعدل عليه اوكي ات اه طبعا من قوة الbladesinging بتاعك يا كايل السيف اتكسر وهو بيخبط فيك"
+   },
+   {
+    "kind": "scene",
+    "title": "Ball bearings under Arnok's feet",
+    "text": "While Arnok gets ready to strike, Thalion quietly rolls a few ball bearings under his feet. Arnok slips, catches his balance at the last moment, and still hits Raddish. \"Why did you make me slip?\" They fell by accident, says Thalion, all innocence. Kael looks at him sideways and laughs.",
+    "weight": 2,
+    "at": 2798.459,
+    "clock": "00:46:38",
+    "quote": "يعني I give you a chance at redemption ارنوك عارف انت ايه بيحاول يتمالك اتزانه and he will successfully hit radish"
+   },
+   {
+    "kind": "scene",
+    "title": "Magic against magic",
+    "text": "Kael helps Raddish up: we aren't done, didn't you want to use magic? Raddish grips his pendant, says one word, \"Bazinga\", and his wounds close. Then he sends two blasts of force at Kael. Vaelor lowers his book, to see whether he can pick up something of that power.",
+    "weight": 2,
+    "at": 2996.919,
+    "clock": "00:49:56",
+    "quote": "ايه ده بجد هو جرين لانترن هو ولا ايه الكاركتر الكاركتر دي كانت pure comic relief وانا بكتبها الظاهر كده اوكي so he will say one word bazinga and he heals 10 hp"
+   },
+   {
+    "kind": "fight",
+    "title": "The training goes too far",
+    "text": "Now everybody fights with all they have. Arnok swings his real axe in his fury, and Kael goes down and doesn't get up. For a moment nobody knows whether he is dead. Raddish drops his sword, runs to him in fright, lays the hand with the pendant on him and heals him. \"Do you see now why I said no axe?\" says Kael.",
+    "weight": 3,
+    "at": 3692.923,
+    "clock": "01:01:32",
+    "quote": "هو كده كده it's your turn just roll one death saving throw مش أكتر أنا يا رادش هيجري عليك من الخضة فاهم اللي هو اللي هو إيه فاهم هيرمي هيرمي السيف اللي في إيده ويجري عليك and he will put his hand الإيد اللي فيها الـ pendant بتاع"
+   }
+  ],
+  "2": [
+   {
+    "kind": "scene",
+    "title": "Thalion steps between them",
+    "text": "Thalion stands between Kael and Arnok: enough, this is no training, you have only just come back from death! Arnok isn't angry at all: \"We're training. I never said I'd stopped.\" Nobody can catch me anyway, says Thalion, and Kael shoots a bolt of fire into the sky, at the one whom nobody can catch.",
+    "weight": 2,
+    "at": 3985.824,
+    "clock": "01:06:25",
+    "quote": "أنا بـ cast fire bolt في السما اللي محدش يعرف يجيبه ايوه تحب أـ cast في وشك"
+   },
+   {
+    "kind": "scene",
+    "title": "Thirty push-ups",
+    "text": "When the others lie down, Raddish sits beside Vaelor, who shuts his book at once. What does he think of him joining? There is good potential in you, says Vaelor, but only time will show your real mettle. And now thirty push-ups, for being hit by Arnok and Kael. Raddish looks at him in disbelief. He makes nine.",
+    "weight": 2,
+    "at": 4468.323,
+    "clock": "01:14:28",
+    "quote": "أنا عايز أشوف ده فعلاً in action عايزك تنزل 30 ضغط عقاب إن أنت اتضربت من أرنوك وكايل اتفضل"
+   },
+   {
+    "kind": "scene",
+    "title": "A plan for tomorrow",
+    "text": "Thalion creeps up to Kael, who is meditating: are you upset? No, says Kael, I only wished that you'd trained with us. Tomorrow you two fight each other, whispers Thalion, and I'll throw the ball bearings under Arnok again. Keep your voice down. \"He's fast asleep,\" says the night.",
+    "weight": 1,
+    "at": 4561.693,
+    "clock": "01:16:01",
+    "quote": "بص بص بكرة بكرة إحنا بنتمرن مع أرنوك وأنتوا بتتمرنوا مع أرنوك أنا اللي حدفت الـ bullring بكرة هحدف الـ bullring وأنتوا بتتمرنوا ورا بعض أنا عايز أخليه يقع تاني ماشي فأنا أنتوا الاتنين تضربوا بعض بكرة وأنا هفضل على أرنوك بس أنا بحب أضرب عليه بالـ bullring"
+   }
+  ],
+  "3": [
+   {
+    "kind": "scene",
+    "title": "Tonight is on me",
+    "text": "Five gold each for the night. Does Hasaneen count? By the law of our kingdom children go free, says Thalion, and the innkeeper lets it pass. He tries the same for himself, being five hundred years old, and gets nowhere. Then he pays for all of them: tonight is on me, to calm the spirits.",
+    "weight": 1,
+    "at": 6378.539,
+    "clock": "01:46:18",
+    "quote": "يلا يا رجالة على حسابي النهاردة يا رجالة على حسابي النهاردة يا رجالة عشان نهدي النفوس يلا يا رجالة عشان نهدي عشان نهدي النفوس يلا بقى يلا بينا يلا بينا"
+   },
+   {
+    "kind": "scene",
+    "title": "One thought before sleep",
+    "text": "Vaelor sits on the bed for his nightly ritual. He doesn't understand what has happened to him this past week: a new chain around his neck, a new vow, a new bond to a creature that God knows who it is. He holds the necklace tight and falls into a deep sleep with one thought on his mind: I need an answer.",
+    "weight": 2,
+    "at": 6444.463,
+    "clock": "01:47:24",
+    "quote": "so أحاول إن أنا أمسك الnecklace دي جامد وأول لي أون bed and sleep very deep only one thought in my mind I need answer"
+   },
+   {
+    "kind": "scene",
+    "title": "A sundial",
+    "text": "Kael sketches a sundial and sets to work on it. If he can read how the sun's rays fall, he will know whether the sun here moves as in the world he came from. The first half of the night he is awake anyhow.",
+    "weight": 1,
+    "at": 6497.943,
+    "clock": "01:48:17",
+    "quote": "الصن دايل بالtinker's tool تمام أول phase هتبقى إن أنا يعني هرسم زي شفتوا أنتوا الخازوق دوت كده وأحاول بقى أدرس أشعة الشمس بتسقط إزاي عشان أعرف هل الشمس هنا زي العالم اللي أنا كنت فيه فعلاً فهتمشي بنفس الفكرة ونفس القوانين ولا لأ"
+   },
+   {
+    "kind": "scene",
+    "title": "Breakfast has to wait",
+    "text": "Vaelor finds Raddish downstairs, stuffing himself with as much as will go in. He drags him off by the collar like a small child: didn't I tell you to train with me in the morning? \"I haven't had breakfast yet,\" says Raddish with his mouth full. First we train, then we eat.",
+    "weight": 1,
+    "at": 6691.619,
+    "clock": "01:51:31",
+    "quote": "واللي هو when you wake up and you come out of your room Ronald Reddish was not in his room he was downstairs shoving as much food as he can up his ass"
+   },
+   {
+    "kind": "scene",
+    "title": "How old is Hasaneen?",
+    "text": "How old are you, Hasaneen? He doesn't know, only that he has lived a long time. And no child: don't you see my moustache? Arnok wants to know everything about marriage and children among kobolds, and gets no wiser. Hasaneen's parents died when he was small, and he has never met a woman of his kind.",
+    "weight": 1,
+    "at": 6801.16,
+    "clock": "01:53:21",
+    "quote": "أنا ما أعرفش بس أنا عايش بقالي كتير"
+   },
+   {
+    "kind": "scene",
+    "title": "The scent of a Goliath",
+    "text": "At Hareedy's shop there isn't a carriage to be seen. Abo el Wafa is busy with customers. Arnok wants to sell him the diamond for a thousand gold: he had it in his pocket, and the sweat of a Goliath adds to its value. Abo el Wafa looks at it through a lens. This is the one master Hareedy gave you, and it's worth 700. And shouldn't that lower the price?",
+    "weight": 2,
+    "at": 7373.243,
+    "clock": "02:02:53",
+    "quote": "أيوه ما حطيتها في جيبي والعرق ده غطى الdiamond وبقى يعني الdiamond بخري من ريحة العرق الـ Goliath فـ يعني بقت سعرها بقى يعني لا ما هو على حسب نوع العرق. أنت لو عارف لو قلت للـ يعني قلت إن الdiamond دي كان كانت معايا أنا."
+   },
+   {
+    "kind": "npc",
+    "title": "A shadow on Hareedy's face",
+    "text": "\"My favourite patrons. You bring me nothing but trouble.\" Hareedy receives the party in his office. Thalion asks him to send people who need help to them, in Klifra, at Ge'eady's house. At the name of the village, a look of concern passes over his face. \"Just thinking,\" he says. Nothing worth mentioning.",
+    "weight": 3,
+    "at": 7723.839,
+    "clock": "02:08:43",
+    "quote": "اه I want to emphasize إن تعبير وش المعلم هريدي مش هقول إن هي ساءت أو اتغيرت بشكل كبير لكن زي ما تقول كده بعد ما أنت ما ذكرت قرية كليفرا في يعني زي ما تقول كده ايه a look of concern a look of concern that showed on his face."
+   }
+  ],
+  "4": [
+   {
+    "kind": "deal",
+    "title": "1750 gold on the table",
+    "text": "Hareedy opens a drawer and puts a bag of money on the table: remind me, how much did you want for that emblem of yours? Kael had asked for about 1800. In the bag are 1750 gold, with Hareedy's share already gone. For how much did he sell it? That needn't concern you, says Hareedy.",
+    "weight": 2,
+    "at": 7967.243,
+    "clock": "02:12:47",
+    "quote": "هريدي بيحط على الترابيزة 1750 gold. A bag with 1750 gold."
+   },
+   {
+    "kind": "deal",
+    "title": "Twenty gold and ten per cent",
+    "text": "To change the address on the leaflets Hareedy wants twice of what Thalion offers. Thalion talks: think of the good name, of ten per cent for everybody who comes through you! Above his head he lets the word VAKT burst like fireworks. Hareedy takes the twenty. He only hopes to have his share of the good, too.",
+    "weight": 2,
+    "at": 8192.564,
+    "clock": "02:16:32",
+    "quote": "ما تقلقش. 10% من الproceeding incomes هتجيلك لو جالنا ناس كتير منك."
+   },
+   {
+    "kind": "lore",
+    "title": "\"Don't go there\"",
+    "text": "What do you know about the Temple of Dawn? Everybody has a time for doing such things, says Hareedy, but my advice is that you don't go. Many adventurers have passed through here on the way to it, thinking they were the strongest in the world. They came back dragging their feet, without hope, as if they had seen death there.",
+    "weight": 3,
+    "at": 8529.423,
+    "clock": "02:22:09",
+    "quote": "يا ما عنديش تفاصيل لكن أنا شفت مغامرين كتير بيعدوا من هنا أو من مدن تانية. كلهم بيفتكروا إن هما أقوى ناس في الدنيا ومجرد إن هما يروحوا يزوروا المعبد ده بيرجعوا وهما فاقدين الأمل في نفسهم وفاقدين الشغف إن هما يكملوا. زي ما تقول كده بيتم تثبيط شغفهم."
+   },
+   {
+    "kind": "scene",
+    "title": "Nobody hugs Hareedy",
+    "text": "Before they go, Arnok asks whether he may hug him: I never had a father. No, says Hareedy, who doesn't care to hug men, and pushes him off.",
+    "weight": 1,
+    "at": 8890.239,
+    "clock": "02:28:10",
+    "quote": "ده مش مش مش مش يعني مش هحبك يعني مش حب يعني out of. أنا عندي daddy issues."
+   },
+   {
+    "kind": "deal",
+    "title": "Three letters",
+    "text": "Outside, Vaelor asks Abo el Wafa about work. There are three letters: one about a lost animal, one from somebody who wants them to take on a whole band of thieves, and one from a sailor. He met a dragon in the middle of the sea, which ate his arm. He got away, and now he wants the arm back, out of the dragon's belly.",
+    "weight": 3,
+    "at": 9039.879,
+    "clock": "02:30:39",
+    "quote": "التالتة it's a very interesting one واحد بيحكي عن نفسه ان هو بحار كان كان بيسافر في البحار العظيمة وفي واحدة من رحلاته لقى تنين في نص البحر"
+   },
+   {
+    "kind": "lore",
+    "title": "The sign of the silver dagger",
+    "text": "The letter about the thieves is anonymous. The writer lives in a village near a place that a band has taken for itself. They run its affairs and play the tyrants, and they mark themselves with a silver dagger. Which village it is, the letter doesn't say.",
+    "weight": 3,
+    "at": 9194.124,
+    "clock": "02:33:14",
+    "quote": "so he didn't specify a name ولكن هو قال ان الـ ان على الـ اسمهم ايه الـ bandits الـ bandits اللي مسيطرين على المكان بيسموا نفسهم او بيرمزوا لنفسهم للـ silver بالـ silver dagger"
+   },
+   {
+    "kind": "scene",
+    "title": "A sheep, not a goat",
+    "text": "Vaelor would burn the letter about the lost animal. Thalion examines it for secret writing and hidden magic, and finds only a shepherd, whose white sheep with the red tail has got lost. He pockets it anyway: a small man once told us that he had lost something, and we ended up fighting a bear. Everything is worth our time, if you know how to use it.",
+    "weight": 2,
+    "at": 9330.899,
+    "clock": "02:35:30",
+    "quote": "there is no there is nothing weird about the message بتتكلم عن راعي بيشتكي ان المعزة بتاعته ضاعت منه وان المعزة دي كان خروف لونه أبيض وديله أحمر خروف مش معزة وعايز حد يدور له على الخروف"
+   }
+  ],
+  "5": [
+   {
+    "kind": "scene",
+    "title": "To my dear beloved",
+    "text": "Thalion borrows a sheet of paper and the owl from Kael. \"To my dear beloved,\" he writes, \"I'm late, but the brave men with me and I ran into troubles, and now we're trying to free a great temple. I'll come to you as fast as I can.\" He draws a heart, scatters incense over it and ties it to the owl's leg, with little hearts floating around him.",
+    "weight": 2,
+    "at": 9723.454,
+    "clock": "02:42:03",
+    "quote": "والرجالة الشجعان اللي معايا ودلوقتي احنا بنحاول نحرر معبد كبير وأنا مش هتأخر عليكي أكتر من كده هاجيلك في أسرع وقت أرجوكي تفهمي أنا منتظر إن أنا أقابل وشك تاني بشوق كبير مع حبي"
+   },
+   {
+    "kind": "place",
+    "title": "A ruin that doesn't crumble",
+    "text": "At sunset the temple appears on the horizon, a very large ruin on the slope of a mountain. Its age shows, and yet nothing about it crumbles. No sound breaks the silence. On the last stretch lie the remains of campfires, and small bags that somebody left behind, but there isn't a human being in sight.",
+    "weight": 3,
+    "at": 10229.324,
+    "clock": "02:50:29",
+    "quote": "as you arrive انتوا بتقدروا انتوا تشوفوا في الـ horizon بتاعتكوا الـ temple it's a very large ruin موجود على مطلع الجبل"
+   },
+   {
+    "kind": "scene",
+    "title": "Farewell to Weasel",
+    "text": "At the entrance Thalion plays rock, paper, scissors for what to do with his companion Weasel. Weasel loses. He salutes, struts past the group and waves goodbye.",
+    "weight": 1,
+    "at": 10436.819,
+    "clock": "02:53:56",
+    "quote": "Thalion للأسف أنت خسرت دي كانت فترتك معانا أحب أقول لك شكرًا على كل اللي أنت قدمته وألقاك تاني لو أنت عندك وعي تاني"
+   },
+   {
+    "kind": "scene",
+    "title": "A raven who dances",
+    "text": "Thalion calls up a new familiar, a raven named Gharabawy, and has him dance in front of the temple. The raven does his best and dances to his heart's content. Then he scouts ahead.",
+    "weight": 1,
+    "at": 10752.099,
+    "clock": "02:59:12",
+    "quote": "لا احنا ما وقفناش بس أنا حاسس إن في غرابوي كان بيرقص بس يا اسطى غرابوي was dancing to his heart's content"
+   },
+   {
+    "kind": "place",
+    "title": "Not as in the dream",
+    "text": "Vaelor knows the place at once: he saw it in his vision, where runes and letters shone on every pillar. Here there are none. It is a plain old ruin with statues that remind him of no god he knows. At its heart hangs a symbol that resembles the one of the Veiled Horizon, without being the same, and before it stands a small altar.",
+    "weight": 3,
+    "at": 10975.783,
+    "clock": "03:02:55",
+    "quote": "ده نفس المكان اللي انا شفت في الرؤية بتاعتي بس شكله في نفس الوقت مختلف تماما"
+   },
+   {
+    "kind": "scene",
+    "title": "The empty bowl",
+    "text": "On the altar stands an empty bowl. \"I know what I have to do, I think.\" Vaelor takes off his pendant, opens his palm and lets the blood run into it. Raddish grabs his hand: I don't believe that this place wants a blood sacrifice from us. The Warden's dormant core does nothing either, nor does water. They decide to sleep on it, and Kael sets an alarm on the altar.",
+    "weight": 2,
+    "at": 11561.837,
+    "clock": "03:12:41",
+    "quote": "وأنت وأنت يعني at the moment you are doing that Radish بيمسك إيدك يعني بيمنعك. أنا ما أعتقدش إن المكان ده طالب مننا blood sacrifice"
+   }
+  ],
+  "6": [
+   {
+    "kind": "scene",
+    "title": "Arnok prays",
+    "text": "In the middle of the sleeping camp Arnok kneels by the altar and whispers. He doesn't know who hears him. He has fought for so long and killed so many, and these last days have taught him that strength isn't everything, since he has people now for whom he is afraid. He would do anything to be able to protect his friends.",
+    "weight": 3,
+    "at": 12042.424,
+    "clock": "03:20:42",
+    "quote": "أنا مستعد أعمل أي حاجة أي حاجة عشان أنال القوة إن أنا أحمي بيها أصحابي زي سلاح"
+   },
+   {
+    "kind": "place",
+    "title": "The temple awakens",
+    "text": "Kael is awake when the floor beneath them begins to glow in the dark before dawn. The symbol on the wall lights up, a golden pattern spreads over the ground, runes appear on the pillars and the faces of the statues fade away, leaving only bodies. From the altar a light breaks through to the sky. The whole temple feels as if it had woken.",
+    "weight": 3,
+    "at": 12234.504,
+    "clock": "03:23:54",
+    "quote": "هقولك ده هقولك دلوقتي يعني بس سيبني أتكلم. The symbol on the wall at the heart of the temple begins glowing. الأرض بتبدأ إن هي تشع بـ pattern دهبي. And runes بتبدأ إن هي تظهر على الأعمدة من حواليك"
+   },
+   {
+    "kind": "lore",
+    "title": "Prove yourself, or go home to your mother",
+    "text": "The writing is Celestial, and Vaelor can read it. \"Those who awakened the temple must deem themselves worthy, or return to their mothers crying and weeping.\" Is the visitor worthy? Only time will tell, or perhaps not even time. \"Do not fear the mighty being that conquers this land.\" And: who proves worthy shall seek the treasure that hides in these ruins.",
+    "weight": 3,
+    "at": 12495.063,
+    "clock": "03:28:15",
+    "quote": "ماشي. الحتة اللي أنت واقف فيها دي اللي على الـ altar, it's written: 'Those who awakened the temple must deem themselves worthy or return back to their to their mothers crying and weeping'"
+   },
+   {
+    "kind": "scene",
+    "title": "Something blocks the way",
+    "text": "Vaelor prays before the altar, and Raddish lays a hand on his shoulder: we aren't alone. A loud cry rings out. A huge creature like a dragon comes down from the sky and blocks the entrance. Vaelor speaks to it in Celestial and gets no answer. Don't back off, shouts Thalion, the walls told us not to fear it! Vaelor and Arnok walk towards it, and it stops.",
+    "weight": 3,
+    "at": 12829.419,
+    "clock": "03:33:49",
+    "quote": "ايه ايه يا عم انت بتتريق عليا"
+   },
+   {
+    "kind": "npc",
+    "title": "An old man in a robe",
+    "text": "From behind the creature's leg steps a short old man with a long beard. \"Don't be afraid of it.\" Is that dragon yours, sir? \"You could say something of the kind.\" Enemy or friend? If you want an enemy, I can be your worst; if you want a friend, I can help you. Raddish leans over to Vaelor: he can't read this one's thoughts. There are none to read.",
+    "weight": 3,
+    "at": 13137.439,
+    "clock": "03:38:57",
+    "quote": "في الوقت ده ااا رونالد راديش بـ بيميل على على Vaylor وبيقول له انا مش قادر اقرا افكار الشخص ده فعليا مفيش افكار عشان اقراها"
+   },
+   {
+    "kind": "scene",
+    "title": "Why have you come?",
+    "text": "The old man looks at each of them: you're seeking power and glory, like everybody who came before you. Thalion drops all his jokes: we need some of both, to be rid of the cult of Valthoraak. Is it to save the world, or revenge for what they did to you when you were a noble? \"They did nothing to me. I ran, after I saw what people do to get power.\"",
+    "weight": 3,
+    "at": 13359.103,
+    "clock": "03:42:39",
+    "quote": "طالما انت شفت ان انا كنت نبيل في مدينتي وشفت ماضيا يبقى انت تعرف ان هما ما عملوش فيا حاجة انا اللي قررت اهرب بعد ما شفت الوساخة والقذارة اللي ممكن الناس توصلها عشان تحقق القوة اللي هي فيها لو انت شفت اللي في نيتي كويس هتعرف ان انا بعمل كل ده عشان الفقير واعمل كل ده عشان اليتيم واعمل كل ده عشان كل انسان"
+   },
+   {
+    "kind": "scene",
+    "title": "Words that only one understands",
+    "text": "Vaelor answers in Celestial and looks him dead in the eye, because the others aren't meant to understand: you know our past. You know that I'll step on anyone and anything for power, so that what happened never happens again. \"I broke my oath for a reason: to bring justice, whatever the cost. So bring it on.\"",
+    "weight": 3,
+    "at": 13465.779,
+    "clock": "03:44:25",
+    "quote": "انت عارف طالما انت already اتعرفت علينا و already عارف اللي في نوايانا فانت عارف بالتالي ماضينا كلنا على الاقل فانت بالتالي عارف ان انا مستعدة ادوس على اي حد واي حاجة تيجي في طريقنا في سبيل القوة عشان اللي حصل في الماضي ما يتكررش"
+   },
+   {
+    "kind": "lore",
+    "title": "Look into the mirror",
+    "text": "Can you only read thoughts, asks Arnok, or do you know our past too, such as who my father is? \"I know things about you that you don't know yourself.\" A fate has been laid on him, harsher than any natural being could bear, and he must follow it on his own. Whom should he ask? Nobody better than his own image in the mirror.",
+    "weight": 3,
+    "at": 13788.264,
+    "clock": "03:49:48",
+    "quote": "انت اتحكم عليك بـ مصير اغلظ من ان اي كائن طبيعي يتحمله ولكن المصير ده مش دوري ان انا اللي اكلمك عنه انت اللي لازم تتبع المصير ده بنفسك"
+   },
+   {
+    "kind": "scene",
+    "title": "In the wings of the creature",
+    "text": "\"The time for talk is over.\" The old man raises his hand. The creature at the entrance vanishes, appears behind them and folds its wings around them all. The last thing they see is an endless darkness full of shining dots.",
+    "weight": 3,
+    "at": 13881.804,
+    "clock": "03:51:21",
+    "quote": "الكلام الكلام وقته انتهى الراجل العجوز بيرفع ايده and the creature standing at the entrance disappears and reappears behind you and you are consumed in his wings"
+   }
+  ],
+  "7": [
+   {
+    "kind": "place",
+    "title": "The tower of crystals",
+    "text": "They wake in a vast, majestic hall set with crystals and jewels, with walls that rise higher and higher like those of a tower, and before them a great staircase. Hasaneen and Raddish are there, the raven isn't. Out of Thalion's bag comes a glow that can't be missed: the Warden's dormant core, and it pulls him up the stairs.",
+    "weight": 3,
+    "at": 14140.783,
+    "clock": "03:55:40",
+    "quote": "Very"
+   },
+   {
+    "kind": "place",
+    "title": "A broken sky",
+    "text": "The door at the top isn't locked. Behind it lies a view like nothing they've ever seen: clouds, floating platforms with citadels and castles, a clear sky. But through the middle of the sky runs a crack so large that you can't see where it begins or ends, as if it had broken the sky itself.",
+    "weight": 3,
+    "at": 14620.523,
+    "clock": "04:03:40",
+    "quote": "This clear sky is الفيو ده موجود في نصه حاجة واحدة غير ملائمة لطبيعة الفيو وهو وهو شق موجود في نص السما وكأن الشق ده قاسم السما نفسها او او كاسرها"
+   },
+   {
+    "kind": "item",
+    "title": "The Shard of Eternity",
+    "text": "In the middle of the hall hangs something for which they have no word, neither quite a thing nor quite a creature. It is raw magic, more than magical, and holds an unspeakable power. With each step towards it they feel more pressure. The Warden's core has stopped pulling: this is where it wanted to go.",
+    "weight": 3,
+    "at": 14690.303,
+    "clock": "04:04:50",
+    "quote": "it is something that you have never seen anything like before but you can tell it contains unspeakable power"
+   },
+   {
+    "kind": "npc",
+    "title": "Chrono'vael, the guardian",
+    "text": "\"What do mortals do in this place?\" Out of thin air a winged being appears and raises the shard above his hands. Thalion explains: we spoke with a dragon, and we've come to save the mortals from ruin. The being looks at him with disgust. \"What the fuck are you talking about?\" There are no records of you here. The ruin you speak of, you will be the cause of it. I am Chrono'vael, and you won't leave here alive.",
+    "weight": 3,
+    "at": 15204.003,
+    "clock": "04:13:24",
+    "quote": "انتوا مش مسموحلكوا مش مسموحلكوا ان انتوا تخرجوا من هنا عايشين انا انا Chrono'vael انا Chrono'vael انا الشخص Chrono'vael ممكن تهدى ممكن تخليني اكمل monologue في"
+   },
+   {
+    "kind": "scene",
+    "title": "\"Remember our name\"",
+    "text": "Chrono'vael spreads his wings, and beside him two images of himself appear, as solid as he is. Vaelor steps up to him, face to face, and spreads his own. \"You don't care about the safety of the earth, only about the shard. By the end of this day you will be kneeling under my leg. Remember our name: VAKT.\" Above them Thalion lets the letters light up.",
+    "weight": 3,
+    "at": 15457.619,
+    "clock": "04:17:37",
+    "quote": "By the end of this day you will be kneeling under my leg and remember our name Vakt"
+   },
+   {
+    "kind": "fight",
+    "title": "Up into the air",
+    "text": "Arnok folds his hands, Thalion leaps onto them and is flung upwards, to snatch the shard out of the air and drop it into the bag of holding. He even pushes off from his own Mage Hand. It isn't enough, and he lands closer to Chrono'vael than he likes.",
+    "weight": 2,
+    "at": 15602.06,
+    "clock": "04:20:02",
+    "quote": "احنا حرفيا متفقين انا لسه أول ما قال لي انا انا سينكت معاه معرفش ازاي"
+   }
+  ],
+  "8": [
+   {
+    "kind": "lore",
+    "title": "The face from the watchtower",
+    "text": "As Thalion looks at the being in front of him, it comes to him: he has seen it before. In the watchtower there were drawings of two celestials, and one of them had this build, these wings.",
+    "weight": 3,
+    "at": 16475.244,
+    "clock": "04:34:35",
+    "quote": "يعني ده physique ده wings ده morphology it's very similar"
+   },
+   {
+    "kind": "fight",
+    "title": "Three blows",
+    "text": "Chrono'vael turns to the \"feeble Aasimar\" who defied him, and strikes him with his bare hand. Vaelor spits in his face. The second blow glances off his shield. The third throws him to the ground, a hair's breadth from death. \"Your move, mortals.\" Chrono'vael doesn't even bother to use his images.",
+    "weight": 3,
+    "at": 16851.299,
+    "clock": "04:40:51",
+    "quote": "اه، he looks you with no life in his eyes, he has he doesn't need to move a muscle, your move mortals"
+   },
+   {
+    "kind": "fight",
+    "title": "It was all a dream",
+    "text": "Raddish stretches out an arm, screams \"Bazinga\", and Vaelor gets up and hacks at Chrono'vael like a madman. Kael's Witch Bolt strikes home. \"A good move,\" says Chrono'vael. \"Why don't we try it again?\" Time warps around Kael, and the bolt has never hit him.",
+    "weight": 3,
+    "at": 17400.904,
+    "clock": "04:50:00",
+    "quote": "Chronovile بيفرد دراعه ناحيتك بيقولك دي حركة كويسة ليه ما نحاولش نعملها تاني it feels like the time is warping around you عايزك ترول ال Witch Bolt دي تاني"
+   },
+   {
+    "kind": "fight",
+    "title": "You have earned the images",
+    "text": "Arnok's axe hits hard, though his divine fury barely touches the guardian. Chrono'vael beats him and sends Vaelor to the ground again. \"I think you've proven worthy enough for these copies to move.\" One of them attacks Raddish, the other knocks Kael out.",
+    "weight": 2,
+    "at": 17877.739,
+    "clock": "04:57:57",
+    "quote": "أعتقد ان انتوا اثبتوا جدارة كفاية ان النسخ دي تتحرك"
+   }
+  ],
+  "9": [
+   {
+    "kind": "fight",
+    "title": "The shard throws him back",
+    "text": "Raddish doesn't know whom to help first. He heals Kael, then Vaelor. Now Chrono'vael finds him interesting and appears right in front of them. Vaelor teleports into the air, straight at the shard. He touches it, and a wave of force hurls him away.",
+    "weight": 2,
+    "at": 18614.205,
+    "clock": "05:10:14",
+    "quote": "the shard will reject your approach it will send a ripple of force energy"
+   },
+   {
+    "kind": "fight",
+    "title": "Fireball",
+    "text": "Kael gets out of reach with a Misty Step, turns round and throws a ball of fire at Chrono'vael and one of his images. It is the image that comes off worst.",
+    "weight": 2,
+    "at": 18894.943,
+    "clock": "05:14:54",
+    "quote": "and it seems that the clone has suffered significant damage from this fireball"
+   },
+   {
+    "kind": "item",
+    "title": "Arnok seizes the shard",
+    "text": "Arnok has seen his friends fall, get up and fall again. If there is any chance at all, it's the power of the shard. In his despair he grows to a giant's size, leaps, and grabs it. The sphere around it shatters, and the bare shard lies in his hand. Its power runs through him, a first taste of the divine.",
+    "weight": 3,
+    "at": 19281.639,
+    "clock": "05:21:21",
+    "quote": "you still are not able to grasp the full power of the shard but it surely will give you a taste of divine power as long as you are holding on to it"
+   },
+   {
+    "kind": "scene",
+    "title": "Back to when he still stood",
+    "text": "Can you turn time back to before Vaelor fell? The shard obeys Arnok: Vaelor is back on his feet, as in the last moment when he wasn't down. \"Five hundred years I've lived,\" says Arnok to Chrono'vael, \"I don't think mortal is the word for me.\"",
+    "weight": 3,
+    "at": 19480.3,
+    "clock": "05:24:40",
+    "quote": "you can only bring him back to the last time he was not dead"
+   },
+   {
+    "kind": "fight",
+    "title": "Clock hands beneath their feet",
+    "text": "It is as if the huge hands of a clock were turning beneath them. When it is over, Kael, Vaelor and Raddish lie on the ground. An image strikes at Arnok, and the shard longs to be used: he rewrites fate, and the blow never lands. The next one does.",
+    "weight": 3,
+    "at": 20051.829,
+    "clock": "05:34:11",
+    "quote": "you have used your reaction your new reaction rewrite fate the the clone will will be forced to attack to reroll his attack yes"
+   }
+  ],
+  "10": [
+   {
+    "kind": "scene",
+    "title": "A cry to heaven",
+    "text": "Arnok falls in front of Thalion, the last one standing. Thalion screams to the sky and calls for the dragon that brought them here. We mustn't die here, not for our own sake, but for the whole world! Nobody answers. \"Your ego has led you to a dead end,\" says Chrono'vael. \"This is the best ending, so that the world needn't suffer what you'll do.\"",
+    "weight": 3,
+    "at": 20387.783,
+    "clock": "05:39:47",
+    "quote": "في بداية الturn بتاعك Cronovile هيصمت لحظة وهيبص لك كده"
+   },
+   {
+    "kind": "lore",
+    "title": "A look at the heroes of tomorrow",
+    "text": "Chrono'vael opens a rift: why don't you look at the future you speak of? Thalion sees Vaelor with a ruined face, sacrificing hundreds to ascend, his wings eaten by darkness. Kael, fighting the grand dragon to the death. Arnok on a hill of corpses, who calls himself emperor. And himself, in a palace among servants, at the head of the very cult that he wanted to destroy.",
+    "weight": 3,
+    "at": 20608.143,
+    "clock": "05:43:28",
+    "quote": "and calling himself an emperor شايف نفسك عربيد قاعد في قصر قدامك قدامك خدم و قدامك خدم و بتليد the same cult of Valforak اللي أنت حاولت اللي أنت اللي أنت ادعيت في البداية إنك عايز تبقى جزء منهم"
+   },
+   {
+    "kind": "scene",
+    "title": "Thalion takes the shard",
+    "text": "\"I won't let that future happen. You had the choice to tell us how to prevent it, and you took the easy way.\" He takes the shard out of Arnok's hand and wants to go back to before it all began. It grants him only moments. But one after the other his friends open their eyes, on the brink of life, while he collapses: he has given himself up for them.",
+    "weight": 3,
+    "at": 21179.584,
+    "clock": "05:52:59",
+    "quote": "in fact now that you mentioned it you have exhausted your your energy يا ثاليو you have sacrificed yourself for the greater good of your party"
+   },
+   {
+    "kind": "npc",
+    "title": "The test is over",
+    "text": "Laughter echoes through the hall. \"I have clearly underestimated you.\" It's the old man from the temple. Chrono'vael stares at him; he has no idea who this is. \"Forgive me for spoiling your party, but the test is over.\" Nobody will leave here alive, says the guardian. Think of it as a message from me, says the old man: these heroes are the ones who can prevent the return of your friend.",
+    "weight": 3,
+    "at": 21311.344,
+    "clock": "05:55:11",
+    "quote": "طب مفيش حد هيخرج منكوا هنا عايش"
+   },
+   {
+    "kind": "item",
+    "title": "A robe over his shoulders",
+    "text": "They wake in the temple, where it all began, unhurt but utterly worn out. Only one thing is different: Thalion is wearing an ivory white robe with golden embroidery, as warm as if it were alive. \"How does it look from behind?\" Vaelor, who feels every blow, raises a finger at him.",
+    "weight": 3,
+    "at": 21467.604,
+    "clock": "05:57:47",
+    "quote": "Cepheus Cepheus Cepheus Mantle appearance the Mantle is ivory white with delicate golden embroidery along its edges its fabric feels unusually warm and faint gold threads occasionally shimmer across its surface"
+   }
+  ]
+ },
+ "missed": [],
+ "model": "claude-opus-5-6",
+ "written": "2026-12-31 14:41"
+}

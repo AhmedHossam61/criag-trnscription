@@ -1,0 +1,58 @@
+{
+ "recording": "F4fL0XAStKft",
+ "told": "3bf61232ccbf676e76325275af0c496ecd3caa89407c386d3cc1eea0edf6da51",
+ "piece": 30000,
+ "total": 1,
+ "parts": {
+  "0": [
+   {
+    "kind": "lore",
+    "title": "What the cult is after",
+    "text": "The cult is convinced that with the celestial shards it can bring back Valthoraak, says the old man, who calls himself Helios. Then he'd take them under his wing, as the leader of a new world. You can kill them all, one after the other, or be faster and gather the shards yourselves. But you've seen what a shard does to the one who uses it.",
+    "weight": 3,
+    "at": 29.543,
+    "clock": "00:00:29",
+    "quote": "أحسن حل إن أنتوا تهزموا الcult هو إن أنتوا يا إما تقتلوا كل الأفراد بتوعهم واحد ورا التاني أو تسبقوهم وإن أنتوا تجمعوا الshards نفسها ولكن لازم تخلوا بالكم إن أكيد أنتوا شفتوا قد إيه الshard بتبقى بتكونسيوم أو بتتاك أ toll على الشخص اللي بيحاول يستخدمها"
+   },
+   {
+    "kind": "lore",
+    "title": "Bound against his will",
+    "text": "Every shard has a guardian whose existence is tied to it, whether he wants it or not. He is free only when he perishes, or when he passes the shard to somebody else, along with his torment and his fate. The shards keep the world in balance; the one that Chrono'vael protects, the Shard of Eternity, keeps time.",
+    "weight": 3,
+    "at": 85.254,
+    "clock": "00:01:25",
+    "quote": "لحد ما يا إما الguardian ده يهلك أو يgive himself إنه إنه يحط إنه يدي الshard للشخص تاني ويفرض على الشخص التاني ده نفس عذابه ومصيره."
+   },
+   {
+    "kind": "npc",
+    "title": "\"Somebody is waiting for you\"",
+    "text": "Helios looks at Vaelor. Let's say that somebody you may know has an eye on you, and may be waiting in your homeland. The time for questions is over, and day is breaking. \"When you know the road that you want to take, and still mean to kill the deities, you're welcome to visit me again.\" Then he fades away, and the runes with him.",
+    "weight": 3,
+    "at": 295.504,
+    "clock": "00:04:55",
+    "quote": "بعد ما تعرف طريقك اللي أنت عايز تخوضه لو لسه عندك نية إنك تقتل الdeities، فyou are welcome إنك تيجي تزورني تاني. And he fades away into..."
+   },
+   {
+    "kind": "scene",
+    "title": "\"I knew it\"",
+    "text": "\"I fucking knew it, that was The Nameless Beyond!\" Vaelor was sure from the very first second. Why didn't you ask him, then? For the suspense. He goes to the altar, looks at the sigil and gives his thanks in Celestial.",
+    "weight": 2,
+    "at": 331.379,
+    "clock": "00:05:31",
+    "quote": "أنا يا جدعان من أول ثانية، من أول ما شغلت الDivine Sensor، سألت ريكا إيه؟ قلت له celestial ولا deity؟ I was 100% إن ده The Nameless Beyond. شكراً. أول ما قال Helios، استنى بس، أول ما قال Helios، أنا التأكيد اللي قدامي ده اتنقل من 100% لمليون في المية، لأن الdeities Helios ده..."
+   },
+   {
+    "kind": "lore",
+    "title": "You are wearing a dead god",
+    "text": "What is this robe? A primordial vestige, one of ten, like the amulet that once clung to Kael's chest. A dead deity, in a way: when a god dies and the magic has nowhere to go, it takes the shape of a being or a thing. Thalion has one around his shoulders.",
+    "weight": 3,
+    "at": 465.944,
+    "clock": "00:07:45",
+    "quote": "يا اسطى أنت لابس primordial vestige. يا اسطى أنت لابس deity ميت. أنت لابس deity ميت."
+   }
+  ]
+ },
+ "missed": [],
+ "model": "claude-opus-5-6",
+ "written": "2026-12-31 14:41"
+}

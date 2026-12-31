@@ -32,6 +32,7 @@ from ..files import swap_in
 
 ROLES = ("admin", "dm", "editor", "member")
 SECRET_ENV = "SCRIBE_SESSION_SECRET"
+MIN_PASSWORD, MAX_PASSWORD = 8, 200
 _SCRYPT = {"n": 2 ** 14, "r": 8, "p": 1}
 MAX_FAILURES = 8           # wrong passwords for a name from one address ...
 FAILURE_WINDOW_S = 15 * 60  # ... in this long, then that name is locked for that address until the window passes,
@@ -229,6 +230,19 @@ class Auth:
             raise KeyError(name)
         user.sign_outs += 1
         self.save(list(users.values()))
+        return user
+
+    def set_password(self, name: str, password: str) -> User:
+        """A new password: every sign-in made with the old one ends, and wrong guesses are forgotten."""
+        users = dict(self.users)
+        key = name.strip().lower()
+        user = users.get(key)
+        if user is None:
+            raise KeyError(name)
+        user.password = hash_password(password)
+        self.save(list(users.values()))
+        with self._lock:
+            self._failures = {k: ts for k, ts in self._failures.items() if k[0] != key}
         return user
 
     def user_for(self, token: str | None) -> User | None:

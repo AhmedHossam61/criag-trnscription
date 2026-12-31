@@ -1,0 +1,352 @@
+{
+ "recording": "EeZwrf8bdsTA",
+ "told": "b138b4b2ce59f7c832e691cb456b6bfbcee827d44979ed629b7b62e754bae229",
+ "piece": 30000,
+ "total": 9,
+ "parts": {
+  "0": [
+   {
+    "kind": "scene",
+    "title": "Whom do you run over?",
+    "text": "A small booth with staffs, parchment and a little incense. While Arnok asks for something against the itch between his thighs, an invisible hand sneaks off with the trader's bag. If he is a good man, they'll leave him alone, so Arnok asks his question: a child on one road, an old man on the other, and the carriage won't stop. \"Easy,\" says the trader. He would speed up and tear the horse around at the last moment, so that it gets both. Then nobody's left who saw it.",
+    "weight": 3,
+    "at": 421.683,
+    "clock": "00:07:01",
+    "quote": "إيه ده لو أنت قدامك وركب كاريج تمام الكاريج دي قدامك طريقين واحد في حد صغير واحد في راجل كبير وأنت بتجري بسرعة جدا مش عارف توقف أو أنت يعني ايه ماشي مش شايفهم هل أنا هختار أنهي طريق"
+   },
+   {
+    "kind": "scene",
+    "title": "An answer that decides",
+    "text": "Thalion is behind him, the blade at his throat. \"Your next answer decides whether I kill you.\" Whoever survives would report him and recognise his face, says the trader. It makes no difference whether it's a child, a woman or an old man. Arnok still tries to put other words into his mouth: say that you'd brake! Then the trader hits the ground.",
+    "weight": 3,
+    "at": 603.624,
+    "clock": "00:10:03",
+    "quote": "You can you can toggle the sneak attack by the way"
+   },
+   {
+    "kind": "scene",
+    "title": "The man in the bag",
+    "text": "Thalion looks into the unconscious man's face, and a moment later he wears it himself. The trader, all 170 pounds of him, disappears into the bag of holding. Arnok's broad back hides from the street what is going on there. Staffs, scrolls, parchment, incense and a crystal ball: everything has to go.",
+    "weight": 2,
+    "at": 731.839,
+    "clock": "00:12:11",
+    "quote": "يا فريتو"
+   },
+   {
+    "kind": "npc",
+    "title": "A man called Tulip",
+    "text": "\"Tulip?\" Vaelor has never met a man of that name. Nobody here tells you their real one, says the bartender. That belongs to the experience. Then he talks: most of us were with the Silver Dagger. So be careful with everybody who works here.",
+    "weight": 2,
+    "at": 377.564,
+    "clock": "00:06:17",
+    "quote": "اه"
+   }
+  ],
+  "1": [
+   {
+    "kind": "scene",
+    "title": "He's all yours",
+    "text": "\"Do you think that what I did was wrong?\" Arnok shrugs. He's seen too many people die for one trader to matter to him. \"If you feel that way, he's all yours.\" All right, says Thalion. I won't kill him. But I'll make him regret what he said.",
+    "weight": 2,
+    "at": 2439.863,
+    "clock": "00:40:39",
+    "quote": "اه أنا اسألك سؤال يا ارنوك"
+   },
+   {
+    "kind": "scene",
+    "title": "Letters on a back",
+    "text": "The trader lies unconscious on the ground outside the village. Both his arms are broken, his tongue is cut out. With the tip of the dagger Thalion writes on his back, as neatly as a tattoo: if this gets out, I know your face.",
+    "weight": 3,
+    "at": 2564.219,
+    "clock": "00:42:44",
+    "quote": "أنا هكسر إيديه الاتنين"
+   },
+   {
+    "kind": "scene",
+    "title": "What was in the bag",
+    "text": "1283 gold, a dagger and something to eat. \"Why 1283 exactly?\" asks Arnok. Thalion pushes the bag over to him. Take your share. He doesn't want anything from that man any more.",
+    "weight": 1,
+    "at": 2850.729,
+    "clock": "00:47:30",
+    "quote": "1283 جول"
+   },
+   {
+    "kind": "scene",
+    "title": "The confession",
+    "text": "\"By the way,\" Thalion begins, on the road to Chris. There was somebody in the market who would run over a child and an old man, so he broke both his arms, wrote on his back never to do that again, and cut out his tongue. Vaelor looks at Arnok: did he really say that? \"With a straight face. That's all that I can say.\"",
+    "weight": 3,
+    "at": 3027.864,
+    "clock": "00:50:27",
+    "quote": "انا في واحد في واحد قبلنا كان فايت قبلنا في السوق انا وارنوك كنا بنحاول نلعب معاه لعبة بسيطة وقال ان هو هيت الطفل وراجل كبير لو اتحط في موقف فانا كسرت ايدي الاتنين بس كده وايه كتبت له ما تعملش كده تاني على ضهره وقطعت لساني اوكي"
+   },
+   {
+    "kind": "scene",
+    "title": "Who are you to judge?",
+    "text": "\"Should people judge you on assumptions?\" asks Vaelor. Then we'd all have been dead long ago. Thalion asks back: if the man who destroyed your city had told you beforehand, would you have let him go? \"I'd have arrested him and questioned him.\" I had the right to do it. \"Who are you to take that right?\" He isn't judging Thalion, says Vaelor in the end. He only doesn't want him to go in a direction that none of them would like to see.",
+    "weight": 3,
+    "at": 3256.339,
+    "clock": "00:54:16",
+    "quote": "واحنا ممكن نبرسيت ولا احنا لسه بيرسل لونس"
+   }
+  ],
+  "2": [
+   {
+    "kind": "scene",
+    "title": "My boy!",
+    "text": "Big Chris climbs down from one of the largest carriages, straight towards his best friend. \"Have you killed anybody lately?\" Arnok had better not remind him of Farco: the boss almost got into trouble over that. \"Let's get the old days back.\"",
+    "weight": 1,
+    "at": 4353.644,
+    "clock": "01:12:33",
+    "quote": "من الكاريج بيخرج بيخرج familiar face أه معلم ايه الأخبار بيج كريس بينزل من على الكاريج walking towards arnok his best friend"
+   },
+   {
+    "kind": "npc",
+    "title": "One of the safest men",
+    "text": "\"What are you up to there?\" asks Hareedy. After all, they're riding with his carriage. Killing bandits, says Arnok. Hareedy coughs. This isn't the first time that he deals with those people, and Lars is among the best that he has ever met. What they do otherwise isn't his concern. \"And you won't meet Kai. Nobody meets Kai.\"",
+    "weight": 2,
+    "at": 4609.624,
+    "clock": "01:16:49",
+    "quote": "انا هبص لهم كده اللي هو قدام ناظره اللي هو اقول له احنا بننتط ليه ولا اكتمه"
+   },
+   {
+    "kind": "item",
+    "title": "A sheet of paper in the dark",
+    "text": "What do people leave behind when they camp? Arnok searches with a torch. Three rations, and a sheet of paper. \"What is this?\" Kael's eyes grow wide. A scroll like that, lying by the road! It calls up a creature of fire or water that fights beside you for ten minutes. \"So I'll be a wizard?\" For ten minutes, says Kael, and would rather keep it himself. Arnok puts it away.",
+    "weight": 2,
+    "at": 5641.064,
+    "clock": "01:34:01",
+    "quote": "Arnok | أنا بتكلم بجد والله I'm asking scroll of conjure element"
+   }
+  ],
+  "3": [
+   {
+    "kind": "scene",
+    "title": "Up before the others",
+    "text": "At dawn Thalion wakes first and finds Chris standing outside. He hopes that there's no bad blood between them, since the business with Lord Riven. A game, Chris? Not now, there'll be time enough on the way back. Lars isn't the kind who likes to wait.",
+    "weight": 1,
+    "at": 6314.744,
+    "clock": "01:45:14",
+    "quote": "Dungeon Master | يبقى مش معاك Totally I know انا عارف أنا عارف أن هي totally irrelevant بس يعني Its called alert that means you are alert ثاليون بيصحى أول واحد بيلاقي كريس واقف بره صاحي Technically كايل المفروض أن كايل كمان موجود بس يعني مش موجود بالضبط ف يعني You'll have to do without him"
+   },
+   {
+    "kind": "npc",
+    "title": "Wherever the money goes",
+    "text": "A river, a little bridge, and traders who embrace each other like old friends. In front of a small camp somebody rises who doesn't look like a trader at all. Vaelor steps up to him with his wings spread. Right now I'm a trader, says Lars. Another time I may be a fighter, and a third time a mercenary. \"I go where the money goes.\" Arnok likes him at once.",
+    "weight": 3,
+    "at": 7445.804,
+    "clock": "02:04:05",
+    "quote": "مهم أمانة استانز أوت ذا كراوند الهدوم بتاعته بيك مور إكسبيسيف زي ما قلت لك دي مش يعني وقفته والاستانس بتاعته الفايبز اللي حواليه مش مديانك انطباع واحد تاجر خد بالك ازاي"
+   },
+   {
+    "kind": "scene",
+    "title": "Whose hands are clean?",
+    "text": "None of us here has clean hands, says Vaelor. The question is what yours are dirty with. Lars invites them to the fire and hands out bottles. Dirty with the same as yours, I think. \"Money,\" says Thalion. Lars laughs. Money makes nobody's hands dirty.",
+    "weight": 2,
+    "at": 7733.684,
+    "clock": "02:08:53",
+    "quote": "مفيش حد في اللي موجودين قدامك دول تقدر تقول إن إيديه نظيفة بس الفكرة أنت بتوسخ إيدك بايه بتفرق في الآخر فانا حابب اعرف أنت إيدك متوسخة بايه بالظبط اللي ده هيحدد مسار علاقتك"
+   },
+   {
+    "kind": "scene",
+    "title": "The question again",
+    "text": "How do you deal with women and children? If a woman raises a sword against him, says Lars, he won't wait for it to land in his belly. And a child? He could lie to them, but he's never been in that position. He doesn't know what he would do. At the edge of the fire the others already see it coming.",
+    "weight": 2,
+    "at": 7953.163,
+    "clock": "02:12:33",
+    "quote": "انت عندك حق ارنك ده السؤال اللي عايز اعمله اقوله انت بتتعامل ازاي مع الاطفال والنساء"
+   }
+  ],
+  "4": [
+   {
+    "kind": "scene",
+    "title": "A children's tale",
+    "text": "Do you have dealings with Eldmore? Nothing but trouble with them, says Lars. Kai would most likely cut their heads off. Because of the cult of Valthoraak? Lars bursts out laughing and claps his hands. He'd thought that this was a tale for children! Vaelor winks at Thalion: he really doesn't know.",
+    "weight": 3,
+    "at": 9055.584,
+    "clock": "02:30:55",
+    "quote": "بتاع بتتعاملوا مع الدمور؟"
+   },
+   {
+    "kind": "lore",
+    "title": "A kingdom that fell",
+    "text": "There is one thing that Vaelor wants to know for himself. How did the kingdom of Eryndor fall? All that ever reached him were rumors. Lars remembers the name. \"Nobody could tell you enough about it, except Zerx or Kai.\"",
+    "weight": 3,
+    "at": 8905.883,
+    "clock": "02:28:25",
+    "quote": "أنا عايز أعرف ازاي مملكة أرياندرو وقعت؟ إيه اللي حصل بالضبط؟ حتى أنا اللي سمعته كان مجرد إشاعات مفيش حاجة أكيدة سمعتها"
+   },
+   {
+    "kind": "scene",
+    "title": "You played it straight",
+    "text": "Bandits who aren't called bandits any more. The Silver Dagger lives on in our hearts, says Lars. Now it's the Silver Hills. Why do you answer all our questions so openly, asks Vaelor. \"I'm in the business of making money,\" and rumors about them had come before them. Best that they come along and see for themselves, before they destroy anybody.",
+    "weight": 3,
+    "at": 8828.679,
+    "clock": "02:27:08",
+    "quote": "انت مش غلط لكن الاسم ده خلاص بقى outdated خلينا نقول"
+   },
+   {
+    "kind": "deal",
+    "title": "A thousand gold for a secret",
+    "text": "A thousand gold for what you know about dungeons, says Thalion. Arnok thinks that he's lost his mind. Lars has to admit that this is no small sum. He trusts Thalion's word, and they shake hands. \"May it be neither the first nor the last deal between us.\"",
+    "weight": 2,
+    "at": 9505.085,
+    "clock": "02:38:25",
+    "quote": "وأيه رايك؟ وإيه رأيك بـ 1000 gold وتقول لي معلومة من معلومات الـ dungeons اللي أنت بتتكلم عليها دي؟"
+   },
+   {
+    "kind": "scene",
+    "title": "One last thing",
+    "text": "Lars has them sit on their carriage and unrolls a sheet of parchment. A circle of runes lights up beneath them. He stands on the ground outside it and looks up, straight at Vaelor. \"Oh, and we do still go on with raiding villages.\" Then the light swallows them.",
+    "weight": 3,
+    "at": 10092.279,
+    "clock": "02:48:12",
+    "quote": "لا، ما تخفش هتعرف، لارس بيفتح الـ... الـ... اسمه ايه ده اللي بيفتح الـ scroll and a circle of seals بتبدا أن هي تظهر تحت منكم."
+   },
+   {
+    "kind": "place",
+    "title": "Welcome to the Silver Hills",
+    "text": "Houses and fields lie before them. Vaelor's face is a sight. \"Is this trust, or do you want us dead?\" asks Thalion. I feel safer on my own ground, says Lars. You may start a fight with all of us now, or join us in our village. Vaelor swallows it. He doesn't take part in suicide missions.",
+    "weight": 3,
+    "at": 10234.289,
+    "clock": "02:50:34",
+    "quote": "But you can see يعني قدامكم، يعني على مرمى البصر شايفين بيوت ومنازل ومباني، وفي a little bit of حقول زراعية،"
+   }
+  ],
+  "5": [
+   {
+    "kind": "place",
+    "title": "Nothing like they had thought",
+    "text": "No gallows, no chains, no smoke. A small fountain, people who joke with each other, shows in the street, and children who chase one another. \"Is somebody trying to ruin your name?\" asks Vaelor. Bandits remain bandits, says Lars. Nobody will ever speak well of what we did.",
+    "weight": 3,
+    "at": 10640.174,
+    "clock": "02:57:20",
+    "quote": "انتوا شايفين قدامكم قرية فيها ناس واقفة بتهزر تتكلم في نافورة في يعني شايفين على بابا بصار فيه زي نافورة صغيرة كده في زي"
+   },
+   {
+    "kind": "scene",
+    "title": "Berries for strangers",
+    "text": "A woman with a basket of berries tells them the way. You live under the Silver Dagger, don't you, and they raid villages and kill people? We can't be speaking of the same man, she says. Since Kai is there, everybody's life has changed for the better. She gives each of them a few berries. As soon as she's gone, Vaelor crushes his under his boot. Arnok would like the whole basket.",
+    "weight": 2,
+    "at": 11148.383,
+    "clock": "03:05:48",
+    "quote": "إحنا فعلاً قاطعين تحت حكمهم ولكن إيه المشكلة في كده"
+   },
+   {
+    "kind": "place",
+    "title": "The Silver Drop",
+    "text": "Blues, clapping hands, and dancers on the stage. \"Welcome to the Silver Dagger House! I mean, the Silver Drop.\" Vaelor enters with his armor shining and his aura at full strength, so that everybody feels it a little. A quiet corner? In a place like this, quiet is the last thing that you'll find.",
+    "weight": 2,
+    "at": 11711.866,
+    "clock": "03:15:11",
+    "quote": "را تويك"
+   },
+   {
+    "kind": "scene",
+    "title": "A curse for the faithful",
+    "text": "Nobody knows more than the girls in a place like this, declares Thalion, and heads for a table with Hasaneen. Vaelor leans down to his ear and murmurs something in a language that Thalion doesn't understand. Just a simple hex. It'll do nothing to you, as long as you remain faithful.",
+    "weight": 1,
+    "at": 12029.944,
+    "clock": "03:20:29",
+    "quote": "كده أنا هقعد أنا هقعد في tibal وأطلع 100 gold وقوله هات كده كام حاجه كده حطها في الـ tibal وهات لي الهوكرز اللي عندك"
+   }
+  ],
+  "6": [
+   {
+    "kind": "scene",
+    "title": "A table for Zeima",
+    "text": "Under a false name Thalion orders everything that the house has to offer, above all company. Rose brings a closed bottle and two glasses. Sorry, you won't find that here, she says. Try the side streets, or ask Dorasy over there. Thalion looks at Dorasy, and then turns back to Rose. Sit down with me. She recommends the seafood.",
+    "weight": 1,
+    "at": 12802.465,
+    "clock": "03:33:22",
+    "quote": "بتحط ال بتحط ال اسمه ايه ده اللي الإزازة والكبايتين على الترابيزة وأول حاجه يعني بقولك طلبك يا استاذ زيمة أنا بقول الاسم ده مظبوط؟"
+   },
+   {
+    "kind": "lore",
+    "title": "Bandits with principles",
+    "text": "How do bandits become innkeepers? Even in the old days Kai had his principles, Tulip says, and there were limits that nobody was allowed to cross. That was bad for the profits. So at some point they found out that there are safer ways to earn. And now and then you may steal from the rich instead of hurting the weak.",
+    "weight": 3,
+    "at": 13530.319,
+    "clock": "03:45:30",
+    "quote": "كنت حابب أعرف أكتر عن القائد بتاع silver hills بقى خلينا نتكلم بشكل متحضر أكتر"
+   },
+   {
+    "kind": "npc",
+    "title": "Dorasy",
+    "text": "A wooden tray lands on Tulip's head. You always talk with the guests for no reason! The woman who stands there takes everybody's breath away. She's been here since the first day. \"We don't often see the likes of you here.\" Behind his back Vaelor raises a warning hand towards Thalion's table.",
+    "weight": 2,
+    "at": 13679.979,
+    "clock": "03:47:59",
+    "quote": "في الوقت ده في waitress بتيجي كده بمسكة زي صينية خشب في إيديها وبتخبط بيها ال tulip على راسه tulip انت كل مره هتفضل تتكلم من غير سبب من غير فايدة كده مع الزباين اعتقد المفروض تشوف شغلك أحسن من كده"
+   },
+   {
+    "kind": "npc",
+    "title": "Kai is out for a walk",
+    "text": "Where do we find Zerx? Right above us, says Tulip: his office is upstairs, so that he's there if there's trouble. And Kai? He's hardly ever in his headquarters. People say that he likes to walk around in the village. But even if he stood in front of us, nobody would recognise him.",
+    "weight": 3,
+    "at": 14167.184,
+    "clock": "03:56:07",
+    "quote": "ما تقول لي كده يا تيوب لو عايزين نتكلم مع زيركس نقدر نشوفه فين أو نتواصل معاه ازاي؟"
+   },
+   {
+    "kind": "npc",
+    "title": "The silver genius",
+    "text": "For things that one can't get everywhere, one has to go to Silver Chuck. If there's anybody clever in this village, it's him. Tulip circles a finger beside his head. He's crazy. \"Don't worry,\" says Vaelor, \"we're all crazy in one way or another.\" He'll bore you to death with his research!",
+    "weight": 2,
+    "at": 14342.144,
+    "clock": "03:59:02",
+    "quote": "أه في الحالة دي انتو هتتحتاجوا تلجؤا لعقل المدبر بتاعنا سيلفر تشك"
+   },
+   {
+    "kind": "scene",
+    "title": "All eyes on Dorasy",
+    "text": "The music changes, the lights go down, and Dorasy steps onto the stage. Everybody in the room holds their breath. Arnok takes a seat in the front row. Only Thalion holds Rose's hand: since I came in, I have had eyes only for you. She would rather keep it professional.",
+    "weight": 1,
+    "at": 14801.803,
+    "clock": "04:06:41",
+    "quote": "و الاضاءة والموسيقى بتتغير and you notice someone يعني takes the stage"
+   }
+  ],
+  "7": [
+   {
+    "kind": "scene",
+    "title": "The bill",
+    "text": "Hasaneen comes to the bar. \"That fellow left me sitting at the table, and now they ask me who pays!\" 150 gold for the finest wine and a lobster. Before they can quarrel for long, Vaelor pays it, and Arnok takes the lobster and the wine to the front row.",
+    "weight": 1,
+    "at": 15658.664,
+    "clock": "04:20:58",
+    "quote": "بس انت مش فاهم الجدع اللي جعدنا على الترابيزة"
+   },
+   {
+    "kind": "place",
+    "title": "Two brothers and their treasures",
+    "text": "Two men who look alike greet Kael in the shop. \"The latest works of Silver Chuck!\" A cloak that makes you invisible. Gloves for a skilled thief. A lantern that shows whatever is hidden, very useful if you know somebody who buys the cloak. In the end Kael gets the last potion of flying, for a price that won't come again today.",
+    "weight": 2,
+    "at": 16233.403,
+    "clock": "04:30:33",
+    "quote": "وبييحيواك. أه, أهلاً بيك, تعالى اتفرج على المقتنيات اللي عندنا, آخر آخر منتجات أو مقتنيات Silver Chuck."
+   },
+   {
+    "kind": "npc",
+    "title": "Smoke from his room",
+    "text": "Does he make all of that himself? He makes it or he finds it. Otherwise he sits in his room and causes explosions all day long. Only yesterday there was a rumor that he had set it on fire. And to get to him you need a permit, and friends inside.",
+    "weight": 2,
+    "at": 16381.164,
+    "clock": "04:33:01",
+    "quote": "أه، بتبقى ساعات حاجات هو بيعملها أو بيلاقيها وبيديها لنا نبيعها. ده واحد.. أه، ده واحد كل اهتماماته أنه يقعد في أوضته ويفتح.. ويقعد.. ويقعد يعمل انفجارات طول اليوم."
+   },
+   {
+    "kind": "item",
+    "title": "Twenty-six thousand gold",
+    "text": "A bear of a man puts a hand on Vaelor's shoulder and leads him to a chest. Out of it he takes a staff that takes Vaelor's breath away. 26,000 gold. For him, 24,000. Vaelor lays his big ruby and another one on the counter. I don't collect stones, says the smith. In a day or two, perhaps? \"Whoever earns that much in a day shouldn't go on adventures. He should open a business with Zerx.\"",
+    "weight": 2,
+    "at": 16799.143,
+    "clock": "04:39:59",
+    "quote": "آه خلص بقى ما هو..."
+   }
+  ],
+  "8": []
+ },
+ "missed": [],
+ "model": "claude-opus-5-6",
+ "written": "2026-12-31 14:49"
+}

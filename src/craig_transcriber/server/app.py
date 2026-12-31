@@ -14,6 +14,7 @@ them), and the helpers that need no app in shared.py.
 
     GET    /                      the UI
     GET    /login, POST /login    sign in (asked for as JSON: who greets them);  POST /logout
+    GET    /forgot, POST /forgot  a forgotten password: a code to the login's email;  POST /forgot/new sets a new one with it
     GET    /emblem, /banner       the party's crest and its picture of the whole party (?w= for smaller)
     GET    /api/status            index size, models, LLM quota
     GET    /api/documents         indexed files
@@ -159,13 +160,14 @@ from ..rag.engine import RagEngine
 from ..rag.party import PORTRAIT_TYPES, VIDEO_TYPES, image_version, pick_picture, pick_voice
 from ..rag.rules import BrokenFile
 from .api import Site, install as install_parts
-from .auth import Auth, TooManyAttempts
+from .auth import MAX_PASSWORD, MIN_PASSWORD, Auth, TooManyAttempts
 from .backup import Backups
 from .comics import load_comics
 from .images import prune_weekly, sized
-from .mailer import Mailer
+from .mailer import MailError, Mailer
 from .presence import Presence
 from .privileges import Privileges
+from .resets import CODE_MINUTES, Resets, TooManyCodes
 from .shared import (COOKIE, MEDIA_TYPES, OPEN_PATHS, SAFETY_HEADERS, STATIC, VersionedStatic, assets_version,
                      find_emblem, safe_name)
 from .sound import Sound
@@ -264,9 +266,10 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None, mai
         return page.replace("{{banner_style}}", f'data-banner style="--banner: url(&quot;{banner_url}&amp;w=1600&quot;)"'
                             if banner else "")
 
-    page, login_page = branded("index.html"), branded("login.html")
+    page, login_page, forgot_page = branded("index.html"), branded("login.html"), branded("forgot.html")
     users_file = config.path(config.server.users)
     auth = Auth(users_file, config.root / "data" / ".session_secret", config.server.session_days)
+    resets = Resets(auth)
     privileges = Privileges((users_file.parent if users_file else config.root / "config") / "privileges.json")
     sound = Sound(config.root / "data" / "sound.json")
     usage = Usage(config.root / "data" / "usage.json")         # each player's questions today
@@ -353,11 +356,13 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None, mai
             return forwarded.split(",")[-1].strip()
         return request.client.host if request.client else ""
 
-    def login_form(error: str = "", name: str = "", status: int = 200) -> HTMLResponse:
+    def login_form(error: str = "", name: str = "", status: int = 200, notice: str = "") -> HTMLResponse:
         body = (login_page.replace("{{assets}}", assets_version())
                           .replace("{{error}}", html.escape(error))
                           .replace("{{name}}", html.escape(name))
                           .replace("{{error_hidden}}", "" if error else "hidden")
+                          .replace("{{notice}}", html.escape(notice))
+                          .replace("{{notice_hidden}}", "" if notice else "hidden")
                           .replace("{{name_focus}}", "" if name else "autofocus")
                           .replace("{{password_focus}}", "autofocus" if name else ""))
         return HTMLResponse(body, status)
@@ -394,6 +399,71 @@ def create_app(engine: RagEngine, *, warm_up: bool = True, voice_maker=None, mai
         response = (JSONResponse({"next": "/", "welcome": welcome(user), "sound": sound.get(user.name)}) if wants_json
                     else RedirectResponse("/", 303))
         return signed_in(request, response, user)
+
+    # -- a forgotten password (resets.py) ---------------------------------------------------
+
+    def forgot_form(step: str, error: str = "", name: str = "", ticket: str = "", code: str = "", status: int = 200) -> HTMLResponse:
+        """ask: their name;  set: the code from the email and the new password."""
+        other = "set" if step == "ask" else "ask"
+        start, end = forgot_page.index(f"<!--{other}-->"), forgot_page.index(f"<!--/{other}-->")
+        body = forgot_page[:start] + forgot_page[end:]
+        for key, value in {"assets": assets_version(), "error": error, "error_hidden": "" if error else "hidden", "name": name,
+                           "ticket": ticket, "code": code, "minutes": CODE_MINUTES, "min_password": MIN_PASSWORD,
+                           "max_password": MAX_PASSWORD, "code_focus": "" if code else "autofocus",
+                           "password_focus": "autofocus" if code else ""}.items():
+            body = body.replace("{{" + key + "}}", html.escape(str(value)))
+        return HTMLResponse(body, status, headers={"Cache-Control": "no-store"})
+
+    def mail_code(email: str, name: str, code: str) -> None:
+        try:
+            mailer.send(email, f"[{party}] Your code to set a new password",
+                        f"Someone, most likely you, asked for a new password for {name} on {party}'s lore site.\n\n"
+                        f"Your code: {code}\n\nType it on the page where you asked for it, in the next {CODE_MINUTES} minutes. "
+                        "Give it to nobody.\n\nIf it wasn't you, do nothing: your password stays as it is.",
+                        from_name=f"{party} Lore")
+        except MailError as exc:
+            print(f"The code for {name}'s new password wasn't emailed: {exc}", flush=True)
+
+    @app.get("/forgot", include_in_schema=False)
+    def forgot_get(request: Request):
+        if not auth.enabled:
+            return RedirectResponse("/", 303)
+        return forgot_form("ask", name=request.state.user.name if request.state.user else "")
+
+    @app.post("/forgot", include_in_schema=False)
+    def forgot_post(request: Request, name: str = Form("", max_length=100)):
+        """The same answer whoever it is: which logins there are, and which have an email, isn't told."""
+        if not auth.enabled:
+            return RedirectResponse("/", 303)
+        name = name.strip()
+        if not name:
+            return forgot_form("ask", "Type your name first.", status=422)
+        if not mailer.ready():
+            return forgot_form("ask", "The site can't send email now. Ask the party's archivist for a new password.", name, status=503)
+        try:
+            ticket, email, code = resets.ask(name, client_address(request))
+        except TooManyCodes as exc:
+            return forgot_form("ask", str(exc).capitalize() + ".", name, status=429)
+        if email:       # in a thread: Gmail takes seconds, and the wait would tell that the login exists
+            threading.Thread(target=mail_code, args=(email, auth.users[name.lower()].name, code), daemon=True).start()
+        return forgot_form("set", name=name, ticket=ticket)
+
+    @app.post("/forgot/new", include_in_schema=False)
+    def forgot_new(ticket: str = Form(""), name: str = Form(""), code: str = Form(""),
+                   password: str = Form(""), again: str = Form("")):
+        if not auth.enabled:
+            return RedirectResponse("/", 303)
+        error = (f"The new password needs {MIN_PASSWORD} characters or more." if len(password) < MIN_PASSWORD
+                 else f"The new password can have {MAX_PASSWORD} characters at most." if len(password) > MAX_PASSWORD
+                 else "The two passwords aren't the same." if password != again else "")
+        if error:       # the code isn't used up by it
+            return forgot_form("set", error, name, ticket, code, 422)
+        who = resets.use(ticket, code, password)
+        if who is None:
+            return forgot_form("set", "That code isn't right, or it's too old. Check it, or ask for another.", name, ticket, status=400)
+        response = login_form(name=who, notice="Your new password is set. Sign in with it.")
+        response.delete_cookie(COOKIE)
+        return response
 
     def signed_in(request: Request, response, user):
         """The response, with the cookie that keeps them signed in."""

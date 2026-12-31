@@ -109,6 +109,25 @@ def test_the_dm_corrects_a_recap_and_the_dms_voice_reads_it(archive):
     assert len(voice.said) == said                                           # kept: not said again
 
 
+def test_a_session_nobody_recorded_shows_its_recap(archive):
+    """Sessions 1 to 5 have only the players' notes: their recaps come first, not left out."""
+    notes = archive.root / "data" / "documents" / "sessions"
+    notes.mkdir(parents=True, exist_ok=True)
+    for n in (1, 2):
+        (notes / f"Session {n}.txt").write_text(f"We sailed on the Atlantic Titan, day {n}.", encoding="utf-8")
+    engine = RagEngine(archive, embedder=FakeEmbedder(), reranker=FakeReranker(), llm=FakeLLM(), story_llm=Writer())
+    with TestClient(create_app(engine, warm_up=False)) as c:
+        recorded = [r["session"] for r in c.get("/api/recaps").json()["recaps"]]
+        for n in (2, 1, 9):         # nothing on the site is Session 9: its recap has no place
+            engine.lore.recaps.save({"session": f"notes-{n}", "parts": [], "title": f"Session {n}", "happened": f"Day {n}.",
+                                     "stopped": "", "open": [], "written": "2026-12-31 13:58"})
+        view = c.get("/api/recaps").json()
+        shown = [r["session"] for r in view["recaps"]]
+        assert [s for s in shown if s.startswith("notes-")] == ["notes-1", "notes-2"] and len(shown) == len(recorded) + 2
+        assert not any(r["recordings_changed"] for r in view["recaps"])
+        assert c.put("/api/recaps/notes-1", json={"happened": "They sailed."}).json()["happened"] == "They sailed."
+
+
 def test_a_recording_moved_to_another_session_has_its_recap_written_again(tmp_path):
     from craig_transcriber.rag.recaps import moved
     store = Recaps(tmp_path / "recaps")
